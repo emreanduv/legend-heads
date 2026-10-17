@@ -44,12 +44,17 @@ for a in apps["data"]:
     gid=g["id"]
     # testçiler
     for e in TESTERS:
-        ex,_=api("GET","/v1/betaTesters",params={"filter[email]":e})
-        if ex and ex["data"]:
-            _,r=api("POST",f"/v1/betaGroups/{gid}/relationships/betaTesters",{"data":[{"type":"betaTesters","id":ex["data"][0]["id"]}]})
-        else:
-            _,r=api("POST","/v1/betaTesters",{"data":{"type":"betaTesters","attributes":{"email":e},"relationships":{"betaGroups":{"data":[{"type":"betaGroups","id":gid}]}}}})
-        line.append(f"{e.split('@')[0]}:"+("ok" if r.status_code<300 else err(r)))
+        _,r=api("POST","/v1/betaTesters",{"data":{"type":"betaTesters","attributes":{"email":e},"relationships":{"betaGroups":{"data":[{"type":"betaGroups","id":gid}]}}}})
+        if r.status_code>=300:
+            ex,_=api("GET","/v1/betaTesters",params={"filter[email]":e,"filter[apps]":aid})
+            ex2,_=api("GET",f"/v1/betaGroups/{gid}/betaTesters",params={"limit":200})
+            if ex2 and any(t["attributes"].get("email","").lower()==e.lower() for t in ex2["data"]):
+                line.append(f"{e.split('@')[0]}:zaten-grupta"); continue
+            if ex and ex["data"]:
+                _,r2=api("POST",f"/v1/betaGroups/{gid}/relationships/betaTesters",{"data":[{"type":"betaTesters","id":ex["data"][0]["id"]}]})
+                line.append(f"{e.split('@')[0]}:"+("ok" if r2.status_code<300 else "HATA "+err(r)+" / "+err(r2)))
+            else: line.append(f"{e.split('@')[0]}:HATA "+err(r))
+        else: line.append(f"{e.split('@')[0]}:ok")
     # en son derleme
     b,_=api("GET","/v1/builds",params={"filter[app]":aid,"sort":"-uploadedDate","limit":1,"filter[processingState]":"VALID"})
     if not b or not b["data"]: summary.append(line+["derleme yok"]); continue
