@@ -16,10 +16,19 @@ jobs:
           import json,os
           json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":os.environ["P8"],"in_house":False},open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))
           PY
-      - name: Metinleri ve ekran görüntülerini yükle (incelemeye GÖNDERMEZ)
+      - name: Metinleri yükle (incelemeye GÖNDERMEZ)
+        # Yeni uygulamada inceleme bilgisi kaydı henüz yokken fastlane metinlerden sonra hata verebiliyor; metinler yine de yüklenir.
+        continue-on-error: true
         run: |
           fastlane deliver --api_key_path $RUNNER_TEMP/asc.json \
             --app_identifier com.anduv.legendheads --app_version 1.0.0 --platform ios \
-            --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
-            --skip_binary_upload true --overwrite_screenshots true --force true \
+            --metadata_path fastlane/metadata --skip_screenshots true \
+            --skip_binary_upload true --force true \
             --submit_for_review false --run_precheck_before_submit false --automatic_release false
+      - name: Ekran görüntülerini yükle
+        run: |
+          fastlane deliver --api_key_path $RUNNER_TEMP/asc.json \
+            --app_identifier com.anduv.legendheads --app_version 1.0.0 --platform ios \
+            --screenshots_path fastlane/screenshots --skip_metadata true --overwrite_screenshots true \
+            --skip_binary_upload true --force true \
+            --submit_for_review false --run_precheck_before_submit false
