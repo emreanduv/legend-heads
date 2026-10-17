@@ -1,0 +1,22 @@
+{
+  "name": "legend-heads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legend Heads (Efsane Kafalar) - Keloğlan dünya efsanelerine karşı kafa topu (iOS + Android, Capacitor)",
+  "scripts": {
+    "serve": "npx http-server www -p 8080 -c-1",
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios",
+    "ikonlar": "capacitor-assets generate --ios --android --iconBackgroundColor '#2a1458' --iconBackgroundColorDark '#2a1458' --splashBackgroundColor '#160b33' --splashBackgroundColorDark '#160b33'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/ios": "^8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}

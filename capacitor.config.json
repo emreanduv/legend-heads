@@ -1,0 +1,13 @@
+{
+  "appId": "com.anduv.legendheads",
+  "appName": "Legend Heads",
+  "webDir": "www",
+  "backgroundColor": "#160b33",
+  "android": {
+    "backgroundColor": "#160b33"
+  },
+  "ios": {
+    "backgroundColor": "#160b33",
+    "contentInset": "never"
+  }
+}
