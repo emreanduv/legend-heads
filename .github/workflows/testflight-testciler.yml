@@ -4,7 +4,7 @@ on:
     inputs:
       testers:
         description: "Virgülle ayrılmış e-postalar"
-        default: "emreanduv@hotmail.com,zeynepbayramcavus@icloud.com"
+        default: "emreanduv@hotmail.com,zeynepbayramcavus@icloud.com,mbayramcavus@icloud.com,mebayramcavus@icloud.com"
 jobs:
   testers:
     runs-on: ubuntu-latest
