@@ -30,7 +30,7 @@
 
 ## App Store Connect
 - **Yeni uygulama:** Platform iOS · Ad "Legend Heads" (alınmışsa "Legend Heads: Efsane Kafalar") · Birincil dil Türkçe · Bundle ID `com.anduv.legendheads` · SKU `legendheads-001`
-- **Kategori:** Birincil Oyunlar → Spor · İkincil Oyunlar → Arcade
+- **Kategori:** Birincil Oyunlar → Spor · İkincil Oyunlar → Aksiyon
 - **Yaş derecelendirmesi:** Tüm sorular "Yok". Beklenen: 4+
 - **App Privacy:** Data Not Collected
 - **Şifreleme (Export Compliance):** Hayır. Projede zaten `ITSAppUsesNonExemptEncryption = NO` var.
