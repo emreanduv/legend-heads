@@ -1,0 +1,25 @@
+name: iOS mağaza sayfası (metinler + ekran görüntüleri)
+on:
+  workflow_dispatch:
+env:
+  ASC_KEY_ID: DJSHKK6T3P
+  ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
+jobs:
+  deliver:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App Store Connect anahtarı
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          python3 - <<'PY'
+          import json,os
+          json.dump({"key_id":os.environ["ASC_KEY_ID"],"issuer_id":os.environ["ASC_ISSUER_ID"],"key":os.environ["P8"],"in_house":False},open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))
+          PY
+      - name: Metinleri ve ekran görüntülerini yükle (incelemeye GÖNDERMEZ)
+        run: |
+          fastlane deliver --api_key_path $RUNNER_TEMP/asc.json \
+            --app_identifier com.anduv.legendheads --app_version 1.0.0 --platform ios \
+            --metadata_path fastlane/metadata --screenshots_path fastlane/screenshots \
+            --skip_binary_upload true --overwrite_screenshots true --force true \
+            --submit_for_review false --run_precheck_before_submit false --automatic_release false
