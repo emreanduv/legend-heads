@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="tr">
-<head><script src="ses-kurtarici.js"></script>
+<head><script src="ses-kurtarici.js"></script><script src="paket.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#160b33">
@@ -173,6 +173,29 @@ body.touch .pad{display:flex}
 @media (pointer:coarse){.keyhint{display:none}}
 kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,transparent);border:1px solid color-mix(in srgb,var(--cream) 30%,transparent);border-bottom-width:3px;border-radius:6px;padding:0 .4em}
 @media (prefers-reduced-motion:reduce){#spikerLine.pop{animation:none}}
+
+/* rehber kartı, Nasıl Oynanır, Ayarlar, kısa bildirim */
+#rh{position:absolute;z-index:7;top:6cqw;left:50%;transform:translateX(-50%);width:min(56cqw,560px);text-align:left;padding:1.2cqw 1.6cqw;border-radius:1.4cqw;
+  background:color-mix(in srgb,var(--ink) 90%,transparent);border:2px solid var(--sun);box-shadow:0 .6cqw 0 var(--magenta)}
+#rh.harita{top:auto;bottom:1.4cqw}
+.rhKart{text-align:left;padding:1cqw 1.4cqw;border-radius:1.2cqw;border:2px solid var(--sun);background:color-mix(in srgb,var(--ink) 60%,transparent);max-width:60cqw}
+#rh b,.rhKart b{font-family:var(--f-display);font-weight:400;color:var(--sun);font-size:max(12px,1.8cqw)}
+#rh p,.rhKart p{margin:.4cqw 0 .9cqw;font-weight:700;font-size:max(11px,1.5cqw);line-height:1.35}
+#rh .row,.rhKart .row{justify-content:flex-start;gap:1cqw}
+#rh .btn,.rhKart .btn{font-size:max(11px,1.6cqw);padding:.7cqw 2.2cqw .5cqw}
+#howOv,#setOv{touch-action:pan-y}
+.kutu{width:min(78cqw,820px);text-align:left;padding:1.2cqw 1.8cqw;border-radius:1.4cqw;background:color-mix(in srgb,var(--ink) 60%,transparent);border:2px solid color-mix(in srgb,var(--cream) 18%,transparent)}
+.kutu h3{margin:0 0 .3cqw;font:800 max(12px,1.7cqw) var(--f-body);color:var(--teal);letter-spacing:.08em;text-transform:uppercase}
+.kutu p{margin:.3cqw 0 .7cqw;font-weight:700;font-size:max(11px,1.5cqw);line-height:1.4}
+.kutu .row{justify-content:flex-start}
+.rhListe{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw;width:min(78cqw,820px);text-align:left}
+.rhListe div{padding:.7cqw 1cqw;border-radius:1cqw;background:color-mix(in srgb,var(--ink) 55%,transparent);border:2px solid color-mix(in srgb,var(--cream) 14%,transparent);font-weight:700;font-size:max(10px,1.35cqw);line-height:1.3}
+.rhListe div b{display:block;font-family:var(--f-display);font-weight:400;color:var(--cream);font-size:max(11px,1.5cqw)}
+.rhListe div.yeni{border-color:var(--sun);background:color-mix(in srgb,var(--magenta) 22%,var(--ink))}
+.rhListe div.yeni b{color:var(--sun)}
+#puanKutu:empty,#rhIc:empty{display:none}
+#tost{position:absolute;z-index:8;left:50%;bottom:3cqw;transform:translateX(-50%);max-width:70cqw;padding:.7cqw 1.8cqw .5cqw;border-radius:999px;background:var(--teal);color:var(--ink);font:800 max(11px,1.5cqw) var(--f-body);pointer-events:none;opacity:0;transition:opacity .25s}
+#tost.on{opacity:1}
 </style>
 </head>
 <body>
@@ -195,6 +218,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
           <div class="foes" id="foeStrip"></div>
         </div>
         <div class="row"><button class="btn" id="playBtn" type="button">Oyna</button><button class="btn ghost" id="muteBtn1" type="button">Ses: açık</button></div>
+        <div class="row"><button class="pill" id="howBtn" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn" type="button">Ayarlar</button><button class="pill" id="shareBtn" type="button">Arkadaşına öner</button></div>
         <p class="note">8 efsane · 40 maç · internetsiz, reklamsız</p>
         <p class="note made">Bir Mr. Anduv! yapımıdır.</p>
         <p class="note keyhint"><kbd>←</kbd> <kbd>→</kbd> koş · <kbd>↑</kbd> zıpla · <kbd>Boşluk</kbd> vur · <kbd>S</kbd> süper</p>
@@ -206,7 +230,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
       <div class="map">
         <div class="mhead">
           <h2>Efsaneler Yolu</h2>
-          <div class="row"><span class="tot">★ <b id="totStars">0</b> / 120</span><button class="pill" id="muteBtn2" type="button">Ses: açık</button><button class="pill" id="homeBtn" type="button">Ana ekran</button></div>
+          <div class="row"><span class="tot">★ <b id="totStars">0</b> / 120</span><button class="pill" id="muteBtn2" type="button">Ses: açık</button><button class="pill" id="setBtn2" type="button">Ayarlar</button><button class="pill" id="homeBtn" type="button">Ana ekran</button></div>
         </div>
         <div class="grid" id="foeGrid"></div>
         <div class="detail" id="detail"></div>
@@ -222,7 +246,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
           <button class="btn ghost" id="restartBtn" type="button">Yeniden başlat</button>
           <button class="btn ghost" id="quitBtn" type="button">Haritaya dön</button>
         </div>
-        <button class="pill" id="muteBtn3" type="button">Ses: açık</button>
+        <div class="row"><button class="pill" id="muteBtn3" type="button">Ses: açık</button><button class="pill" id="howBtn2" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn3" type="button">Ayarlar</button></div>
       </div>
     </div>
 
@@ -233,9 +257,16 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
         <p class="stars" id="endStars"></p>
         <p class="score" id="endScore">0 – 0</p>
         <p class="sub" id="endSub"></p>
+        <div id="rhIc"></div>
+        <div id="puanKutu"></div>
         <div class="row" id="endBtns"></div>
       </div>
     </div>
+
+    <div class="ov" id="howOv" hidden><div class="card" id="howIc"></div></div>
+    <div class="ov" id="setOv" hidden><div class="card" id="setIc"></div></div>
+    <div id="rh" hidden></div>
+    <div id="tost"></div>
   </div>
   <div class="pad" id="pad" hidden>
       <div class="grp dpad" id="dpad">
@@ -278,6 +309,51 @@ let SAVE={stars:Array(40).fill(0),muted:false};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&Array.isArray(s.stars)&&s.stars.length===40)SAVE=Object.assign(SAVE,s);}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
+
+/* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
+const SURUM='1.1.0';
+const IPUCU={
+  kontrol:['Kontroller','◀ ▶ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Klavyede ← → ↑, Boşluk ve S.'],
+  super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
+  nazar:['Nazar boncuğu','Gökten düştü! Topla ya da kafanla dokunup al: bir süre kalene gelen top geri seker.'],
+  cay:['İnce belli çay','Gökten düştü! Alırsan bir süre daha hızlı koşarsın, topa rakipten önce yetiş.'],
+  simit:['Simit','Gökten düştü! Alırsan kafan büyür: topa daha kolay dokunur, kaleni daha iyi kapatırsın.'],
+  lokum:['Lokum','Gökten düştü! Alırsan rakibine yapışır ve onu ağırlaştırır: tam atak zamanı.'],
+  altin:['Altın gol','Süre bitti, skor eşit: ilk golü atan kazanır. Acele etme, kaleni boş bırakma.'],
+  bereket:['Bereket maçı','Her efsanenin 3. maçında gökten çok daha sık güçlendirme yağar. Hepsini topla!'],
+  final:['Final','Efsanenin 5. maçı 90 saniye sürer. Kazanırsan sıradaki efsane açılır.'],
+  yildiz:['Yıldızlar','Kazan: 1 yıldız. İki farkla kazan: 2 yıldız. İki farkla ve gol yemeden kazan: 3 yıldız. Maçları haritadan tekrar oynayabilirsin.'],
+  harita:['Efsaneler Yolu','Bir efsaneye dokun, alttan maçını seç. Bir efsanenin finalini kazanınca sıradaki açılır.'],
+  mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.']
+};
+const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final'];
+const PK=MrAnduvPaket({ad:'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:'com.anduv.legendheads',iosId:'',ipuclari:IPUCU,
+  eskiMi:SAVE.stars.some(x=>x>0),
+  temel:['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin'].concat(SAVE.stars[2]>0?['bereket']:[],SAVE.stars[4]>0?['final']:[]),
+  paylasMetni:'Legend Heads: Keloğlan, Zeus\'tan Thor\'a dünya efsanelerine karşı kafa topu oynuyor! 8 efsane, 40 maç. Reklamsız, internetsiz.',
+  ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/40 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/120`,
+  tost:m=>tost(m)});
+let tostT=0;
+function tost(m){const t=$('tost');t.textContent=m;t.classList.add('on');clearTimeout(tostT);tostT=setTimeout(()=>t.classList.remove('on'),2600);}
+let rhAktif=null,rhDur=false;const rhAtla=new Set(); // rhAtla: bu oturumda görülmüş/gösterilmeyecek ipuçları (her karede depoya bakmamak için)
+function rhGoster(k,o={}){
+  if(rhAktif||rhAtla.has(k))return false;
+  if(!PK.gosterilsin(k)){rhAtla.add(k);return false;}
+  const el=o.kap||$('rh');rhAktif=k;rhDur=!!o.dur;
+  if(o.kap)el.className='rhKart';else{el.hidden=false;el.classList.toggle('harita',!!o.alt);}
+  const [b,m]=IPUCU[k];
+  el.innerHTML=`<b>${b}</b><p>${m}</p><div class="row"><button class="btn" type="button" data-rh="ok">Anladım</button><button class="btn ghost" type="button" data-rh="kapat">Rehberi kapat</button></div>`;
+  el.querySelector('[data-rh=ok]').addEventListener('click',()=>{sfx('tap',true);PK.goruldu(k);rhAtla.add(k);rhGizle();});
+  el.querySelector('[data-rh=kapat]').addEventListener('click',()=>{sfx('tap',true);PK.kapat();rhGizle();tost('Rehber kapandı. Ayarlar → Nasıl Oynanır\'dan yeniden açabilirsin.');});
+  if(rhDur){paused=true;clearInput();$('pauseBtn').hidden=true;$('pad').hidden=true;}
+  return true;
+}
+function rhGizle(){
+  const r=$('rh');r.hidden=true;r.innerHTML='';const ic=$('rhIc');ic.className='';ic.innerHTML='';
+  const dur=rhDur;rhAktif=null;rhDur=false;
+  if(dur&&live()){paused=false;last=0;show(null);}
+}
+function rhSifirla(){rhAtla.clear();}
 
 /* ---------- data ---------- */
 const KEL_SUP={style:'straight',speed:21,color:C.sun,name:'KEL PARILTISI',stun:55};
@@ -376,7 +452,7 @@ const timeLeft=()=>Math.max(0,LV.time-frames/60);
 const keys={},touch={};
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'kick',KeyK:'kick',KeyJ:'kick',KeyS:'super',KeyL:'super'};
 addEventListener('keydown',e=>{
-  if(e.code==='Escape'&&live()){paused?resume():pause();return;}
+  if(e.code==='Escape'&&live()){if(rhDur)return;paused?resume():pause();return;}
   const a=KEYMAP[e.code];if(a){keys[a]=true;if(live())e.preventDefault();}
 });
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)keys[a]=false;});
@@ -587,6 +663,11 @@ function step(){
     }
   }
   shake*=0.88;
+  if(live()&&!rhAktif){
+    if(P.kel.meter>=100)rhGoster('super',{dur:true});
+    else if(items.length&&items[0].y>40)rhGoster(items[0].type,{dur:true});
+    else if(golden)rhGoster('altin',{dur:true});
+  }
 }
 
 /* ---------- world: background ---------- */
@@ -956,15 +1037,15 @@ function loop(ts){
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidden&&live())pause();});
 
 /* ---------- screens ---------- */
-const OVS=['titleOv','mapOv','pauseOv','endOv'];
-function show(id){OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
+const OVS=['titleOv','mapOv','pauseOv','endOv','howOv','setOv'];
+function show(id){if(rhAktif&&!rhDur)rhGizle();OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
 function demoSetup(o){LV=levelCfg(o*5);setOpponent(OPP[o],0.4);P.kel.ai={kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3};kickoff(false);holdT=0;}
 function goTitle(){state='title';paused=false;demoSetup(0);show('titleOv');}
 function goMap(){
   state='map';paused=false;clearInput();
   const firstOpen=SAVE.stars.findIndex(s=>s===0);
   if(selOpp===null)selOpp=firstOpen>=0?Math.floor(firstOpen/5):0;
-  demoSetup(selOpp);renderMap();show('mapOv');
+  demoSetup(selOpp);renderMap();show('mapOv');rhGoster('harita',{alt:true});
 }
 function renderMap(){
   $('totStars').textContent=SAVE.stars.reduce((a,b)=>a+b,0);
@@ -996,7 +1077,9 @@ function startLevel(i){
   P.kel.ai={kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3};
   score.kel=0;score.opp=0;frames=0;golden=false;tenSaid=false;sayT=0;
   for(const p of [P.kel,P.opp]){p.meter=0;p.cheer=0;for(const k in p.fx)p.fx[k]=0;p.r=p.baseR;}
+  if(rhAktif)rhGizle();
   state='play';paused=false;kickoff(true);show(null);
+  for(const k of ['kontrol',LV.bereket&&'bereket',LV.final&&'final',i>0&&'mola'])if(k&&rhGoster(k,{dur:true}))break;
   spk.textContent=`${LV.opp.stad} hazır. Keloğlan ısınıyor.`;
   sfx('whistle');setTimeout(()=>say(pick(["Düdük çaldı, maç başladı!","Top ortada, iki efsane karşı karşıya!","Hakem topu havaya attı, haydi bakalım!"]),2),1800);
   chatterT=900;
@@ -1009,6 +1092,49 @@ $('restartBtn').addEventListener('click',()=>startLevel(LV.i));
 $('quitBtn').addEventListener('click',goMap);
 $('playBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);goMap();});
 $('homeBtn').addEventListener('click',goTitle);
+
+/* Nasıl Oynanır: temel bilgi + bütün ipuçları (görülmeyenler altın çerçeveli) + "Rehberi baştan göster" */
+function howAc(geri){
+  const d=PK.durum();
+  $('howIc').innerHTML=`<div class="eyebrow">Keloğlan'ın taktik defteri</div><h2 class="title sm">Nasıl Oynanır</h2>
+  <div class="kutu"><p>Her maç 60 saniye (final 90). Süre bitince çok gol atan kazanır, eşitlikte altın gol oynanır. Koş, zıpla, kafayla ya da şutla topu rakibin kalesine yolla. Topa dokundukça ve zamanla süper bar dolar. Gökten düşen güçlendirmeleri kap.</p>
+  <p class="keyhint">Klavye: <kbd>←</kbd> <kbd>→</kbd> koş · <kbd>↑</kbd> zıpla · <kbd>Boşluk</kbd> vur · <kbd>S</kbd> süper · <kbd>Esc</kbd> mola</p></div>
+  <p class="note">Rehber${d.kapali?' kapalı':''} · altın çerçeveliler henüz görmediğin ipuçları</p>
+  <div class="rhListe">${RH_SIRA.map(k=>`<div class="${d.gor[k]?'':'yeni'}"><b>${IPUCU[k][0]}</b>${IPUCU[k][1]}</div>`).join('')}</div>
+  <div class="row"><button class="btn ghost" type="button" id="hBas">↺ Rehberi baştan göster</button><button class="btn" type="button" id="hOk">Tamam</button></div>`;
+  $('hBas').addEventListener('click',()=>{sfx('tap',true);PK.bastan();rhSifirla();tost('Rehber açıldı, ipuçları yeniden gösterilecek.');howAc(geri);});
+  $('hOk').addEventListener('click',()=>{sfx('tap',true);typeof geri==='function'?geri():show(geri);});
+  show('howOv');$('howOv').scrollTop=0;
+}
+/* Ayarlar: ses, Nasıl Oynanır, puan ver (telefonda), arkadaşına öner, görüş ve öneri, verilerimi sil */
+function ayarAc(geri){
+  $('setIc').innerHTML=`<div class="eyebrow">Legend Heads · v${SURUM}</div><h2 class="title sm">Ayarlar</h2>
+  <div class="row"><button class="btn ghost" type="button" id="aSnd">${SAVE.muted?'Ses: kapalı':'Ses: açık'}</button><button class="btn ghost" type="button" id="aHow">Nasıl Oynanır</button>${PK.mobil()?'<button class="btn" type="button" id="aPuan">★ Puan ver</button>':''}<button class="btn ghost" type="button" id="aPay">Arkadaşına öner</button></div>
+  <div class="kutu" id="aKutu"><h3>Görüş ve öneri</h3><p>Bir hata mı buldun, bir fikrin mi var? Bize yaz: e-posta sürüm bilgisiyle hazır açılır, sen gönderirsin.</p>
+   <div class="row"><button class="pill" type="button" id="aYaz">Bize yaz</button></div>
+   <h3 style="margin-top:1cqw">Verilerim</h3><p>İlerlemen yalnız bu cihazda saklanır, hiçbir yere gönderilmez. İstersen hepsini buradan silebilirsin.</p>
+   <div class="row"><button class="pill" type="button" id="aSil">Verilerimi sil</button></div></div>
+  <div class="row"><button class="btn" type="button" id="aOk">Tamam</button></div>
+  <p class="note made">Bir Mr. Anduv! yapımıdır.</p>`;
+  $('aSnd').addEventListener('click',()=>{toggleMute();sfx('tap',true);$('aSnd').textContent=SAVE.muted?'Ses: kapalı':'Ses: açık';});
+  $('aHow').addEventListener('click',()=>{sfx('tap',true);howAc(()=>ayarAc(geri));});
+  if($('aPuan'))$('aPuan').addEventListener('click',()=>{sfx('tap',true);PK.puanVer();});
+  $('aPay').addEventListener('click',()=>{sfx('tap',true);PK.paylas();});
+  $('aYaz').addEventListener('click',()=>{sfx('tap',true);PK.bizeYaz();});
+  $('aSil').addEventListener('click',()=>{sfx('tap',true);
+    $('aKutu').innerHTML=`<h3>Emin misin?</h3><p>Açılan maçlar, yıldızlar, ses ayarı ve rehber ilerlemen bu cihazdan silinecek. Bu işlem geri alınamaz.</p>
+     <div class="row"><button class="pill" type="button" id="sNo">Vazgeç</button><button class="btn" type="button" id="sYes">Evet, sil</button></div>`;
+    $('sNo').addEventListener('click',()=>{sfx('tap',true);ayarAc(geri);});
+    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();SAVE={stars:Array(40).fill(0),muted:false};syncMute();selOpp=null;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
+  $('aOk').addEventListener('click',()=>{sfx('tap',true);show(geri);});
+  show('setOv');$('setOv').scrollTop=0;
+}
+$('howBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);howAc('titleOv');});
+$('setBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);ayarAc('titleOv');});
+$('setBtn2').addEventListener('click',()=>{sfx('tap',true);ayarAc('mapOv');});
+$('howBtn2').addEventListener('click',()=>{sfx('tap',true);howAc('pauseOv');});
+$('setBtn3').addEventListener('click',()=>{sfx('tap',true);ayarAc('pauseOv');});
+$('shareBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);PK.paylas();});
 
 function starsFor(k,o){if(k<=o)return 0;let s=1;if(k-o>=2)s=2;if(k-o>=2&&o===0)s=3;return s;}
 function endMatch(){
@@ -1035,7 +1161,20 @@ function endMatch(){
   if(win&&!lastLevel){mkb(bossDone?'Sıradaki efsane':'Sonraki maç','btn',()=>startLevel(i+1));mkb('Tekrar oyna','btn ghost',()=>startLevel(i));}
   else if(!win)mkb('Tekrar dene','btn',()=>startLevel(i));
   mkb('Harita','btn ghost',()=>{if(win&&!lastLevel)selOpp=Math.floor((i+1)/5);goMap();});
+  if(win)mkb('Zaferi paylaş','btn ghost',()=>{sfx('tap',true);PK.paylas(`Legend Heads'te Keloğlan, ${LV.opp.name} karşısında ${k}-${o} kazandı: ${'★'.repeat(st)}${lastLevel?' Bütün efsaneler devrildi!':''} Sen de dene!`);});
+  const pk=$('puanKutu');pk.innerHTML='';
+  const esik=lastLevel?'son':SAVE.stars.filter(x=>x>0).length;
+  if(win&&PK.puanSorulsunMu(esik,[3,12,'son'])){
+    PK.puanSoruldu(esik);
+    pk.innerHTML=`<div class="kutu" style="width:min(60cqw,620px)"><p><b style="color:var(--sun)">Keloğlan coştu!</b> Legend Heads'i beğendiysen mağazada bir puan verir misin? Bir önerin varsa onu da duymak isteriz.</p>
+     <div class="row"><button class="pill" type="button" id="qP">★ Puan ver</button><button class="pill" type="button" id="qO">Önerim var</button><button class="pill" type="button" id="qS">Sonra</button></div></div>`;
+    $('qP').addEventListener('click',()=>{sfx('tap',true);pk.innerHTML='';PK.puanVer();});
+    $('qO').addEventListener('click',()=>{sfx('tap',true);pk.innerHTML='';PK.bizeYaz();});
+    $('qS').addEventListener('click',()=>{sfx('tap',true);pk.innerHTML='';});
+  }
   show('endOv');
+  if(rhAktif)rhGizle();
+  rhGoster('yildiz',{kap:$('rhIc')});
   kickoff(false);holdT=0;
 }
 

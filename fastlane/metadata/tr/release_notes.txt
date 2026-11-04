@@ -1,1 +1,6 @@
-İlk sürüm: 8 efsane, 40 maç.
+Test ekibimizin önerileriyle gelen yenilikler:
+• Rehber: oyunda yeni bir şeyle ilk karşılaştığında kısa bir ipucu çıkar ("Anladım" ya da "Rehberi kapat")
+• Nasıl Oynanır: bütün ipuçları tek ekranda; ana ekrandan, moladan ve Ayarlar'dan açılır
+• Ayarlar: ses, Puan ver, Arkadaşına öner, Görüş ve öneri (Bize yaz) ve Verilerimi sil
+• Zaferini arkadaşlarınla paylaş
+Test ekibimize teşekkürler!

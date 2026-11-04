@@ -6,7 +6,7 @@
 - Kategori: Oyun → Spor (alt tür: kafa topu, arcade)
 - Fiyat: Ücretsiz, reklamsız, uygulama içi satın alma yok
 - Yaş sınıflandırması: Şiddet yok, çizgi film tarzı komik çarpışmalar. Beklenen: Google Play IARC 3+ / PEGI 3, Apple 4+
-- Veri toplama: Yok (ilerleme yalnızca cihazda saklanır)
+- Veri toplama: Yok (ilerleme yalnızca cihazda saklanır; Ayarlar → Verilerimi sil ile silinir)
 - Dil: Türkçe
 - Destek / iletişim e-postası: emreanduvart@gmail.com
 - Geliştirici adı: Mr. Anduv!
@@ -14,7 +14,7 @@
 ---
 
 **Kısa açıklama (Google Play, en fazla 80 karakter)**
-Keloğlan, Zeus'tan Thor'a dünya efsanelerine karşı kafa topu oynuyor!
+Kafa topu oyunu: Keloğlan, Zeus'tan Thor'a efsanelere karşı 1'e 1 futbol!
 
 **Alt başlık (App Store, en fazla 30 karakter)**
 Keloğlan efsanelere karşı
@@ -23,11 +23,11 @@ Keloğlan efsanelere karşı
 Keloğlan sahada! Zeus, Herkül, Poseidon, Anubis, Ra, Thor, Gılgamış ve Tepegöz'e karşı 40 kafa topu maçı. Reklamsız ve internetsiz.
 
 **Uzun açıklama**
-Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Olimpos'tan Valhalla'ya, Atlantis'ten Tepegöz'ün mağarasına kadar sekiz efsanevi stadyumda kafa kafaya 40 maç seni bekliyor.
+Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Legend Heads, 1'e 1 oynanan hızlı bir kafa topu (head ball) futbol oyunu: Olimpos'tan Valhalla'ya, Atlantis'ten Tepegöz'ün mağarasına kadar sekiz efsanevi stadyumda Zeus, Thor ve mitoloji kahramanlarına karşı 40 maç seni bekliyor.
 
 Koş, zıpla, kafayı vur, şutu çak! Süper barın dolunca Keloğlan'ın kafası parlar: KEL PARILTISI ile top altın bir mermi gibi kaleye uçar. Rakiplerin de boş durmaz. Zeus şimşek gibi zikzak çizen şutlar atar, Poseidon dev dalgalar gönderir, Anubis lanetli toplar fırlatır, Tepegöz kaya gibi vurur.
 
-Gökten yerli ve milli güçlendirmeler yağar:
+Gökten güçlendirmeler yağar:
 • Nazar boncuğu kaleni korur
 • İnce belli çay seni hızlandırır
 • Simit kafanı büyütür
@@ -44,6 +44,14 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,zeus,thor,arcade,head ball,soccer,tepegöz
+
+**Sürüm 1.1 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
+Test ekibimizin önerileriyle gelen yenilikler:
+• Rehber: oyunda yeni bir şeyle ilk karşılaştığında kısa bir ipucu çıkar ("Anladım" ya da "Rehberi kapat")
+• Nasıl Oynanır: bütün ipuçları tek ekranda; ana menüden, moladan ve Ayarlar'dan açılır, rehber baştan gösterilebilir
+• Ayarlar: ses, Puan ver, Arkadaşına öner, Görüş ve öneri (Bize yaz) ve Verilerimi sil
+• Zaferini arkadaşlarınla paylaş
+Test ekibimize teşekkürler!
 
 ---
 

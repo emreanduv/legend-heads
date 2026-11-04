@@ -4,6 +4,7 @@ Mr. Anduv! imzalı 1'e 1 kafa topu oyunu. Anadolu'nun kel kahramanı Keloğlan, 
 
 ## Klasörler
 - `www/index.html` → Oyunun tamamı (tek dosya, HTML5 canvas, yazı tipleri gömülü, internetsiz çalışır)
+- `www/paket.js` → Mr. Anduv! ortak test önerileri paketi (rehber, Nasıl Oynanır, puan ver, paylaş, bize yaz, verilerimi sil); eklentiler `@capacitor-community/in-app-review` ve `@capacitor/share`
 - `prototip.html` → İlk oynanabilir prototip (Keloğlan vs Zeus, tek maç)
 - `android/` → Android Studio projesi (Capacitor, paket `com.anduv.legendheads`, yatay kilitli)
 - `ios/` → Xcode projesi (Capacitor, yatay kilitli)
