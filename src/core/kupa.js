@@ -263,7 +263,7 @@ function ligAsamasiKura(D, ids, A, yil, r) {
   }
   throw new Error('Kura çekilemedi');
 }
-function odul(D, id, para) { const K = D.kulupler[id]; if (K && para) K.butce = (K.butce || 0) + para; }
+function odul(D, id, para) { const K = D.kulupler[id]; if (K && para) { K.butce = (K.butce || 0) + para; K.odulSezon = (K.odulSezon || 0) + para; } }
 
 /* ---------- eleme turu kurulumu ---------- */
 function turKur(sz, D, kod, ids, r, seri = null) {

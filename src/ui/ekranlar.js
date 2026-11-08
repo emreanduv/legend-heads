@@ -19,6 +19,7 @@ import { gecmis } from '../core/gecmis.js';
 import { donusYazi } from '../core/saglik.js';
 import { kuralDurumu } from '../core/kural.js';
 import * as MZ from '../core/muzakere.js';
+import * as FN from '../core/finans.js';
 import { kupaBilgi, asamaAdi, ligAsamasiTablo, ULUSAL, AVRUPA, KITA } from '../core/kupa.js';
 import * as PE from './postaEkran.js';
 export const yarisma = m => m.kupa ? `<span class="yr ${m.kupa}">${esc(kupaBilgi(m.kupa).kisa)}</span>` : '<span class="yr lig">Lig</span>';
@@ -157,6 +158,7 @@ export function genel(S, UI, sez = null) {
     <div class="pnl"><div class="cap">💰 Finans <span>sezon başı</span></div><div class="bd">
       <div class="kv"><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(k.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(maas)}</b></div><div><span>Kadro değeri</span><b>${para(deger)}</b></div></div>
       ${(() => { const kd = kuralDurumu(D, k); return kd ? `<div class="kural-d ${kd.alt ? (kd.sayi < kd.sinir ? 'kotu' : '') : kd.sayi > kd.sinir ? 'kotu' : ''}" title="${esc(kd.k.aciklama)}"><b>${esc(kd.k.ad)}:</b> ${kd.sayi} / ${kd.alt ? 'en az ' : ''}${kd.sinir}${kd.genc != null ? ` · 2003+ doğumlu ${kd.genc}` : ''}${kd.disarida ? ` · ${kd.disarida} oyuncu kadro dışı` : ''}<div class="dim kucuk-yazi">${esc(kd.k.aciklama)}</div></div>` : ''; })()}
+      ${S.kariyer?.sezon?.tur === 'serbest' ? '<div class="row"><button class="btn kucuk" data-act="nav" data-v="finans">📊 Sezon hesapları ve bütçe</button></div>' : ''}
       <div class="meter"><span>Maaş kullanımı</span><span class="trk"><i style="width:${Math.min(100, maas / k.maasButcesi * 100)}%;background:var(--orange)"></i></span><b>%${Math.round(maas / k.maasButcesi * 100)}</b></div></div></div>
     <div class="pnl"><div class="cap">👕 Kadro <span>${O.length} oyuncu</span></div><div class="bd">
       <div class="kv"><div><span>Yaş ortalaması</span><b>${yasOrt}</b></div><div><span>Yerli / yabancı</span><b>${yerli} / ${O.length - yerli}</b></div><div><span>Kulüp gücü</span><b>${yildizHtml(yildiz(kulupGucu(D, k.id), YREF))}</b></div></div>
@@ -675,6 +677,32 @@ function cikisHtml(D, x, kisa = false) {
     <div class="tv-ozet">“${esc(x.sonucNeden || x.ozet)}”${x.sonNeden && !x.sonuc ? `<div class="dim">Son transfer döneminde: ${esc(x.sonNeden)}</div>` : ''}</div>
     ${kisa ? '' : `${x.fiyat ? `<div class="kv tv-kv"><div><span>Hedef satış bedeli</span><b>${para(x.fiyat)}</b></div></div>` : ''}<ul class="tv-g">${x.gerekce.map(g => `<li><span>${GERE_IKON[g.t] || '•'}</span>${esc(g.m)}</li>`).join('')}</ul>`}
     <div class="row">${x.sonuc ? '' : `<button class="btn kucuk" data-act="cikisOner" data-v="${x.pid}:${sat ? 'kirala' : 'sat'}">${sat ? '🔁 Kiralığa çevir' : '💰 Satışa çevir'}</button>`}<button class="btn kucuk" data-act="cikisSil" data-v="${x.pid}">${x.sonuc ? 'Listeden kaldır' : 'Vazgeç'}</button></div></div>`;
+}
+/* ---------- Finans: sezon hesapları, bütçe aktarımı, yönetimle görüşme ---------- */
+export function finans(S) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], h = FN.sezonHesap(S), g = FN.gorusmeDurumu(S);
+  const sat = (a, v, eksi) => `<tr><td>${a}</td><td class="r ${eksi ? 'kirmizi-y' : ''}">${eksi && v ? '−' : ''}${para(v)}</td></tr>`;
+  const top = o => Object.values(o).reduce((a, b) => a + b, 0);
+  return `<div class="ph"><h2>📊 ${esc(K.ad)} · <g>Finans</g></h2><span class="r">${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu · bugüne kadar</span></div>
+  <div class="grid g3">
+    <div class="pnl"><div class="cap">Gelirler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
+      ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
+      <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>${para(top(h.gelir))}</b></td></tr></tbody></table></div></div>
+    <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
+      ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${sat('Transfer alımları', h.gider.alim, true)}
+      <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
+      <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : '#b83a2b'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
+      <p class="dim kucuk-yazi">Transfer satışları ve kupa ödülleri transfer bütçesine eklenir; bilet ve yayın gelirleri maaşları karşılar. Yönetim gelecek sezonun bütçesini lig sırasına ve kalan bütçeye göre belirler.</p></div></div>
+    <div class="pnl"><div class="cap">Bütçe aktarımı</div><div class="bd">
+      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div></div>
+      <p class="dim kucuk-yazi">Transfer bütçesinden 1 M €, maaş bütçesine haftalık ~19 bin € olarak geçer (yıllık karşılık).</p>
+      <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
+    <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
+      ${g.acik ? `<p>Yönetimin hedefi: <b>${g.hedef}. sıra</b>. Daha iddialı bir hedef koyarsan bütçe artar; hedefi düşürürsen bütçe kısılır. Sezon sonunda bu hedefle değerlendirilirsin.</p>
+        <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +%30</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −%25</button></div>`
+        : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
+    </div></div>
+  </div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
 function gozlemSatiri(S, o) {

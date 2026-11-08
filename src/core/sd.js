@@ -150,7 +150,8 @@ function kulupSatar(D, o, alici, oncelik) {
 }
 export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const satan = o.kulup ? D.kulupler[o.kulup] : null, kaynak = satan ? satan.id : o.durum || 'yurtdisi';
-  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += ucret; }
+  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += ucret; satan.satisSezon = (satan.satisSezon || 0) + ucret; }
+  alici.alimSezon = (alici.alimSezon || 0) + ucret;
   D.serbestler = (D.serbestler || []).filter(x => x !== o.id);
   D.yurtdisi = (D.yurtdisi || []).filter(x => x !== o.id);
   alici.butce -= ucret; alici.oyuncular.push(o.id);

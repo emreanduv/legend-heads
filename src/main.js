@@ -28,6 +28,7 @@ import TURETILMIS from './data/turetilmis.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
 import * as MZ from './core/muzakere.js';
+import * as FN from './core/finans.js';
 import * as MS from './ui/masaustu.js';
 import { editor as editorEkran } from './ui/editor.js';
 import * as PK from './core/paket.js';
@@ -423,6 +424,7 @@ function govde() {
     case 'haberler': return kar ? PE.haberler(S, UI) : E.menu(S, UI);
     case 'basin': return kar ? PE.basin(S, UI) : E.menu(S, UI);
     case 'antrenman': return kar ? PE.antrenman(S, UI) : E.menu(S, UI);
+    case 'finans': return kar ? E.finans(S) : E.menu(S, UI);
     case 'cikis': return KE.cikisEkrani();
     case 'hakkinda': return E.hakkinda();
     case 'rehber': return RH.ekran();
@@ -710,6 +712,8 @@ const EYLEM = {
   trSekme: v => { UI.trSekme = v; render(); },
   kupaSec: v => { UI.kupa = v; render(); },
   secSira: v => { UI.secSira = v; render(); },
+  butceAktar: v => { const h = FN.butceAktar(S, +v); UI.bildirim = h || (+v > 0 ? '💶 1 M € maaş bütçesine aktarıldı.' : '💶 Maaş bütçesinden 1 M € transfer bütçesine aktarıldı.'); dunyaKaydet(); render(); },
+  yonetimGorus: v => { const x = FN.yonetimleGorus(S, v); UI.bildirim = x.hata || '🏛️ ' + x.metin; if (!x.hata) postaEkle(S.kariyer, { kat: 'yonetim', onem: 2, baslik: TT('Yönetimle bütçe görüşmesi', 'Budget talks with the board'), metin: x.metin }); dunyaKaydet(); render(); },
   gozlem: pid => { const g = MZ.gozlemIste(S, pid); UI.bildirim = g === null ? 'Scout\'ların hepsi görevde (en çok 5). Raporlar gelince yeniden dene.' : g ? `🔍 Scout yola çıktı; rapor ${g.slice(8)}.${g.slice(5, 7)} günü gelecek.` : ''; kariyerYaz(S.kariyer); render(); },
   mzkAc: v => {                                               // görüşme penceresi: teklif / kiralık / sözleşme uzatma
     const [pid, tur] = v.split(':'), o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;

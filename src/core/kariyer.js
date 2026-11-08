@@ -10,6 +10,7 @@ import { yasla, kulupleriGuncelle, kullanilanIsimler, haber } from './evrim.js';
 import { transferDonemi, YONERGE_VARSAYILAN, cikisDegerlendir, tavsiyeDegerlendir } from './sd.js';
 import { ekipSezonSonu } from './ekip.js';
 import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
+import { sayacSifirla } from './finans.js';
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
 function altLigSezonu(D, ak, r) {
@@ -132,6 +133,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
   const rapor = yasla(D, r);
   kulupleriGuncelle(D, siralar, r);
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
+  sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
   // yaz transfer dönemi
   const tr = transferDonemi(D, { pencere: 'yaz', r, tetikler, kullanici: { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) } });
   listeGuncelle(kar, tr.rapor); gercekGundem(D, kar, tr);

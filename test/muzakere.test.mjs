@@ -66,4 +66,15 @@ const { rng } = await import('../src/core/rng.js');
 const biten = K.oyuncular.map(id => D.oyuncular[id]).find(o => !o.kiralik && o.id !== benim.id); biten.sozlesme.bitis = D.sezon;
 SD.sozlesmeler(D, rng(3), { kullanici: { kulup: ben, yon: { sozlesme: 'menajer' } }, rapor: [] });
 if (biten.kulup === ben) throw new Error('yenilenmeyen oyuncu kadroda kaldı');
+// finans: bütçe aktarımı ve yönetimle görüşme
+const FN = await import('../src/core/finans.js');
+const SZ2 = await import('../src/core/sezon.js');
+S.kariyer.sezon = SZ2.serbestKur(D, 'tr', ben, 77); S.kariyer.gun = '2026-07-20';
+const b0 = K.butce, m0 = K.maasButcesi;
+if (FN.butceAktar(S, 1e6) || K.butce !== b0 - 1e6 || K.maasButcesi !== m0 + Math.round(1e6 / 52)) throw new Error('aktarım');
+const g0 = FN.gorusmeDurumu(S); if (!g0.acik) throw new Error('görüşme açık olmalı');
+if (g0.hedef <= 1 && !FN.yonetimleGorus(S, 'yukari').hata) throw new Error('şampiyonluk hedefi yükseltilemez');
+const y = FN.yonetimleGorus(S, 'asagi'); if (y.hata || S.kariyer.sezon.beklenti[ben] !== Math.min(g0.n - 3, g0.hedef + 2)) throw new Error('görüşme hedefi');
+if (!FN.yonetimleGorus(S, 'yukari').hata) throw new Error('ikinci görüşme engellenmeli');
+const h = FN.sezonHesap(S); console.log('finans: hafta', h.hafta, 'maaş', h.gider.maas, 'alım', h.gider.alim, 'satış', h.gelir.satis);
 console.log('görüşme testi tamam');
