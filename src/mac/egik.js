@@ -239,6 +239,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || (uz ? 'Normal sürede gol yok.' : 'İlk yarıda gol yok.')}</div>
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
       ${zih}
+      ${yonetici >= 0 && takimlar && !uz ? `<div class="dv-zih dv-konus"><span>Konuşma</span>${M.konusuldu?.[yonetici] ? `<em>“${esc(M.konusmaTepki || '')}”</em>` : [['ovgu', '👏 Harika gidiyorsunuz'], ['elestiri', '😠 Bu oyun yetmez!'], ['sakin', '🧠 Sakin kalın, plana sadık'], ['yok', '🤐 Sessiz']].map(([v, a]) => `<button class="mbtn" data-m="konus" data-v="${v}" type="button">${a}</button>`).join('')}</div>` : ''}
       <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
       <div class="dv-not">${uz ? `2×15 dakika uzatma: her takıma +1 değişiklik hakkı (toplam ${M.hak.sayi}) ve +1 değişiklik arası. Eşitlik bozulmazsa penaltılar.` : `İkinci yarıda takımlar taraf değiştirir. Devre arasındaki değişiklikler ${M.hak.ara} değişiklik arasından sayılmaz.`} Kalan hak: <b>${M.kalanHak(yonetici)}</b>.</div></div>`;
     if (!(yonetici >= 0 && takimlar)) d.querySelector('.as-ov')?.remove(); else asistanDugme();
@@ -418,6 +419,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'dgKapat') { $('.dgp').remove(); if (dgDurdurdu) durdur(false); dgDurdurdu = false; if (M.devreArasi) { devreGosterildi = false; devreAc(); } }
     else if (m === 'ikinciYari') { $('.devre').hidden = true; $('.dgp')?.remove(); if (paused) durdur(false); M.devreDevam(); updHud(true); }
     else if (m === 'dvDegis') { $('.devre').hidden = true; degPanel(true); }
+    else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; devreGosterildi = false; devreAc(); }
     else if (m === 'zih') { M.T[yonetici].zihniyet = e.target.closest('[data-v]').dataset.v; devreGosterildi = false; devreAc(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }

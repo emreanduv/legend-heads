@@ -1218,6 +1218,17 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
 
   M.adim = adim;
   M.devreDevam = () => { if (M.bekle?.devre) M.bekle.sure = 0; };
+  /* devre arası takım konuşması (bir kez): etkisi skora göre değişir; sahadakilerin özelliklerine ve yedeklere yansır */
+  M.devreKonusma = (t, tur) => {
+    if (M.konusuldu?.[t] || tur === 'yok') { (M.konusuldu ||= {})[t] = true; return { etki: 0, tepki: 'Oyuncular sessizce soyunma odasından çıktı.' }; }
+    (M.konusuldu ||= {})[t] = true;
+    const s = M.sonuc().skor, fark = s[t] - s[1 - t], d = fark > 0 ? 0 : fark === 0 ? 1 : 2;   // önde / berabere / geride
+    const e = { ovgu: [0.015, 0.005, -0.008], elestiri: [-0.01, 0.01, 0.02], sakin: [0.01, 0.008, 0.004] }[tur]?.[d] ?? 0;
+    for (const p of M.players) if (p.team === t && p.a) for (const k of Object.keys(p.a)) p.a[k] += e;
+    const T0 = T[t] ||= {}; T0.oBonus ||= {}; for (const id of Object.keys(T0.oBonus)) T0.oBonus[id] += e;
+    const tepki = e >= 0.015 ? 'Oyuncular soyunma odasından koşarak çıktı; ikinci yarı için ateş gibiler!' : e > 0.004 ? 'Takım mesajı aldı, başlarını salladılar.' : e >= 0 ? 'Oyuncular dinledi ama pek bir şey değişmedi.' : 'Konuşma ters tepti; bazı oyuncular başlarını öne eğdi.';
+    return { etki: e, tepki };
+  };
   M.T = T; M.ters = false; M.sagaMi = sagaMi;
   M.baslat = (t = 0) => { M.skor = [0, 0]; M.clock = 0; M.half = 1; M.bitti = false; ters = false; M.ters = false; yerlestir(t); yaz(TR_EN('Hakem düdüğü çaldı, maç başladı', 'The referee blows his whistle, we are under way'), 'basla'); };
   M.sonucSakat = () => M.sakatlar.slice();
