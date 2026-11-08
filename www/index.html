@@ -743,10 +743,13 @@ function buildFg(T){
   const crowd=[C.magenta,C.sun,C.teal,C.cream,'#8a6bff','#ff7a45'];
   for(let r=0;r<5;r++){const y0=330+r*12;g.fillStyle=T.stands[r%2];g.fillRect(0,y0,W,12);
     for(let x=4+(r%2)*4;x<W;x+=9){g.fillStyle=crowd[Math.floor(rnd()*crowd.length)];circ(g,x,y0+4,3.2);g.fillRect(x-3,y0+6,6,5);}}
-  const stadName=OPP.find(o=>THEMES[o.theme]===T)?.stad||'LEGEND HEADS';
-  const ads=['MR. ANDUV!','LEGEND HEADS',up(stadName),'SİMİT · ÇAY · LOKUM','MR. ANDUV!','KELOĞLAN TARAFTAR'];
+  // Panolarda yalnız Mr. Anduv! ve Mr. Anduv! oyunları
+  const OYUNLAR=['LEGEND HEADS','TOPÇULAR','HİSAR: KARA GECE','MALAZGİRT AKINCILARI','CHAMPION BATTLE MANAGER'];
+  const si=Math.max(0,OPP.findIndex(o=>THEMES[o.theme]===T)),oy=k=>OYUNLAR[(si+k)%OYUNLAR.length];
+  const ads=['MR. ANDUV!',oy(0),'BİR MR. ANDUV! YAPIMI',oy(1),'MR. ANDUV!',oy(2)];
   const adBg=[C.magenta,C.sun,C.ink,C.teal,C.magenta,C.sun];
-  ads.forEach((t,i)=>{g.fillStyle=adBg[i];g.fillRect(i*160,390,160,20);g.fillStyle=adBg[i]===C.ink?C.sun:C.ink;g.font='11px Bungee, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,i*160+80,401);});
+  ads.forEach((t,i)=>{g.fillStyle=adBg[i];g.fillRect(i*160,390,160,20);g.fillStyle=adBg[i]===C.ink?C.sun:C.ink;g.textAlign='center';g.textBaseline='middle';
+    let fs=11;do{g.font=fs+'px Bungee, Impact, sans-serif';}while(g.measureText(t).width>148&&--fs>6);g.fillText(t,i*160+80,401);});
   for(let i=0;i<12;i++){g.fillStyle=T.pitch[i%2];g.fillRect(i*80,410,80,130);}
   const sh=g.createLinearGradient(0,410,0,H);sh.addColorStop(0,'rgba(255,255,255,0.06)');sh.addColorStop(1,'rgba(18,8,38,0.32)');g.fillStyle=sh;g.fillRect(0,410,W,130);
   g.strokeStyle=T.line;g.lineWidth=2;g.beginPath();g.moveTo(480,410);g.lineTo(480,H);g.stroke();
