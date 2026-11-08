@@ -4,7 +4,7 @@ import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { kadroUret, ekipUret, ligItibar, yuvarla } from './dunya.js';
 
-const SEHIR = {
+export const SEHIR = {
   tr: ['Bursa', 'Ankara', 'Adana', 'Mersin', 'Denizli', 'Manisa', 'Erzurum', 'Malatya', 'Diyarbakır', 'Kocaeli', 'Sakarya', 'Bolu', 'Çorum', 'Şanlıurfa', 'Bandırma', 'Ümraniye', 'Pendik', 'Tuzla', 'Iğdır', 'Amasya', 'Isparta', 'Van', 'Elazığ', 'Tekirdağ'],
   en: ['Sunderland', 'Norwich', 'Middlesbrough', 'Hull', 'Stoke', 'Coventry', 'Preston', 'Blackburn', 'Derby', 'Bristol', 'Cardiff', 'Swansea', 'Plymouth', 'Millwall', 'Watford', 'Sheffield', 'Portsmouth', 'Oxford', 'Luton', 'Reading', 'Ipswich', 'Wigan'],
   es: ['Zaragoza', 'Gijón', 'Oviedo', 'Santander', 'Málaga', 'Granada', 'Almería', 'Cádiz', 'Huesca', 'Eibar', 'Leganés', 'Valladolid', 'Córdoba', 'Burgos', 'Castellón', 'Albacete', 'Tenerife', 'Las Palmas', 'Elche', 'Mirandés', 'Ferrol'],

@@ -6,6 +6,7 @@ import { TUM_LIGLER, LIG_EK, ligSirasiAyarla } from '../data/kitalar.js';
 import { DIL, UYRUK, LIG_UYRUK, YASAKLI } from '../data/names/havuz.js';
 import { OZELLIK, TUM, KALECI_OZ, AGIRLIK, KADRO_DUZENI, YAKIN, KISILIK, MEVKI } from '../data/ozellikler.js';
 import { baslangicMuafiyeti } from './kural.js';
+import { SEHIR as ALT_SEHIR } from './altlig.js';
 
 export const SEZON = 2026;
 export const LIG_ITIBAR = { en: 1.0, es: .97, it: .95, de: .93, fr: .88, tr: .8, ...Object.fromEntries(Object.entries(LIG_EK).map(([k, v]) => [k, v.itibar])) };
@@ -156,6 +157,10 @@ function kaynakKulupleri(L, lk, r) {
     const guc = clamp(Math.round(9 - 5 * (unSira * (0.85 * w) + tabloSira * (1 - 0.85 * w))), 4, 9);
     const km = c.km && KM.find(k => k.id === c.id);
     if (km) return { ...km, guc, kaynak: c };
+    if (!c.sehir || c.sehir === 'Şehir') {                             // kaynakta şehir yoksa: ülkenin şehirlerinden kullanılmayan biri
+      const kul = new Set(L.kulupler.map(x => x.sehir)), aday = (ALT_SEHIR[lk] || []).filter(s => !kul.has(s));
+      c = { ...c, sehir: aday[hash(c.id) % Math.max(1, aday.length)] || LIG_EK[lk]?.ulke || L.ad };
+    }
     let ad = `${c.sehir} ${c.renkAd?.length ? c.renkAd.join('-') : 'Yıldızları'}`;
     if (adlar.has(ad)) ad = `${c.sehir} ${c.renkAd?.[0] || ''} Şimşekleri`.replace('  ', ' ');
     adlar.add(ad);

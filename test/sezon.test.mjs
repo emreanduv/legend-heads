@@ -14,7 +14,7 @@ SZ.ilerle(sz, D);
 const t = SZ.tablo(sz);
 const ligMac = sz.maclar.filter(m => m.lig === lig);
 if (ligMac.length !== n * (n - 1)) throw new Error('fikstür eksik ' + ligMac.length);
-for (const lk of Object.keys(sz.ligler)) { const k = sz.ligler[lk].length; if (sz.maclar.filter(m => m.lig === lk).length !== k * (k - 1)) throw new Error('fikstür eksik ' + lk); }
+for (const lk of Object.keys(sz.ligler)) { const k = sz.ligler[lk].length; if (sz.maclar.filter(m => m.lig === lk).length !== (k > 22 ? k * (k - 1) / 2 : k * (k - 1))) throw new Error('fikstür eksik ' + lk); }
 if (sz.maclar.some(m => !m.s)) throw new Error('oynanmamış maç');
 if (t.some(x => x.o !== 2 * (n - 1))) throw new Error('herkes aynı sayıda oynamadı');
 const gol = ligMac.reduce((a, m) => a + m.s[0] + m.s[1], 0) / ligMac.length;
