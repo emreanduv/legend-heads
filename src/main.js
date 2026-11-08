@@ -27,6 +27,7 @@ import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, ka
 import TURETILMIS from './data/turetilmis.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
+import * as MZ from './core/muzakere.js';
 import * as MS from './ui/masaustu.js';
 import { editor as editorEkran } from './ui/editor.js';
 import * as PK from './core/paket.js';
@@ -457,6 +458,7 @@ export function render() {
   MS.kapat();
   const ms = MS.masaustuMu() && !(menu && !S.kariyer);
   document.documentElement.classList.toggle('ms-on', ms);
+  if (UI.modal?.tip === 'muzakere' && S.kariyer) UI.modal.html = E.muzakereHtml(S, UI.modal);
   if (ms) {
     const kar = S.kariyer;
     const kn = MS.kenar({ kar: !!kar, cur: kenarSekme(), pn: kar ? okunmamis(kar) : 0, menajer: kar?.menajer, kulupAd: kar ? S.D.kulupler[kar.kulup]?.ad : '' });
@@ -541,6 +543,13 @@ function siradakiMesaj() {
   UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar);
   if (UI.ekran !== 'posta') git('posta', null, UI.ekran !== 'posta'); else render();
   return true;
+}
+/* kulübün teklife cevabı → pencere: kabulse sözleşme görüşmesine geçilir */
+function mzkCevap(pid, c, kiralik) {
+  const o = S.D.oyuncular[pid], K = S.D.kulupler[S.kariyer.kulup];
+  if (c.tur === 'kabul') UI.modal = { tip: 'muzakere', pid, asama: 'sozlesme', ucret: c.ucret || 0, kiralik: !!c.kiralik, maas: Math.round(MZ.istenenMaas(S.D, o, K) / 500) * 500, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : o.yas <= 23 ? 5 : 3, rol: MZ.beklenenRol(S.D, o, K), mesaj: c.metin, sonuc: 'kabul' };
+  else { const m = UI.modal?.tip === 'muzakere' ? UI.modal : { tip: 'muzakere', pid, asama: 'teklif', ucret: Math.round(o.deger / 10000) * 10000, kiralik }; m.mesaj = c.metin; m.sonuc = c.tur; if (c.tur === 'karsi') m.ucret = c.ucret; if (kiralik || c.satilmaz) m.bitti = true; UI.modal = m; }
+  render();
 }
 /* Tam Sürüm penceresi (yalnız mobil) */
 function tamAc(neden) {
@@ -701,6 +710,31 @@ const EYLEM = {
   trSekme: v => { UI.trSekme = v; render(); },
   kupaSec: v => { UI.kupa = v; render(); },
   secSira: v => { UI.secSira = v; render(); },
+  mzkAc: v => {                                               // görüşme penceresi: teklif / kiralık / sözleşme uzatma
+    const [pid, tur] = v.split(':'), o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;
+    const K = S.D.kulupler[kar.kulup];
+    if (tur === 'uzat') UI.modal = { tip: 'muzakere', pid, asama: 'uzat', maas: Math.round(Math.max(MZ.istenenMaas(S.D, o, K), o.sozlesme.maas * 1.08) / 1000) * 1000, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : 3 };
+    else if (tur === 'kiralik' || o.durum === 'serbest') { const c = MZ.teklifYap(S, pid, 0, { kiralik: tur === 'kiralik' }); mzkCevap(pid, c, tur === 'kiralik'); return; }
+    else UI.modal = { tip: 'muzakere', pid, asama: 'teklif', ucret: Math.round(o.deger / 10000) * 10000, kiralik: false };
+    render();
+  },
+  mzk: v => {
+    const m = UI.modal; if (!m || m.tip !== 'muzakere') return;
+    const [alan, d] = v.split(':'), o = S.D.oyuncular[m.pid];
+    if (alan === 'ucret') m.ucret = Math.max(0, Math.round(m.ucret * (1 + d / 100) / 10000) * 10000);
+    else if (alan === 'maas') m.maas = Math.max(1000, Math.round(m.maas * (1 + d / 100) / 500) * 500);
+    else if (alan === 'yil') m.yil = Math.max(1, Math.min(5, m.yil + +d));
+    else if (alan === 'rol') m.rol = d;
+    else if (alan === 'gonder') {
+      if (m.asama === 'teklif') { const c = MZ.teklifYap(S, m.pid, m.ucret); mzkCevap(m.pid, c, false); dunyaKaydet(); return; }
+      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, kiralik: m.kiralik });
+      m.mesaj = c.metin; m.sonuc = c.tur;
+      if (c.tur === 'karsi' && c.maas) m.maas = c.maas;
+      if (c.tur === 'kabul') { m.bitti = true; postaEkle(S.kariyer, { kat: 'sd', onem: 2, baslik: m.asama === 'uzat' ? TT('Sözleşme imzalandı', 'Contract signed') : TT('Transfer anlaşması', 'Transfer agreed'), metin: c.metin }); }
+      dunyaKaydet();
+    }
+    render();
+  },
   tavsiye: pid => {                                           // oyuncuyu sportif direktöre öner
     const o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;
     const K = S.D.kulupler[kar.kulup];

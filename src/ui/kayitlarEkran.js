@@ -57,6 +57,7 @@ export function pencere(UI) {
     <div class="row merkez"><button class="btn gold buyuk" data-act="tamAl" ${m.bekle ? 'disabled' : ''}>★ Tam Sürümü al</button></div>
     <div class="row merkez"><button class="btn" data-act="tamGeri" ${m.bekle ? 'disabled' : ''}>Satın alımı geri yükle</button><button class="btn" data-act="mdKapat">Daha sonra</button></div></div>`;
   else if (m.tip === 'puan') ic = `<h3>${esc(m.baslik)}</h3><p>${esc(m.metin)}</p><div class="row merkez"><button class="btn gold" data-act="puanVer">★ ${esc(m.evet)}</button><button class="btn" data-act="puanOneri">✉️ ${esc(m.oneri)}</button><button class="btn" data-act="puanSonra">${esc(m.sonra)}</button></div>`;
+  else if (m.tip === 'muzakere') ic = m.html || '';
   else if (m.tip === 'bilgi') ic = `<h3>${esc(m.baslik)}</h3><p>${esc(m.metin)}</p><div class="row"><button class="btn pri" data-act="mdKapat">Tamam</button></div>`;
   return `<div class="kyt-perde" data-act="mdPerde"><div class="kyt-kutu pnl" role="dialog" aria-modal="true"><div class="bd">${ic}</div></div></div>`;
 }

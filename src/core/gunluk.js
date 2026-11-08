@@ -17,6 +17,7 @@ import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
 import { milliIlerle } from './milli.js';
+import { anlasmalariIsle } from './muzakere.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
 
@@ -100,11 +101,14 @@ export function gunGec(S, hook = {}) {
   kar.gun = yarin;
   basvuruIsle(S, posta);                                       // iş başvurularına cevaplar
   if (kar.issiz) {                                              // işsiz menajer: dünya akar, kulüp işleri yok
+    kar.anlasmalar = [];
     iyilestir(D, yarin);
     if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= `${sz.yil + 1}-01-02` && hook.kis) hook.kis();
     if (ayBasi(yarin)) { const L = bosIsleriTazele(S, true); if (L.length) posta({ kat: 'yonetim', onem: 1, baslik: T('İş merkezi: boş teknik direktörlükler', 'Job centre: vacant manager posts'), metin: T(`Bu ay teknik direktör arayan kulüpler:\n\n${L.slice(0, 8).map(x => `• ${D.kulupler[x.kulup]?.ad} (${x.neden})`).join('\n')}\n\nİş merkezinden başvurabilirsin.`, `Clubs looking for a manager this month:\n\n${L.slice(0, 8).map(x => `• ${K(D, x.kulup)} (${C(x.neden)})`).join('\n')}\n\nYou can apply from the job centre.`), eylem: { act: 'nav', v: 'isler', etiket: T('💼 İş merkezi', '💼 Job centre') } }); }
     return yeni;
   }
+  // menajerin dönem dışında anlaştığı transferler: dönem açılınca kadroya katılır
+  if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   // 2) sağlık: iyileşenler, antrenman sakatlıkları
   const kadro = () => D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const sakatOnce = kadro().filter(o => o.sakat);

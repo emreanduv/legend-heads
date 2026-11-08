@@ -463,3 +463,11 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 @media(max-width:560px){.rapor-not td{padding:6px 4px;font-size:14px}.rapor-goller{font-size:14px}.rapor-skor .vs .scr{font-size:22px;min-width:70px}}
 
 .kita-et{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim,#7a7f86);margin:0 2px 0 8px;white-space:nowrap}.kita-et:first-child{margin-left:0}
+/* transfer ve sözleşme görüşmesi */
+.mzk-satir { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+.mzk-satir > span { font-weight: 700; }
+.mzk-adim { display: flex; align-items: center; gap: 4px; }
+.mzk-adim b { min-width: 92px; text-align: right; font-size: 1.05em; }
+.mzk-rol { display: flex; flex-wrap: wrap; gap: 4px; }
+.mzk-msj { padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.06); border-left: 4px solid #8a8f73; }
+.mzk-msj.mzk-kabul { border-left-color: #2e8b3e; } .mzk-msj.mzk-karsi { border-left-color: #d79b1c; } .mzk-msj.mzk-ret, .mzk-msj.mzk-hata { border-left-color: #b83a2b; }

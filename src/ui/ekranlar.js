@@ -18,6 +18,7 @@ import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
 import { donusYazi } from '../core/saglik.js';
 import { kuralDurumu } from '../core/kural.js';
+import * as MZ from '../core/muzakere.js';
 import { kupaBilgi, asamaAdi, ligAsamasiTablo, ULUSAL, AVRUPA, KITA } from '../core/kupa.js';
 import * as PE from './postaEkran.js';
 export const yarisma = m => m.kupa ? `<span class="yr ${m.kupa}">${esc(kupaBilgi(m.kupa).kisa)}</span>` : '<span class="yr lig">Lig</span>';
@@ -339,6 +340,7 @@ export function oyuncu(S, id, UI = {}) {
         <div class="pnl"><div class="cap">Sözleşme</div><div class="bd"><div class="kv">
           <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
         ${PE.gorusmePaneli(S, o, UI)}
+        ${muzakerePaneli(S, o)}
         ${tavsiyePaneli(S, o)}
         ${gecmisPaneli(S, o)}
         ${(() => { const sz = S.kariyer?.sezon, g = sz?.gol?.[o.id] || 0, a = sz?.asist?.[o.id] || 0; const kr = o.kariyer || [];
@@ -670,6 +672,52 @@ function cikisHtml(D, x, kisa = false) {
     <div class="tv-ozet">“${esc(x.sonucNeden || x.ozet)}”${x.sonNeden && !x.sonuc ? `<div class="dim">Son transfer döneminde: ${esc(x.sonNeden)}</div>` : ''}</div>
     ${kisa ? '' : `${x.fiyat ? `<div class="kv tv-kv"><div><span>Hedef satış bedeli</span><b>${para(x.fiyat)}</b></div></div>` : ''}<ul class="tv-g">${x.gerekce.map(g => `<li><span>${GERE_IKON[g.t] || '•'}</span>${esc(g.m)}</li>`).join('')}</ul>`}
     <div class="row">${x.sonuc ? '' : `<button class="btn kucuk" data-act="cikisOner" data-v="${x.pid}:${sat ? 'kirala' : 'sat'}">${sat ? '🔁 Kiralığa çevir' : '💰 Satışa çevir'}</button>`}<button class="btn kucuk" data-act="cikisSil" data-v="${x.pid}">${x.sonuc ? 'Listeden kaldır' : 'Vazgeç'}</button></div></div>`;
+}
+/* menajerin kendi görüşmeleri: transfer teklifi, kiralık, sözleşme uzatma */
+function muzakerePaneli(S, o) {
+  const kar = S.kariyer;
+  if (!kar || kar.issiz || kar.sezon?.tur !== 'serbest') return '';
+  const D = S.D, K = D.kulupler[kar.kulup], acik = MZ.pencereAcik(kar.gun), ne = MZ.sonrakiPencere(kar.gun);
+  const donem = acik ? '<span class="tv-d geldi">transfer dönemi açık</span>' : `<span class="dim">dönem ${tarihKisa(ne)}'de açılır</span>`;
+  const bekl = (kar.anlasmalar || []).find(a => a.pid === o.id);
+  if (bekl) return `<div class="pnl tv-pnl"><div class="cap">🤝 Görüşmeler</div><div class="bd"><p>✅ Anlaşma tamam: ${esc(o.soyad)} ${tarihKisa(bekl.gun)} günü ${bekl.kiralik ? 'kiralık olarak ' : ''}kadrona katılacak.</p></div></div>`;
+  if (o.kulup === K.id) {
+    if (o.kiralik) return '';
+    const kalan = o.sozlesme.bitis - D.sezon;
+    return `<div class="pnl tv-pnl"><div class="cap">✍️ Sözleşme <span>${kalan <= 0 ? 'bu yaz bitiyor' : kalan === 1 ? 'son yılı' : `${kalan} yıl kaldı`}</span></div><div class="bd">
+      <div class="kv tv-kv"><div><span>Maaş</span><b>${para(o.sozlesme.maas)}/hf</b></div><div><span>Bitiş</span><b>${o.sozlesme.bitis} yazı</b></div></div>
+      ${kalan <= 1 ? '<p class="dim kucuk-yazi">Sözleşmesi yenilenmezse sezon sonunda bedelsiz ayrılabilir.</p>' : ''}
+      <button class="btn pri" data-act="mzkAc" data-v="${o.id}:uzat">✍️ Sözleşme uzatmayı görüş</button></div></div>`;
+  }
+  if (o.kiralik) return '';
+  const kapali = MZ.gorusmeDurumu(kar, o.id, kar.gun);
+  return `<div class="pnl tv-pnl"><div class="cap">🤝 Transfer teklifi ${donem}</div><div class="bd">
+    <div class="kv tv-kv"><div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div><div><span>Bütçen</span><b>${para(K.butce)}</b></div></div>
+    ${kapali ? `<p class="dim">Kulübü ${tarihKisa(kapali)} tarihine kadar bu oyuncu için görüşmüyor.</p>` : `<div class="row"><button class="btn pri" data-act="mzkAc" data-v="${o.id}:teklif">💶 ${o.durum === 'serbest' ? 'Sözleşme teklif et' : 'Teklif yap'}</button>${o.kulup ? `<button class="btn" data-act="mzkAc" data-v="${o.id}:kiralik">🔁 Kiralık iste</button>` : ''}</div>`}
+    <p class="dim kucuk-yazi">Transferi kendin yürütebilir ya da aşağıdan sportif direktöre bırakabilirsin.</p></div></div>`;
+}
+/* görüşme penceresi */
+export function muzakereHtml(S, m) {
+  const D = S.D, kar = S.kariyer, o = D.oyuncular[m.pid], K = D.kulupler[kar.kulup];
+  if (!o) return '<p>Oyuncu bulunamadı.</p><div class="row"><button class="btn" data-act="mdKapat">Kapat</button></div>';
+  const sat = D.kulupler[o.kulup];
+  const ust = `<h3>${m.asama === 'uzat' ? '✍️ Sözleşme uzatma' : m.asama === 'sozlesme' ? '✍️ Sözleşme görüşmesi' : m.kiralik ? '🔁 Kiralık teklifi' : '💶 Transfer teklifi'}</h3>
+    <p><b>${esc(o.ad)} ${esc(o.soyad)}</b> · ${MEVKI[o.mevki].ad} · ${o.yas} yaş${sat && m.asama !== 'uzat' ? ` · ${tchip(sat)}` : ''}</p>`;
+  const msj = m.mesaj ? `<p class="mzk-msj mzk-${m.sonuc || 'bilgi'}">${esc(m.mesaj)}</p>` : '';
+  const adim = (alan, deger, adimlar, yaz) => `<div class="mzk-satir"><span>${alan}</span><div class="mzk-adim">${adimlar.map(([e, t]) => `<button class="sp" data-act="mzk" data-v="${e}">${t}</button>`).join('')}<b>${yaz(deger)}</b></div></div>`;
+  if (m.bitti) return `${ust}${msj}<div class="row"><button class="btn pri" data-act="mdKapat">Tamam</button></div>`;
+  if (m.asama === 'teklif') {
+    return `${ust}<div class="kv tv-kv"><div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div><div><span>Bütçen</span><b>${para(K.butce)}</b></div></div>
+      ${adim('Bonservis teklifi', m.ucret, [['ucret:-10', '−10%'], ['ucret:-2', '−2%'], ['ucret:2', '+2%'], ['ucret:10', '+10%']], para)}
+      ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Teklifi gönder</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
+  }
+  const ister = m.asama === 'uzat' ? Math.max(o.sozlesme.maas, 0) : MZ.istenenMaas(D, o, K);
+  return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
+    ${adim('Haftalık maaş', m.maas, [['maas:-10', '−10%'], ['maas:-2', '−2%'], ['maas:2', '+2%'], ['maas:10', '+10%']], v => para(v) + '/hf')}
+    ${m.kiralik ? '' : adim('Süre', m.yil, [['yil:-1', '−'], ['yil:1', '+']], v => `${v} yıl`)}
+    ${m.asama === 'sozlesme' ? `<div class="mzk-satir"><span>Rol</span><div class="mzk-rol">${MZ.ROLLER.map(([k, ad]) => `<button class="sp ${m.rol === k ? 'on' : ''}" data-act="mzk" data-v="rol:${k}">${ad}</button>`).join('')}</div></div>` : ''}
+    <p class="dim kucuk-yazi">Menajerinin ilk isteği: ${para(ister)}/hf civarı.</p>
+    ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Sözleşmeyi teklif et</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
 }
 function tavsiyePaneli(S, o) {
   const kar = S.kariyer;
