@@ -77,4 +77,12 @@ if (g0.hedef <= 1 && !FN.yonetimleGorus(S, 'yukari').hata) throw new Error('şam
 const y = FN.yonetimleGorus(S, 'asagi'); if (y.hata || S.kariyer.sezon.beklenti[ben] !== Math.min(g0.n - 3, g0.hedef + 2)) throw new Error('görüşme hedefi');
 if (!FN.yonetimleGorus(S, 'yukari').hata) throw new Error('ikinci görüşme engellenmeli');
 const h = FN.sezonHesap(S); console.log('finans: hafta', h.hafta, 'maaş', h.gider.maas, 'alım', h.gider.alim, 'satış', h.gelir.satis);
+// gençler: forma süresi gelişimi hızlandırır; scout keşif raporu
+const EV = await import('../src/core/evrim.js');
+const genc = Object.values(D.oyuncular).find(o => o.yas <= 19 && o.pa - o.ca >= 25);
+const ort = mac => { let t = 0; for (let i = 0; i < 300; i++) { const k = structuredClone(genc); EV.gelisim(k, K, false, rng(1000 + i), mac); t += k.ca - genc.ca; } return t / 300; };
+const az = ort(1), cok = ort(30); console.log('genç gelişimi: 1 maç', az.toFixed(1), '· 30 maç', cok.toFixed(1));
+if (!(cok > az * 1.4)) throw new Error('forma süresi gelişimi etkilemiyor');
+const kr = MZ.kesifRaporu(S, '2026-10-01'); console.log('keşif:', kr ? kr.metin.split('\n').slice(1, 3).join(' | ') : 'yok');
+if (kr) { const id = S.kariyer.kesif[0]; if (!MZ.bilinir(S, D.oyuncular[id])) throw new Error('keşfedilen oyuncu bilinmeli'); if (MZ.kesifRaporu(S, '2026-10-02')) throw new Error('ay başı dışında rapor'); }
 console.log('görüşme testi tamam');

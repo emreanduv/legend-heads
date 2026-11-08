@@ -43,10 +43,11 @@ export function ozAyarla(o, hedef, r) {
 }
 
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
-export function gelisim(o, K, duzenli, r) {
+export function gelisim(o, K, duzenli, r, mac = null) {
   const a = o.yas + (o.mevki === 'KL' ? -2 : 0), bosluk = Math.max(0, o.pa - o.ca);
   const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50, pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
-  const of = duzenli ? 1 : a <= 21 ? 0.7 : 0.5;
+  /* forma süresi: geçen sezon oynadığı maç sayısı (yoksa kadrodaki yeri). Genç oynadıkça gelişir. */
+  const of = mac != null && a <= 23 ? (mac >= 25 ? 1.15 : mac >= 12 ? 1 : mac >= 4 ? 0.8 : 0.6) : duzenli ? 1 : a <= 21 ? 0.7 : 0.5;
   let d;
   if (a <= 23) d = bosluk * (0.11 + r() * 0.14) * tf * pf * of * (r() < 0.25 ? 0.3 : 1);   // her genç patlamaz
   else if (a <= 27) d = bosluk * (0.1 + r() * 0.2) * tf * pf * of;
@@ -87,7 +88,9 @@ export function altyapi(D, K, r, kullanilan) {
   for (let i = 0; i < n; i++) {
     const mevki = r.weighted({ KL: 1, STP: 2, SĞB: 1, SLB: 1, DOS: 1, MOS: 2, OOS: 1.2, SĞK: 1, SLK: 1, SĞO: .6, SLO: .6, SF: 1.6 });
     const o = oyuncuUret(r, { id: `o${D.sonId++}`, kulup: K.id, lig: K.lig, mevki, hedefCA: seviye * (0.8 + (K.ekip?.antrenor ?? 8) / 90), kullanilan, numara: 0, yasZorla: r.int(16, 18), sezon: D.sezon });
-    o.pa = clamp(Math.round(seviye * r.norm(1.03, 0.13) + ((K.ekip?.scout ?? 8) - 10) * 1.2 + (r() < 0.04 ? 20 : 0)), o.ca + 5, 200);   // altyapı yıldızı az ama mümkün
+    const cevher = r() < 0.04;                                       // altyapı cevheri: özellikleri sıradan, potansiyeli büyük
+    o.pa = clamp(Math.round(seviye * r.norm(1.03, 0.13) + ((K.ekip?.scout ?? 8) - 10) * 1.2 + (cevher ? 25 + r() * 15 : 0)), o.ca + 5, 200);
+    if (cevher) o.cevher = true;
     o.sozlesme = { bitis: D.sezon + 3, maas: 0 };
     o.altyapi = true; o.muaf = true;                               // kulüpte yetişen: yerli yetişmiş sayılır (kural muafiyeti)
     o.deger = degerHesapla(o, K.lig); o.sozlesme.maas = Math.max(800, yuvarla(maasHesapla(o, K) * 0.6));
@@ -130,7 +133,8 @@ export function yasla(D, r) {
     const seviye = kulupGucu(D, K.id);
     for (const o of O) {
       o.yas = yasHesapla(o.dogum, D.sezon) ?? o.yas + 1;
-      gelisim(o, K, duzenli.has(o.id), r);
+      const son = o.kariyer?.[o.kariyer.length - 1], mac = son && son.s === D.sezon - 1 ? son.m : null;
+      gelisim(o, K, duzenli.has(o.id), r, mac);
       if (emekliOlur(o, r, seviye)) {
         K.oyuncular = K.oyuncular.filter(id => id !== o.id);
         emekliYap(D, o, K);

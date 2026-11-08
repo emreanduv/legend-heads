@@ -220,3 +220,26 @@ export function sozlesmeUyarisi(S, gun) {
     metin: T(`${L.slice(0, 10).map(o => `• ${adi(o)} (${o.yas})`).join('\n')}${L.length > 10 ? `\n… ve ${L.length - 10} oyuncu daha` : ''}\n\n${ben ? 'Sözleşmeleri sen yönetiyorsun: yenilemediğin oyuncular 30 Haziran\'da bedelsiz ayrılır. Oyuncunun kartından "Sözleşme uzatmayı görüş".' : 'Sözleşmeleri şu an sportif direktör yenileyecek. İstersen bir oyuncunun kartından kendin görüşebilirsin.'}`,
       `${L.slice(0, 10).map(o => `• ${adi(o)} (${o.yas})`).join('\n')}${L.length > 10 ? `\n… and ${L.length - 10} more` : ''}\n\n${ben ? 'You manage contracts: players you do not renew leave on a free on 30 June. Use "Negotiate a contract extension" on a player\'s profile.' : 'The director of football will renew contracts for now. You can negotiate yourself from a player\'s profile.'}`) };
 }
+
+/* ---------- scout keşfi: her ayın başında scout'lar "geleceğin yıldızı olabilir" raporu getirir ----------
+   19 yaş ve altı, potansiyeli bugünkü yeteneğinin çok üstünde gençler; raporu gelen oyuncunun özellikleri ve potansiyeli açılır.
+   Scout ne kadar iyiyse o kadar çok ve o kadar iyi aday bulur. */
+export function kesifRaporu(S, gun) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup];
+  if (!K || String(gun).slice(8) !== '01') return null;
+  const sc = K.ekip?.scout ?? 8, hedef = Object.values(D.kulupler).filter(k => k.lig === K.lig).reduce((m, k) => Math.max(m, k.oyuncular.length ? k.oyuncular.reduce((t, id) => t + (D.oyuncular[id]?.ca || 0), 0) / k.oyuncular.length : 0), 0);
+  kar.kesif ||= [];
+  const bilinen = new Set(kar.kesif);
+  const aday = Object.values(D.oyuncular).filter(o => o.yas <= 19 && o.kulup && o.kulup !== K.id && !o.kiralik && !bilinen.has(o.id) && o.pa - o.ca >= 30 && o.pa >= hedef * 0.95
+    && (hash(`${o.id}|${K.id}|${gun.slice(0, 7)}`) % 20) < 6 + sc / 2)
+    .sort((a, b) => (b.pa + (b.cevher ? 8 : 0)) - (a.pa + (a.cevher ? 8 : 0)))
+    .slice(0, sc >= 15 ? 3 : sc >= 10 ? 2 : 1);
+  if (!aday.length) return null;
+  for (const o of aday) { kar.kesif.push(o.id); (kar.gozlem ||= {})[o.id] = gun; }
+  if (kar.kesif.length > 200) kar.kesif = kar.kesif.slice(-200);
+  const satir = o => `• ${adi(o)} (${o.yas}, ${S.D.kulupler[o.kulup]?.ad || ''})`;
+  return { onem: 1, baslik: T('Scout raporu: geleceğin yıldızı olabilir', 'Scout report: a future star?'),
+    metin: T(`Scout'larımız bu ay şu gençleri izledi; bugünkü özellikleri sıradan görünse de potansiyelleri çok yüksek:\n${aday.map(satir).join('\n')}\n\nOyuncunun kartında potansiyeli artık görünüyor. Gençler forma buldukça hızla gelişir.`,
+      `Our scouts watched these youngsters this month; their current attributes look ordinary, but their potential is very high:\n${aday.map(satir).join('\n')}\n\nTheir potential is now visible on their profiles. Young players improve quickly when they play.`),
+    eylem: { act: 'oyuncu', v: aday[0].id, etiket: T('👤 İlk oyuncuya git', '👤 View first player') } };
+}

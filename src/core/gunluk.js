@@ -17,7 +17,7 @@ import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
 import { milliIlerle } from './milli.js';
-import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi } from './muzakere.js';
+import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu } from './muzakere.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
 
@@ -111,6 +111,7 @@ export function gunGec(S, hook = {}) {
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
   { const u = sz.tur === 'serbest' && sozlesmeUyarisi(S, yarin); if (u) posta({ kat: 'sd', ...u }); }
+  { const k = sz.tur === 'serbest' && kesifRaporu(S, yarin); if (k) posta({ kat: 'sd', ...k }); }
   // 2) sağlık: iyileşenler, antrenman sakatlıkları
   const kadro = () => D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const sakatOnce = kadro().filter(o => o.sakat);
