@@ -92,24 +92,29 @@ function yasUygun(o, yon) {
   if (yon?.politika === 'hemen') return o.yas <= 31;
   return o.yas <= 30;
 }
-/* havuz dizini: CA'ya göre sıralı kopya; bir CA aralığındaki oyuncular ikili aramayla bulunur */
+/* havuz dizini (tur başına bir kez): her mevki için o mevkiye uyumu ≥ 0.85 olan oyuncular, CA'ya göre sıralı.
+   Bir kulübün aradığı aralık ikili aramayla bulunur; uyum ve istenen ücret oyuncu başına bir kez hesaplanır. */
 const HAVUZ_DIZIN = new WeakMap();
-function aralik(havuz, min, max) {
+function mevkiListesi(havuz, m) {
   let x = HAVUZ_DIZIN.get(havuz);
-  if (!x) { x = { l: havuz.slice().sort((a, b) => a.ca - b.ca), u: new Map() }; HAVUZ_DIZIN.set(havuz, x); }
-  const L = x.l; let lo = 0, hi = L.length;
-  while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].ca < min) lo = m + 1; else hi = m; }
-  const out = [];
-  for (let i = lo; i < L.length && L[i].ca <= max; i++) out.push(L[i]);
-  return out;
+  if (!x) { x = { m: new Map(), u: new Map() }; HAVUZ_DIZIN.set(havuz, x); }
+  let L = x.m.get(m);
+  if (!L) {
+    L = [];
+    for (const o of havuz) { const u = enIyiUyum(o, m); if (u >= 0.85) L.push({ o, u }); }
+    L.sort((a, b) => a.o.ca - b.o.ca); x.m.set(m, L);
+  }
+  return { L, x };
 }
 function adaylar(D, K, ih, havuz, r, yon, rezerve) {
   const hedef = kulupGucu(D, K.id), sapma = (21 - (K.ekip?.scout ?? 8)) * 0.7;
-  const out = [];
-  const x = HAVUZ_DIZIN.get(havuz) || (aralik(havuz, 0, -1), HAVUZ_DIZIN.get(havuz));
-  for (const o of aralik(havuz, ih.min, ih.max ?? hedef + 32)) {
-    if (o.kulup === K.id || o.kiralik || rezerve.has(o.id) || o.ca < ih.min || o.ca > (ih.max ?? hedef + 32) || !yasUygun(o, yon)) continue;
-    const u = enIyiUyum(o, ih.m); if (u < 0.85) continue;
+  const out = [], min = ih.min ?? -Infinity, max = ih.max ?? hedef + 32;
+  const { L, x } = mevkiListesi(havuz, ih.m);
+  let lo = 0, hi = L.length;
+  while (lo < hi) { const q = (lo + hi) >> 1; if (L[q].o.ca < min) lo = q + 1; else hi = q; }
+  for (let i = lo; i < L.length && L[i].o.ca <= max; i++) {
+    const { o, u } = L[i];
+    if (o.kulup === K.id || o.kiralik || rezerve.has(o.id) || !yasUygun(o, yon)) continue;
     if (!gorunur(K, o)) continue;
     let ucret = x.u.get(o); if (ucret === undefined) { ucret = istenenUcret(D, o); x.u.set(o, ucret); }   // tur içinde oyuncu başına bir kez
     if (ucret > K.butce * 1.05) continue;

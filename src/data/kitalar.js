@@ -5,14 +5,15 @@ import { LIG_SIRASI } from './ligler.js';
 
 export const AVRUPA_LIG = ['tr', 'en', 'es', 'it', 'de', 'fr'];
 export const AMERIKA_LIG = ['br', 'ar', 'mx', 'us', 'co'];
-export const ASYA_LIG = ['jp', 'kr', 'sa', 'qa', 'cn'];
+export const AVRUPA2_LIG = ['nl', 'pt', 'be', 'sc', 'at', 'gr'];          // 3. aşama: Avrupa'nın ikinci halkası
+export const ASYA_LIG = ['jp', 'kr', 'sa', 'qa', 'cn', 'au'];
 export const AFRIKA_LIG = ['eg', 'ma', 'za', 'dz', 'tn'];
-export const TUM_LIGLER = [...AVRUPA_LIG, ...AMERIKA_LIG, ...ASYA_LIG, ...AFRIKA_LIG];
+export const TUM_LIGLER = [...AVRUPA_LIG, ...AVRUPA2_LIG, ...AMERIKA_LIG, ...ASYA_LIG, ...AFRIKA_LIG];
 /* gerçek fikstür ve sonuçların geldiği ligler (Challenge Modu) */
 export const GERCEK_LIGLER = AVRUPA_LIG;
 
 export const KITALAR = [
-  { kod: 'avrupa', ad: 'Avrupa', simge: '🌍', ligler: AVRUPA_LIG },
+  { kod: 'avrupa', ad: 'Avrupa', simge: '🌍', ligler: [...AVRUPA_LIG, ...AVRUPA2_LIG] },
   { kod: 'amerika', ad: 'Amerika', simge: '🌎', ligler: AMERIKA_LIG },
   { kod: 'asya', ad: 'Asya', simge: '🌏', ligler: ASYA_LIG },
   { kod: 'afrika', ad: 'Afrika', simge: '🌍', ligler: AFRIKA_LIG },
@@ -20,7 +21,7 @@ export const KITALAR = [
 export const kitaOf = lk => KITALAR.find(k => k.ligler.includes(lk.slice(0, 2)))?.kod || 'avrupa';
 
 /* ülke bayrakları (lig seçimi ve listelerde) */
-export const LIG_BAYRAK = { tr: '🇹🇷', en: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', es: '🇪🇸', it: '🇮🇹', de: '🇩🇪', fr: '🇫🇷', br: '🇧🇷', ar: '🇦🇷', mx: '🇲🇽', us: '🇺🇸', co: '🇨🇴', jp: '🇯🇵', kr: '🇰🇷', sa: '🇸🇦', qa: '🇶🇦', cn: '🇨🇳', eg: '🇪🇬', ma: '🇲🇦', za: '🇿🇦', dz: '🇩🇿', tn: '🇹🇳' };
+export const LIG_BAYRAK = { tr: '🇹🇷', en: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', es: '🇪🇸', it: '🇮🇹', de: '🇩🇪', fr: '🇫🇷', br: '🇧🇷', ar: '🇦🇷', mx: '🇲🇽', us: '🇺🇸', co: '🇨🇴', jp: '🇯🇵', kr: '🇰🇷', sa: '🇸🇦', qa: '🇶🇦', cn: '🇨🇳', eg: '🇪🇬', ma: '🇲🇦', za: '🇿🇦', dz: '🇩🇿', tn: '🇹🇳', nl: '🇳🇱', pt: '🇵🇹', be: '🇧🇪', sc: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', at: '🇦🇹', gr: '🇬🇷', au: '🇦🇺' };
 
 /* lig başına sabitler (yeni ligler). Avrupa liglerinin değerleri kendi dosyalarında durur. */
 export const LIG_EK = {
@@ -39,6 +40,13 @@ export const LIG_EK = {
   za: { ad: 'Kap Ligi', ulke: 'Güney Afrika', itibar: .55, deger: .18, uyruk: 'ZA', dusme: 1 },
   dz: { ad: 'Sahra Ligi', ulke: 'Cezayir', itibar: .54, deger: .15, uyruk: 'DZ', dusme: 3 },
   tn: { ad: 'Kartaca Ligi', ulke: 'Tunus', itibar: .54, deger: .15, uyruk: 'TN', dusme: 2 },
+  nl: { ad: 'Lale Ligi', ulke: 'Hollanda', itibar: .8, deger: .65, uyruk: 'NL', dusme: 2 },
+  pt: { ad: 'Lusitanya Ligi', ulke: 'Portekiz', itibar: .82, deger: .7, uyruk: 'PT', dusme: 2 },
+  be: { ad: 'Brabant Ligi', ulke: 'Belçika', itibar: .76, deger: .55, uyruk: 'BE', dusme: 1 },
+  sc: { ad: 'Kaledonya Ligi', ulke: 'İskoçya', itibar: .66, deger: .35, uyruk: 'SC', dusme: 1 },
+  at: { ad: 'Alp Ligi', ulke: 'Avusturya', itibar: .66, deger: .35, uyruk: 'AT', dusme: 1 },
+  gr: { ad: 'Olimpos Ligi', ulke: 'Yunanistan', itibar: .68, deger: .35, uyruk: 'GR', dusme: 2 },
+  au: { ad: 'Güney Haç Ligi', ulke: 'Avustralya', itibar: .56, deger: .25, uyruk: 'AU', dusme: 0 },
 };
 
 /* o anki dünyanın birinci ligleri (sıra korunur) */

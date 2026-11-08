@@ -772,7 +772,7 @@ function varsayilanKupa(S) { const sz = S.kariyer.sezon, ben = S.kariyer.kulup, 
   if (sz.kupalar[ULUSAL[lk]?.kod]) return ULUSAL[lk].kod;
   return Object.values(sz.kupalar).find(k => k.katilim?.includes(ben))?.kod || Object.keys(sz.kupalar)[0]; }
 export const kupaPills = (S, UI) => { const sz = S.kariyer?.sezon; if (!sz?.kupalar) return ''; const ben = S.kariyer.kulup, lk = S.D.kulupler[ben].lig.slice(0, 2), sec = UI.kupa && sz.kupalar[UI.kupa] ? UI.kupa : varsayilanKupa(S);
-  const avr = ['ucl', 'uel', 'uecl'], kt = kitaOf(lk), amr = Object.keys(KITA).sort((a, b) => (KITA[b].kita === kt) - (KITA[a].kita === kt)), L = [ULUSAL[lk]?.kod, ...(kt === 'avrupa' ? [...avr, ...amr] : [...amr, ...avr]), ...Object.values(ULUSAL).map(u => u.kod).filter(k => k !== ULUSAL[lk]?.kod)].filter(k => k && sz.kupalar[k]);
+  const avr = ['ucl', 'uel', 'uecl', 'kik'], kt = kitaOf(lk), amr = Object.keys(KITA).sort((a, b) => (KITA[b].kita === kt) - (KITA[a].kita === kt)), L = [ULUSAL[lk]?.kod, ...(kt === 'avrupa' ? [...avr, ...amr] : [...amr, ...avr]), ...Object.values(ULUSAL).map(u => u.kod).filter(k => k !== ULUSAL[lk]?.kod)].filter(k => k && sz.kupalar[k]);
   return L.map(k => `<button class="sp ${sec === k ? 'on' : ''}" data-act="kupaSec" data-v="${k}">${esc(kupaBilgi(k).ad)}</button>`).join(''); };
 export function kupalar(S, UI) {
   const D = S.D, sz = S.kariyer.sezon, ben = S.kariyer.kulup;

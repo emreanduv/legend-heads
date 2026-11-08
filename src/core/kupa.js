@@ -25,6 +25,14 @@ export const ULUSAL = {
   br: { kod: 'br-k', ad: 'Amazon Kupası', kisa: 'AZK', asama: [['r32', 'Son 32', [10, 22, 0]], ['r16', 'Son 16', [11, 26, 0]], ['ceyrek', 'Çeyrek final', [2, 11, 1], [2, 18, 1]], ['yari', 'Yarı final', [3, 11, 1], [3, 18, 1]], ['final', 'Final', [5, 9, 1]]] },
   ar: { kod: 'ar-k', ad: 'Pampa Kupası', kisa: 'PK', asama: [['r32', 'Son 32', [10, 15, 0]], ['r16', 'Son 16', [12, 10, 0]], ['ceyrek', 'Çeyrek final', [2, 25, 1]], ['yari', 'Yarı final', [4, 8, 1]], ['final', 'Final', [5, 20, 1]]] },
   co: { kod: 'co-k', ad: 'And Kupası', kisa: 'ANK', asama: [['r32', 'Son 32', [10, 8, 0]], ['r16', 'Son 16', [11, 19, 0]], ['ceyrek', 'Çeyrek final', [2, 18, 1], [2, 25, 1]], ['yari', 'Yarı final', [3, 25, 1], [4, 1, 1]], ['final', 'Final', [5, 13, 1]]] },
+  /* Avrupa'nın ikinci halkası ve Avustralya */
+  nl: { kod: 'nl-k', ad: 'Lale Kupası', kisa: 'LLK', asama: [['r32', 'Son 32', [10, 28, 0]], ['r16', 'Son 16', [12, 16, 0]], ['ceyrek', 'Çeyrek final', [2, 10, 1]], ['yari', 'Yarı final', [4, 8, 1]], ['final', 'Final', [5, 3, 1]]] },
+  pt: { kod: 'pt-k', ad: 'Lusitanya Kupası', kisa: 'LSK', asama: [['r32', 'Son 32', [10, 29, 0]], ['r16', 'Son 16', [12, 17, 0]], ['ceyrek', 'Çeyrek final', [2, 12, 1]], ['yari', 'Yarı final', [4, 11, 1]], ['final', 'Final', [5, 7, 1]]] },
+  be: { kod: 'be-k', ad: 'Brabant Kupası', kisa: 'BRK', asama: [['r32', 'Son 32', [10, 30, 0]], ['r16', 'Son 16', [12, 18, 0]], ['ceyrek', 'Çeyrek final', [2, 14, 1]], ['yari', 'Yarı final', [4, 14, 1]], ['final', 'Final', [5, 11, 1]]] },
+  sc: { kod: 'sc-k', ad: 'Kaledonya Kupası', kisa: 'KLK', asama: [['r16', 'Son 16', [11, 18, 0]], ['ceyrek', 'Çeyrek final', [2, 14, 1]], ['yari', 'Yarı final', [4, 4, 1]], ['final', 'Final', [5, 10, 1]]] },
+  at: { kod: 'at-k', ad: 'Alp Kupası', kisa: 'ALK', asama: [['r16', 'Son 16', [11, 21, 0]], ['ceyrek', 'Çeyrek final', [2, 17, 1]], ['yari', 'Yarı final', [4, 7, 1]], ['final', 'Final', [5, 14, 1]]] },
+  gr: { kod: 'gr-k', ad: 'Olimpos Kupası', kisa: 'OLK', asama: [['r32', 'Son 32', [10, 30, 0]], ['r16', 'Son 16', [12, 18, 0]], ['ceyrek', 'Çeyrek final', [2, 14, 1]], ['yari', 'Yarı final', [4, 14, 1]], ['final', 'Final', [5, 11, 1]]] },
+  au: { kod: 'au-k', ad: 'Güney Haç Kupası', kisa: 'GHK', asama: [['r16', 'Son 16', [11, 18, 0]], ['ceyrek', 'Çeyrek final', [2, 14, 1]], ['yari', 'Yarı final', [4, 4, 1]], ['final', 'Final', [5, 10, 1]]] },
   /* Asya ve Afrika */
   jp: { kod: 'jp-k', ad: 'Sakura Kupası', kisa: 'SKK', asama: [['r32', 'Son 32', [10, 8, 0]], ['r16', 'Son 16', [12, 2, 0]], ['ceyrek', 'Çeyrek final', [2, 4, 1]], ['yari', 'Yarı final', [4, 1, 1]], ['final', 'Final', [5, 9, 1]]] },
   kr: { kod: 'kr-k', ad: 'Han Kupası', kisa: 'HNK', asama: [['r32', 'Son 32', [10, 15, 0]], ['r16', 'Son 16', [12, 5, 0]], ['ceyrek', 'Çeyrek final', [2, 8, 1]], ['yari', 'Yarı final', [4, 4, 1]], ['final', 'Final', [5, 14, 1]]] },
@@ -56,17 +64,30 @@ export const KITA = {
   cnc: { kod: 'cnc', ad: 'Kuzey Yıldızı Kupası', kisa: 'KYK', kita: 'amerika', boy: 16, taban: 84, ligler: { mx: [1, 6], us: [1, 6] }, dis: ['CR', 'HN', 'PA', 'JM', 'CA'],
     asama: [['r16', 'Son 16', [10, 6, 0], [10, 13, 0]], ['ceyrek', 'Çeyrek final', [3, 3, 1], [3, 10, 1]], ['yari', 'Yarı final', [4, 7, 1], [4, 14, 1]], ['final', 'Final', [5, 31, 1]]],
     odul: { katilim: 0.5e6, tur: 0.5e6, sampiyon: 5e6 } },
-  ipek: { kod: 'ipek', ad: 'İpek Yolu Kupası', kisa: 'İYK', kita: 'asya', boy: 16, taban: 84, ligler: { jp: [1, 3], kr: [1, 3], sa: [1, 3], qa: [1, 2], cn: [1, 2] }, dis: ['AE', 'IR', 'UZ', 'AU', 'IQ'],
+  ipek: { kod: 'ipek', ad: 'İpek Yolu Kupası', kisa: 'İYK', kita: 'asya', boy: 16, taban: 84, ligler: { jp: [1, 3], kr: [1, 3], sa: [1, 3], qa: [1, 2], cn: [1, 2], au: [1, 2] }, dis: ['AE', 'IR', 'UZ', 'IQ', 'AU'],
     asama: [['r16', 'Son 16', [10, 21, 0], [10, 28, 0]], ['ceyrek', 'Çeyrek final', [3, 3, 1], [3, 10, 1]], ['yari', 'Yarı final', [4, 21, 1], [4, 28, 1]], ['final', 'Final', [5, 24, 1]]],
     odul: { katilim: 0.8e6, tur: 0.6e6, sampiyon: 8e6 } },
   savana: { kod: 'savana', ad: 'Savana Kupası', kisa: 'SVK', kita: 'afrika', boy: 16, taban: 76, ligler: { eg: [1, 2], ma: [1, 2], za: [1, 2], dz: [1, 2], tn: [1, 2] }, dis: ['NG', 'GH', 'CI', 'SN', 'CM', 'ML'],
     asama: [['r16', 'Son 16', [10, 14, 0], [10, 21, 0]], ['ceyrek', 'Çeyrek final', [2, 24, 1], [3, 3, 1]], ['yari', 'Yarı final', [4, 14, 1], [4, 21, 1]], ['final', 'Final', [5, 17, 1]]],
     odul: { katilim: 0.5e6, tur: 0.3e6, sampiyon: 4e6 } },
 };
+/* Kıtalar Arası Kupa (aralık): geçen sezonun kıta şampiyonları. İlk tur İpek Yolu–Savana ve Kuzey Yıldızı–Kondor,
+   kazananlar play-off'ta karşılaşır, play-off galibi finalde Şampiyonlar Ligi şampiyonuyla oynar. Hepsi tek maç, tarafsız saha. */
+export const KAK = { kod: 'kik', ad: 'Kıtalar Arası Kupa', kisa: 'KAK', asama: [['ceyrek', 'İlk tur', [12, 9, 0]], ['yari', 'Play-off', [12, 13, 0]], ['final', 'Final', [12, 17, 0]]],
+  odul: { tur: 1e6, sampiyon: 5e6 } };
+const KAK_KITA = { ucl: ['en', 'es', 'it', 'de', 'fr', 'pt', 'nl'], lib: ['br', 'ar', 'co'], cnc: ['mx', 'us'], ipek: ['jp', 'kr', 'sa', 'qa', 'cn', 'au'], savana: ['eg', 'ma', 'za', 'dz', 'tn'] };
+function kakKatilim(D) {
+  const enGuclu = L => L.filter(lk => D.ligler[lk]).flatMap(lk => D.ligler[lk].kulupler).sort((a, b) => kulupGucu(D, b) - kulupGucu(D, a))[0] || null;
+  const s = Object.fromEntries(Object.entries(KAK_KITA).map(([k, L]) => [k, (D.sonSampiyon?.[k] && D.kulupler[D.sonSampiyon[k]]) ? D.sonSampiyon[k] : enGuclu(L)]));   // ilk sezon: kıtanın en güçlü kulübü
+  return Object.values(s).every(Boolean) && new Set(Object.values(s)).size === 5 ? s : null;
+}
 /* sonraki sezonların kontenjanı (lig sırası) */
-const KONTENJAN = { ucl: { en: [1, 4], es: [1, 4], it: [1, 4], de: [1, 4], fr: [1, 3], tr: [1, 2] }, uel: { en: [5, 5], es: [5, 5], it: [5, 5], de: [5, 5], fr: [4, 4], tr: [3, 3] }, uecl: { en: [6, 6], es: [6, 6], it: [6, 6], de: [6, 6], fr: [5, 5], tr: [4, 4] } };
+const KONTENJAN = { ucl: { en: [1, 4], es: [1, 4], it: [1, 4], de: [1, 4], fr: [1, 3], tr: [1, 2], pt: [1, 2], nl: [1, 2], be: [1, 1], sc: [1, 1], at: [1, 1], gr: [1, 1] },
+  uel: { en: [5, 5], es: [5, 5], it: [5, 5], de: [5, 5], fr: [4, 4], tr: [3, 3], pt: [3, 3], nl: [3, 3], be: [2, 2], sc: [2, 2], at: [2, 2], gr: [2, 2] },
+  uecl: { en: [6, 6], es: [6, 6], it: [6, 6], de: [6, 6], fr: [5, 5], tr: [4, 4], pt: [4, 4], nl: [4, 4], be: [3, 3], sc: [3, 3], at: [3, 3], gr: [3, 3] } };
+const ULKE_LIG = { PT: 'pt', NL: 'nl', BE: 'be', SC: 'sc', AT: 'at', GR: 'gr' };   // gerçek ligi oyunda olan ülkelerin kurmaca yabancı kulübü üretilmez
 const KUPA_GALIBI_UEL = true;
-export const tumKupalar = () => [...Object.values(ULUSAL), ...Object.values(AVRUPA), ...Object.values(KITA)];
+export const tumKupalar = () => [...Object.values(ULUSAL), ...Object.values(AVRUPA), ...Object.values(KITA), KAK];
 export const kupaBilgi = kod => tumKupalar().find(k => k.kod === kod);
 
 /* ---------- yabancı kulüpler (bizim liglerin dışındakiler) ---------- */
@@ -170,19 +191,26 @@ export function kupalariKur(sz, D, { avrupa = null, katilim = null, r }) {
     turKur(sz, D, Kt.kod, r.shuffle(ids.slice()), r);
     for (const id of ids) odul(D, id, Kt.odul.katilim);
   }
+  // Kıtalar Arası Kupa (dünyada Amerika, Asya ve Afrika ligleri varsa)
+  const kk = kakKatilim(D);
+  if (kk) {
+    sz.kupalar.kik = { kod: 'kik', ad: KAK.ad, tip: 'kita', katilim: [kk.ipek, kk.savana, kk.cnc, kk.lib, kk.ucl], ucl: kk.ucl, asama: 0, sonuc: {} };
+    turKur(sz, D, 'kik', [kk.ipek, kk.savana, kk.cnc, kk.lib], r);
+  }
 }
 function kitaKatilim(D, Kt, katilim, r) {
   const ids = [], alinan = new Set(Object.values(katilim?._alinan || {}).flat());
+  const disU = Kt.dis.filter(u => !D.ligler[u.toLowerCase()]);           // gerçek ligi oyunda olan ülkenin kurmaca kulübü olmaz
   for (const [lk, [a, b]] of Object.entries(Kt.ligler)) {
     if (!D.ligler[lk]) continue;
     const sira = katilim?.[lk] || D.ligler[lk].kulupler.slice().sort((x, y) => kulupGucu(D, y) - kulupGucu(D, x));
     for (const id of sira.slice(a - 1, b)) if (!alinan.has(id) && D.kulupler[id]) ids.push(id);
   }
   const L = yabanciLig(D);
-  const dis = r.shuffle(L.kulupler.filter(id => Kt.dis.includes(D.kulupler[id]?.ulke) && !ids.includes(id) && !alinan.has(id)));
+  const dis = r.shuffle(L.kulupler.filter(id => disU.includes(D.kulupler[id]?.ulke) && !ids.includes(id) && !alinan.has(id)));
   while (ids.length < Kt.boy && dis.length) ids.push(dis.shift());
   let i = 0;
-  while (ids.length < Kt.boy) { const ulke = Kt.dis[i++ % Kt.dis.length]; ids.push(yabanciKulup(D, { ulke, seviye: disSeviye(Kt.kod, ulke, r) }, r).id); }
+  while (ids.length < Kt.boy) { const ulke = disU[i++ % disU.length]; ids.push(yabanciKulup(D, { ulke, seviye: disSeviye(Kt.kod, ulke, r) }, r).id); }
   return ids.slice(0, Kt.boy);
 }
 /* sonraki sezonlar: lig sıralarına göre kontenjan, kalan yerler yabancı kulüplerden */
@@ -196,11 +224,12 @@ function katilimHesapla(D, kod, katilim, r) {
     if (kod === 'uel' && KUPA_GALIBI_UEL && katilim?.kupaGalibi?.[lk] && !alinan.has(katilim.kupaGalibi[lk]) && !ids.includes(katilim.kupaGalibi[lk])) ids.push(katilim.kupaGalibi[lk]);
   }
   const L = yabanciLig(D);
-  const dis = L.kulupler.filter(id => !ids.includes(id) && !alinan.has(id) && !AMR_SEHIR[D.kulupler[id]?.ulke]).map(id => D.kulupler[id]).sort((a, b) => b.seviye + r() * 12 - (a.seviye + r() * 12));
+  const dis = L.kulupler.filter(id => !ids.includes(id) && !alinan.has(id) && !AMR_SEHIR[D.kulupler[id]?.ulke] && !D.ligler[ULKE_LIG[D.kulupler[id]?.ulke]]).map(id => D.kulupler[id]).sort((a, b) => b.seviye + r() * 12 - (a.seviye + r() * 12));
   const hedefSeviye = { ucl: 112, uel: 100, uecl: 90 }[kod];
   const uygun = dis.filter(K => Math.abs(K.seviye - hedefSeviye) < 16 || kod === 'ucl' && K.seviye > hedefSeviye);
   while (ids.length < 36 && uygun.length) ids.push(uygun.shift().id);
-  while (ids.length < 36) { const ulke = r.pick(Object.keys(DIS_SEHIR)); ids.push(yabanciKulup(D, { ulke, seviye: disSeviye(kod, ulke, r) }, r).id); }
+  const disUlke = Object.keys(DIS_SEHIR).filter(u => !D.ligler[ULKE_LIG[u]]);
+  while (ids.length < 36) { const ulke = r.pick(disUlke); ids.push(yabanciKulup(D, { ulke, seviye: disSeviye(kod, ulke, r) }, r).id); }
   if (katilim) (katilim._alinan ||= {})[kod] = ids.slice();
   return ids.slice(0, 36);
 }
@@ -239,10 +268,10 @@ function odul(D, id, para) { const K = D.kulupler[id]; if (K && para) K.butce = 
 /* ---------- eleme turu kurulumu ---------- */
 function turKur(sz, D, kod, ids, r, seri = null) {
   const K = sz.kupalar[kod];
-  const U = ULUSAL[K.ulke] || KITA[kod];
+  const U = ULUSAL[K.ulke] || KITA[kod] || (kod === 'kik' ? KAK : null);
   if (U) {
     const [ak, , t1, t2] = U.asama[K.asama];
-    const ciftler = eslestirRastgele(ids, r);
+    const ciftler = kod === 'kik' ? ids.reduce((a, id, i) => (i % 2 ? a[a.length - 1].push(id) : a.push([id]), a), []) : eslestirRastgele(ids, r);   // KAK: eşleşmeler sabit
     ciftler.forEach(([a, b], i) => {
       const y1 = sz.yil + t1[2], z1 = T(y1, t1[0], t1[1] + (i % 3), i % 2 ? 21 : 18, 30);
       if (t2) { mac(sz, kod, ak, a, b, z1, { ayak: 1, esle: `${ak}-${i}` }); mac(sz, kod, ak, b, a, T(sz.yil + t2[2], t2[0], t2[1] + (i % 3), 21, 0), { ayak: 2, esle: `${ak}-${i}` }); }
@@ -305,7 +334,7 @@ export function kupaIlerle(sz, D) {
   for (const Kp of Object.values(sz.kupalar)) {
     if (Kp.sampiyon) continue;
     const r = rng((sz.tohum ^ hash(Kp.kod + Kp.asama)) >>> 0);
-    const U = ULUSAL[Kp.ulke] || KITA[Kp.kod], A = AVRUPA[Kp.kod], Kt = KITA[Kp.kod];
+    const U = ULUSAL[Kp.ulke] || KITA[Kp.kod] || (Kp.kod === 'kik' ? KAK : null), A = AVRUPA[Kp.kod], Kt = KITA[Kp.kod] || (Kp.kod === 'kik' ? KAK : null);
     const ak = U ? U.asama[Kp.asama][0] : Kp.asamaAd || 'lig';
     const bu = sz.maclar.filter(m => m.kupa === Kp.kod && m.asama === ak);
     if (!bu.length || bu.some(m => !m.s)) continue;
@@ -326,7 +355,7 @@ export function kupaIlerle(sz, D) {
       haber(D, { tur: 'kupa', kupa: Kp.kod, kulup: Kp.sampiyon, yil: sz.yil });
       continue;
     }
-    if (U) { Kp.asama++; turKur(sz, D, Kp.kod, r.shuffle(kazananlar), r); yeni += kazananlar.length; continue; }
+    if (U) { Kp.asama++; const ids = Kp.kod === 'kik' && U.asama[Kp.asama][0] === 'final' ? [kazananlar[0], Kp.ucl] : r.shuffle(kazananlar); turKur(sz, D, Kp.kod, ids, r); yeni += ids.length; continue; }
     const sira = ['po', 'son16', 'ceyrek', 'yari', 'final'], sonraki = sira[sira.indexOf(ak) + 1];
     const w = r.shuffle(kazananlar.slice());
     const ciftler = ak === 'po' ? r.shuffle(Kp.ilk8.slice()).map((s, i) => [w[i], s]) : eslestirRastgele(w, r);   // ilk 8 rövanşı evinde oynar

@@ -57,7 +57,7 @@ export function sezonSonu(S) {
   const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2;
   const kovuldu = !!kar.issiz || dustu || (kotuLig && !benimKupa.length) || guvenBitti;
   const mi = menajerItibari(kar, D);
-  const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
+  const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
   const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? 8 : 0) + (sira <= 4 ? 2 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
   const kupaYazi = T(benimKupa.map(k => kupaBilgi(k).ad).join(' ve '), benimKupa.map(k => A(kupaBilgi(k).ad)).join(T(' ve ', ' and ')));
   let karar = kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
@@ -105,8 +105,10 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
     kupa: ULUSAL[lk] && ozet.kupalar?.[ULUSAL[lk].kod] ? D.kulupler[ozet.kupalar[ULUSAL[lk].kod]]?.ad : null,
     sampiyon: D.kulupler[l.sampiyon].ad, ikinci: D.kulupler[l.ikinci].ad, dusen: l.dusen.map(id => D.kulupler[id].ad), cikan: l.cikan.map(id => D.kulupler[id].ad), golKrali: l.golKrali && { ad: l.golKrali.ad, kulup: D.kulupler[l.golKrali.kulup]?.ad ?? '', n: l.golKrali.n } }])),
     avrupa: Object.fromEntries(Object.keys(AVRUPA).map(k => [k, ozet.kupalar?.[k] ? D.kulupler[ozet.kupalar[k]]?.ad : null])),
+    ...(ozet.kupalar?.kik ? { kik: D.kulupler[ozet.kupalar.kik]?.ad } : {}),
     ...(Object.keys(KITA).some(k => ozet.kupalar?.[k]) ? { kita: Object.fromEntries(Object.keys(KITA).map(k => [k, ozet.kupalar?.[k] ? D.kulupler[ozet.kupalar[k]]?.ad : null])) } : {}) });
   if (D.tarihce.length > 250) D.tarihce.length = 250;
+  D.sonSampiyon = Object.fromEntries(['ucl', 'lib', 'cnc', 'ipek', 'savana'].map(k => [k, ozet.kupalar?.[k] || null]));   // Kıtalar Arası Kupa'ya gidecekler
   if (!ozet.issiz) (kar.gecmis ||= []).unshift({ yil: ozet.yil, kulup: D.kulupler[kar.kulup].ad, kid: kar.kulup, lig: ozet.benim.lig, sira: ozet.benim.sira, n: ozet.benim.n, puan: ozet.benim.puan, kovuldu: ozet.kovuldu, kupalar: ozet.benimKupa || [] });
   if (ozet.benim.sira === 1 && !ozet.issiz) (kar.kupalar ||= []).push({ yil: ozet.yil, lig: ozet.benim.lig, kulup: D.kulupler[kar.kulup].ad });
   for (const k of ozet.issiz ? [] : ozet.benimKupa || []) (kar.kupalar ||= []).push({ yil: ozet.yil, kupa: k, kulup: D.kulupler[kar.kulup].ad });

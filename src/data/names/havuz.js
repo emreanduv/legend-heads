@@ -120,6 +120,9 @@ export const DIL = {
   fa: {
     ad: S(`Ali, Reza, Mohammad, Hossein, Mehdi, Saeed, Amir, Hamid, Majid, Arash, Milad, Omid, Behnam, Farhad, Pouya, Kaveh`),
     soyad: S(`Ahmadi, Hosseini, Rezaei, Mohammadi, Jafari, Rahimi, Moradi, Ebrahimi, Kazemi, Sadeghi, Heidari, Ghasemi, Nazari, Rostami, Bagheri, Salehi`) },
+  el: {
+    ad: S(`Giorgos, Dimitris, Nikos, Kostas, Giannis, Christos, Vasilis, Panagiotis, Thanasis, Stelios, Michalis, Lefteris, Antonis, Manolis`),
+    soyad: S(`Papadopoulos, Georgiou, Nikolaou, Dimitriou, Konstantinou, Ioannou, Vlachos, Papadakis, Karagiannis, Oikonomou, Makris, Pappas, Angelopoulos, Kyriakou`) },
   uz: {
     ad: S(`Jasur, Otabek, Sardor, Rustam, Bekzod, Dilshod, Sherzod, Ulugbek, Jamshid, Abbos, Azizbek, Farrukh`),
     soyad: S(`Karimov, Rakhimov, Tursunov, Yusupov, Nazarov, Aliyev, Ismoilov, Saidov, Ergashev, Khamidov, Usmonov, Abdullaev`) },
@@ -140,6 +143,7 @@ export const UYRUK = {
   SE: { ad: 'İsveç', b: '🇸🇪', dil: ['nord'] }, NO: { ad: 'Norveç', b: '🇳🇴', dil: ['nord'] }, JP: { ad: 'Japonya', b: '🇯🇵', dil: ['jp'] },
   KR: { ad: 'Güney Kore', b: '🇰🇷', dil: ['kr'] }, GE: { ad: 'Gürcistan', b: '🇬🇪', dil: ['gur'] }, AZ: { ad: 'Azerbaycan', b: '🇦🇿', dil: ['aze'] },
   AL: { ad: 'Arnavutluk', b: '🇦🇱', dil: ['alb'] }, US: { ad: 'ABD', b: '🇺🇸', dil: ['en'] },
+  SC: { ad: 'İskoçya', b: '🏴', dil: ['en'] }, GR: { ad: 'Yunanistan', b: '🇬🇷', dil: ['el'] },
   SA: { ad: 'Suudi Arabistan', b: '🇸🇦', dil: ['hal'] }, QA: { ad: 'Katar', b: '🇶🇦', dil: ['hal'] }, AE: { ad: 'BAE', b: '🇦🇪', dil: ['hal'] }, IQ: { ad: 'Irak', b: '🇮🇶', dil: ['hal', 'ar'] },
   EG: { ad: 'Mısır', b: '🇪🇬', dil: ['ar'] }, ZA: { ad: 'Güney Afrika', b: '🇿🇦', dil: ['bafr', 'en'] }, CN: { ad: 'Çin', b: '🇨🇳', dil: ['cn'] }, IR: { ad: 'İran', b: '🇮🇷', dil: ['fa'] }, UZ: { ad: 'Özbekistan', b: '🇺🇿', dil: ['uz'] }, AU: { ad: 'Avustralya', b: '🇦🇺', dil: ['en'] },
   MX: { ad: 'Meksika', b: '🇲🇽', dil: ['lat'] }, CL: { ad: 'Şili', b: '🇨🇱', dil: ['lat'] }, EC: { ad: 'Ekvador', b: '🇪🇨', dil: ['lat'] },
@@ -170,6 +174,13 @@ export const LIG_UYRUK = {
   ma: { yerli: 'MA', oran: 0.85, yabanci: { SN: 3, CI: 2, ML: 3, CM: 2, NG: 2, GH: 1, DZ: 1, TN: 1 } },
   za: { yerli: 'ZA', oran: 0.85, yabanci: { NG: 2, GH: 2, CM: 1, CI: 1, BR: 1, ML: 1 } },
   dz: { yerli: 'DZ', oran: 0.9, yabanci: { TN: 2, ML: 2, CM: 2, NG: 1, SN: 1, CI: 1 } },
+  nl: { yerli: 'NL', oran: 0.6, yabanci: { BE: 4, DE: 2, SE: 2, NO: 2, DK: 2, MA: 3, SR: 0, BR: 2, JP: 2, GH: 2, NG: 2, CI: 1, SN: 1 } },
+  pt: { yerli: 'PT', oran: 0.4, yabanci: { BR: 12, AR: 3, UY: 3, CO: 2, ES: 3, FR: 2, CV: 0, AO: 0, NG: 2, CI: 2, SN: 2, MA: 2, JP: 1, MX: 1 } },
+  be: { yerli: 'BE', oran: 0.5, yabanci: { NL: 4, FR: 4, DE: 2, MA: 2, NG: 3, GH: 3, CI: 2, SN: 2, CM: 2, ML: 2, JP: 3, DK: 2, NO: 2 } },
+  sc: { yerli: 'SC', oran: 0.6, yabanci: { EN: 8, NL: 2, AU: 2, JP: 2, DK: 1, NO: 1, NG: 1, IE: 0, US: 1, FR: 1 } },
+  at: { yerli: 'AT', oran: 0.65, yabanci: { DE: 6, HR: 2, RS: 2, CH: 2, BA: 2, NG: 1, GH: 1, CI: 1, JP: 1, DK: 1, SE: 1 } },
+  gr: { yerli: 'GR', oran: 0.45, yabanci: { PT: 4, ES: 4, BR: 3, AR: 3, RS: 3, HR: 2, AL: 2, NG: 2, CI: 1, SN: 1, FR: 2, PL: 1, NL: 1 } },
+  au: { yerli: 'AU', oran: 0.8, yabanci: { EN: 3, NL: 1, JP: 2, KR: 1, BR: 1, ES: 1, NZ: 0 } },
   tn: { yerli: 'TN', oran: 0.88, yabanci: { DZ: 3, ML: 2, NG: 2, CM: 1, CI: 1, SN: 1 } },
 };
 
