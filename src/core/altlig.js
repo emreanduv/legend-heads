@@ -14,8 +14,18 @@ export const SEHIR = {
   br: ['Recife', 'Salvador', 'Goiânia', 'Belém', 'Natal', 'Maceió', 'Campinas', 'Ribeirão Preto', 'Juiz de Fora', 'Londrina', 'Joinville', 'Chapecó', 'Criciúma', 'Novo Hamburgo', 'Caxias do Sul', 'Pelotas', 'Cuiabá', 'Manaus', 'São Luís', 'Teresina', 'João Pessoa'],
   ar: ['San Juan', 'Salta', 'Jujuy', 'Tucumán', 'Mar del Plata', 'Bahía Blanca', 'Corrientes', 'Posadas', 'Neuquén', 'San Luis', 'Paraná', 'Santiago del Estero', 'Río Cuarto', 'Quilmes', 'Morón', 'Chacarita', 'Ferro Carril', 'Almagro', 'Temperley', 'Atlanta', 'Mitre'],
   co: ['Cúcuta', 'Valledupar', 'Santa Marta', 'Neiva', 'Popayán', 'Tunja', 'Armenia', 'Ibagué', 'Villavicencio', 'Montería', 'Sincelejo', 'Riohacha', 'Quibdó', 'Florencia', 'Yopal', 'Girardot', 'Palmira', 'Buga', 'Bello', 'Itagüí', 'Soacha'],
+  jp: ['Sapporo', 'Sendai', 'Niigata', 'Kofu', 'Shimizu', 'Iwata', 'Toyama', 'Kanazawa', 'Okayama', 'Tokushima', 'Ehime', 'Kumamoto', 'Oita', 'Nagasaki', 'Kagoshima', 'Mito', 'Tochigi', 'Gunma', 'Chiba', 'Yamagata'],
+  kr: ['Busan', 'Bucheon', 'Ansan', 'Seongnam', 'Gimpo', 'Asan', 'Cheonan', 'Chungbuk', 'Gyeongnam', 'Jeonnam', 'Hwaseong', 'Gimhae', 'Paju', 'Yongin', 'Cheongju', 'Suwon', 'Incheon', 'Daegu'],
+  sa: ['Abha', 'Hail', 'Najran', 'Jazan', 'Tabuk', 'Al-Jubail', 'Al-Ahsa', 'Al-Kharj', 'Buraidah', 'Unaizah', 'Al-Ula', 'Al-Baha', 'Sakaka', 'Arar', 'Yanbu', 'Taif', 'Qatif', 'Bisha'],
+  qa: ['Al Khor', 'Al Wakrah', 'Mesaieed', 'Lusail', 'Al Shahaniya', 'Umm Salal', 'Al Daayen', 'Dukhan', 'Al Ruwais', 'Al Kharaitiyat', 'Muaither', 'Al Markhiya', 'Al Sailiya', 'Al Waab', 'Al Thumama', 'Abu Hamour', 'Al Kheesa', 'Simaisma'],
+  cn: ['Nanjing', 'Suzhou', 'Dalian', 'Shenyang', 'Changchun', 'Harbin', 'Kunming', 'Guiyang', 'Nanning', 'Xiamen', 'Fuzhou', 'Hefei', 'Nanchang', 'Shijiazhuang', 'Taiyuan', 'Lanzhou', 'Urumqi', 'Hohhot', 'Ningbo', 'Wuxi'],
+  eg: ['Asyut', 'Sohag', 'Minya', 'Faiyum', 'Beni Suef', 'Qena', 'Luxor', 'Aswan', 'Damanhur', 'Tanta', 'Zagazig', 'Mansoura', 'Kafr El Sheikh', 'Ismailia', 'Suez', 'Port Said', 'Damietta', 'Banha'],
+  ma: ['Agadir', 'Tétouan', 'Oujda', 'Kénitra', 'Safi', 'El Jadida', 'Khouribga', 'Béni Mellal', 'Nador', 'Laâyoune', 'Settat', 'Mohammédia', 'Berkane', 'Taza', 'Errachidia', 'Khémisset', 'Larache', 'Ouarzazate'],
+  za: ['Polokwane', 'Mbombela', 'Rustenburg', 'Bloemfontein', 'Kimberley', 'East London', 'Gqeberha', 'Pietermaritzburg', 'Richards Bay', 'Mthatha', 'Welkom', 'Witbank', 'Thohoyandou', 'George', 'Klerksdorp', 'Potchefstroom', 'Upington', 'Mahikeng'],
+  dz: ['Batna', 'Biskra', 'Sétif', 'Béjaïa', 'Tizi Ouzou', 'Chlef', 'Tlemcen', 'Mostaganem', 'Sidi Bel Abbès', 'Médéa', 'Djelfa', 'Ouargla', 'Béchar', 'Tiaret', 'Skikda', 'Annaba', 'Guelma', 'El Eulma'],
+  tn: ['Gabès', 'Gafsa', 'Kairouan', 'Médenine', 'Nabeul', 'Hammamet', 'Béja', 'Jendouba', 'Kasserine', 'Sidi Bouzid', 'Tozeur', 'Zarzis', 'Mahdia', 'Monastir', 'Ben Arous', 'Ariana', 'Siliana', 'Le Kef'],
 };
-const LIG_AD = { tr: 'Anadolu 2. Ligi', en: 'Ada Şampiyonası', es: 'İber 2. Ligi', it: 'Çizme B Ligi', de: 'Ren 2. Ligi', fr: 'Galya 2. Ligi', br: 'Amazon B Ligi', ar: 'Pampa Ulusal Ligi', co: 'And 2. Ligi' };
+const LIG_AD = { tr: 'Anadolu 2. Ligi', en: 'Ada Şampiyonası', es: 'İber 2. Ligi', it: 'Çizme B Ligi', de: 'Ren 2. Ligi', fr: 'Galya 2. Ligi', br: 'Amazon B Ligi', ar: 'Pampa Ulusal Ligi', co: 'And 2. Ligi', jp: 'Fuji 2. Ligi', kr: 'Han 2. Ligi', sa: 'Necd 1. Ligi', qa: 'İnci 2. Ligi', cn: 'Yangtze 1. Ligi', eg: 'Nil 2. Ligi', ma: 'Atlas 2. Ligi', za: 'Kap 2. Ligi', dz: 'Sahra 2. Ligi', tn: 'Kartaca 2. Ligi' };
 const RENK = [['Kırmızı', '#C8102E'], ['Beyaz', '#F2F2F2'], ['Mavi', '#1F5FB4'], ['Siyah', '#141414'], ['Sarı', '#F5C400'], ['Yeşil', '#0B7A3B'], ['Lacivert', '#0B2A6B'], ['Gök Mavi', '#6CADDF'], ['Bordo', '#7A1F3D'], ['Turuncu', '#E35205'], ['Mor', '#5B2A86']];
 export const ALT_BOYUT = 18, DEGISEN = 3;
 export const altKod = lk => lk + '2';
@@ -40,7 +50,7 @@ export function altLigKur(D) {
       const [r1, r2] = r.shuffle(RENK.slice()).slice(0, 2);
       const guc = clamp(Math.round(r.norm(4.2 - i * 0.12, 0.8)), 2, 6);
       let kisa = (sehir.slice(0, 2) + r1[0][0]).toLocaleUpperCase('tr');
-      while (kisalar.has(kisa)) kisa = kisa.slice(0, 2) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)];
+      for (let i = 0; kisalar.has(kisa); i++) kisa = i < 40 ? kisa.slice(0, 2) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : i < 400 ? kisa.slice(0, 1) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : kisa.slice(0, 2) + (i % 100);   // çok kulüpte üç harf tükenebilir
       kisalar.add(kisa);
       const id = `${ak}-${i + 1}`;
       D.kulupler[id] = {

@@ -21,7 +21,15 @@ const MAX_KADRO = 30, MIN_KADRO = 22;
 
 /* ---------- yardımcılar ---------- */
 const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
-const ilk11 = (D, K) => new Set(kadro(D, K).sort((a, b) => b.ca - a.ca).slice(0, 11).map(o => o.id));
+/* ilk 11 (en yüksek CA'lı 11): transfer döneminde binlerce kez sorulur; kadro dizisi ve boyu değişmedikçe önbellekten */
+const ILK11 = new WeakMap();
+const ilk11 = (D, K) => {
+  const c = ILK11.get(K.oyuncular);
+  if (c && c.n === K.oyuncular.length) return c.s;
+  const s = new Set(kadro(D, K).sort((a, b) => b.ca - a.ca).slice(0, 11).map(o => o.id));
+  ILK11.set(K.oyuncular, { n: K.oyuncular.length, s });
+  return s;
+};
 const enIyiUyum = (o, m) => o.mevki === m ? 1 : uyum(o, m);
 function maasToplam(D, K) { return kadro(D, K).reduce((s, o) => s + o.sozlesme.maas, 0); }
 export function istenenUcret(D, o) {
@@ -43,9 +51,12 @@ const DERINLIK = { K: 2, D: 7, O: 7, F: 4 };
 export function kulupDizilisi(D, K, kullanici) {
   if (kullanici?.kulup === K.id && kullanici.dizilis) return kullanici.dizilis;
   if (K._dz && K._dzS === D.sezon) return K._dz;
+  const ilk = [...ilk11(D, K)];
+  if (K._dz && K._dzI && ilk.filter(id => K._dzI.includes(id)).length >= 8) { K._dzS = D.sezon; return K._dz; }   // ilk 11 pek değişmediyse diziliş aynı kalır
   const O = kadro(D, K); let en = '4-4-2', es = -1;
-  for (const dz of DIZILIS_SIRA) { const t = asistanKur(O, dz); const sk = t.ilk11.reduce((a, id, i) => a + (id ? etkinlik(D.oyuncular[id], DIZILIS[dz][i][0]) : 0), 0) * yayginlik(dz); if (sk > es) { es = sk; en = dz; } }
-  K._dz = en; K._dzS = D.sezon;
+  const adaylar = altMi(K.lig) ? DIZILIS_SIRA.filter(dz => yayginlik(dz) >= 1) : DIZILIS_SIRA;   // alt ligde yalnız yaygın dizilişler (hız)
+  for (const dz of adaylar) { const t = asistanKur(O, dz); const sk = t.ilk11.reduce((a, id, i) => a + (id ? etkinlik(D.oyuncular[id], DIZILIS[dz][i][0]) : 0), 0) * yayginlik(dz); if (sk > es) { es = sk; en = dz; } }
+  K._dz = en; K._dzS = D.sezon; K._dzI = ilk;
   return en;
 }
 export function ihtiyaclar(D, K, yon = YONERGE_VARSAYILAN, dz = null) {
@@ -81,14 +92,26 @@ function yasUygun(o, yon) {
   if (yon?.politika === 'hemen') return o.yas <= 31;
   return o.yas <= 30;
 }
+/* havuz dizini: CA'ya göre sıralı kopya; bir CA aralığındaki oyuncular ikili aramayla bulunur */
+const HAVUZ_DIZIN = new WeakMap();
+function aralik(havuz, min, max) {
+  let x = HAVUZ_DIZIN.get(havuz);
+  if (!x) { x = { l: havuz.slice().sort((a, b) => a.ca - b.ca), u: new Map() }; HAVUZ_DIZIN.set(havuz, x); }
+  const L = x.l; let lo = 0, hi = L.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].ca < min) lo = m + 1; else hi = m; }
+  const out = [];
+  for (let i = lo; i < L.length && L[i].ca <= max; i++) out.push(L[i]);
+  return out;
+}
 function adaylar(D, K, ih, havuz, r, yon, rezerve) {
   const hedef = kulupGucu(D, K.id), sapma = (21 - (K.ekip?.scout ?? 8)) * 0.7;
   const out = [];
-  for (const o of havuz) {
+  const x = HAVUZ_DIZIN.get(havuz) || (aralik(havuz, 0, -1), HAVUZ_DIZIN.get(havuz));
+  for (const o of aralik(havuz, ih.min, ih.max ?? hedef + 32)) {
     if (o.kulup === K.id || o.kiralik || rezerve.has(o.id) || o.ca < ih.min || o.ca > (ih.max ?? hedef + 32) || !yasUygun(o, yon)) continue;
     const u = enIyiUyum(o, ih.m); if (u < 0.85) continue;
     if (!gorunur(K, o)) continue;
-    const ucret = istenenUcret(D, o);
+    let ucret = x.u.get(o); if (ucret === undefined) { ucret = istenenUcret(D, o); x.u.set(o, ucret); }   // tur içinde oyuncu başına bir kez
     if (ucret > K.butce * 1.05) continue;
     const kr = adayKurali(D, K, o); if (!kr.ok) continue;
     const algi = o.ca * u + r.norm(0, sapma);

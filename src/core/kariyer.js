@@ -57,7 +57,7 @@ export function sezonSonu(S) {
   const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2;
   const kovuldu = !!kar.issiz || dustu || (kotuLig && !benimKupa.length) || guvenBitti;
   const mi = menajerItibari(kar, D);
-  const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'cnc' ? 6 : k === 'uecl' ? 5 : 4), 0);
+  const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
   const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? 8 : 0) + (sira <= 4 ? 2 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
   const kupaYazi = T(benimKupa.map(k => kupaBilgi(k).ad).join(' ve '), benimKupa.map(k => A(kupaBilgi(k).ad)).join(T(' ve ', ' and ')));
   let karar = kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)

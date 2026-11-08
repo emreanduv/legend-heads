@@ -234,7 +234,7 @@ async function tamAl() {
 }
 const kilitli = lig => !TAM && lig && lig.kod !== UCRETSIZ_LIG;
 tamHazirla();
-const ULKE = { tr: ['Türkiye', 'Turkey'], en: ['İngiltere', 'England'], es: ['İspanya', 'Spain'], it: ['İtalya', 'Italy'], de: ['Almanya', 'Germany'], fr: ['Fransa', 'France'], br: ['Brezilya', 'Brazil'], ar: ['Arjantin', 'Argentina'], mx: ['Meksika', 'Mexico'], us: ['ABD', 'USA'], co: ['Kolombiya', 'Colombia'] };
+const ULKE = { tr: ['Türkiye', 'Turkey'], en: ['İngiltere', 'England'], es: ['İspanya', 'Spain'], it: ['İtalya', 'Italy'], de: ['Almanya', 'Germany'], fr: ['Fransa', 'France'], br: ['Brezilya', 'Brazil'], ar: ['Arjantin', 'Argentina'], mx: ['Meksika', 'Mexico'], us: ['ABD', 'USA'], co: ['Kolombiya', 'Colombia'], jp: ['Japonya', 'Japan'], kr: ['Güney Kore', 'South Korea'], sa: ['Suudi Arabistan', 'Saudi Arabia'], qa: ['Katar', 'Qatar'], cn: ['Çin', 'China'], eg: ['Mısır', 'Egypt'], ma: ['Fas', 'Morocco'], za: ['Güney Afrika', 'South Africa'], dz: ['Cezayir', 'Algeria'], tn: ['Tunus', 'Tunisia'] };
 
 /* ---------- maç: Champion maç motoru (izle ve yönet) ---------- */
 const MOD = 'izle';
@@ -334,7 +334,7 @@ function secim() { const S = SEC.izle, L = ligListe(), lig = L[S.lig % Math.max(
 function satirSar(g, metin, x, y, gen, sat) { for (const par of metin.split('\n')) { let s = ''; for (const k of par.split(' ')) { const d = s ? s + ' ' + k : k; if (g.measureText(d).width > gen && s) { g.fillText(s, x, y); y += sat; s = k; } else s = d; } g.fillText(s, x, y); y += sat * 1.25; } return y; }
 const SAYFALAR = () => [
   [t('Maket saha', 'Tabletop pitch'), t('Saha önündeki masanın üstünde: sen ayaktasın, maç masada oynanır. Masanın etrafında yürüyebilir, eğilip yakından bakabilirsin.\nSol Y: bu menüyü aç / kapat.\nSol kavrama: sahayı kendine doğru çevir.\nMenüde seçim: kumanda ışınını bir düğmeye tut, tetiğe bas (ya da elinle çimdikle).', 'The match is played on the table in front of you. Walk around it, lean in for a closer look.\nLeft Y: open / close this menu.\nLeft grip: turn the pitch around.\nIn menus: point the controller ray at a button and pull the trigger (or pinch with your hand).')],
-  [t('👁 Maçı izle', '👁 Watch & manage'), t('Champion maç motoru: iki kıtanın liglerinden kulüpler, gerçek dizilişler. Ev sahibi senin takımın.\nMasanın kenarındaki teknik alan panosundan zihniyet, diziliş ve oyuncu değişikliği yap.\nSağ A: hız ×1 / ×2 / ×4.', 'Champion match engine: clubs from leagues on two continents with real formations. The home side is yours.\nUse the technical area board at the table edge for mentality, formation and substitutions.\nRight A: speed ×1 / ×2 / ×4.')],
+  [t('👁 Maçı izle', '👁 Watch & manage'), t('Champion maç motoru: dört kıtanın liglerinden kulüpler, gerçek dizilişler. Ev sahibi senin takımın.\nMasanın kenarındaki teknik alan panosundan zihniyet, diziliş ve oyuncu değişikliği yap.\nSağ A: hız ×1 / ×2 / ×4.', 'Champion match engine: clubs from leagues on four continents with real formations. The home side is yours.\nUse the technical area board at the table edge for mentality, formation and substitutions.\nRight A: speed ×1 / ×2 / ×4.')],
 ];
 function menuCiz() {
   menu.visible = MENU; if (!MENU) return;

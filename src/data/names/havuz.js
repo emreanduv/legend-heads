@@ -111,6 +111,18 @@ export const DIL = {
   alb: {
     ad: S(`Arbër, Ardit, Besart, Dren, Ermal, Kristjan, Elseid, Klaus, Amir, Endrit, Valon, Florent`),
     soyad: S(`Hoxha, Krasniqi, Gashi, Berisha, Shala, Kelmendi, Morina, Rexhepi, Bytyqi, Daku, Muçi, Kastrati`) },
+  hal: {
+    ad: S(`Abdullah, Fahad, Saud, Salem, Nawaf, Turki, Faisal, Sultan, Majed, Hamad, Rashid, Saleh, Mishal, Khalifa, Yasser, Hassan, Ali, Mohammed, Abdulaziz, Ziyad`),
+    soyad: S(`Al-Harbi, Al-Otaibi, Al-Shehri, Al-Qahtani, Al-Ghamdi, Al-Mutairi, Al-Zahrani, Al-Malki, Al-Shammari, Al-Anazi, Al-Juhani, Al-Subaie, Al-Hajri, Al-Marri, Al-Kuwari, Al-Mansoori, Al-Ameri, Al-Hammadi`) },
+  cn: {
+    ad: S(`Wei, Hao, Jun, Lei, Peng, Tao, Yang, Bo, Jie, Kai, Long, Ming, Qiang, Rui, Xin, Yu, Zhen, Chao, Feng, Gang, Hui, Liang`),
+    soyad: S(`Wang, Li, Zhang, Liu, Chen, Yang, Huang, Zhao, Zhou, Wu, Xu, Sun, Ma, Zhu, Hu, Guo, He, Lin, Gao, Luo`) },
+  fa: {
+    ad: S(`Ali, Reza, Mohammad, Hossein, Mehdi, Saeed, Amir, Hamid, Majid, Arash, Milad, Omid, Behnam, Farhad, Pouya, Kaveh`),
+    soyad: S(`Ahmadi, Hosseini, Rezaei, Mohammadi, Jafari, Rahimi, Moradi, Ebrahimi, Kazemi, Sadeghi, Heidari, Ghasemi, Nazari, Rostami, Bagheri, Salehi`) },
+  uz: {
+    ad: S(`Jasur, Otabek, Sardor, Rustam, Bekzod, Dilshod, Sherzod, Ulugbek, Jamshid, Abbos, Azizbek, Farrukh`),
+    soyad: S(`Karimov, Rakhimov, Tursunov, Yusupov, Nazarov, Aliyev, Ismoilov, Saidov, Ergashev, Khamidov, Usmonov, Abdullaev`) },
 };
 
 /* Uyruklar: kod → { ad, bayrak, dil(ler) }. Ad ve soyad havuzu dile göre seçilir. */
@@ -128,6 +140,8 @@ export const UYRUK = {
   SE: { ad: 'İsveç', b: '🇸🇪', dil: ['nord'] }, NO: { ad: 'Norveç', b: '🇳🇴', dil: ['nord'] }, JP: { ad: 'Japonya', b: '🇯🇵', dil: ['jp'] },
   KR: { ad: 'Güney Kore', b: '🇰🇷', dil: ['kr'] }, GE: { ad: 'Gürcistan', b: '🇬🇪', dil: ['gur'] }, AZ: { ad: 'Azerbaycan', b: '🇦🇿', dil: ['aze'] },
   AL: { ad: 'Arnavutluk', b: '🇦🇱', dil: ['alb'] }, US: { ad: 'ABD', b: '🇺🇸', dil: ['en'] },
+  SA: { ad: 'Suudi Arabistan', b: '🇸🇦', dil: ['hal'] }, QA: { ad: 'Katar', b: '🇶🇦', dil: ['hal'] }, AE: { ad: 'BAE', b: '🇦🇪', dil: ['hal'] }, IQ: { ad: 'Irak', b: '🇮🇶', dil: ['hal', 'ar'] },
+  EG: { ad: 'Mısır', b: '🇪🇬', dil: ['ar'] }, ZA: { ad: 'Güney Afrika', b: '🇿🇦', dil: ['bafr', 'en'] }, CN: { ad: 'Çin', b: '🇨🇳', dil: ['cn'] }, IR: { ad: 'İran', b: '🇮🇷', dil: ['fa'] }, UZ: { ad: 'Özbekistan', b: '🇺🇿', dil: ['uz'] }, AU: { ad: 'Avustralya', b: '🇦🇺', dil: ['en'] },
   MX: { ad: 'Meksika', b: '🇲🇽', dil: ['lat'] }, CL: { ad: 'Şili', b: '🇨🇱', dil: ['lat'] }, EC: { ad: 'Ekvador', b: '🇪🇨', dil: ['lat'] },
   PY: { ad: 'Paraguay', b: '🇵🇾', dil: ['lat'] }, VE: { ad: 'Venezuela', b: '🇻🇪', dil: ['lat'] }, PE: { ad: 'Peru', b: '🇵🇪', dil: ['lat'] },
   CA: { ad: 'Kanada', b: '🇨🇦', dil: ['en'] }, CR: { ad: 'Kosta Rika', b: '🇨🇷', dil: ['lat'] }, PA: { ad: 'Panama', b: '🇵🇦', dil: ['lat'] },
@@ -147,6 +161,16 @@ export const LIG_UYRUK = {
   mx: { yerli: 'MX', oran: 0.6, yabanci: { AR: 6, CO: 5, UY: 4, CL: 3, EC: 3, PY: 3, BR: 3, US: 2, VE: 2, CR: 1, PA: 1, ES: 1 } },
   us: { yerli: 'US', oran: 0.45, yabanci: { CA: 4, AR: 4, CO: 3, MX: 3, BR: 3, UY: 2, JM: 2, CR: 2, HN: 2, PA: 1, EN: 3, DE: 2, ES: 2, FR: 2, GH: 2, NG: 1, JP: 1, KR: 1 } },
   co: { yerli: 'CO', oran: 0.9, yabanci: { VE: 4, AR: 3, UY: 2, EC: 2, PA: 2, PY: 1, PE: 1, BR: 1 } },
+  jp: { yerli: 'JP', oran: 0.85, yabanci: { BR: 6, KR: 4, AU: 2, NG: 1, NL: 1, DE: 1 } },
+  kr: { yerli: 'KR', oran: 0.85, yabanci: { BR: 6, JP: 2, AU: 2, UZ: 1, NG: 1, RS: 1 } },
+  sa: { yerli: 'SA', oran: 0.6, yabanci: { BR: 6, PT: 3, FR: 3, ES: 2, MA: 3, EG: 2, DZ: 2, SN: 2, NG: 2, AR: 2, CO: 2, EN: 1, RS: 1, HR: 1 } },
+  qa: { yerli: 'QA', oran: 0.65, yabanci: { BR: 5, MA: 3, DZ: 3, EG: 2, IR: 2, ES: 2, FR: 1, SN: 1, PT: 1 } },
+  cn: { yerli: 'CN', oran: 0.8, yabanci: { BR: 7, RS: 2, PT: 1, NG: 2, CM: 1, KR: 1, AR: 1 } },
+  eg: { yerli: 'EG', oran: 0.88, yabanci: { MA: 3, TN: 2, GH: 2, NG: 2, ML: 2, SN: 1, CI: 1, ZA: 1 } },
+  ma: { yerli: 'MA', oran: 0.85, yabanci: { SN: 3, CI: 2, ML: 3, CM: 2, NG: 2, GH: 1, DZ: 1, TN: 1 } },
+  za: { yerli: 'ZA', oran: 0.85, yabanci: { NG: 2, GH: 2, CM: 1, CI: 1, BR: 1, ML: 1 } },
+  dz: { yerli: 'DZ', oran: 0.9, yabanci: { TN: 2, ML: 2, CM: 2, NG: 1, SN: 1, CI: 1 } },
+  tn: { yerli: 'TN', oran: 0.88, yabanci: { DZ: 3, ML: 2, NG: 2, CM: 1, CI: 1, SN: 1 } },
 };
 
 /* Gerçek ünlü futbolcuların ad-soyadı: bu eşleşmeler hiçbir zaman üretilmez (benzerliği önlemek için). */

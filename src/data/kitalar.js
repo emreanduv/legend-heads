@@ -5,18 +5,22 @@ import { LIG_SIRASI } from './ligler.js';
 
 export const AVRUPA_LIG = ['tr', 'en', 'es', 'it', 'de', 'fr'];
 export const AMERIKA_LIG = ['br', 'ar', 'mx', 'us', 'co'];
-export const TUM_LIGLER = [...AVRUPA_LIG, ...AMERIKA_LIG];
+export const ASYA_LIG = ['jp', 'kr', 'sa', 'qa', 'cn'];
+export const AFRIKA_LIG = ['eg', 'ma', 'za', 'dz', 'tn'];
+export const TUM_LIGLER = [...AVRUPA_LIG, ...AMERIKA_LIG, ...ASYA_LIG, ...AFRIKA_LIG];
 /* gerçek fikstür ve sonuçların geldiği ligler (Challenge Modu) */
 export const GERCEK_LIGLER = AVRUPA_LIG;
 
 export const KITALAR = [
   { kod: 'avrupa', ad: 'Avrupa', simge: '🌍', ligler: AVRUPA_LIG },
   { kod: 'amerika', ad: 'Amerika', simge: '🌎', ligler: AMERIKA_LIG },
+  { kod: 'asya', ad: 'Asya', simge: '🌏', ligler: ASYA_LIG },
+  { kod: 'afrika', ad: 'Afrika', simge: '🌍', ligler: AFRIKA_LIG },
 ];
 export const kitaOf = lk => KITALAR.find(k => k.ligler.includes(lk.slice(0, 2)))?.kod || 'avrupa';
 
 /* ülke bayrakları (lig seçimi ve listelerde) */
-export const LIG_BAYRAK = { tr: '🇹🇷', en: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', es: '🇪🇸', it: '🇮🇹', de: '🇩🇪', fr: '🇫🇷', br: '🇧🇷', ar: '🇦🇷', mx: '🇲🇽', us: '🇺🇸', co: '🇨🇴' };
+export const LIG_BAYRAK = { tr: '🇹🇷', en: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', es: '🇪🇸', it: '🇮🇹', de: '🇩🇪', fr: '🇫🇷', br: '🇧🇷', ar: '🇦🇷', mx: '🇲🇽', us: '🇺🇸', co: '🇨🇴', jp: '🇯🇵', kr: '🇰🇷', sa: '🇸🇦', qa: '🇶🇦', cn: '🇨🇳', eg: '🇪🇬', ma: '🇲🇦', za: '🇿🇦', dz: '🇩🇿', tn: '🇹🇳' };
 
 /* lig başına sabitler (yeni ligler). Avrupa liglerinin değerleri kendi dosyalarında durur. */
 export const LIG_EK = {
@@ -25,6 +29,16 @@ export const LIG_EK = {
   mx: { ad: 'Aztek Ligi', ulke: 'Meksika', itibar: .7, deger: .5, uyruk: 'MX', dusme: 0 },
   us: { ad: 'Yeni Dünya Ligi', ulke: 'ABD', itibar: .7, deger: .55, uyruk: 'US', dusme: 0 },
   co: { ad: 'And Ligi', ulke: 'Kolombiya', itibar: .62, deger: .35, uyruk: 'CO', dusme: 2 },
+  jp: { ad: 'Fuji Ligi', ulke: 'Japonya', itibar: .66, deger: .42, uyruk: 'JP', dusme: 3 },
+  kr: { ad: 'Han Ligi', ulke: 'Güney Kore', itibar: .62, deger: .35, uyruk: 'KR', dusme: 1 },
+  sa: { ad: 'Necd Ligi', ulke: 'Suudi Arabistan', itibar: .72, deger: .6, uyruk: 'SA', dusme: 3 },
+  qa: { ad: 'İnci Ligi', ulke: 'Katar', itibar: .58, deger: .4, uyruk: 'QA', dusme: 1 },
+  cn: { ad: 'Yangtze Ligi', ulke: 'Çin', itibar: .58, deger: .35, uyruk: 'CN', dusme: 2 },
+  eg: { ad: 'Nil Ligi', ulke: 'Mısır', itibar: .58, deger: .2, uyruk: 'EG', dusme: 3 },
+  ma: { ad: 'Atlas Ligi', ulke: 'Fas', itibar: .58, deger: .2, uyruk: 'MA', dusme: 2 },
+  za: { ad: 'Kap Ligi', ulke: 'Güney Afrika', itibar: .55, deger: .18, uyruk: 'ZA', dusme: 1 },
+  dz: { ad: 'Sahra Ligi', ulke: 'Cezayir', itibar: .54, deger: .15, uyruk: 'DZ', dusme: 3 },
+  tn: { ad: 'Kartaca Ligi', ulke: 'Tunus', itibar: .54, deger: .15, uyruk: 'TN', dusme: 2 },
 };
 
 /* o anki dünyanın birinci ligleri (sıra korunur) */

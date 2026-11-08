@@ -17,7 +17,7 @@ export const ROLLER = {
 };
 export const beklenenPuan = K => clamp(Math.round(4 + (K.itibar ?? 50) / 7), 3, 18);   // kulübün itibarının "normal" ekibi
 export const ekipMaasi = p => Math.round(900 * Math.pow(1.19, p) / 100) * 100;                          // haftalık, puanla üstel
-const ISIM_UYRUK = { tr: 'TR', en: 'EN', es: 'ES', it: 'IT', de: 'DE', fr: 'FR', br: 'BR', ar: 'AR', mx: 'MX', us: 'US', co: 'CO' };
+const ISIM_UYRUK = { tr: 'TR', en: 'EN', es: 'ES', it: 'IT', de: 'DE', fr: 'FR', br: 'BR', ar: 'AR', mx: 'MX', us: 'US', co: 'CO', jp: 'JP', kr: 'KR', sa: 'SA', qa: 'QA', cn: 'CN', eg: 'EG', ma: 'MA', za: 'ZA', dz: 'DZ', tn: 'TN' };
 
 /* kulübün ekip kaydı (eski kayıtlarda yoksa kurulur) */
 export function personelHazirla(D, K) {

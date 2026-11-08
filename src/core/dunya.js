@@ -165,7 +165,7 @@ function kaynakKulupleri(L, lk, r) {
     if (adlar.has(ad)) ad = `${c.sehir} ${c.renkAd?.[0] || ''} Şimşekleri`.replace('  ', ' ');
     adlar.add(ad);
     let kisa = (c.sehir.slice(0, 1) + (c.renkAd?.[0] || 'Y').slice(0, 1) + (c.renkAd?.[1] || c.sehir.slice(1, 2)).slice(0, 1)).toLocaleUpperCase('tr');
-    while (kisalar.has(kisa)) kisa = kisa.slice(0, 2) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)];
+    for (let i = 0; kisalar.has(kisa); i++) kisa = i < 40 ? kisa.slice(0, 2) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : i < 400 ? kisa.slice(0, 1) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : kisa.slice(0, 2) + (i % 100);   // çok kulüpte üç harf tükenebilir
     kisalar.add(kisa);
     const renk1 = RENK_HEX[c.renkAd?.[0]] || c.renk?.[0] || '#2A4F8A', renk2 = RENK_HEX[c.renkAd?.[1]] || c.renk?.[1] || '#F2F2F2';
     return { id: c.id, ad, kisa, renk1, renk2, guc, sehir: c.sehir, kaynak: c };
