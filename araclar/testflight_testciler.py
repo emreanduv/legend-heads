@@ -3,7 +3,7 @@
 import os, time, json, sys, jwt, requests
 KEY_ID=os.environ["ASC_KEY_ID"]; ISSUER=os.environ["ASC_ISSUER_ID"]; P8=os.environ["P8"]
 TESTERS=[e.strip() for e in os.environ.get("TESTERS","").split(",") if e.strip()]
-GROUP="Mr. Anduv! Testçiler"; BASE="https://api.appstoreconnect.apple.com"
+GROUP="Mr. Anduv! Testçiler"; GROUP2="Mr. Anduv! Dış Testçiler"; BASE="https://api.appstoreconnect.apple.com"
 def tok(): return jwt.encode({"iss":ISSUER,"iat":int(time.time()),"exp":int(time.time())+1100,"aud":"appstoreconnect-v1"},P8,algorithm="ES256",headers={"kid":KEY_ID,"typ":"JWT"})
 def api(m,path,body=None,params=None,ok=(200,201,204)):
     r=requests.request(m,BASE+path,headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"},json=body,params=params)
@@ -36,9 +36,13 @@ for a in apps["data"]:
         if r.status_code>=300: line.append("inceleme-bilgi:"+err(r))
     # grup
     gs,_=api("GET",f"/v1/apps/{aid}/betaGroups",params={"limit":200})
-    g=next((x for x in gs["data"] if x["attributes"]["name"]==GROUP),None)
+    # yalnız HARİCİ grup: dahili gruplara ekipte olmayan e-postalar eklenemez
+    ext_groups=[x for x in gs["data"] if not x["attributes"].get("isInternalGroup")]
+    g=next((x for x in ext_groups if x["attributes"]["name"]==GROUP),None) or next((x for x in ext_groups if x["attributes"]["name"]==GROUP2),None)
     if not g:
-        j,r=api("POST","/v1/betaGroups",{"data":{"type":"betaGroups","attributes":{"name":GROUP},"relationships":{"app":{"data":{"type":"apps","id":aid}}}}})
+        gname=GROUP2 if any(x["attributes"]["name"]==GROUP for x in gs["data"]) else GROUP
+        j,r=api("POST","/v1/betaGroups",{"data":{"type":"betaGroups","attributes":{"name":gname},"relationships":{"app":{"data":{"type":"apps","id":aid}}}}})
+        line.append(f"harici-grup-kuruldu:{gname}" if j else "")
         if not j: summary.append(line+["grup:"+err(r)]); continue
         g=j["data"]
     gid=g["id"]
