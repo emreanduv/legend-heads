@@ -1,0 +1,80 @@
+/* Oyun kayıtları (Football Manager düzeni):
+   - Elle kayıt yuvaları: "Kaydet" son yüklenen/kaydedilen yuvanın üstüne yazar, "Farklı kaydet" yeni yuva açar.
+   - Otomatik kayıt: sırayla dönen 3 dosya (Otomatik 1-2-3); en eskisinin üstüne yazılır.
+   - Dışa/içe aktarma: tek dosya (.cbm, gzip'li JSON); başka cihaza taşımak ya da yedek almak için.
+   Her yuva tam anlık görüntüdür: kariyer + (Serbest'te) yaşayan dünya + (Challenge'da) kariyerin başladığı veri.
+   Etkin oyun ayrıca her adımda kendiliğinden saklanır (sekme kapanırsa kaybolmasın); yuvalar bunun üstündeki kalıcı kayıtlardır. */
+import { depoOku, depoYaz, depoSil } from './depo.js';
+
+export const OTO_SAYI = 3;
+const LISTE = 'kayitlar';
+const FORMAT = 'cbm4-kayit';
+
+export async function kayitListesi() { return (await depoOku(LISTE)) || []; }
+async function listeYaz(l) { await depoYaz(LISTE, l); }
+
+function yeniId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* anlık görüntü → yuva; meta: liste satırında gösterilenler */
+export async function yuvaYaz({ id, ad, tur }, paket, meta) {
+  const l = await kayitListesi();
+  id ||= yeniId();
+  const m = { ...meta, id, ad, tur, zaman: new Date().toISOString() };
+  const ok = await depoYaz('yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket });
+  if (!ok) return null;
+  const i = l.findIndex(x => x.id === id);
+  if (i >= 0) l[i] = m; else l.push(m);
+  await listeYaz(l);
+  return m;
+}
+export async function yuvaOku(id) { const y = await depoOku('yuva:' + id); return y?.format === FORMAT ? y : null; }
+export async function yuvaSil(id) { await depoSil('yuva:' + id); await listeYaz((await kayitListesi()).filter(x => x.id !== id)); }
+export async function yuvaAdlandir(id, ad) {
+  const y = await yuvaOku(id); if (!y) return;
+  y.meta.ad = ad; await depoYaz('yuva:' + id, y);
+  await listeYaz((await kayitListesi()).map(x => x.id === id ? { ...x, ad } : x));
+}
+
+/* otomatik kayıt: 3 dosya sırayla döner (boş olan, yoksa en eskisi) */
+export async function otoKaydet(paket, meta) {
+  const l = await kayitListesi(), oto = [];
+  for (let i = 1; i <= OTO_SAYI; i++) oto.push(l.find(x => x.id === 'oto' + i) || { id: 'oto' + i, zaman: '' });
+  oto.sort((a, b) => (a.zaman || '').localeCompare(b.zaman || ''));
+  const hedef = oto[0];
+  return yuvaYaz({ id: hedef.id, ad: 'Otomatik kayıt ' + hedef.id.slice(3), tur: 'oto' }, paket, meta);
+}
+
+/* otomatik kayıt zamanı geldi mi: oyun içi tarihe göre */
+export const OTO_SIKLIK = [['mac', 'Her maçtan sonra'], ['hafta', 'Haftada bir'], ['ay', 'Ayda bir'], ['kapali', 'Kapalı']];
+export function otoGerekli(siklik, sonTarih, tarih) {
+  if (siklik === 'kapali' || !tarih) return false;
+  if (siklik === 'mac' || !sonTarih) return true;
+  const gun = (new Date(tarih) - new Date(sonTarih)) / 864e5;
+  return gun >= (siklik === 'ay' ? 28 : 7);
+}
+
+/* ---------- dosya: dışa / içe aktarma ---------- */
+export async function dosyaYap(yuva) {
+  const metin = JSON.stringify(yuva);
+  if (typeof CompressionStream !== 'undefined') {
+    const s = new Blob([metin]).stream().pipeThrough(new CompressionStream('gzip'));
+    return new Blob([await new Response(s).arrayBuffer()], { type: 'application/octet-stream' });
+  }
+  return new Blob([metin], { type: 'application/json' });
+}
+export async function dosyaOku(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let metin;
+  if (buf[0] === 0x1f && buf[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Bu tarayıcı sıkıştırılmış kayıt dosyasını açamıyor.');
+    const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    metin = await new Response(s).text();
+  } else metin = new TextDecoder().decode(buf);
+  const y = JSON.parse(metin);
+  if (y?.format !== FORMAT || !y.kariyer) throw new Error('Bu bir Champion Battle kayıt dosyası değil.');
+  return y;
+}
+export function dosyaAdi(meta) {
+  const temiz = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/İ/g, 'I').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return `CBM-${temiz(meta.ad) || 'kayit'}-${(meta.zaman || '').slice(0, 10)}.cbm`;
+}

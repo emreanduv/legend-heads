@@ -1,0 +1,91 @@
+/* Maç günü — yayın görünümü (eğik kamera) */
+#macKok:empty{display:none}
+#macKok{position:fixed;inset:0;z-index:200;background:#14171b}
+.mac{--ink:#eef0ea;--muted:#9aa39a;--gold:#e8c35a;--ui:"Barlow Condensed","Arial Narrow",Arial,sans-serif;position:absolute;inset:0;color:var(--ink);font-family:var(--ui);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.mac canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mac .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,transparent 55%,rgba(0,0,0,.45) 100%)}
+.mac .top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.mac .skor{display:flex;align-items:stretch;border-radius:4px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5);font-weight:700;font-size:22px;letter-spacing:.02em}
+.mac .skor .clk{background:#0c0e10;padding:4px 12px;font-variant-numeric:tabular-nums;min-width:58px;text-align:center}
+.mac .skor .t{display:flex;align-items:center;gap:10px;padding:4px 12px;font-variant-numeric:tabular-nums}
+.mac .skor .t b{font-weight:600;font-size:17px;opacity:.9}
+.mac .ctrls{display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end}
+.mbtn{font-family:var(--ui);font-weight:600;font-size:16px;letter-spacing:.04em;color:#eef0ea;background:linear-gradient(#3a4148,#262b31);border:1px solid #4a525a;border-radius:4px;padding:6px 12px;cursor:pointer}
+.mbtn:hover{background:linear-gradient(#46505a,#2e343b)}
+.mbtn:focus-visible{outline:2px solid #e8c35a;outline-offset:2px}
+.mac .bot{position:absolute;left:0;right:0;bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);pointer-events:none}
+.mac .tl{margin:0 auto 8px;width:min(560px,calc(100% - 32px));height:20px;background:rgba(10,12,14,.75);border:1px solid #3a4148;border-radius:4px;position:relative;overflow:hidden;font-size:12px;color:var(--muted);font-weight:600}
+.mac .tl .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f5a2a,#2f7a3a);width:0}
+.mac .tl span{position:absolute;top:2px}
+.mac .strip{background:#b8141c;color:#fff;text-align:center;font-size:clamp(17px,2.4vw,24px);font-weight:600;letter-spacing:.03em;padding:8px 16px 9px;min-height:1.2em}
+.mac .strip.goal{background:var(--gold);color:#1a1405}.mac .strip.kart{background:#f2c230;color:#1a1405}.mac .strip.kirmizi{background:#7d0f14}.mac .strip.var{background:#1d3f7a}.mac .strip.ofsayt{background:#3a4148}.mac .strip.penalti{background:#0f5c2c}
+.mac .ov[hidden]{display:none!important}
+.mac .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(10,12,14,.6);backdrop-filter:blur(2px);padding:0 16px;text-align:center}
+.mac .ov h1{margin:0;font-size:clamp(30px,5.5vw,54px);font-weight:700;letter-spacing:.03em;text-wrap:balance;line-height:1.05}
+.mac .ov .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mac .ov .big{font-size:22px;padding:10px 28px;background:linear-gradient(#d9363e,#a3141b);border-color:#e25058}
+.mac .ov .sig{color:var(--gold);font-size:18px;font-weight:600;letter-spacing:.05em}
+.mac .ov .sub{color:#c9cfc6;font-size:17px;max-width:44ch;line-height:1.35}
+.mac .sonskor{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:600;flex-wrap:wrap;justify-content:center}
+.mac .sonskor b{font-size:44px;background:#f3d35a;color:#1b1b1b;padding:0 14px;border-radius:4px}
+/* dokunmatik */
+.mac .dokun{position:absolute;inset:0;pointer-events:none}
+.mac .kol{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.18);display:none}
+.mac .kol.on{display:block}
+.mac .kol i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.55)}
+.mac .tus{position:absolute;pointer-events:auto;width:76px;height:76px;border-radius:50%;border:2px solid rgba(255,255,255,.55);font:700 20px/1 var(--ui);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
+.mac .tus small{font-size:12px;opacity:.7}
+.mac .tus.pas{right:calc(104px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));background:rgba(42,79,138,.75)}
+.mac .tus.sut{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(126px + env(safe-area-inset-bottom,0px));background:rgba(184,20,28,.8)}
+.mac.dokunmatik .tus{display:flex}
+@media (max-width:520px){.mac .skor{font-size:18px}.mac .skor .t b{font-size:14px}.mbtn{font-size:14px;padding:5px 9px}}
+.mac .istat{border-collapse:collapse;font-size:17px;width:min(420px,92vw)}
+.mac .istat th{font-weight:600;color:#c9cfc6;padding:2px 14px;font-size:15px;background:none}
+.mac .istat td{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 6px;border:0;font-size:18px;text-align:center}
+.mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
+html.arena-on,html.arena-on body{overflow:hidden}
+/* değişiklik paneli */
+.mac .dgp{position:absolute;inset:0;background:rgba(8,10,12,.72);display:flex;align-items:center;justify-content:center;padding:12px;z-index:8}
+.mac .dg-ic{background:#1d2126;border:1px solid #3a4148;border-radius:8px;width:min(720px,100%);max-height:100%;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.mac .dg-bas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:19px;flex-wrap:wrap}.mac .dg-bas span{color:#c9cfc6;font-size:15px}
+.mac .dg-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mac .dg-b{color:#9aa39a;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.mac .dg-s{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#262b31;border:1px solid #3a4148;border-radius:4px;color:#eef0ea;font:600 16px var(--ui);padding:5px 8px;margin-bottom:3px;cursor:pointer}
+.mac .dg-s.on{border-color:#e8c35a;background:#3a3420}
+.mac .dg-s i{font-style:normal;min-width:34px;text-align:center;background:#3a4148;border-radius:3px;font-size:13px;padding:0 3px}
+.mac .dg-s span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mac .dg-s small{color:#e8c35a;font-size:12px}
+.mac .kd{font-size:13px;min-width:42px;text-align:right;background:linear-gradient(90deg,var(--r) var(--k),#3a4148 var(--k));border-radius:3px;padding:0 4px;color:#fff}
+.mac .dg-alt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.mac .dg-yok{color:#9aa39a}
+.mbtn[disabled]{opacity:.4;cursor:not-allowed}
+.mac .mbtn.deg{background:linear-gradient(#2f6b3a,#245a2f);border-color:#3f8a4a}
+@media (max-width:520px){.mac .dg-iki{grid-template-columns:1fr}}
+/* gol tekrarı ve devre arası */
+.mac .tekrar[hidden],.mac .devre[hidden],.mac .tekrar-r[hidden]{display:none!important}
+.mac .tekrar-r{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:6;font:900 clamp(64px,10vw,110px)/.9 "Barlow Condensed",Arial,sans-serif;color:#ff1e14;background:rgba(8,10,12,.72);border:3px solid #ff1e14;border-radius:14px;padding:6px 18px 10px;text-shadow:0 2px 0 #7a0a06;box-shadow:0 0 18px rgba(255,30,20,.55);pointer-events:none;animation:tkrR .8s infinite alternate}
+@keyframes tkrR{from{transform:scale(1)}to{transform:scale(1.07)}}
+.mac .tekrar{position:absolute;left:50%;top:78px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 8px 6px 12px;z-index:6;max-width:calc(100% - 24px)}
+.mac .tekrar span{font:700 13px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.18em;color:#0e1013;background:var(--gold,#e9b949);padding:4px 7px;border-radius:4px;animation:tkr 1s infinite alternate}
+.mac .tekrar b{font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes tkr{from{opacity:1}to{opacity:.55}}
+.mac .devre{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,14,.7);backdrop-filter:blur(2px);z-index:7;padding:16px;overflow:auto}
+.mac .dv-ic{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:560px;width:100%}
+.mac .dv-ic h2{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.04em}
+.mac .dv-ic .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mac .dv-ic .big{font-size:20px;padding:10px 24px;background:linear-gradient(#3fa34d,#2b7d36);border-color:#57bb63}
+.mac .dv-ic .sub{color:#c9cfc6;font-size:16px}
+.mac .dv-zih{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}.mac .dv-zih span{color:#c9cfc6;font-weight:700;margin-right:4px}
+.mac .dv-zih .mbtn.on{background:#2b7d36;border-color:#57bb63}
+.mac .dv-not{color:#9aa39a;font-size:13px}
+.mac .dg-sakat{background:#7a1f1f;color:#fff;border-radius:8px;padding:8px 10px;font-weight:700;margin-bottom:8px}
+.mac .dg-s.sakat{border-color:#d33a2e}
+.mac .ses-ov{margin-top:12px}
+.mac .ses-d{min-width:44px}
+.mac .dg-as{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}.mac .dg-as small{color:#c9cfc6;font-size:13px;flex:1;min-width:180px}
+.mac .mbtn.as-ov.on,.mac .mbtn.as-d.on{background:#2f6b3a;border-color:#4fb15c}
+.mac .dg-s small.nt{color:#9fd0ff;min-width:28px;text-align:right}
+.mac .ov .row .ses-ov{margin-top:0}
+/* dikey telefon: skor tablosu üstte tam görünür, düğmeler altında sarılır */
+.mac .skor{flex:none}
+@media (max-width:700px){.mac .top{flex-direction:column;align-items:stretch;gap:6px}.mac .skor{align-self:flex-start;max-width:100%}.mac .ctrls{justify-content:flex-start}.mac .ctrls .mbtn{font-size:14px;padding:5px 9px}}

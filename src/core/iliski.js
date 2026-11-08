@@ -1,0 +1,202 @@
+/* Menajerlik ilişkileri: yönetim güveni, taraftar nabzı, oyuncu morali, haftalık antrenman odağı,
+   oyuncuyla görüşme ve taraftar köşesi. Hepsi kariyer kaydında durur (Challenge dünyası tohumdan kurulsa da kaybolmaz).
+   Etkiler küçüktür ve görünürdür: moral ve antrenman maç motorunda özelliklere birkaç onda bir puan ekler/çıkarır. */
+import { T, DILK } from './metin.js';
+import { kulupGucu } from './dunya.js';
+import { clamp, hash } from './rng.js';
+import { gunFark } from './takvim.js';
+
+/* ---------- antrenman ---------- */
+export const ANTRENMAN = {
+  denge: { ad: 'Dengeli', ikon: '⚖️', aciklama: 'Her alana biraz zaman; maç keskinliği korunur.', kond: 9, risk: 1, bonus: { _: 0.012 } },
+  hucum: { ad: 'Hücum', ikon: '⚔️', aciklama: 'Bitiricilik, pas ve topsuz koşular çalışılır.', kond: 8, risk: 1.05, bonus: { bit: 0.05, pas: 0.04, srm: 0.04, tsz: 0.04, viz: 0.03, ilk: 0.03, uzs: 0.03 } },
+  savunma: { ad: 'Savunma', ikon: '🛡️', aciklama: 'Markaj, top kapma ve pozisyon alma çalışılır.', kond: 8, risk: 1.05, bonus: { kap: 0.05, mrk: 0.05, poz: 0.05, ons: 0.04, kaf: 0.03, krr: 0.02 } },
+  duran: { ad: 'Duran top', ikon: '🎯', aciklama: 'Korner, serbest vuruş ve kafa toplarına özel çalışma.', kond: 9, risk: 1, bonus: { dur: 0.1, kaf: 0.05, ort: 0.04, zip: 0.03 } },
+  kondisyon: { ad: 'Kondisyon', ikon: '🏃', aciklama: 'Dayanıklılık ve güç; sakatlık riski azalır.', kond: 11, risk: 0.85, bonus: { day: 0.05, hiz: 0.02, hzl: 0.02, guc: 0.02 } },
+  dinlenme: { ad: 'Dinlenme', ikon: '🛌', aciklama: 'Yoğun fikstürde toparlanma; maç keskinliği biraz düşer.', kond: 14, risk: 0.8, bonus: { _: -0.015 } },
+};
+export const antrenmanAl = kar => ANTRENMAN[kar?.antrenman] ? kar.antrenman : 'denge';
+
+/* ---------- ilişkiler ---------- */
+export function iliskiHazirla(kar, D) {
+  kar.iliski ||= { guven: 62, taraftar: clamp(Math.round(48 + (D.kulupler[kar.kulup]?.itibar ?? 50) * 0.2), 40, 75) };
+  kar.moral ||= {};
+  kar.gorusme ||= {};
+  kar.taraftar ||= [];
+  return kar.iliski;
+}
+export const moralAl = (kar, pid) => kar?.moral?.[pid] ?? 13;
+export function moralEkle(kar, pid, d) { kar.moral[pid] = clamp(Math.round((moralAl(kar, pid) + d) * 10) / 10, 1, 20); }
+export const moralYazi = v => v <= 5 ? 'Çok kötü' : v <= 8 ? 'Kötü' : v <= 11 ? 'Vasat' : v <= 14 ? 'İyi' : v <= 17 ? 'Çok iyi' : 'Mükemmel';
+export const moralRenk = v => v <= 8 ? 'kotu' : v <= 11 ? 'orta' : 'iyi';
+export function takimMorali(kar, D) {
+  const ids = D.kulupler[kar.kulup].oyuncular;
+  return ids.length ? ids.reduce((s, id) => s + moralAl(kar, id), 0) / ids.length : 13;
+}
+export const seviyeYazi = v => v >= 85 ? 'Çok yüksek' : v >= 68 ? 'Yüksek' : v >= 50 ? 'İyi' : v >= 35 ? 'Kararsız' : v >= 20 ? 'Düşük' : 'Çok düşük';
+
+/* maç motoruna giden özellik düzeltmeleri: takım (antrenman) ve oyuncu (moral) */
+export function motorBonus(kar, D) {
+  const A = ANTRENMAN[antrenmanAl(kar)];
+  const oyuncu = {};
+  for (const id of D.kulupler[kar.kulup].oyuncular) oyuncu[id] = (moralAl(kar, id) - 13) * 0.005;
+  const E = D.kulupler[kar.kulup].ekip || {};
+  const ekipRisk = (1.12 - (E.kondisyoner ?? 10) * 0.012) * (1.06 - (E.saglik ?? 10) * 0.006);   // kondisyoner ve sağlık ekibi
+  return { bonus: A.bonus, oBonus: oyuncu, risk: A.risk * ekipRisk, yardimci: E.yardimci ?? 10 };
+}
+
+/* beklenen puan: güç farkından (hızlı simülasyonla aynı formül) */
+export function beklenen(D, evId, depId) {
+  const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
+  const lh = clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), la = clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6);
+  const pois = l => { const p = []; let t = Math.exp(-l); for (let k = 0; k <= 9; k++) { p.push(t); t *= l / (k + 1); } return p; };
+  const a = pois(lh), b = pois(la); let ev = 0, ber = 0;
+  for (let i = 0; i <= 9; i++) for (let j = 0; j <= 9; j++) { const q = a[i] * b[j]; if (i > j) ev += q; else if (i === j) ber += q; }
+  return { ev, ber, dep: 1 - ev - ber, evPuan: 3 * ev + ber, depPuan: 3 * (1 - ev - ber) + ber };
+}
+export const ayniSehir = (D, a, b) => D.kulupler[a]?.sehir && D.kulupler[a].sehir === D.kulupler[b]?.sehir;
+
+/* performans hedefi: ligdeki yer (beklentiye göre) ve son 5 maçın formu. Güven ve taraftar bu hedefe doğru yürür;
+   tek bir maç ya da basın cevabı yalnız küçük bir itki verir (birikip sonsuza büyümez). */
+export function performansHedefi(kar, D, SZ) {
+  const sz = kar.sezon, ben = kar.kulup; if (!sz) return { guven: 60, taraftar: 60 };
+  const t = SZ.tablo(sz, false, sz.ligler ? D.kulupler[ben].lig : null), r = t.find(x => x.id === ben);
+  if (!r || r.o < 3) return { guven: 62, taraftar: 60 };
+  const bek = sz.beklenti?.[ben] ?? Math.ceil(t.length / 2);
+  const form = (r.form || '').split('').reduce((s, x) => s + (x === 'G' ? 3 : x === 'B' ? 1 : 0), 0), nf = (r.form || '').length || 1;
+  const formP = form / nf * 5;                                   // son 5 maçtan beklenen ölçeğe (0–15)
+  return {
+    guven: clamp(Math.round(58 + (bek - r.sira) * 4 + (formP - 7) * 1.4), 5, 96),
+    taraftar: clamp(Math.round(55 + (bek - r.sira) * 2.5 + (formP - 7) * 3), 5, 96),
+  };
+}
+export function macSonuIliski(kar, D, m, skorBen, oynayan, SZ) {
+  iliskiHazirla(kar, D);
+  const ben = kar.kulup, evMi = m.ev === ben, rakip = evMi ? m.dep : m.ev;
+  const b = beklenen(D, m.ev, m.dep), bek = evMi ? b.evPuan : b.depPuan;
+  const [a, y] = skorBen, puan = a > y ? 3 : a === y ? 1 : 0, fark = puan - bek;
+  const derbi = ayniSehir(D, ben, rakip);
+  const kupa = m.kupa && m.asama !== 'lig' ? 0.6 : 1;
+  const I = kar.iliski, H = SZ ? performansHedefi(kar, D, SZ) : { guven: I.guven, taraftar: I.taraftar };
+  const g0 = I.guven, t0 = I.taraftar;
+  I.guven = clamp(I.guven + (H.guven - I.guven) * 0.18 + clamp(fark * 1.2 * kupa, -4, 4), 0, 100);
+  I.taraftar = clamp(I.taraftar + (H.taraftar - I.taraftar) * 0.2 + clamp(fark * 2 * (derbi ? 1.8 : 1) * kupa + (a - y >= 3 ? 1.5 : y - a >= 3 ? -2 : 0), -8, 8), 0, 100);
+  if (kar.basinIddia === m.id) { if (puan < 3) I.taraftar = clamp(I.taraftar - 3, 0, 100); kar.basinIddia = null; }
+  // moral: sonuç, beklentiyi aşma, oynama süresi, gol
+  const sonuc = puan === 3 ? 1.1 : puan === 1 ? -0.1 : -1.2;
+  const oyn = new Set(oynayan || []), golcu = {};
+  for (const g of m.goller || []) if (g.id && ((g.t === 0) === evMi)) golcu[g.id] = (golcu[g.id] || 0) + 1;
+  const kadro = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((p, q) => q.ca - p.ca);
+  kadro.forEach((o, i) => {
+    let d = sonuc + clamp(fark * 0.35, -0.7, 0.7);
+    if (oyn.has(o.id)) d += puan === 3 ? 0.3 : 0; else if (i < 14 && !o.sakat) d -= 0.7;   // ilk 14'te olup oynamayan sıkılır
+    if (golcu[o.id]) d += 1 * golcu[o.id];
+    if (derbi) d *= 1.4;
+    moralEkle(kar, o.id, d);
+  });
+  return { puan, bek, fark, derbi, dg: I.guven - g0, dt: I.taraftar - t0 };
+}
+
+/* haftalık: moral yavaşça dengeye döner, uzun süre oynamayanlar huysuzlanır */
+export function haftalikIliski(kar, D) {
+  iliskiHazirla(kar, D);
+  for (const id of D.kulupler[kar.kulup].oyuncular) { const v = moralAl(kar, id); if (v !== 13) moralEkle(kar, id, clamp((13 - v) * 0.3, -1.8, 1.8)); }
+  kar.iliski.taraftar = clamp(kar.iliski.taraftar + (60 - kar.iliski.taraftar) * 0.03, 0, 100);
+}
+
+/* ---------- oyuncuyla görüşme ---------- */
+export const GORUSME = {
+  ovgu: { ad: 'Öv', aciklama: 'Son dönemdeki emeğini takdir et.' },
+  elestiri: { ad: 'Daha fazlasını iste', aciklama: 'Performansından memnun olmadığını söyle.' },
+  soz: { ad: 'Forma sözü ver', aciklama: 'Önümüzdeki maçlarda ilk 11 şansı vereceğini söyle.' },
+  destek: { ad: 'Moral ver', aciklama: 'Zor dönemde arkasında olduğunu göster.' },
+};
+export const gorusmeBekle = (kar, pid, gun) => { const g = kar.gorusme?.[pid]; return g ? Math.max(0, 7 - gunFark(g, gun)) : 0; };
+export function gorus(kar, D, pid, tur, gun, oynamaOrani) {
+  iliskiHazirla(kar, D);
+  const o = D.oyuncular[pid]; if (!o || o.kulup !== kar.kulup) return null;
+  if (gorusmeBekle(kar, pid, gun)) return null;
+  const k = o.kisilik || {}, ad = o.soyad, v = moralAl(kar, pid);
+  let d = 0, cevap = '';
+  if (tur === 'ovgu') {
+    if (oynamaOrani >= 0.6) { d = 2.5; cevap = T(`${ad} teşekkür etti: "Hocam, bu güven bana iyi geliyor. Sahada karşılığını vermeye devam edeceğim."`, `${ad} thanked you: "Boss, that trust means a lot. I'll keep repaying it on the pitch."`); }
+    else { d = 0.8; cevap = T(`${ad} nazikçe dinledi ama pek ikna olmadı: "Oynamadan övülmek garip hissettiriyor hocam."`, `${ad} listened politely but wasn't convinced: "It feels strange to be praised when I'm not playing, boss."`); }
+  } else if (tur === 'elestiri') {
+    if ((k.pro ?? 11) >= 14 || (k.hir ?? 11) >= 14) { d = 2; cevap = T(`${ad} eleştiriyi olgunlukla karşıladı: "Haklısınız hocam, antrenmanda daha fazla yükleneceğim."`, `${ad} took the criticism maturely: "You're right, boss. I'll work harder in training."`); }
+    else if ((k.ozg ?? 11) <= 8 || (k.bsk ?? 11) <= 7) { d = -3; cevap = T(`${ad} bu konuşmadan sonra bozuldu; kendine güveni sarsılmış görünüyor.`, `${ad} was upset by the conversation; his confidence looks shaken.`); }
+    else { d = -1; cevap = T(`${ad} sessizce dinledi. Pek hoşuna gitmediği belli.`, `${ad} listened in silence. He clearly didn't like it.`); }
+  } else if (tur === 'soz') {
+    if (kar.soz?.[pid]) return { hata: T('Bu oyuncuya zaten forma sözü verdin.', 'You have already promised this player playing time.') };
+    d = 3; cevap = T(`${ad} çok mutlu oldu: "Sözünüzü unutmayacağım hocam, hazır olacağım."`, `${ad} was delighted: "I won't forget your promise, boss. I'll be ready."`);
+    (kar.soz ||= {})[pid] = { gun, kalan: 3, oynadi: 0 };
+  } else if (tur === 'destek') {
+    if (!o.sakat && v > 10) { d = 0.5; cevap = T(`${ad} gülümsedi: "Sağ olun hocam ama keyfim yerinde."`, `${ad} smiled: "Thanks, boss, but I'm in good spirits."`); }
+    else { d = 2.5; cevap = o.sakat ? T(`${ad} duygulandı: "Bu dönemde yanımda olmanız çok önemli. Bir an önce döneceğim."`, `${ad} was moved: "Having you behind me right now means a lot. I'll be back as soon as I can."`) : T(`${ad} rahatladı: "Böyle bir konuşmaya ihtiyacım vardı hocam."`, `${ad} looked relieved: "I needed a talk like that, boss."`); }
+  } else return null;
+  moralEkle(kar, pid, d);
+  kar.gorusme[pid] = gun;
+  return { d, cevap, yeni: moralAl(kar, pid) };
+}
+/* forma sözü takibi: her resmî maçtan sonra */
+export function sozTakip(kar, D, ilk11) {
+  const sonuc = [];
+  for (const [pid, s] of Object.entries(kar.soz || {})) {
+    if (!D.oyuncular[pid] || D.oyuncular[pid].kulup !== kar.kulup) { delete kar.soz[pid]; continue; }
+    if (ilk11.includes(pid)) s.oynadi++;
+    s.kalan--;
+    if (s.kalan <= 0) {
+      delete kar.soz[pid];
+      if (s.oynadi >= 2) { moralEkle(kar, pid, 1.5); sonuc.push({ pid, tutuldu: true }); }
+      else { moralEkle(kar, pid, -5); sonuc.push({ pid, tutuldu: false }); }
+    }
+  }
+  return sonuc;
+}
+
+/* ---------- taraftar köşesi (kurmaca hesaplar, gerçek kişi yoktur) ---------- */
+const slug = s => String(s || '').toLocaleLowerCase('tr-TR').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]+/g, '');
+function hesaplar(K) {
+  const s = slug(K.sehir) || 'sehir', k = slug(K.kisa) || 'kulup', r = slug((K.ad.split(' ').slice(-1)[0] || '').split('-')[0]) || 'renk';
+  return [`@${k}_yurekli`, `@kalearkasi_${s}`, `@${r}${k}`, `@tribun${s}`, `@${s}li_taraftar`, `@efsane_${k}`, `@${k}aski`, `@amigo_${s}`, `@${r}_kalpler`, `@kapali_${k}`];
+}
+const TT = {
+  galibiyet: ['Bu takım bize çok yakışıyor! 💪', 'Üç puan cebimizde, şimdi sıradaki! 🔥', 'Hocanın planı tıkır tıkır işledi.', '{golcu} yine sahnede, adam şov yapıyor!', 'Tribünler doldu taştı, böyle devam! 🎉', 'Böyle oynarsak bu sezon bizi kimse durduramaz.'],
+  farkli: ['Gol yağmuru! {skor} 🔥🔥', 'Rakibi sahadan sildik, bu takım başka!', 'Böyle bir maç yıllardır görmemiştim 😍', '{golcu} bugün ayrı bir dünyadaydı.'],
+  beraberlik: ['Bir puan bir puandır ama bu maç kazanılırdı.', 'Ne kötü ne iyi, idare eder.', 'Son bölümde daha cesur olmalıydık.', 'Deplasmanda puan fena değil diyelim.', 'Bu kadroyla bu oyun yetmez, daha fazlası lazım.'],
+  maglubiyet: ['Bugün hiç olmadı, kafamız sahada değildi 😤', 'Hocam bu dizilişle olmuyor!', 'Hemen toparlanmamız lazım, yoksa sezon kayar.', 'Moralleri bozmayalım, bir sonraki maça bakalım.', 'Orta saha yok gibiydi, rakip rahat oynadı.', 'Yönetim artık bir şeyler yapmalı.'],
+  agir: ['Utanç verici bir gece. {skor} ne demek?! 😡', 'Bu skoru hak etmedik ama bu oyunla da bir yere varamayız.', 'Hoca istifa! (sinirle yazıyorum, sakinleşince silerim)', 'Taraftara özür borçlusunuz.'],
+  derbiG: ['DERBİ BİZİM! Şehrin sahibi belli oldu 🏆', 'Derbi galibiyeti başka tat veriyor, bütün hafta keyif!', 'Komşuya selam olsun 😄'],
+  derbiM: ['Derbi kaybedilmez, kaybedilmemeli…', 'Bir hafta sokağa çıkamam, iş yerinde rezil olacağım 😩', 'Derbi kaybetmek her şeyden kötü.'],
+  gelen: ['{oyuncu} hoş geldin! Formayı ter içinde bırak 💪', '{oyuncu} transferi tam ihtiyacımız olandı.', 'Sportif direktöre teşekkürler, {oyuncu} iyi iş.'],
+  giden: ['{oyuncu} gitti mi? Yerini kim dolduracak?', '{oyuncu} için teşekkürler, yolun açık olsun.', 'Bu satış hiç içime sinmedi…'],
+  kupaTur: ['Kupada yolumuza devam! 🏅', 'Tur geldi, şimdi kupayı istiyoruz!'],
+  kupaElendi: ['Kupaya veda etmek acı verdi.', 'Bu kupa bu sene bizim olmalıydı…'],
+  sampiyon: ['ŞAMPİYON! 🏆🏆🏆', 'Bu gecenin sabahı yok! Şampiyonuz!', 'Hocam heykelini dikeceğiz!'],
+};
+const TT_EN = {
+  galibiyet: ['This team suits us so well! 💪', 'Three points in the bag, bring on the next one! 🔥', "The gaffer's plan worked like clockwork.", '{golcu} steals the show again!', 'Packed stands, keep it going! 🎉', 'Play like this and nobody stops us this season.'],
+  farkli: ['Goals galore! {skor} 🔥🔥', 'Wiped them off the pitch, this team is something else!', "Haven't seen a game like that in years 😍", '{golcu} was on another planet today.'],
+  beraberlik: ['A point is a point, but we should have won that.', 'Not bad, not great, it will do.', 'We needed to be braver at the end.', "A point away from home isn't bad, I suppose.", "This isn't enough with this squad, we need more."],
+  maglubiyet: ["Nothing went right today, heads weren't in it 😤", "Boss, this formation isn't working!", 'We need to bounce back now or the season slips away.', "Let's not get down, on to the next one.", 'No midfield at all, they played as they liked.', 'The board has to do something now.'],
+  agir: ['A night of shame. {skor}, seriously?! 😡', "We didn't deserve that score, but we won't get anywhere playing like this.", "Manager out! (angry typing, I'll delete it when I calm down)", 'You owe the fans an apology.'],
+  derbiG: ['THE DERBY IS OURS! We own this city 🏆', 'A derby win tastes different, smiling all week!', 'Greetings to the neighbours 😄'],
+  derbiM: ["You don't lose a derby, you just don't…", "Can't leave the house for a week, I'll be mocked at work 😩", 'Losing a derby is the worst feeling.'],
+  gelen: ['Welcome {oyuncu}! Leave your sweat on that shirt 💪', '{oyuncu} is exactly the signing we needed.', 'Thanks to the director of football, good work on {oyuncu}.'],
+  giden: ["{oyuncu} is gone? Who's going to replace him?", 'Thanks for everything, {oyuncu}, all the best.', "I don't feel good about this sale at all…"],
+  kupaTur: ['Through in the cup! 🏅', "We're through, now we want the trophy!"],
+  kupaElendi: ['Going out of the cup hurts.', 'This cup should have been ours this year…'],
+  sampiyon: ['CHAMPIONS! 🏆🏆🏆', "This night will never end! We're champions!", "Boss, we're building you a statue!"],
+};
+export function taraftarPaylas(kar, D, baglam, degisken = {}, gun = kar.gun, n = 3) {
+  const K = D.kulupler[kar.kulup]; if (!K) return;
+  const H = hesaplar(K), L = (DILK.en ? TT_EN : TT)[baglam]; if (!L) return;
+  const t0 = hash(baglam + gun + (degisken.skor || '') + (degisken.oyuncu || ''));
+  const sec = [];
+  for (let i = 0; i < n; i++) {
+    const metin = L[(t0 + i * 7) % L.length].replace('{skor}', degisken.skor || '').replace('{golcu}', degisken.golcu || T('golcümüz', 'our striker')).replace('{oyuncu}', degisken.oyuncu || T('yeni transfer', 'the new signing'));
+    if (sec.some(x => x.metin === metin)) continue;
+    sec.push({ gun, kim: H[((t0 >>> 3) + i * 3) % H.length], metin, ton: ['galibiyet', 'farkli', 'derbiG', 'gelen', 'kupaTur', 'sampiyon'].includes(baglam) ? '+' : ['maglubiyet', 'agir', 'derbiM', 'giden', 'kupaElendi'].includes(baglam) ? '-' : '0' });
+  }
+  (kar.taraftar ||= []).unshift(...sec);
+  if (kar.taraftar.length > 30) kar.taraftar.length = 30;
+}

@@ -1,0 +1,58 @@
+/* Koyu tema (FM2010 çizgisi, gece): değişkenler koyulaşır, açık zeminli parçalar ezilir. html[data-tema="koyu"] */
+html[data-tema="koyu"]{
+  color-scheme:dark;
+  --cream:#1b2829; --cream-2:#223234; --paper:#1f2e30; --beige:#2a3c3e; --line:#34494b;
+  --ink:#e8eee9; --ink-dim:#a7b6ae; --ink-faint:#7c8c85; --mint:#22433a;
+  --green-bg:#7fd08b; --red-bg:#f08a7e; --sq-l:#2a3c3e;
+}
+html[data-tema="koyu"] body{background:radial-gradient(1200px 600px at 10% 0%,#132726,#0b1918)}
+html[data-tema="koyu"] .frame{box-shadow:0 0 60px #000c}
+html[data-tema="koyu"] .stripe .now{background:linear-gradient(180deg,#26393a,#203133)}
+html[data-tema="koyu"] .devam,html[data-tema="koyu"] .macakadar,html[data-tema="koyu"] .otodur{background:linear-gradient(180deg,#273a3b,#1f3032);color:var(--ink)}
+html[data-tema="koyu"] .tb,html[data-tema="koyu"] .btn{background:linear-gradient(180deg,#364c4e,#2a3d3f);border-color:#47605f;color:var(--ink);box-shadow:0 2px 0 #0b1415}
+html[data-tema="koyu"] .tb:disabled{background:#2a3637;border-color:#34494b;color:#6f7f78}
+html[data-tema="koyu"] .tb.or,html[data-tema="koyu"] .btn.gold{background:linear-gradient(180deg,#f59a55,#e2702a);border-color:#c45e1f;color:#fff}
+html[data-tema="koyu"] .btn.pri{background:linear-gradient(180deg,#4fb15c,#378a43);border-color:#2f7539;color:#fff}
+html[data-tema="koyu"] .btn.warn,html[data-tema="koyu"] .btn.kirmizi{background:linear-gradient(180deg,#e05b4f,#bb3a2f);border-color:#9f2f26;color:#fff}
+html[data-tema="koyu"] .sp,html[data-tema="koyu"] .chip,html[data-tema="koyu"] .lg,html[data-tema="koyu"] .tk-yd{background:#223234;color:var(--ink)}
+html[data-tema="koyu"] .sp.on{background:#1d3a2a;color:#8fdc98}
+html[data-tema="koyu"] .cap{background:linear-gradient(180deg,#2b3f41,#24373a)}
+html[data-tema="koyu"] td{border-bottom-color:#2c4042}
+html[data-tema="koyu"] tbody tr:nth-child(even){background:#223335}
+html[data-tema="koyu"] tr.click:hover td{background:#26443c}
+html[data-tema="koyu"] .kv>div:nth-child(odd),html[data-tema="koyu"] .oz:nth-child(even),html[data-tema="koyu"] .karne{background:#243638}
+html[data-tema="koyu"] .meter .trk{background:#2f4446}
+html[data-tema="koyu"] .dark .inner{background:var(--paper)}
+html[data-tema="koyu"] .search,html[data-tema="koyu"] input,html[data-tema="koyu"] select,html[data-tema="koyu"] textarea{background:#182526!important;color:var(--ink)!important;border-color:#3b5254!important}
+html[data-tema="koyu"] .ed-i{background:transparent!important;border-color:transparent!important}
+html[data-tema="koyu"] .ed-i:hover,html[data-tema="koyu"] .ed-i:focus{background:#182526!important;border-color:#3b5254!important}
+html[data-tema="koyu"] .tk-yer b{background:#1f2e30;color:var(--ink)}
+html[data-tema="koyu"] .tk-tab tr.ilk td{background:#1f3b2c}
+html[data-tema="koyu"] .tk-tab tr.yed td{background:#2a3428}
+html[data-tema="koyu"] .tk-tab tr.tut td{background:#5a4320!important}
+html[data-tema="koyu"] .challenge-kutu{background:#2f2a1d;border-color:#5a4a26}
+html[data-tema="koyu"] .karne.iyi,html[data-tema="koyu"] .mrl.iyi,html[data-tema="koyu"] .pst-k.k-sd{background:#1f3b2c;color:#8fdc98}
+html[data-tema="koyu"] .karne.kotu,html[data-tema="koyu"] .mrl.kotu,html[data-tema="koyu"] .pst-k.k-saglik,html[data-tema="koyu"] .sakat-r,html[data-tema="koyu"] .kural-d.kotu{background:#43231f;color:#f2a094}
+html[data-tema="koyu"] .mrl.orta{background:#3d3420;color:#e8c977}
+html[data-tema="koyu"] .gd-rozet,html[data-tema="koyu"] .pst-k.k-yonetim{background:#1c2f45;color:#9cc4f0}
+html[data-tema="koyu"] .pst-k,html[data-tema="koyu"] .hb-kat,html[data-tema="koyu"] .kd-r,html[data-tema="koyu"] .sans{background:#2c3e40;color:var(--ink)}
+html[data-tema="koyu"] .pst-k.k-mac,html[data-tema="koyu"] .pst-k.k-analiz{background:#3a3220;color:#ead39a}
+html[data-tema="koyu"] .hb.manset{background:linear-gradient(180deg,#2a2622,var(--paper))}
+html[data-tema="koyu"] .gd-akis .hb,html[data-tema="koyu"] .tf-p,html[data-tema="koyu"] .gr-cevap,html[data-tema="koyu"] .kural-d{background:#223234}
+html[data-tema="koyu"] .tk-aday .fo{background:#2c3e40;color:var(--ink)}
+html[data-tema="koyu"] .tv-d.liste,html[data-tema="koyu"] .tk-aday .fo.iyi,html[data-tema="koyu"] .sans.iyi{background:#1f3b2c;color:#8fdc98}
+html[data-tema="koyu"] .tv-d.red,html[data-tema="koyu"] .tk-aday .fo.kotu,html[data-tema="koyu"] .sans.kotu,html[data-tema="koyu"] .ceza-r{background:#43231f;color:#f2a094}
+html[data-tema="koyu"] .sari-r{background:#3d3420;color:#efd27a}
+html[data-tema="koyu"] .ms-m.on{background:var(--cream-2);color:var(--ink)}
+html[data-tema="koyu"] .ms-kenar{background:linear-gradient(180deg,#14292a,#0f2021)}
+html[data-tema="koyu"] .tool{background:#132526}
+html[data-tema="koyu"] .badge{border-color:#1b2829}
+html[data-tema="koyu"] .imza{color:var(--ink-dim)}
+html[data-tema="koyu"] .menu-ekran .content{background:radial-gradient(900px 500px at 50% 0%,#223234,var(--cream))}
+html[data-tema="koyu"] .ms-sag{background:var(--paper)}
+html[data-tema="koyu"] .tabs button.on{background:var(--cream);color:var(--ink)}
+html[data-tema="koyu"] .pst td,html[data-tema="koyu"] .hb p,html[data-tema="koyu"] .ant-k span{color:var(--ink-dim)}
+html[data-tema="koyu"] .pst.okunmamis td{color:var(--ink)}
+html[data-tema="koyu"] .pst-k.k-oyuncu{background:#33284a;color:#d6c3f2}
+html[data-tema="koyu"] .pst-k.k-basin,html[data-tema="koyu"] .pst-k.k-haber{background:#2c3e40;color:var(--ink)}
+html[data-tema="koyu"] .scr{color:#1b1b1b}

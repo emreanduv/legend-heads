@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Champion Battle VR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<meta name="theme-color" content="#1f3b3c">
+<style>
+  :root{--ink:#f4efe2;--bg:#101718;--green:#3e9a4c;--orange:#e2702a}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  #ust{position:fixed;left:0;right:0;top:0;padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:5;background:linear-gradient(#101718ee,#10171800)}
+  #ust b{font-size:18px} #ust b em{color:var(--green);font-style:normal}
+  #ust .imza{margin-left:auto;font-size:13px;opacity:.8}
+  .mod{display:flex;gap:6px;flex-wrap:wrap} .mod button{background:#1f2b2c;color:var(--ink);border:1px solid #35494b;border-radius:8px;padding:6px 12px;font:600 14px system-ui,sans-serif;cursor:pointer} .mod button.on{background:var(--green);border-color:var(--green)}
+  #bilgi{position:fixed;left:16px;bottom:76px;max-width:520px;font-size:13px;line-height:1.5;background:#0d1314cc;border:1px solid #2b3a3c;border-radius:10px;padding:10px 14px;z-index:5}
+  #bilgi kbd{background:#2b3a3c;border-radius:4px;padding:1px 6px;font-family:inherit}
+  #VRButton{font-weight:700}
+  #kapi{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#101718ee}#kapi[hidden]{display:none}#kapi div{display:grid;gap:18px;text-align:center}#kapi b{font-size:34px}#kapi button{font:800 30px system-ui,sans-serif;padding:22px 40px;border-radius:16px;border:0;background:var(--green);color:#fff;cursor:pointer}#kapi small{opacity:.75}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="ust"><b>Champion <em>Battle</em> VR</b><span class="mod"><button id="menuB">☰ Menü</button><button id="hiz">⏩ ×1</button></span><span class="imza">Bir Mr. Anduv! yapımıdır.</span></div>
+<div id="bilgi"></div>
+<div id="kapi" hidden><div><b>Champion Battle VR</b><button>🥽 Maça gir · Enter VR</button><small>Bir Mr. Anduv! yapımıdır.</small></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from './lib/VRButton.js';
+import { OrbitControls } from './lib/OrbitControls.js';
+import { Ses } from './ses.js';
+import { futbolcu, poz, topDokusu } from './gercekci.js';
+
+/* ---------- ölçek: 1 KM metresi = 1/60 m (saha 1,75 × 1,13 m bilardo masası boyunda) ---------- */
+const PW = 68, PL = 105, OLC = 1 / 60, MASA_Y = 0.8, OYUNCU_BUYUT = 2.2;
+const kmX = (x, y) => (y - PL / 2) * OLC;            // KM y (kale-kale) → sahne x
+const kmZ = (x, y) => (x - PW / 2) * OLC;            // KM x (taç-taç)   → sahne z
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true; renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+/* Quest performansı (Meta VRC.Quest.Performance.1, Malazgirt ile aynı): %90 çözünürlük, sabit foveation, 72 Hz, küçük gölge haritası */
+renderer.xr.setFramebufferScaleFactor(0.9); renderer.xr.setFoveation(1);
+/* Tek VR giriş kapısı (Nutuk Salonu'ndaki Meta incelemesi düzeltmesi): mağaza uygulaması açılır açılmaz VR'a girer; giremezse ekranda tek büyük "Maça gir" düğmesi kalır.
+   'layers' ve 'bounded-floor' istenmez: Quest tarayıcısının bazı sürümlerinde ilk karede donmaya yol açabiliyor. */
+const pwaMi = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || 'getDigitalGoodsService' in window || document.referrer.startsWith('android-app://');
+let vrIstek = null;
+function vrBaslat() {
+  if (!navigator.xr || renderer.xr.isPresenting) return Promise.resolve(false);
+  if (vrIstek) return vrIstek;
+  vrIstek = navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] })
+    .then(async s => {
+      await renderer.xr.setSession(s); kapiGizle();
+      try { if (s.updateTargetFrameRate && s.supportedFrameRates?.includes(72)) s.updateTargetFrameRate(72); } catch { /* */ }
+      s.addEventListener('end', () => { if (pwaMi) kapiGoster(); });   // mağaza uygulamasında VR'dan çıkınca boş sayfada kalınmasın
+      return true;
+    })
+    .catch(e => { console.warn('VR açılamadı', e); if (pwaMi) kapiGoster(); return false; })
+    .finally(() => { vrIstek = null; });
+  return vrIstek;
+}
+function kapiGoster() { const k = document.getElementById('kapi'); if (k) { k.hidden = false; k.querySelector('button').onclick = () => vrBaslat(); } }
+function kapiGizle() { const k = document.getElementById('kapi'); if (k) k.hidden = true; }
+if (navigator.xr?.addEventListener) navigator.xr.addEventListener('sessiongranted', () => vrBaslat());
+if (pwaMi && navigator.xr) vrBaslat();
+const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#141c1d'); sahne.fog = new THREE.Fog('#141c1d', 6, 18);
+const kamera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.02, 60);
+kamera.position.set(0, 1.75, 1.35);
+const orbit = new OrbitControls(kamera, renderer.domElement); orbit.target.set(0, MASA_Y, -0.9); orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI * 0.49; orbit.update();
+addEventListener('resize', () => { kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+sahne.add(new THREE.HemisphereLight('#fff7e6', '#2a3332', 0.9));
+const isik = new THREE.DirectionalLight('#ffffff', 1.4); isik.position.set(1.5, 4, 1); isik.castShadow = true;
+isik.shadow.mapSize.set(1024, 1024); Object.assign(isik.shadow.camera, { left: -1.4, right: 1.4, top: 1.4, bottom: -1.4, near: 1, far: 8 }); sahne.add(isik);
+
+/* ---------- oda ve masa ---------- */
+const zemin = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#23302f', roughness: 1 }));
+zemin.rotation.x = -Math.PI / 2; zemin.receiveShadow = true; sahne.add(zemin);
+const masa = new THREE.Group(); masa.position.set(0, 0, -0.9); sahne.add(masa);
+const ahsap = new THREE.MeshStandardMaterial({ color: '#6b4426', roughness: 0.7 });
+const tabla = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.06, 1.6), ahsap); tabla.position.y = MASA_Y - 0.03; tabla.receiveShadow = tabla.castShadow = true; masa.add(tabla);
+for (const [x, z] of [[-1.02, -0.7], [1.02, -0.7], [-1.02, 0.7], [1.02, 0.7]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.08, MASA_Y - 0.06, 0.08), ahsap); b.position.set(x, (MASA_Y - 0.06) / 2, z); b.castShadow = true; masa.add(b); }
+
+/* ---------- maket stadyum: çim, çizgiler, kaleler, tribün ve Mr. Anduv! panoları (masa grubunda; sol kavramayla döner) ---------- */
+const saha = new THREE.Group(); saha.position.y = MASA_Y + 0.002; masa.add(saha);
+function cimDokusu(gercekci = false) {
+  const c = document.createElement('canvas'), S = gercekci ? 14 : 10; c.width = (PL + 8) * S; c.height = (PW + 8) * S; const g = c.getContext('2d');
+  if (!gercekci) for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? '#3f7f2d' : '#468a32'; g.fillRect(i * c.width / 18, 0, c.width / 18 + 1, c.height); }
+  else {                                                         /* Kaptan Mecit'in gerçekçi çimi: iki yönlü biçme izi ve ince çim dokusu */
+    g.fillStyle = '#2c6a2a'; g.fillRect(0, 0, c.width, c.height);
+    const SW = (PL + 8) / 20; for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? '#3f8f39' : '#4c9e43'; g.fillRect(i * SW * S, 0, SW * S + 1, c.height); }
+    g.globalAlpha = 0.16; const SW2 = (PW + 8) / 9; for (let i = 0; i < 9; i += 2) { g.fillStyle = '#ffffff'; g.fillRect(0, i * SW2 * S, c.width, SW2 * S); } g.globalAlpha = 1;
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 22; d[i] += n * 0.5; d[i + 1] += n; d[i + 2] += n * 0.4; }
+    g.putImageData(im, 0, 0);
+  }
+  const X = y => (y + 4) * S, Y = x => (x + 4) * S; g.strokeStyle = '#f6f6ee'; g.lineWidth = 0.14 * S;
+  g.strokeRect(X(0), Y(0), PL * S, PW * S); g.beginPath(); g.moveTo(X(PL / 2), Y(0)); g.lineTo(X(PL / 2), Y(PW)); g.stroke();
+  g.beginPath(); g.arc(X(PL / 2), Y(PW / 2), 9.15 * S, 0, 7); g.stroke();
+  for (const [a, d] of [[0, 1], [PL, -1]]) {
+    g.strokeRect(Math.min(X(a), X(a + d * 16.5)), Y(PW / 2 - 20.16), 16.5 * S, 40.32 * S);
+    g.strokeRect(Math.min(X(a), X(a + d * 5.5)), Y(PW / 2 - 9.16), 5.5 * S, 18.32 * S);
+    g.beginPath(); g.arc(X(a + d * 11), Y(PW / 2), 0.25 * S, 0, 7); g.fillStyle = '#f6f6ee'; g.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const CIM = { retro: null, gercekci: null };
+const cim = new THREE.Mesh(new THREE.PlaneGeometry((PL + 8) * OLC, (PW + 8) * OLC), new THREE.MeshStandardMaterial({ roughness: 0.95 }));
+cim.rotation.x = -Math.PI / 2; cim.receiveShadow = true; saha.add(cim);
+const beyaz = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 });
+for (const s of [-1, 1]) {
+  const kale = new THREE.Group(), h = 2.44 * OLC * 1.4, w = 7.32 * OLC, r = 0.004;
+  const dik = () => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 8), beyaz);
+  const a = dik(), b = dik(); a.position.set(0, h / 2, -w / 2); b.position.set(0, h / 2, w / 2);
+  const ust = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 8), beyaz); ust.rotation.x = Math.PI / 2; ust.position.y = h;
+  const ag = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+  ag.rotation.y = Math.PI / 2; ag.position.set(s * 2 * OLC, h / 2, 0);
+  kale.add(a, b, ust, ag); a.castShadow = b.castShadow = ust.castShadow = true;
+  kale.position.x = s * PL / 2 * OLC; saha.add(kale);
+}
+/* tribün basamakları ve LED panolar: yalnız Mr. Anduv! markası ve oyunları */
+const PANOLAR = ['MR. ANDUV!', 'CHAMPION BATTLE MANAGER', 'KAPTAN MECİT', 'MALAZGİRT AKINCILARI', 'YOUTUBE / MR. ANDUV!', 'INSTAGRAM / MR. ANDUV!', 'SPOTIFY / MR. ANDUV!', 'KIRMIZI YALI', 'KURT YOLU', 'TIKTOK / MR. ANDUV!'];
+function panoDokusu(yazi, renk) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = '#0c0f12'; g.fillRect(0, 0, 512, 64); g.fillStyle = renk; g.font = 'bold 38px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(yazi, 256, 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const RENK = ['#e2702a', '#3e9a4c', '#f2c14e', '#d33a2e', '#5aa9e6'];
+let pi = 0;
+const panoEkle = (x, z, ry, uz) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(uz, 0.035), new THREE.MeshBasicMaterial({ map: panoDokusu(PANOLAR[pi % PANOLAR.length], RENK[pi % RENK.length]) })); pi++; m.position.set(x, 0.0175, z); m.rotation.y = ry; saha.add(m); };
+const UZ = (PL + 6) * OLC, EN = (PW + 6) * OLC;
+for (let i = 0; i < 4; i++) { const x = -UZ / 2 + UZ / 8 + i * UZ / 4; panoEkle(x, -EN / 2, 0, UZ / 4 - 0.01); }
+for (let i = 0; i < 2; i++) { const z = -EN / 4 + i * EN / 2; panoEkle(-UZ / 2, z, Math.PI / 2, EN / 2 - 0.01); panoEkle(UZ / 2, z, -Math.PI / 2, EN / 2 - 0.01); }
+const tribunMat = new THREE.MeshStandardMaterial({ color: '#3a4448', roughness: 0.9 });
+for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(UZ + 0.1 + k * 0.08, 0.03 + k * 0.03, 0.05), tribunMat); b.position.set(0, (0.03 + k * 0.03) / 2, -EN / 2 - 0.05 - k * 0.05); b.castShadow = b.receiveShadow = true; saha.add(b); }
+
+/* ---------- skor tabelası (masanın üstünde asılı) ---------- */
+const tabelaC = document.createElement('canvas'); tabelaC.width = 1024; tabelaC.height = 160; const tabelaT = new THREE.CanvasTexture(tabelaC); tabelaT.colorSpace = THREE.SRGBColorSpace;
+const tabela = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.156), new THREE.MeshBasicMaterial({ map: tabelaT, transparent: true }));
+tabela.position.set(0, MASA_Y + 0.62, -EN / 2 - 0.2); masa.add(tabela);
+let tabelaSon = '';
+/* G: o karenin görünümü — { kit:[{c1,c2}], ad:[kısa,kısa], skor:[a,b], alt: dakika ya da olay, vurgu } */
+function tabelaCiz(G) {
+  const k = `${G.ad}|${G.skor}|${G.alt}|${G.vurgu}`; if (k === tabelaSon) return; tabelaSon = k;
+  const g = tabelaC.getContext('2d'); g.clearRect(0, 0, 1024, 160); g.fillStyle = '#0d1314e8'; g.beginPath(); g.roundRect(8, 8, 1008, 144, 24); g.fill();
+  g.textBaseline = 'middle'; g.font = 'bold 56px system-ui, sans-serif';
+  g.fillStyle = G.kit[0].c1; g.fillRect(40, 50, 26, 60); g.fillStyle = G.kit[1].c1; g.fillRect(958, 50, 26, 60);
+  g.fillStyle = '#f4efe2'; g.textAlign = 'left'; g.fillText(G.ad[0], 84, 82); g.textAlign = 'right'; g.fillText(G.ad[1], 940, 82);
+  g.textAlign = 'center'; g.font = 'bold 76px system-ui, sans-serif'; g.fillText(`${G.skor[0]} - ${G.skor[1]}`, 512, 74);
+  g.font = 'bold 36px system-ui, sans-serif'; g.fillStyle = G.vurgu ? '#f2c14e' : '#9fb3b0';
+  let t = G.alt || ''; while (g.measureText(t).width > 960 && t.length > 4) t = t.slice(0, -2); if (t !== (G.alt || '')) t += '…';
+  g.fillText(t, 512, 128);
+  tabelaT.needsUpdate = true;
+}
+
+/* ---------- oyuncular: maket figür (gövde forma rengi, şort, kafa, saç) ---------- */
+const figurler = new Map();
+function figur(p, kit) {
+  const g = new THREE.Group(), s = OLC * OYUNCU_BUYUT;
+  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 });
+  const kaleci = p.role === 'G';
+  const govde = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * s, 0.32 * s, 0.75 * s, 12), mat(kaleci ? '#f2c14e' : kit.c1)); govde.position.y = 1.05 * s;
+  const sort = new THREE.Mesh(new THREE.CylinderGeometry(0.3 * s, 0.3 * s, 0.3 * s, 12), mat(kaleci ? '#222' : kit.c2)); sort.position.y = 0.55 * s;
+  const bacak = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * s, 0.14 * s, 0.45 * s, 10), mat('#f0f0f0')); bacak.position.y = 0.22 * s;
+  const kafa = new THREE.Mesh(new THREE.SphereGeometry(0.22 * s, 14, 10), mat(p.skin || '#e0ac7e')); kafa.position.y = 1.62 * s;
+  const sac = new THREE.Mesh(new THREE.SphereGeometry(0.225 * s, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2.1), mat(p.hair || '#2a1a10')); sac.position.y = 1.66 * s;
+  const burun = new THREE.Mesh(new THREE.SphereGeometry(0.07 * s, 8, 6), mat(p.skin || '#e0ac7e')); burun.position.set(0.21 * s, 1.6 * s, 0);
+  for (const m of [govde, sort, bacak, kafa, sac]) m.castShadow = true;
+  g.add(govde, sort, bacak, kafa, sac, burun);
+  return g;
+}
+/* ---------- ✨ Gerçekçi görünüm (Kaptan Mecit VR'dan): iskeletli 3B futbolcular, hareketler, biçilmiş çim, desenli top ---------- */
+let GORUNUM = 'gercekci'; try { GORUNUM = localStorage.getItem('cbmvr.gorunum') || 'gercekci'; } catch { /* */ }
+const TENLER = ['#f1c9a5', '#e0ac7e', '#c68a5a', '#8d5a3b', '#f5d6b8'];
+const seritRenk = (c1, c2) => { const a = new THREE.Color(c1), b = new THREE.Color(c2); return Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) > 0.5 ? c2 : '#ffffff'; };
+function gercekFigur(p, kit, i) {
+  const forma = p.gk ? (p.team === 0 ? '#f3d35a' : '#3ec46d') : kit.c1;
+  const F = futbolcu({ forma, serit: p.gk ? '#1d1d1d' : seritRenk(kit.c1, kit.c2), sort: p.gk ? '#1d1d1d' : kit.c2, tozluk: p.gk ? '#1d1d1d' : kit.c1, ten: p.skin || TENLER[i % 5], sac: p.hair || '#2a1a10', eldiven: p.gk ? '#f4f4f4' : null },
+    p.no || (i % 11) + 1);
+  F.grup.scale.setScalar(OLC * OYUNCU_BUYUT * (0.96 + (i * 37 % 9) / 100)); F.px = { role: p.gk ? 'G' : 'O' }; F.cd = 0; return F;
+}
+let topRetroMat = null, topGercekMat = null;
+function gorunumUygula() {
+  const g = GORUNUM === 'gercekci';
+  CIM[GORUNUM] ||= cimDokusu(g); cim.material.map = CIM[GORUNUM]; cim.material.needsUpdate = true;
+  topRetroMat ||= top.material; topGercekMat ||= new THREE.MeshStandardMaterial({ map: topDokusu(), roughness: 0.45 });
+  top.material = g ? topGercekMat : topRetroMat;
+  for (const f of figurler.values()) saha.remove(f.grup || f); figurler.clear();
+}
+const halka = new THREE.Mesh(new THREE.TorusGeometry(0.75 * OLC * OYUNCU_BUYUT, 0.08 * OLC * OYUNCU_BUYUT, 8, 32), new THREE.MeshBasicMaterial({ color: '#ffe14a' }));
+halka.rotation.x = Math.PI / 2; saha.add(halka);
+const ok = new THREE.Mesh(new THREE.ConeGeometry(0.25 * OLC * OYUNCU_BUYUT, 0.5 * OLC * OYUNCU_BUYUT, 10), new THREE.MeshBasicMaterial({ color: '#ffe14a' }));
+ok.rotation.x = Math.PI; saha.add(ok);
+const top = new THREE.Mesh(new THREE.SphereGeometry(0.009, 16, 12), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 }));
+top.castShadow = true; saha.add(top);
+const topGolge = new THREE.Mesh(new THREE.CircleGeometry(0.008, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.35 }));
+topGolge.rotation.x = -Math.PI / 2; saha.add(topGolge);
+gorunumUygula();
+
+/* ---------- dil (TR / EN): ilk açılışta cihaz diline göre, menüden değişir ---------- */
+const sakla = (k, v) => { try { localStorage.setItem(k, v); } catch { /* depolama yok */ } };
+const oku = k => { try { return localStorage.getItem(k); } catch { return null; } };
+let DIL = oku('cbmvr.dil') || (/^tr/i.test(navigator.language || '') ? 'tr' : 'en');
+const t = (tr, en) => DIL === 'en' ? en : tr;
+/* menü durumu (aşağıda kullanılır; burada tanımlı ki çerçeve erken yüklenirse hata olmasın) */
+let SILONAY = false, MENU = true, BASLADI = false, SAYFA = oku('cbmvr.ogretici') ? null : 0, LIGLER_IZ = null, sonDurum = '';
+const SEC = (() => { try { const v = JSON.parse(oku('cbmvr.secim')); if (v?.izle && v?.oyna) return v; } catch { /* */ } return { mod: 'izle', izle: { lig: 0, ev: 0, dep: 1 }, oyna: { lig: 0, ev: 0, dep: 1 } }; })();
+/* ---------- 🔓 Tam Sürüm (Meta Horizon Store uygulama içi satın alma, tek seferlik): Türkiye ligi ücretsiz, diğer 5 lig Tam Sürüm'de.
+   Mağaza dışında (tarayıcıdan açılan web sürümü) her şey açık — telefon sürümlerindeki kuralın aynısı. ---------- */
+const TAM_SKU = 'cbmvr_tamsurum', MAGAZA = 'getDigitalGoodsService' in window, UCRETSIZ_LIG = 'tr';
+let TAM = !MAGAZA || oku('cbmvr.tam') === '1', TAM_FIYAT = null, DG = null, ALINIYOR = false;
+async function tamHazirla() {
+  if (!MAGAZA) return;
+  try {
+    DG = await window.getDigitalGoodsService('https://quest.meta.com/billing');
+    const al = await DG.listPurchases();                         // geri yükleme: daha önce alındıysa açılır
+    if ((al || []).some(x => x.itemId === TAM_SKU)) { TAM = true; sakla('cbmvr.tam', '1'); }
+    const d = (await DG.getDetails([TAM_SKU]) || []).find(x => x.itemId === TAM_SKU);
+    if (d?.price) TAM_FIYAT = new Intl.NumberFormat(DIL === 'tr' ? 'tr-TR' : 'en-US', { style: 'currency', currency: d.price.currency }).format(+d.price.value);
+  } catch { /* mağaza servisi yok */ }
+  if (typeof menuCiz === 'function') try { menuCiz(); } catch { /* menü henüz yok */ }
+}
+async function tamAl() {
+  if (ALINIYOR) return; ALINIYOR = true;
+  try {
+    const r = new PaymentRequest([{ supportedMethods: 'https://quest.meta.com/billing', data: { sku: TAM_SKU } }], { total: { label: 'Total', amount: { currency: 'USD', value: '0' } } });
+    const yanit = await r.show(); const jeton = yanit.details?.purchaseToken; await yanit.complete('success');
+    if (jeton) { TAM = true; sakla('cbmvr.tam', '1'); }
+  } catch { /* iptal ya da hata */ }
+  ALINIYOR = false; menuCiz();
+}
+const kilitli = lig => !TAM && lig && lig.kod !== UCRETSIZ_LIG;
+tamHazirla();
+const ULKE = { tr: ['Türkiye', 'Turkey'], en: ['İngiltere', 'England'], es: ['İspanya', 'Spain'], it: ['İtalya', 'Italy'], de: ['Almanya', 'Germany'], fr: ['Fransa', 'France'], br: ['Brezilya', 'Brazil'], ar: ['Arjantin', 'Argentina'], mx: ['Meksika', 'Mexico'], us: ['ABD', 'USA'], co: ['Kolombiya', 'Colombia'] };
+
+/* ---------- maç: Champion maç motoru (izle ve yönet) ---------- */
+const MOD = 'izle';
+let IZM = null, IZ = null, izAcc = 0, HIZ = 1, sonOlay = '', sonOlayT = 0, izBitisT = 0, izleYukle = null, golYazi = 0, sonSkor = '0-0';
+
+/* ---------- giriş: kumanda çubuğu bakış yönüne göre, tuşlar kenar tetiklemeli ---------- */
+const onceki = new Map();
+const kenar = (k, v) => { const o = onceki.get(k); onceki.set(k, v); return v && !o; };
+function girisOku() {
+  const s = renderer.xr.getSession();
+  if (s) for (const src of s.inputSources) {
+    const gp = src.gamepad; if (!gp) continue;
+    if (src.handedness === 'left') {
+      if (kenar('ly', gp.buttons[5]?.pressed)) menuAcKapa();
+      if (kenar('lg', gp.buttons[1]?.pressed)) masa.rotation.y += Math.PI;
+    }
+    if (src.handedness === 'right' && !MENU && kenar('ra', gp.buttons[4]?.pressed)) hizDegis();
+  }
+}
+
+/* ---------- 👁 Maçı izle ve yönet (Champion maç motoru) ---------- */
+function figurTemizle() { for (const f of figurler.values()) saha.remove(f.grup || f); figurler.clear(); tabelaSon = ''; sonSkor = '0-0'; sonDurum = ''; }
+async function izleYeniMac(sec = null) {
+  izleYukle ||= import('./izle.js');
+  const mod = await izleYukle; IZM = mod;
+  LIGLER_IZ ||= mod.ligler();
+  figurTemizle();
+  IZ = mod.izleMac((metin, tur) => {
+    if (tur === 'gol' || tur === 'degisiklik' || tur === 'taktik' || /GOL|⚽|kart|penalt|VAR|🟥|🟨/i.test(metin)) {
+      sonOlay = DIL === 'tr' ? metin : tur === 'gol' || /GOL|⚽/.test(metin) ? 'GOAL!' : tur === 'degisiklik' ? 'Substitution' : tur === 'taktik' ? 'Tactical change' : /🟥|kırmızı/i.test(metin) ? 'Red card' : /🟨|sarı/i.test(metin) ? 'Yellow card' : /penalt/i.test(metin) ? 'Penalty!' : 'VAR check';
+      sonOlayT = 4;
+    }
+    if (/faul|kart|penalt|ofsayt|🟨|🟥/i.test(metin)) Ses.duduk(false);
+    panelCiz();
+  }, sec?.lig, sec?.ev, sec?.dep);
+  mod.yonetici(IZ.M); izAcc = 0; izBitisT = 0; panelCiz(); menuCiz();
+  if (BASLADI) Ses.duduk(false);                                 // başlama düdüğü
+}
+function hizDegis() { HIZ = HIZ === 1 ? 2 : HIZ === 2 ? 4 : 1; tabelaSon = ''; panelCiz(); ustYaz(); }
+document.getElementById('hiz').onclick = () => hizDegis();
+document.getElementById('menuB').onclick = () => menuAcKapa();
+addEventListener('keydown', e => {
+  Ses.baslat();
+  if (e.code === 'Escape' || e.code === 'KeyM' || e.code === 'Tab') { e.preventDefault(); menuAcKapa(); }
+  else if (e.code === 'Enter' && MENU && SAYFA == null) basla();
+  else if (e.code === 'KeyH') hizDegis();
+});
+izleYeniMac();                                                   // menünün arkasında canlı bir maç dönsün
+
+/* ---------- 🧑‍💼 teknik alan panosu (izle modu): masanın sana bakan kenarında; kumanda ışınıyla ya da fareyle tıklanır ---------- */
+const panelC = document.createElement('canvas'); panelC.width = 1024; panelC.height = 560; const panelT = new THREE.CanvasTexture(panelC); panelT.colorSpace = THREE.SRGBColorSpace;
+const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34), new THREE.MeshBasicMaterial({ map: panelT, transparent: true }));
+panel.position.set(0.62, MASA_Y + 0.2, 0.86); panel.rotation.x = -0.55; panel.rotation.y = -0.25; masa.add(panel);
+let BTN = [];
+function panelCiz() {
+  panel.visible = MOD === 'izle' && !!IZ && BASLADI;
+  if (!panel.visible) return;
+  const g = panelC.getContext('2d'), M = IZ.M, T = M.T[0]; BTN = [];
+  g.clearRect(0, 0, 1024, 560); g.fillStyle = '#f6efdfee'; g.beginPath(); g.roundRect(6, 6, 1012, 548, 26); g.fill();
+  g.fillStyle = '#1f3b3c'; g.beginPath(); g.roundRect(6, 6, 1012, 74, [26, 26, 0, 0]); g.fill();
+  g.fillStyle = '#f4efe2'; g.font = 'bold 38px system-ui, sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillText(`🧑‍💼 ${t('Teknik alan', 'Technical area')} · ${IZ.ev.kisa}`, 30, 44); g.textAlign = 'right'; g.font = 'bold 28px system-ui, sans-serif'; g.fillText(`${M.saatYazi()}  ${M.skor[0]}-${M.skor[1]}`, 990, 44);
+  const dug = (x, y, w, h, yazi, on, act, v) => { g.fillStyle = on ? '#3e9a4c' : '#e9dcc0'; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.strokeStyle = on ? '#2d7a39' : '#c9b48a'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = on ? '#fff' : '#1d2526'; g.font = 'bold 30px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(yazi, x + w / 2, y + h / 2 + 1); BTN.push({ x, y, w, h, act, v }); };
+  const et = (y, t) => { g.fillStyle = '#5b6466'; g.font = 'bold 26px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(t, 30, y); };
+  et(118, t('Zihniyet', 'Mentality'));
+  [['savunma', t('🛡 Savunma', '🛡 Defensive')], ['dengeli', t('⚖ Dengeli', '⚖ Balanced')], ['hucum', t('⚔ Hücum', '⚔ Attacking')]].forEach(([v, y], i) => dug(30 + i * 322, 140, 306, 72, y, T.zihniyet === v, 'zihniyet', v));
+  et(248, t(`Diziliş · şu an ${M.dz[0]}`, `Formation · now ${M.dz[0]}`));
+  const L = IZM.VR_DIZILIS, i = Math.max(0, L.indexOf(M.dz[0]));
+  dug(30, 270, 120, 72, '◀', false, 'dz', L[(i - 1 + L.length) % L.length]); dug(160, 270, 704, 72, t(`${L[(i + 1) % L.length]}'e geç`, `Switch to ${L[(i + 1) % L.length]}`), false, 'dz', L[(i + 1) % L.length]); dug(874, 270, 120, 72, '▶', false, 'dz', L[(i + 2) % L.length]);
+  et(378, t(`Değişiklik · kalan ${M.kalanHak(0)} hak, ${M.kalanAra(0)} ara`, `Substitutions · ${M.kalanHak(0)} left, ${M.kalanAra(0)} windows`));
+  dug(30, 400, 470, 72, t('🔁 En yorgunu çıkar', '🔁 Replace most tired'), false, 'deg');
+  dug(512, 400, 482, 72, t(`🤖 Asistan: ${M.asistan[0] ? 'açık' : 'kapalı'}`, `🤖 Assistant: ${M.asistan[0] ? 'on' : 'off'}`), M.asistan[0], 'asistan');
+  dug(30, 484, 964, 56, t(`⏩ Hız ×${HIZ}  ·  ${IZ.ev.kisa} senin takımın, ${IZ.dep.kisa} rakip`, `⏩ Speed ×${HIZ}  ·  ${IZ.ev.kisa} is your team, ${IZ.dep.kisa} the opponent`), false, 'hiz');
+  panelT.needsUpdate = true;
+}
+function panelBas(uv) {
+  if (!IZ || !uv) return;
+  const x = uv.x * 1024, y = (1 - uv.y) * 560, b = BTN.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!b) return;
+  const M = IZ.M;
+  if (b.act === 'zihniyet') IZM.zihniyetYap(M, b.v);
+  else if (b.act === 'dz') IZM.dizilisYap(M, b.v);
+  else if (b.act === 'deg') { const r = IZM.degisiklikYap(M); if (!r) { sonOlay = t('Değişiklik yapılamıyor (hak, ara ya da yedek kalmadı)', 'No substitution possible (none left)'); sonOlayT = 3; } }
+  else if (b.act === 'asistan') M.asistan[0] = !M.asistan[0];
+  else if (b.act === 'hiz') hizDegis();
+  panelCiz();
+}
+/* ---------- ☰ ana menü panosu: mod, lig, takımlar, ses, dil, nasıl oynanır, başla ---------- */
+const MW = 1024, MH = 800;
+const menuC = document.createElement('canvas'); menuC.width = MW; menuC.height = MH; const menuT = new THREE.CanvasTexture(menuC); menuT.colorSpace = THREE.SRGBColorSpace;
+const menu = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.625), new THREE.MeshBasicMaterial({ map: menuT, transparent: true }));
+menu.position.set(0, 1.42, -0.62); menu.rotation.x = -0.12; sahne.add(menu);
+let MBTN = [];
+const ligListe = () => LIGLER_IZ || [];
+const ligAd = l => `${ULKE[l.kod]?.[DIL === 'en' ? 1 : 0] || l.kod} · ${l.ad}`;
+function secim() { const S = SEC.izle, L = ligListe(), lig = L[S.lig % Math.max(1, L.length)]; return { S, L, lig, ev: lig?.kulupler[S.ev], dep: lig?.kulupler[S.dep] }; }
+function satirSar(g, metin, x, y, gen, sat) { for (const par of metin.split('\n')) { let s = ''; for (const k of par.split(' ')) { const d = s ? s + ' ' + k : k; if (g.measureText(d).width > gen && s) { g.fillText(s, x, y); y += sat; s = k; } else s = d; } g.fillText(s, x, y); y += sat * 1.25; } return y; }
+const SAYFALAR = () => [
+  [t('Maket saha', 'Tabletop pitch'), t('Saha önündeki masanın üstünde: sen ayaktasın, maç masada oynanır. Masanın etrafında yürüyebilir, eğilip yakından bakabilirsin.\nSol Y: bu menüyü aç / kapat.\nSol kavrama: sahayı kendine doğru çevir.\nMenüde seçim: kumanda ışınını bir düğmeye tut, tetiğe bas (ya da elinle çimdikle).', 'The match is played on the table in front of you. Walk around it, lean in for a closer look.\nLeft Y: open / close this menu.\nLeft grip: turn the pitch around.\nIn menus: point the controller ray at a button and pull the trigger (or pinch with your hand).')],
+  [t('👁 Maçı izle', '👁 Watch & manage'), t('Champion maç motoru: iki kıtanın liglerinden kulüpler, gerçek dizilişler. Ev sahibi senin takımın.\nMasanın kenarındaki teknik alan panosundan zihniyet, diziliş ve oyuncu değişikliği yap.\nSağ A: hız ×1 / ×2 / ×4.', 'Champion match engine: clubs from leagues on two continents with real formations. The home side is yours.\nUse the technical area board at the table edge for mentality, formation and substitutions.\nRight A: speed ×1 / ×2 / ×4.')],
+];
+function menuCiz() {
+  menu.visible = MENU; if (!MENU) return;
+  const g = menuC.getContext('2d'); MBTN = [];
+  g.clearRect(0, 0, MW, MH); g.fillStyle = '#f6efdf'; g.beginPath(); g.roundRect(6, 6, MW - 12, MH - 12, 30); g.fill();
+  g.fillStyle = '#1f3b3c'; g.beginPath(); g.roundRect(6, 6, MW - 12, 104, [30, 30, 0, 0]); g.fill();
+  g.textBaseline = 'middle';
+  const dug = (x, y, w, h, yazi, tur, act, v, renk) => {
+    const on = tur === 'on', ana = tur === 'ana';
+    g.fillStyle = ana ? '#e2702a' : on ? '#3e9a4c' : '#e9dcc0'; g.beginPath(); g.roundRect(x, y, w, h, 16); g.fill();
+    g.strokeStyle = ana ? '#b5551c' : on ? '#2d7a39' : '#c9b48a'; g.lineWidth = 3; g.stroke();
+    if (renk) { g.fillStyle = renk; g.fillRect(x + 22, y + h / 2 - 20, 22, 40); g.strokeStyle = '#0005'; g.lineWidth = 2; g.strokeRect(x + 22, y + h / 2 - 20, 22, 40); }
+    g.fillStyle = on || ana ? '#fff' : '#1d2526'; g.font = `bold ${h > 76 ? 38 : 32}px system-ui, sans-serif`; g.textAlign = 'center';
+    if (yazi.includes('\n')) { const [u, a] = yazi.split('\n'); g.fillText(u, x + w / 2, y + h / 2 - 17); g.font = 'bold 26px system-ui, sans-serif'; g.fillText(a, x + w / 2, y + h / 2 + 22); if (act) MBTN.push({ x, y, w, h, act, v }); return; }
+    let y2 = yazi; while (g.measureText(y2).width > w - (renk ? 90 : 30) && y2.length > 4) y2 = y2.slice(0, -2); if (y2 !== yazi) y2 += '…';
+    g.fillText(y2, x + w / 2 + (renk ? 20 : 0), y + h / 2 + 1); if (act) MBTN.push({ x, y, w, h, act, v });
+  };
+  const et = (y, m) => { g.fillStyle = '#5b6466'; g.font = 'bold 26px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(m, 34, y); };
+  g.fillStyle = '#f4efe2'; g.textAlign = 'left'; g.font = 'bold 50px system-ui, sans-serif';
+  if (SAYFA != null) {                                          /* nasıl oynanır */
+    const P = SAYFALAR(), [bas, govde] = P[SAYFA];
+    g.fillText(`${t('Nasıl oynanır', 'How to play')} · ${SAYFA + 1}/${P.length}`, 34, 58);
+    g.fillStyle = '#1d2526'; g.font = 'bold 44px system-ui, sans-serif'; g.fillText(bas, 34, 168);
+    g.font = '32px system-ui, sans-serif'; satirSar(g, govde, 34, 236, MW - 68, 44);
+    if (SAYFA > 0) dug(34, 660, 300, 96, t('◀ Geri', '◀ Back'), '', 'sayfa', SAYFA - 1);
+    dug(MW - 434, 660, 400, 96, SAYFA < P.length - 1 ? t('İleri ▶', 'Next ▶') : t('Anladım ✓', 'Got it ✓'), 'ana', 'sayfa', SAYFA + 1);
+    if (SAYFA === P.length - 1) dug(346, 672, 236, 72, SILONAY ? t('Emin misin? Sil', 'Sure? Delete') : t('🗑 Verilerimi sil', '🗑 Delete my data'), '', 'verisil', SILONAY ? 'evet' : '');
+    menuT.needsUpdate = true; return;
+  }
+  g.fillText('Champion Battle VR', 34, 46); g.font = '24px system-ui, sans-serif'; g.fillStyle = '#cfe0dc'; g.fillText(t('Bir Mr. Anduv! yapımıdır.', 'A Mr. Anduv! production.'), 36, 88);
+  if (BASLADI) dug(MW - 250, 24, 216, 66, t('✕ Maça dön', '✕ Resume'), '', 'kapat');
+  g.fillStyle = '#1d2526'; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(t('👁 Maçı izle, teknik alandan yönet', '👁 Watch the match, manage from the touchline'), 34, 172);
+  const { lig, ev, dep } = secim();
+  if (!lig) { g.fillStyle = '#5b6466'; g.font = 'bold 34px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(t('Yükleniyor…', 'Loading…'), MW / 2, 420); }
+  else {
+    const sira = (y, etiket, yazi, act, renk) => { et(y - 20, etiket); dug(34, y, 110, 76, '◀', '', act, -1); dug(156, y, 712, 76, yazi, '', act + 'Bilgi', 0, renk); dug(880, y, 110, 76, '▶', '', act, 1); };
+    sira(250, t('Lig', 'League'), (kilitli(lig) ? '🔒 ' : '') + ligAd(lig), 'lig');
+    sira(360, t('Senin takımın (ev sahibi)', 'Your team (home)'), ev.ad, 'ev', ev.c1);
+    sira(470, t('Rakip (deplasman)', 'Opponent (away)'), dep.ad, 'dep', dep.c1);
+  }
+  et(574, t('Görünüm', 'Look'));
+  [['gercekci', t('✨ Gerçekçi (3B futbolcular)', '✨ Realistic (3D players)')], ['retro', t('🕹 Retro maket', '🕹 Retro model')]].forEach(([v, y], i) => dug(34 + i * 488, 590, 468, 62, y, GORUNUM === v ? 'on' : '', 'gorunum', v));
+  if (kilitli(lig)) dug(34, 672, 400, 96, ALINIYOR ? '…' : `🔓 ${t('Tam Sürümü al', 'Get Full Version')}\n${TAM_FIYAT ? TAM_FIYAT + t(' · tek seferlik', ' · one-time') : t('tek seferlik', 'one-time')}`, 'ana', 'tamal');
+  else dug(34, 672, 400, 96, BASLADI ? t('▶ Yeni maç', '▶ New match') : t('▶ Başla', '▶ Start'), 'ana', 'basla');
+  dug(446, 672, 248, 96, t('❓ Yardım', '❓ Help'), '', 'yardim');
+  dug(706, 672, 136, 96, Ses.acik ? '🔊' : '🔇', Ses.acik ? 'on' : '', 'ses');
+  dug(854, 672, 136, 96, DIL === 'tr' ? 'EN' : 'TR', '', 'dil');
+  g.fillStyle = '#7a8284'; g.font = '22px system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText(kilitli(lig) ? t('Türkiye ligi ücretsiz · diğer ligler tek seferlik Tam Sürüm ile açılır', 'Turkey league is free · the other leagues unlock with a one-time Full Version')
+    : t('Sol Y: menü · sol kavrama: sahayı çevir', 'Left Y: menu · left grip: turn the pitch'), MW / 2, 786);
+  menuT.needsUpdate = true;
+}
+function kaydet() { sakla('cbmvr.secim', JSON.stringify(SEC)); }
+function takimKaydir(S, alan, d, n) { const diger = alan === 'ev' ? 'dep' : 'ev'; let v = S[alan]; do v = (v + d + n) % n; while (v === S[diger]); S[alan] = v; }
+function menuBas(uv) {
+  if (!uv) return;
+  const x = uv.x * MW, y = (1 - uv.y) * MH, b = MBTN.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (!b) return;
+  Ses.tik();
+  const { S, L, lig } = secim();
+  if (b.act !== 'verisil') SILONAY = false;
+  if (b.act === 'sayfa') { SAYFA = b.v < SAYFALAR().length ? b.v : null; if (SAYFA == null) sakla('cbmvr.ogretici', '1'); }
+  else if (b.act === 'kapat') menuAcKapa();
+  else if (b.act === 'lig' && L.length) { S.lig = (S.lig + b.v + L.length) % L.length; S.ev = 0; S.dep = 1; }
+  else if ((b.act === 'ev' || b.act === 'dep') && lig) takimKaydir(S, b.act, b.v, lig.kulupler.length);
+  else if ((b.act === 'evBilgi' || b.act === 'depBilgi') && lig) takimKaydir(S, b.act.slice(0, -5), 1, lig.kulupler.length);
+  else if (b.act === 'ligBilgi' && L.length) { S.lig = (S.lig + 1) % L.length; S.ev = 0; S.dep = 1; }
+  else if (b.act === 'basla') return basla();
+  else if (b.act === 'tamal') return tamAl();
+  else if (b.act === 'yardim') SAYFA = 0;
+  else if (b.act === 'ses') Ses.ac(!Ses.acik);
+  else if (b.act === 'gorunum') { GORUNUM = b.v; sakla('cbmvr.gorunum', GORUNUM); gorunumUygula(); }
+  else if (b.act === 'verisil') { if (b.v === 'evet') { try { for (const k of Object.keys(localStorage)) if (/^cbmvr\./.test(k) && k !== 'cbmvr.tam') localStorage.removeItem(k); } catch { /* */ } location.reload(); return; } SILONAY = true; }
+  else if (b.act === 'dil') { DIL = DIL === 'tr' ? 'en' : 'tr'; sakla('cbmvr.dil', DIL); ustYaz(); panelCiz(); tabelaSon = ''; }
+  kaydet(); menuCiz();
+}
+function basla() {
+  const { lig, ev, dep } = secim();
+  if (!lig || kilitli(lig)) return;
+  BASLADI = true; MENU = false; SAYFA = null; kaydet();
+  HIZ = 1; figurTemizle();
+  izleYeniMac({ lig: lig.kod, ev: ev.id, dep: dep.id });
+  menuCiz(); panelCiz(); ustYaz();
+}
+const basKonum = new THREE.Vector3(), basYon = new THREE.Vector3();
+function menuYerlestir() {                                       // menü, baktığın yönde, göz hizasının biraz altında
+  const cam = renderer.xr.isPresenting ? renderer.xr.getCamera() : null;
+  if (!cam) { menu.position.set(0, 1.42, -0.62); menu.rotation.set(-0.12, 0, 0); return; }
+  cam.getWorldPosition(basKonum); cam.getWorldDirection(basYon); basYon.y = 0; if (basYon.lengthSq() < 1e-4) basYon.set(0, 0, -1); basYon.normalize();
+  menu.position.copy(basKonum).addScaledVector(basYon, 0.72); menu.position.y = basKonum.y - 0.18;
+  menu.lookAt(basKonum.x, menu.position.y + 0.1, basKonum.z);
+}
+function menuAcKapa() {
+  if (MENU && !BASLADI) return;                                  // ilk açılışta menü kapanmaz: önce maç seç
+  MENU = !MENU; if (MENU) { SAYFA = null; menuYerlestir(); } menuCiz(); ustYaz(); Ses.tik();
+}
+function ustYaz() {
+  document.getElementById('menuB').textContent = t('☰ Menü', '☰ Menu');
+  document.getElementById('hiz').textContent = `⏩ ×${HIZ}`; document.getElementById('hiz').hidden = MOD !== 'izle' || !BASLADI;
+  document.querySelector('#ust .imza').textContent = t('Bir Mr. Anduv! yapımıdır.', 'A Mr. Anduv! production.');
+  document.documentElement.lang = DIL;
+  document.getElementById('bilgi').innerHTML = t(
+    `<b>Maket saha</b> — saha masanın üstünde. Gözlükte <b>VR'a gir</b>'e bas.<br>Menüyü fareyle tıkla (ya da kumanda ışını + tetik). <b>Sol Y</b> / <kbd>Esc</kbd>: menü.<br>Teknik alan panosuna tıkla · <kbd>H</kbd> hız. Fareyle sürükle: masanın etrafında dön.`,
+    `<b>Tabletop pitch</b> — the match is on the table. On a headset press <b>Enter VR</b>.<br>Click the menu with the mouse (or controller ray + trigger). <b>Left Y</b> / <kbd>Esc</kbd>: menu.<br>Click the technical area board · <kbd>H</kbd> speed. Drag to orbit the table.`);
+}
+ustYaz(); menuCiz();
+
+/* tıklama: fare (bilgisayar) ve kumanda ışını (VR) — önce menü, sonra teknik alan */
+const isin = new THREE.Raycaster(), fareV = new THREE.Vector2();
+function isinBas() {
+  if (MENU) { const h = isin.intersectObject(menu)[0]; if (h) return menuBas(h.uv); return; }
+  if (MOD === 'izle' && panel.visible) { const h = isin.intersectObject(panel)[0]; if (h) { Ses.tik(); panelBas(h.uv); } }
+}
+renderer.domElement.addEventListener('pointerdown', () => Ses.baslat());
+renderer.domElement.addEventListener('click', e => { fareV.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); isin.setFromCamera(fareV, kamera); isinBas(); });
+const isinCizgi = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
+const tmpM = new THREE.Matrix4();
+for (let i = 0; i < 2; i++) {
+  const k = renderer.xr.getController(i);
+  const cizgi = new THREE.Line(isinCizgi, new THREE.LineBasicMaterial({ color: '#ffe14a' })); cizgi.scale.z = 1.5; cizgi.visible = false; k.add(cizgi); k.userData.cizgi = cizgi;
+  k.addEventListener('selectstart', () => {
+    Ses.baslat();
+    tmpM.identity().extractRotation(k.matrixWorld); isin.ray.origin.setFromMatrixPosition(k.matrixWorld); isin.ray.direction.set(0, 0, -1).applyMatrix4(tmpM);
+    isinBas();
+  });
+  sahne.add(k);
+}
+renderer.xr.addEventListener('sessionstart', () => { Ses.baslat(); setTimeout(() => { if (MENU) menuYerlestir(); }, 300); });
+setInterval(() => { if (MOD === 'izle') panelCiz(); }, 1000);
+
+/* ---------- kare döngüsü ---------- */
+const saat = new THREE.Clock();
+let sesT = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(0.05, saat.getDelta());
+  orbit.update();
+  girisOku();
+  const dur = MENU && BASLADI;                                   // menü açıkken maç bekler (ilk açılışta arkada canlı maç döner)
+  for (let i = 0; i < 2; i++) { const k = renderer.xr.getController(i); if (k.userData.cizgi) k.userData.cizgi.visible = MENU || MOD === 'izle'; }
+  if (IZ) {
+    const M = IZ.M;
+    if (!M.bitti) { if (!dur) { izAcc += dt * HIZ; let n = 0; while (izAcc > 1 / 60 && n++ < 12) { M.adim(1 / 60); izAcc -= 1 / 60; } } }
+    else { izBitisT ||= performance.now(); if (performance.now() - izBitisT > 8000) { if (!BASLADI) izleYeniMac(); else if (!MENU) { MENU = true; menuYerlestir(); menuCiz(); } } }
+    ciz(izGorunum(IZ, dt), dt, dur ? 0 : dt * HIZ);
+  }
+  Ses.dinleyici(renderer.xr.isPresenting ? renderer.xr.getCamera() : kamera);
+  renderer.render(sahne, kamera);
+});
+/* Champion motoru: x kale-kale (0–105), y taç-taç (0–68) → KM düzenine çevrilir */
+const SAC = ['#2a1a10', '#4a2e1a', '#1a1a1a', '#7a4a20', '#c8a050'];
+function izGorunum(I, dt) {
+  const M = I.M;
+  return { anahtar: 'iz', kit: [I.ev, I.dep], ad: [I.ev.kisa, I.dep.kisa], skor: M.skor,
+    oyuncular: M.players.map((p, i) => { const v = Math.hypot(p.vx || 0, p.vy || 0); if (v > 0.3) { p._dx = p.vy / v; p._dy = p.vx / v; }
+      return { o: p, no: (p.i ?? i % 11) + 1, team: p.team, gk: p.gk, x: p.y, y: p.x, dx: p._dx ?? 0, dy: p._dy ?? (p.team ? -1 : 1), v, anim: (p._an = (p._an || 0) + v * dt), skin: p.skin, hair: SAC[i % SAC.length], gizli: p.atildi != null }; }),
+    top: { x: M.ball.y, y: M.ball.x, z: M.ball.z }, ctrl: null, dk: M.saatYazi() + (HIZ > 1 ? `  ·  ×${HIZ}` : ''),
+    durum: M.bitti ? t('MAÇ SONU', 'FULL TIME') : M.devreArasi ? t('DEVRE ARASI', 'HALF TIME') : '' };
+}
+function vurusIsle(G, b) {                                       // topa en yakın oyuncu vuruş hareketini yapar
+  let en = null, d = 4; for (const p of G.oyuncular) { const x = Math.hypot(p.x - b.x, p.y - b.y); if (x < d && !p.gizli) { d = x; en = p; } }
+  const f = en && figurler.get(en.o); if (f?.px) f.cd = 0.35;
+}
+let sonGolTakim = -1;
+const topDunya = new THREE.Vector3(); let oncekiTop = null, oncekiHiz = 0, vurusBek = 0, heyecanT = 0;
+function ciz(G, dt, sdt = dt) {
+  const gercek = GORUNUM === 'gercekci', simdi = performance.now(), golT = golYazi > 0 ? sonGolTakim : -1;
+  const b0 = G.top, Mv = { ball: { x: b0.y, y: b0.x, kicker: null } };      // gerçekçi pozlar Kaptan Mecit eksenleriyle çalışır (sahnede x ↔ y yer değiştirir)
+  G.oyuncular.forEach((p, i) => {
+    let f = figurler.get(p.o);
+    const kit = G.kit[p.team];
+    if (!f || f.userData.c1 !== kit.c1 || f.userData.gk !== p.gk) {
+      if (f) saha.remove(f.grup || f);
+      if (gercek) { f = gercekFigur(p, kit, i); f.userData = { c1: kit.c1, gk: p.gk }; saha.add(f.grup); }
+      else { f = figur({ role: p.gk ? 'G' : 'O', skin: p.skin, hair: p.hair }, kit); f.userData = { c1: kit.c1, gk: p.gk }; saha.add(f); }
+      figurler.set(p.o, f);
+    }
+    if (gercek) {
+      f.grup.visible = !p.gizli; if (p.gizli) return;
+      f.grup.position.set(kmX(p.x, p.y), 0, kmZ(p.x, p.y));
+      f.cd = Math.max(0, f.cd - sdt);
+      const q = f.px; q.x = p.y; q.y = p.x; q.dx = p.dy; q.dy = p.dx; q.vx = p.v; q.vy = 0; q.anim = p.anim * 0.55; q.team = p.team; q.slide = 0; q.stun = 0; q.cd = f.cd;
+      if (f.cd > 0.1) Mv.ball.kicker = q;
+      poz(f, q, Mv, simdi, golT); Mv.ball.kicker = null;
+      return;
+    }
+    f.visible = !p.gizli;
+    f.position.set(kmX(p.x, p.y), Math.abs(Math.sin(p.anim * 1.6)) * Math.min(1, p.v / 6) * 0.004, kmZ(p.x, p.y));
+    if (p.dx || p.dy) f.rotation.y = Math.atan2(-p.dx, p.dy) - Math.PI / 2;
+  });
+  const c = G.ctrl;
+  halka.visible = ok.visible = !!c;
+  if (c) { const x = kmX(c.x, c.y), z = kmZ(c.x, c.y); halka.position.set(x, 0.002, z); ok.position.set(x, 2.4 * OLC * OYUNCU_BUYUT + Math.sin(performance.now() / 200) * 0.004, z); }
+  const b = G.top; top.position.set(kmX(b.x, b.y), 0.009 + (b.z || 0) * OLC * 1.6, kmZ(b.x, b.y)); topGolge.position.set(top.position.x, 0.001, top.position.z);
+  /* 3B ses: vuruş (top hızı aniden artınca), gol, devre/maç sonu düdüğü, tribün heyecanı */
+  top.getWorldPosition(topDunya);
+  vurusBek = Math.max(0, vurusBek - dt);
+  if (sdt > 0) {
+    if (oncekiTop) { const v = Math.hypot(b.x - oncekiTop.x, b.y - oncekiTop.y) / sdt; if (v - oncekiHiz > 5 && v > 7 && v < 60 && !vurusBek) { Ses.vurus(topDunya.x, topDunya.y, topDunya.z, v / 28); vurusBek = 0.22; vurusIsle(G, oncekiTop); } oncekiHiz = v; }
+    oncekiTop = { x: b.x, y: b.y };
+  }
+  heyecanT -= dt; if (heyecanT <= 0) { heyecanT = 0.3; Ses.heyecan(1 - Math.min(b.y, PL - b.y) / 38); }
+  if ((G.durum || '') !== sonDurum) { if (G.anahtar === 'iz' && sonDurum !== '' || G.anahtar === 'iz' && G.durum) Ses.duduk(!!G.durum); sonDurum = G.durum || ''; }
+  const skor = `${G.skor[0]}-${G.skor[1]}`; if (skor !== sonSkor) { if (sonSkor !== '0-0' || skor !== '0-0') { const [a0, b0s] = sonSkor.split('-').map(Number); sonGolTakim = G.skor[0] > a0 ? 0 : G.skor[1] > b0s ? 1 : -1; golYazi = 2.5; Ses.gol(topDunya.x, topDunya.y, topDunya.z, Math.max(0, sonGolTakim)); } sonSkor = skor; }
+  golYazi = Math.max(0, golYazi - dt); sonOlayT = Math.max(0, sonOlayT - dt);
+  const vurgu = golYazi > 0 ? t('GOOOL!', 'GOAL!') : G.durum || (G.anahtar === 'iz' && sonOlayT > 0 ? sonOlay : '');
+  tabelaCiz({ kit: G.kit, ad: G.ad, skor: G.skor, alt: vurgu || G.dk, vurgu: !!vurgu });
+}
+window.__VR = { get IZ() { return IZ; }, get MOD() { return MOD; }, get MENU() { return MENU; }, get SAYFA() { return SAYFA; }, get DIL() { return DIL; }, SEC, basla, menuAcKapa, menuBas, sahne, masa, panel, menu, kamera, orbit, tabela, BTN: () => BTN, MBTN: () => MBTN, Ses };
+</script>
+</body>
+</html>

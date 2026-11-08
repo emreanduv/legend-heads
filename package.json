@@ -1,0 +1,25 @@
+{
+  "name": "champion-battle-manager",
+  "version": "4.0.0-alfa.24",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node araclar/tekdosya.mjs",
+    "preview": "vite preview",
+    "test": "node test/dunya.test.mjs && node test/dongu.test.mjs 4 && node test/takvim.test.mjs 1 && node test/sezon.test.mjs && node test/mac.test.mjs && node test/taktik.test.mjs 2 && node test/motor.test.mjs 3 && node test/degisiklik.test.mjs 16",
+    "veri": "node araclar/veri-al.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.2.6",
+    "@fontsource/nunito": "^5.2.6",
+    "@fontsource/pacifico": "^5.2.6"
+  },
+  "type": "module"
+}

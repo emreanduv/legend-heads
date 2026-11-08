@@ -1,0 +1,124 @@
+/* Menajer Rehberi (test kullanıcılarının önerisi, Malazgirt Akıncıları 1.6 ile aynı paket):
+   - bir ekran ilk kez açıldığında üstte kısa bir ipucu kartı ("Anladım" ya da "Rehberi kapat"),
+   - her an açılabilen "Nasıl Oynanır" ekranı: bütün ipuçları, görülmemişler altın çerçeveli, "Rehberi baştan göster",
+   - uygulama içinden puan ver (mobil), oyunu ve başarıyı paylaş, "Bize yaz" (hazır e-posta), "Verilerimi sil".
+   Hiçbir veri toplanmaz: puan ve paylaşım telefonun/mağazanın kendi ekranlarıyla yapılır. */
+import { DILK } from '../core/metin.js';
+import { depoTemizle } from '../core/depo.js';
+
+const ANAHTAR = 'cbm.rehber', PUAN = 'cbm.puan';
+const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* depolama yok */ } };
+const L = (tr, en) => DILK.en ? en : tr;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export const SURUM = '4.5.1';
+export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
+export const mobil = () => ['ios', 'android'].includes(platform());
+export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
+
+/* ekran → [başlık, ipucu] (TR, EN) */
+const IPUCU = {
+  genel: [['🏠 Genel bakış', 'Kulübünün özeti burada. Devam bir sonraki olaya kadar, ⏩ Maça kadar maç gününe kadar götürür. Maç günü gelince Maça çık · izle ile sahaya çıkarsın.'],
+    ['🏠 Overview', 'Your club at a glance. Continue moves to the next event, ⏩ To match day jumps to match day. On match day use Kick off · watch to go to the pitch.']],
+  kadro: [['👕 Kadro', 'Oyuncuya dokununca kartı açılır: özellikler, form, kondisyon, sözleşme. Kadro dışı ve sakat oyuncular rozetle görünür.'],
+    ['👕 Squad', 'Tap a player to open his card: attributes, form, fitness and contract. Players out of the squad or injured carry a badge.']],
+  taktik: [['📋 Taktik', 'Üçlü, dörtlü ve beşli savunmanın 34 dizilişi burada. Sahada bir oyuncuya, sonra gideceği yere dokun. Asistan kursun dersen kadroyu form, kondisyon ve morale göre kurar.'],
+    ['📋 Tactics', 'All 34 back-three, back-four and back-five formations are here. Tap a player on the pitch, then where he should go. Let your assistant pick and he builds the side on form, fitness and morale.']],
+  antrenman: [['🏋️ Antrenman', 'Antrenman odağını seç: dengeli, hücum, savunma, duran top, kondisyon ya da dinlenme. Her biri farklı özellikleri geliştirir; kondisyon ve dinlenme toparlanmayı hızlandırır, sakatlık riskini düşürür. Oyuncu morali de burada.'],
+    ['🏋️ Training', 'Choose the training focus: balanced, attack, defence, set pieces, fitness or rest. Each improves different attributes; fitness and rest speed recovery and lower injury risk. Player morale lives here too.']],
+  transferler: [['🔁 Transferler', 'Oyuncu ara, teklif yap, kiralık ver. Transferi sportif direktöre bırakabilirsin; yönergeyi Sportif direktör ekranından ver.'],
+    ['🔁 Transfers', 'Search for players, make offers, send players on loan. You can leave transfers to your director of football; set his brief on his screen.']],
+  sd: [['🧑‍💼 Sportif direktör', 'Kulübün transfer politikası ve öncelikleri burada. Bütçeyi ve hangi mevkilere bakılacağını söyle, o pazarlığı yürütsün.'],
+    ['🧑‍💼 Director of football', 'Your club\'s transfer policy and priorities live here. Tell him the budget and the positions to look at, and he handles the talks.']],
+  posta: [['📨 Gelen kutusu', 'Yönetim, sportif direktör, sağlık ekibi ve oyuncular sana buradan yazar. Kırmızı noktalı iletiler cevap bekler; cevap vermeden bazı günler ilerlemez.'],
+    ['📨 Inbox', 'The board, your director of football, the medical team and players write to you here. Messages with a red dot need an answer; some days won\'t move on until you reply.']],
+  fikstur: [['📅 Fikstür', 'Lig, kupa ve Avrupa maçların gerçek takvimle burada. Milli aralar ve yaz turnuvaları da işlenir.'],
+    ['📅 Fixtures', 'League, cup and European games on the real calendar. International breaks and summer tournaments are marked too.']],
+  lig: [['🏆 Puan durumu', 'Sıralama, averaj ve form. Beklenti çizgisi, yönetimin senden ne beklediğini gösterir.'],
+    ['🏆 Table', 'Standings, goal difference and form. The expectation line shows what the board expects from you.']],
+  maconu: [['⚽ Maç önü', 'Son kontrol: ilk 11, yedekler ve görevler (kaptan, penaltı, korner, serbest vuruş). Maçta da teknik alandan zihniyet, diziliş ve oyuncu değişikliği yapabilirsin.'],
+    ['⚽ Pre-match', 'Final check: starting XI, bench and set-piece takers. During the match you can change mentality, formation and make substitutions from the touchline.']],
+  isler: [['💼 İş merkezi', 'Boş kulüplere başvur, teklifleri gör. Teklif gelirse gelen kutundan ya da buradan imzala.'],
+    ['💼 Job centre', 'Apply for vacant jobs and see offers. If one comes, sign it from your inbox or from here.']],
+  gercek: [['🌍 Gerçek Dünya', 'Gerçek maç sonuçları ve puan durumları, oyundaki türetilmiş kulüp adlarıyla. Challenge Modu bu verilerden beslenir.'],
+    ['🌍 Real World', 'Real results and tables with the game\'s derived club names. Challenge Mode is built on this data.']],
+  kayitlar: [['📂 Kayıtlar', 'Kaydet, farklı kaydet, yükle. Otomatik kayıt sırayla 3 dosyayı döndürür. Kaydı .cbm dosyası olarak dışa aktarıp başka cihaza taşıyabilirsin.'],
+    ['📂 Saves', 'Save, save as, load. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
+  editor: [['🛠️ Editör', 'Oyuncu ve kulüp adlarını değiştir, ad paketi yükle. Değişiklikler yalnız bu cihazdaki dünyada geçerlidir.'],
+    ['🛠️ Editor', 'Rename players and clubs or load a name pack. Changes apply only to the world on this device.']],
+  kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
+    ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
+};
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'isler', 'gercek', 'kayitlar', 'editor'];
+
+export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
+function kaydet(d) { yaz(ANAHTAR, d); }
+export function goruldu(ekran) { const d = durum(); d.gor[ekran] = 1; kaydet(d); }
+export function kapat() { const d = durum(); d.kapali = true; kaydet(d); }
+export function bastan() { kaydet({ gor: {}, kapali: false }); }
+
+/* render'ın içerik başına koyduğu kart */
+export function kart(ekran) {
+  const d = durum(), x = IPUCU[ekran];
+  if (!x || d.kapali || d.gor[ekran]) return '';
+  const [b, m] = x[DILK.en ? 1 : 0];
+  return `<div class="rh-kart" data-ceviri="yok"><div><b>${esc(b)}</b><p>${esc(m)}</p></div>
+    <div class="rh-d"><button class="btn pri" data-act="rhTamam" data-v="${ekran}">${L('Anladım', 'Got it')}</button><button class="btn" data-act="rhKapat">${L('Rehberi kapat', 'Turn off tips')}</button></div></div>`;
+}
+
+/* Nasıl Oynanır ekranı */
+export function ekran() {
+  const d = durum();
+  const temel = L(`<p><b>Champion Battle Manager</b> bir futbol menajerlik oyunu. Bir kulübün teknik direktörüsün: kadroyu kurar, taktiği verir, antrenmanı ayarlar, transferleri yönetir ve maçı teknik alandan izleyip yönetirsin.</p>
+    <p><b>Başlamak için:</b> Ana menüden <b>Serbest Sezon</b> (sezonu baştan) ya da <b>Challenge Modu</b> (gerçek sezonu bugünden devral) seç, ligini ve kulübünü seç. Sonra <b>Devam</b> ile günleri ilerlet.</p>`,
+    `<p><b>Champion Battle Manager</b> is a football management game. You are a club's manager: build the squad, set tactics, plan training, run transfers and manage the match from the touchline.</p>
+    <p><b>To start:</b> pick <b>Free Season</b> (the season from the beginning) or <b>Challenge Mode</b> (take over the real season from today) from the main menu, then your league and club. Use <b>Continue</b> to move day by day.</p>`);
+  const liste = ONCELIKLI.map(k => { const [b, m] = IPUCU[k][DILK.en ? 1 : 0]; return `<div class="rh-sat${d.gor[k] ? '' : ' yeni'}"><b>${esc(b)}</b><p>${esc(m)}</p></div>`; }).join('');
+  return `<div class="ph"><h2>${L('❓ Nasıl Oynanır', '❓ How to Play')}</h2><span class="dim">${L('Altın çerçeveliler henüz görmediğin ipuçları', 'Gold-framed tips are ones you haven\'t seen yet')}</span></div>
+  <div class="pnl" data-ceviri="yok"><div class="bd metin">${temel}</div></div>
+  <div class="pnl" data-ceviri="yok"><div class="bd rh-liste">${liste}</div></div>
+  <div class="row merkez" data-ceviri="yok"><button class="btn pri" data-act="rhBastan">${L('↺ Rehberi baştan göster', '↺ Show tips again')}</button><button class="btn" data-act="paylas">${L('📣 Arkadaşına öner', '📣 Tell a friend')}</button><button class="btn" data-act="bizeYaz">${L('✉️ Bize yaz', '✉️ Write to us')}</button></div>
+  <p class="imza">${L('Bir Mr. Anduv! yapımıdır.', 'A Mr. Anduv! production.')}</p>`;
+}
+
+/* paylaş: telefonun paylaşım menüsü, yoksa tarayıcınınki, yoksa panoya kopyala */
+export async function paylas(metin, tost) {
+  metin ||= L('Champion Battle Manager: Avrupa ve Amerika\'dan ligler, gerçek fikstür, gün gün menajerlik. Kulübünü seç, sezonu yönet!', 'Champion Battle Manager: leagues from Europe and the Americas, the real fixture list, a day-by-day manager career. Pick your club and run the season!');
+  const url = MAGAZA(), P = window.Capacitor?.Plugins?.Share;
+  try {
+    if (P?.share) { await P.share({ title: 'Champion Battle Manager', text: metin, url, dialogTitle: L('Arkadaşına öner', 'Tell a friend') }); return; }
+    if (navigator.share) { await navigator.share({ title: 'Champion Battle Manager', text: metin, url }); return; }
+  } catch (e) { if (/cancel|abort/i.test(e?.message || e?.name || '')) return; }
+  try { await navigator.clipboard.writeText(metin + ' ' + url); tost?.(L('Bağlantı kopyalandı, istediğin yere yapıştır.', 'Link copied, paste it anywhere.')); } catch { tost?.(url); }
+}
+export function bizeYaz(ek = '') {
+  const konu = `Champion Battle Manager – ${L('Görüş ve öneri', 'Feedback')} (${SURUM}, ${platform()})`;
+  const govde = `${L('Merhaba, oyunla ilgili görüşüm:', 'Hi, my feedback on the game:')}\n\n\n— ${SURUM} · ${platform()}${ek ? ' · ' + ek : ''}`;
+  location.href = 'mailto:emreanduvart@gmail.com?subject=' + encodeURIComponent(konu) + '&body=' + encodeURIComponent(govde);
+}
+
+/* puan: yalnız mobilde; kazanılan 3., 15. lig maçından sonra ve sezon sonunda; en çok iki kez sorulur, yenilgide/beraberlikte asla */
+const PUAN_ANI = [3, 15];
+export function puanSorulsunMu({ galibiyet, macSayisi, sezonSonu = false }) {
+  if (!mobil()) return false;
+  const p = oku(PUAN, { n: 0, tamam: false, son: 0 });
+  if (p.tamam || p.n >= 2) return false;
+  if (sezonSonu) return p.son !== -1;
+  return !!galibiyet && PUAN_ANI.includes(macSayisi) && p.son !== macSayisi;
+}
+export function puanSoruldu(macSayisi) { const p = oku(PUAN, { n: 0, tamam: false, son: 0 }); p.son = macSayisi ?? -1; yaz(PUAN, p); }
+export function puanErtele() { const p = oku(PUAN, { n: 0, tamam: false, son: 0 }); p.n++; yaz(PUAN, p); }
+export async function puanVer() {
+  const p = oku(PUAN, { n: 0, tamam: false, son: 0 }); p.tamam = true; yaz(PUAN, p);
+  const R = window.Capacitor?.Plugins?.InAppReview;
+  try { if (R?.requestReview) { await R.requestReview(); return; } } catch { /* */ }
+  try { window.open(MAGAZA(), '_blank'); } catch { location.href = MAGAZA(); }
+}
+
+/* verilerimi sil: kayıtlar, ayarlar, rehber; satın alma (Tam Sürüm) korunur, mağazadan geri yüklenebilir */
+export async function verileriSil() {
+  try { for (const k of Object.keys(localStorage)) if (/^cbm/.test(k) && k !== 'cbm.tam') localStorage.removeItem(k); } catch { /* */ }
+  try { sessionStorage.clear(); } catch { /* */ }
+  await depoTemizle();
+}

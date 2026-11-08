@@ -1,0 +1,59 @@
+/* Ayarlar (FM gibi): dil, otomatik devam, basın toplantıları, otomatik kayıt. Dil ve otomatik devam cihaza, diğerleri kariyere kaydedilir. */
+import { esc, MASCOT } from './parca.js';
+import { OTO_SIKLIK } from '../core/kayitlar.js';
+import { mobil } from './rehber.js';
+
+const OTO = 'cbm.otoDevam';
+export const OTO_SECENEK = [[0, 'Kapalı'], [3, '3 saniye'], [5, '5 saniye'], [10, '10 saniye']];
+export function otoDevamOku() { try { const x = localStorage.getItem(OTO); if (x == null) return 10; const v = +x; return [0, 3, 5, 10].includes(v) ? v : 10; } catch { return 10; } }
+export function otoDevamYaz(v) { try { localStorage.setItem(OTO, String(v)); } catch { /* depolama yok */ } }
+
+const TEMA = 'cbm.tema';
+export function temaOku() { try { return localStorage.getItem(TEMA) === 'koyu' ? 'koyu' : 'acik'; } catch { return 'acik'; } }
+export function temaUygula(t = temaOku()) { if (typeof document !== 'undefined') document.documentElement.dataset.tema = t; }
+export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* depolama yok */ } temaUygula(t); }
+
+/* geçerli ayarlar (taslağın karşılaştırıldığı değerler) */
+export function ayarDegerleri(S, dil) {
+  const kar = S.kariyer;
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+}
+export function ayarlar(S, UI, dil) {
+  const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
+  const val = k => T[k] ?? cur[k];
+  const degisen = Object.keys(T).filter(k => T[k] != null && T[k] !== cur[k]);
+  const sat = (k, baslik, aciklama, dugmeler) => `<div class="ay-sat${degisen.includes(k) ? ' degisti' : ''}"><div><b>${baslik}</b><small>${aciklama}</small></div><div class="ay-d">${dugmeler}</div></div>`;
+  const b = (k, v, et, yok = false) => `<button class="sp ${val(k) === v ? 'on' : ''}" data-act="ayT" data-v="${k}:${v}"${yok ? ' data-ceviri="yok"' : ''}>${et}</button>`;
+  return `<div class="ph"><h2>⚙️ Ayarlar</h2><span class="dim">Seçimlerini yap, sonra uygula</span></div>
+  <div class="pnl"><div class="cap">🎮 Oyun</div><div class="bd ay">
+    ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
+    ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
+    ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
+    ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'İlk sezonun ilk yarısı ücretsiz; Tam Sürüm sezonun devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
+  </div></div>
+  ${kar ? `<div class="pnl"><div class="cap">👔 Kariyer</div><div class="bd ay">
+    ${sat('basin', '🎙️ Basın toplantıları', 'Maç önü ve sonu toplantılarına kim katılsın?', b('basin', 'ben', 'Ben katılırım') + b('basin', 'yardimci', 'Yardımcım katılsın'))}
+    ${sat('kayit', '💾 Otomatik kayıt', 'Sırayla dönen otomatik kayıt dosyalarının sıklığı.', OTO_SIKLIK.map(([v, et]) => b('kayit', v, et)).join(''))}
+    ${sat('kadro', '🤖 Asistan kadroyu kursun', 'Açıkken yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kurar.', b('kadro', '1', 'Açık') + b('kadro', '0', 'Kapalı'))}
+  </div></div>` : ''}
+  <div class="pnl"><div class="cap">💬 Yardım ve destek</div><div class="bd ay">
+    ${sat('rh', '❓ Nasıl Oynanır', 'Bütün ipuçları ve menajer rehberi; istersen rehberi baştan gösterir.', '<button class="sp" data-act="nav" data-v="rehber">Aç</button>')}
+    ${sat('pay', '📣 Arkadaşına öner', 'Oyunu telefonunun paylaşım menüsüyle gönder.', '<button class="sp" data-act="paylas">Paylaş</button>')}
+    ${mobil() ? sat('puan', '★ Puan ver', 'Beğendiysen mağazada birkaç saniyede puan verebilirsin.', '<button class="sp" data-act="puanVer">Puan ver</button>') : ''}
+    ${sat('yaz', '✉️ Görüş ve öneri', 'Sürüm ve cihaz bilgisi hazır bir e-postayla bize yaz.', '<button class="sp" data-act="bizeYaz">Bize yaz</button>')}
+    ${sat('sil', '🗑️ Verilerimi sil', 'Bu cihazdaki kariyerleri, kayıtları ve ayarları siler. Tam Sürüm satın alımın korunur.', '<button class="sp kirmizi" data-act="verilerimiSil">Sil</button>')}
+  </div></div>
+  <div class="ay-onay ${degisen.length ? 'var' : ''}"><span>${degisen.length ? `<b>${degisen.length}</b> değişiklik uygulanmadı` : 'Kaydedilmemiş değişiklik yok'}</span>
+    <button class="btn" data-act="ayVazgec" ${degisen.length ? '' : 'disabled'}>Vazgeç</button><button class="btn pri" data-act="ayUygula" ${degisen.length ? '' : 'disabled'}>✔ Değişiklikleri uygula</button></div>
+  <p class="imza">Bir Mr. Anduv! yapımıdır.</p>`;
+}
+
+/* ilk açılış: dil seçimi */
+export function dilSecimi(secili = null) {
+  const b = (v, et) => `<button class="btn ${(secili || 'en') === v ? 'pri ' : ''}buyuk" data-act="dilSec" data-v="${v}">${et}</button>`;
+  return `<div class="dil-perde" data-ceviri="yok"><div class="dil-kutu">${MASCOT}<h1>Champion <em>Battle</em> Manager</h1>
+    <p>Choose your language<br><span>Dilini seç</span></p>
+    <div class="dil-d">${b('en', '🇬🇧 English')}${b('tr', '🇹🇷 Türkçe')}</div>
+    <small>You can change it later in Settings · Daha sonra Ayarlar'dan değiştirebilirsin</small>
+    <div class="imza">A Mr. Anduv! production · Bir Mr. Anduv! yapımıdır.</div></div></div>`;
+}

@@ -1,0 +1,986 @@
+/* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-ext-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-ext-700.css';
+import '@fontsource/nunito/latin-800.css';
+import '@fontsource/nunito/latin-ext-800.css';
+import '@fontsource/nunito/latin-900.css';
+import '@fontsource/nunito/latin-ext-900.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-ext-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/barlow-condensed/latin-ext-700.css';
+import '@fontsource/pacifico/latin-400.css';
+import '@fontsource/pacifico/latin-ext-400.css';
+import './ui/fm.css';
+import './ui/cbm4.css';
+import './ui/koyu.css';
+import './mac/mac.css';
+
+import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla } from './core/dunya.js';
+/* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
+   editördeki veri paketleri bunların üstüne uygulanır. */
+const VARSAYILAN_VERI = () => 'turetilmis';
+function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
+import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle } from './core/kayit.js';
+import TURETILMIS from './data/turetilmis.js';
+import { esc, MASCOT, tchip } from './ui/parca.js';
+import * as E from './ui/ekranlar.js';
+import * as MS from './ui/masaustu.js';
+import { editor as editorEkran } from './ui/editor.js';
+import * as PK from './core/paket.js';
+import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.js';
+import * as TAM from './core/tamsurum.js';
+import * as RH from './ui/rehber.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, otoDevamOku, otoDevamYaz, temaUygula, temaYaz } from './ui/ayarlar.js';
+temaUygula();
+import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
+DILK.en = DIL.kod === 'en';
+import { GD } from './ui/gercek.js';
+import { LIG_SIRASI } from './data/ligler.js';
+import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
+import { macAc } from './mac/egik.js';
+import { ilk11 } from './core/kadro.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec } from './core/taktik.js';
+import { GM, AV } from './core/gercekMaclar.js';
+import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
+import { otoDegTercihi } from './mac/tercih.js';
+import * as SZ from './core/sezon.js';
+import { motorKur } from './mac/motor.js';
+import { depoOku, depoYaz, depoSil } from './core/depo.js';
+import { altLigKur } from './core/altlig.js';
+import { sezonSonu, yeniSezon, kisGerekli, kisDonemi, menajerItibari } from './core/kariyer.js';
+import { YONERGE_VARSAYILAN, onayla, gercegiUygula, sahipsizleriSil, tavsiyeDegerlendir, kulupDizilisi, cikisDegerlendir } from './core/sd.js';
+import { TV } from './core/transferVeri.js';
+import { iyilestir, sakatla, sakatlikUret, simMac, donusYazi } from './core/saglik.js';
+import { baslangicMuafiyeti, tumKurallar } from './core/kural.js';
+import { rng, hash } from './core/rng.js';
+import * as KY from './core/kayitlar.js';
+import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim, gunDurumu } from './core/gunluk.js';
+import { okunmamis, okundu, hepsiOkundu, postaEkle, zorunluBekleyen, cevapla } from './core/posta.js';
+import { ekipDegerlendir, ekipGmAyarla, personelHazirla } from './core/ekip.js';
+import { istifaEt, basvur, isKabul, emekliOl, isAktif } from './core/is.js';
+import * as ML from './core/milli.js';
+import { uyrukBilgi } from './data/names/havuz.js';
+import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle } from './core/iliski.js';
+import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
+import { seri } from './core/haberUret.js';
+import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
+import * as PE from './ui/postaEkran.js';
+import * as KE from './ui/kayitlarEkran.js';
+
+const app = document.getElementById('app');
+const S = { D: null, kariyer: null };
+const UI = {
+  ekran: 'menu', p: null, gecmis: [], ileri: [], menu: null,
+  yeniLig: 'tr', yeniKulup: null, menajerAd: '', grup: 'tum', sira: { a: 'mevki', y: 1 }, kLig: 'tr', yeniMod: 'serbest', tabloGercek: false,
+};
+
+/* ---------- Başlangıç ---------- */
+/* Serbest kariyerde dünya yaşar (transfer, yaşlanma, düşme): IndexedDB'de saklanır. Challenge dünyası tohumdan + gerçek transferlerden kurulur. */
+async function kariyerAc() {
+  await kaynakYukle();
+  const kayit = kariyerOku();
+  if (!kayit) return;
+  let D = null;
+  if (kayit.dunyaKayitli) { D = await depoOku('dunya'); if (D && D.tohum !== kayit.tohum) D = null; }
+  if (!D) { const k = kayit.kaynak ? (kaynakOku() || TURETILMIS) : null; D = dunyaUret(kayit.tohum, k, kayit.veriSeti || 'turetilmis'); }
+  if (!D.kulupler[kayit.kulup]) return;
+  baslangicMuafiyeti(D); tumKurallar(D);
+  if (D.turetilmis && (D.mevkiSurum || 0) < 2) { mevkiDuzelt(D, TURETILMIS); D.mevkiSurum = 2; }   // mevkiler Vikipedi bilgi kutusundan
+  veriSetiAyarla(kayit.veriSeti || D.veriSeti || 'turetilmis'); PK.uygula(D);
+  kayit.otoKadro ??= true;                                   // varsayılan: asistan kadroyu kursun
+  ligSirasiAyarla(D);
+  S.kariyer = kayit; S.D = D; UI.kLig = D.kulupler[kayit.kulup].lig.slice(0, 2);
+  const sz = kayit.sezon;
+  if (sz?.tur === 'serbest' && !(sz.v >= 2)) serbestGoc();
+  if (sz?.tur === 'challenge') { challengeTransfer(); for (const [id, x] of Object.entries(kayit.sakat || {})) if (D.oyuncular[id]) sakatla(D, D.oyuncular[id], x); }
+  if (kayit.sd?.onay || kayit.bekleyen?.length) { kayit.sd = { ...kayit.sd, onay: false }; kayit.bekleyen = []; }   // transferi artık yalnız SD yapar
+  if (sz && !sz.skorOnar) { skorOnar(kayit, D); sz.skorOnar = 1; }
+  kondUygula();
+  takvimHazirla(S);
+}
+/* eski sürüm hatası: bir sonraki maçın skoru önceki maçların üzerine yazılıyordu. İlk yazılan maç raporundan (gelen kutusu) asıl skor geri alınır. */
+function skorOnar(kar, D) {
+  const sz = kar.sezon; let degisti = false;
+  for (const m of sz.maclar || []) {
+    if (!m.benim || !m.s) continue;
+    const p = (kar.posta || []).find(x => x.anahtar === `macrapor-${sz.sezon}-${m.id}`); if (!p) continue;
+    const ev = D.kulupler[m.ev]?.ad || '—', dep = D.kulupler[m.dep]?.ad || '—';
+    if (!p.baslik?.startsWith(ev + ' ') || !p.baslik.endsWith(' ' + dep)) continue;
+    const x = p.baslik.slice(ev.length + 1, p.baslik.length - dep.length - 1).match(/^(\d+)-(\d+)$/); if (!x) continue;
+    const s = [+x[1], +x[2]];
+    if (s[0] !== m.s[0] || s[1] !== m.s[1]) { m.s = s; m.goller = []; degisti = true; }
+  }
+  if (degisti && sz.gol && sz.v >= 2) {                                // gol/asist krallığı maçlardan yeniden sayılır
+    sz.gol = {}; sz.asist = {};
+    for (const m of sz.maclar) if (m.s && !m.kupa) SZ.istatIsle(sz, m.goller);
+  }
+}
+/* alfa 8 serbest kaydı: diğer 5 lig ve alt ligler eklenir, kaldığı yere kadar oynatılır */
+function serbestGoc() {
+  const D = S.D, k = S.kariyer, eski = k.sezon;
+  altLigKur(D);
+  const yeni = SZ.serbestKur(D, eski.lig, k.kulup, eski.tohum);
+  const benimEski = new Map(eski.maclar.filter(m => m.benim).map(m => [`${m.ev}|${m.dep}`, m]));
+  const diger = new Map(eski.maclar.filter(m => !m.benim && m.s).map(m => [`${m.ev}|${m.dep}`, m]));
+  let son = '';
+  for (const m of yeni.maclar) {
+    const e = benimEski.get(`${m.ev}|${m.dep}`) || (m.lig === eski.lig ? diger.get(`${m.ev}|${m.dep}`) : null);
+    if (e) { m.zaman = e.zaman; m.hafta = e.hafta; if (e.s) { m.s = e.s; m.goller = e.goller; if (m.benim && m.zaman > son) son = m.zaman; } }
+  }
+  SZ.ilerle(yeni, D, son || '0');
+  k.sezon = yeni; k.sd ||= { ...YONERGE_VARSAYILAN }; k.sonTetik ||= TURETILMIS.guncel || new Date().toISOString();
+  dunyaKaydet();
+}
+/* Challenge: devraldığından beri gerçek dünyada olan transferler kadroya birebir işlenir */
+function challengeTransfer() {
+  if (S.kariyer?.sezon?.tur !== 'challenge') return 0;
+  const bas = (kaynakOku() || TURETILMIS).guncel || '';
+  const ol = TV.olaylar(S.D, bas.slice(0, 10));
+  if (ol.length) gercegiUygula(S.D, ol);
+  return ol.length;
+}
+let kayitSirasi = Promise.resolve();
+function dunyaKaydet(oto = true) {                           // dünya önce, kariyer sonra (kariyer dünyaya işaret eder)
+  if (!S.kariyer) return;
+  S.kariyer.degisti = true;
+  if (oto) otoKontrol();
+  if (S.kariyer.sezon?.tur === 'serbest') {
+    S.kariyer.dunyaKayitli = true;
+    const D = S.D, k = S.kariyer;
+    kayitSirasi = kayitSirasi.then(() => depoYaz('dunya', D)).then(() => kariyerYaz(k)).catch(e => console.error('kayıt', e));
+  } else {                                                    // Challenge dünyası tohumdan kurulur: sakatlıklar kariyerde saklanır
+    S.kariyer.sakat = Object.fromEntries((S.D.sakatlar || []).map(id => [id, S.D.oyuncular[id]?.sakat]).filter(x => x[1]));
+    kariyerYaz(S.kariyer);
+  }
+}
+
+/* ---------- oyun kayıtları (kaydet / farklı kaydet / yükle / otomatik 3 dosya / dışa-içe aktar) ---------- */
+function oyunTarihi() {
+  if (S.kariyer?.gun) return S.kariyer.gun;
+  const sz = S.kariyer?.sezon; if (!sz) return '';
+  const bm = SZ.benimMaclar(sz), oyn = bm.filter(m => m.s);
+  return oyn.length ? oyn.reduce((a, m) => m.zaman > a ? m.zaman : a, '') : (bm[0]?.zaman || '');
+}
+function kayitMeta() {
+  const k = S.kariyer, D = S.D, kl = D.kulupler[k.kulup], sz = k.sezon;
+  const bm = sz ? SZ.benimMaclar(sz) : [], ilk = bm.reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
+  let y = +(ilk || '').slice(0, 4); if (ilk && +ilk.slice(5, 7) < 7) y--;
+  let sira = null, puan = null;
+  try { const t = SZ.tablo(sz, false, kl.lig); const i = t.findIndex(r => r.id === k.kulup); if (i >= 0) { sira = i + 1; puan = t[i].p; } } catch (e) { /* tablo yok */ }
+  const sm = sz ? SZ.siradaki(sz) : null;
+  return { kulup: k.kulup, kulupAd: kl.ad, renk1: kl.renk1, renk2: kl.renk2, menajer: k.menajer, mod: sz?.tur || 'serbest', lig: D.ligler[kl.lig]?.ad,
+    sezon: y ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : '', hafta: sm?.hafta ?? bm.filter(m => m.s).length, sira, puan, tarih: oyunTarihi(), oyunSurum: '4.0.0' };
+}
+function kayitPaketi() {
+  const k = S.kariyer, serbest = k.sezon?.tur === 'serbest';
+  if (!serbest) k.sakat = Object.fromEntries((S.D.sakatlar || []).map(id => [id, S.D.oyuncular[id]?.sakat]).filter(x => x[1]));
+  return { kariyer: k, dunya: serbest ? S.D : null, kaynak: serbest ? null : kaynakOku() };
+}
+async function listeTazele() { UI.kayitlar = await KY.kayitListesi(); }
+function tost(t) { const e = document.createElement('div'); e.className = 'kyt-tost'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2700); }
+function sonMacTarihi() {
+  const sz = S.kariyer?.sezon; if (!sz) return '';
+  return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => (m.zaman || '') > a ? m.zaman : a, '');
+}
+function otoKontrol() {
+  const k = S.kariyer, sik = k.ayar?.oto || 'hafta', t = sik === 'mac' ? sonMacTarihi() : oyunTarihi();
+  if (sik === 'mac' ? (!t || t === k.sonOto) : !KY.otoGerekli(sik, k.sonOto, t)) return;
+  k.sonOto = t;
+  kayitSirasi = kayitSirasi.then(async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); }).catch(e => console.error('otomatik kayıt', e));
+}
+async function yuvayaKaydet(id, ad) {
+  const k = S.kariyer; if (!k) return null;
+  await kayitSirasi;
+  const once = { slot: k.slot, degisti: k.degisti };
+  k.slot = { id: id || null, ad }; k.degisti = false;
+  const m = await KY.yuvaYaz({ id, ad, tur: 'el' }, kayitPaketi(), kayitMeta());
+  if (!m) { Object.assign(k, once); UI.modal = { tip: 'bilgi', baslik: 'Kaydedilemedi', metin: 'Cihazda yer kalmamış olabilir. Eski kayıtlardan birini silip yeniden dene.' }; render(); return null; }
+  k.slot = { id: m.id, ad: m.ad };
+  dunyaKaydet(false); k.degisti = false; kariyerYaz(k);
+  await listeTazele(); tost('💾 Kaydedildi · ' + m.ad); render();
+  return m;
+}
+function varsayilanAd() { const m = kayitMeta(); return `${S.D.kulupler[S.kariyer.kulup].kisa} ${m.sezon}${m.hafta ? ' · ' + m.hafta + '. hafta' : ''}`; }
+async function yuvaYukle(id) {
+  const y = await KY.yuvaOku(id);
+  if (!y) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Bu kayıt okunamadı ya da bozulmuş.' }; render(); return; }
+  await kayitSirasi;
+  const k = y.kariyer; k.slot = y.meta.tur === 'oto' ? null : { id: y.meta.id, ad: y.meta.ad }; k.degisti = false;
+  if (y.dunya) await depoYaz('dunya', y.dunya); else await depoSil('dunya');
+  if (y.kaynak) kaynakYaz(y.kaynak);
+  kariyerYaz(k);
+  S.kariyer = null; S.D = null; UI.gecmis = []; UI.ileri = []; UI.rakip = null; UI.sonMac = null; UI.bildirim = null; UI.basin = null; UI.basinSonuc = null; UI.postaSec = null; UI.gorusme = null;
+  app.innerHTML = '<div class="yukleniyor">Kayıt yükleniyor…</div>';
+  await kariyerAc().catch(e => { console.error(e); S.kariyer = null; });
+  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+  if (!S.kariyer) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Kayıttaki kulüp bu sürümde bulunamadı.' }; git('menu', null, false); return; }
+  S.kariyer.degisti = false; UI.adSoruldu = false; adSor();
+  tost('📂 Yüklendi · ' + y.meta.ad); git('genel', null, false);
+}
+function adModal(ilk = false) {
+  return { tip: 'ad', is: 'menajer', baslik: ilk ? 'Menajerin adı ne?' : 'Menajer adı', metin: ilk ? 'Kariyerin adsız başlamış. Yönetim, basın ve oyuncular seni bu adla tanıyacak.' : '', etiket: 'Menajer adı', uzunluk: 28,
+    deger: ilk ? '' : S.kariyer?.menajer || '', ipucu: 'Adınız ve soyadınız', tamam: 'Tamam', vazgec: ilk ? 'Sonra' : 'Vazgeç' };
+}
+const adSor = () => { if (S.kariyer && (!S.kariyer.menajer || S.kariyer.menajer === 'Menajer') && !UI.modal && !UI.adSoruldu) { UI.adSoruldu = true; UI.modal = adModal(true); } };
+/* kaydedilmemiş ilerleme varsa önce sor; "kaydetmeden" son kayda döner */
+function kaydetSorVe(sonra) {
+  if (!S.kariyer?.degisti) return sonra();
+  UI.modal = { tip: 'kaydetSor', sonra }; render();
+}
+async function sonKayitaDon() {
+  const id = S.kariyer?.slot?.id; if (!id) return;
+  const y = await KY.yuvaOku(id); if (!y) return;
+  const k = y.kariyer; k.slot = { id, ad: y.meta.ad }; k.degisti = false;
+  if (y.dunya) await depoYaz('dunya', y.dunya); if (y.kaynak) kaynakYaz(y.kaynak); kariyerYaz(k);
+  S.kariyer = null; S.D = null; await kariyerAc().catch(() => {}); if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+}
+const SONRA = {
+  cikis: async () => { S.cikti = true; if (window.cbmMasaustu) { window.cbmMasaustu.cikis(); return; } try { window.close(); } catch (e) { /* tarayıcı izin vermez */ } UI.gecmis = []; UI.ileri = []; git('cikis', null, false); },
+  yeniOyun: () => { UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
+  menu: () => git('menu'),
+  yeniden: () => {
+    const k = S.kariyer; if (!k) return;
+    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.yeniLig = S.D.kulupler[k.kulup].lig.slice(0, 2); UI.yeniKulup = k.kulup; UI.menajerAd = k.menajer;
+    const ayar = k.ayar; UI.yeniD = null; yeniDunya(); EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
+    tost('🔄 Kariyer baştan başladı');
+  },
+};
+function dosyaIndir(blob, ad) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+/* kondisyon kalıcı: kayıttaki değerler dünyaya işlenir */
+/* kart cezaları: önce bu maçta cezalı olanlar cezayı çeker, sonra yeni kartlar işlenir (kırmızı 1, direkt kırmızı 2 maç; TFF'de 4, diğer liglerde 5 sarı 1 maç) */
+function kartIsle(D, sonuc, benIdx, fikstur, kul) {
+  for (const K of kul) for (const id of K.oyuncular) { const o = D.oyuncular[id]; if (o?.ceza > 0) { o.ceza--; if (!o.ceza) delete o.ceza; } }
+  const say = {}; for (const [t, id, r] of sonuc.kartlar || []) if (id) (say[id] ||= []).push(r);
+  for (const [id, L] of Object.entries(say)) {
+    const o = D.oyuncular[id]; if (!o) continue;
+    const kirmizi = L.includes('K'), ikinciSari = kirmizi && L.filter(x => x === 'S').length >= 2;
+    if (kirmizi) o.ceza = (o.ceza || 0) + (ikinciSari ? 1 : 2);
+    else if (L.includes('S') && !fikstur.kupa) {
+      o.sariSay = (o.sariSay || 0) + 1;
+      const sinir = (D.kulupler[o.kulup]?.lig || '').startsWith('tr') ? 4 : 5;
+      if (o.sariSay % sinir === 0) o.ceza = (o.ceza || 0) + 1;
+    }
+  }
+  const bizim = Object.keys(say).map(id => D.oyuncular[id]).filter(o => o?.kulup === S.kariyer?.kulup && o.ceza > 0);
+  if (bizim.length) UI.bildirim = `🟥 Cezalı: ${bizim.map(o => `${o.soyad} (${o.ceza} maç)`).join(', ')} sonraki maçlarda oynayamayacak.` + (UI.bildirim ? ' ' + UI.bildirim : '');
+}
+function kondIsle(sonuc, benIdx, fikstur) {                // maç sonrası kondisyon: oynayanlar düşer, sonra bir sonraki maça kadar toparlanır
+  if (!S.kariyer) return;
+  const K = S.kariyer.kond ||= {}, D = S.D, oyuncular = D.kulupler[S.kariyer.kulup].oyuncular;
+  const oynayan = new Map((sonuc.kond || []).filter(x => x[0] === benIdx).map(x => [x[1], x[2] ?? 72]));
+  const sz = S.kariyer.sezon, sonraki = sz ? SZ.benimMaclar(sz).find(m => !m.s && m.benim && m.id !== fikstur?.id) : null;
+  const gun = fikstur && sonraki ? Math.max(1, (new Date(sonraki.zaman) - new Date(fikstur.zaman)) / 864e5) : 4;
+  for (const id of oyuncular) {
+    const simdi = oynayan.has(id) ? oynayan.get(id) : (D.oyuncular[id].kondisyon ?? 100);
+    K[id] = Math.min(100, Math.round(S.kariyer.gun ? simdi : simdi + gun * (9 + ((D.kulupler[S.kariyer.kulup].ekip?.kondisyoner ?? 10) - 10) * 0.12)));   // gün gün takvimde toparlanma her gün işlenir
+    D.oyuncular[id].kondisyon = K[id];
+  }
+}
+function kondUygula() { for (const [id, k] of Object.entries(S.kariyer?.kond || {})) if (S.D.oyuncular[id]) S.D.oyuncular[id].kondisyon = k; }
+/* Challenge: açılışta yeni gerçek sonuçları çek ve işle */
+function transferTazele() {
+  TV.yukle().then(() => { if (S.kariyer?.sezon?.tur === 'challenge' && challengeTransfer()) render(); });
+}
+function challengeTazele() {
+  const sz = S.kariyer?.sezon; if (!sz || sz.tur !== 'challenge') return;
+  GM.yukle(sz.lig, true).then(d => { if (!d || !S.kariyer?.sezon) return; const n = SZ.challengeGuncelle(S.kariyer.sezon, S.D, d); S.kariyer.sezon.guncel = d.guncel || null; kariyerYaz(S.kariyer);
+    if (n) { UI.bildirim = TT(`Gerçek dünyadan ${n} yeni sonuç işlendi.`, `${n} new real-world results processed.`); if (!macKok.childElementCount && !document.activeElement?.closest?.('input, textarea, select')) render(); } });
+}
+/* oyun açık kalsa da gerçek sonuçlar gelsin: 30 dakikada bir ve uygulamaya geri dönülünce (önbellek 10 dk) */
+setInterval(() => challengeTazele(), 30 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') challengeTazele(); });
+GM.yenile = () => { if (UI.ekran === 'yeni') render(); };
+GD.init(() => { if (UI.ekran === 'gercek') render(); });
+let _gdHarita = null, _gdD = null;
+GD.kulup = k => { if (!S.D) return null; if (_gdD !== S.D) { _gdD = S.D; _gdHarita = new Map(Object.values(S.D.kulupler).filter(K => K.tsdb != null).map(K => [K.tsdb, K])); } return _gdHarita.get(k) || null; };
+GD.lig_ = kod => S.D?.ligler?.[kod] || null;
+GD.dunya = () => S.D;
+GD.transferler = () => S.D ? TV.olaylar(S.D, new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)).reverse() : [];
+
+const macKok = document.createElement('div'); macKok.id = 'macKok'; document.body.appendChild(macKok);
+/* kariyer taktiği: kayıtta durur, kadro değişince asistan boşlukları doldurur */
+function taktikAl() {
+  const t = taktikHazirla(S.D, S.kariyer.kulup, S.kariyer.taktik);
+  if (JSON.stringify(t) !== JSON.stringify(S.kariyer.taktik)) { S.kariyer.taktik = t; kariyerYaz(S.kariyer); }
+  return t;
+}
+function taktikDegis(f) {
+  const T = f(structuredClone(taktikAl()));
+  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, T); kariyerYaz(S.kariyer); render();
+}
+/* seçili yere (ilk 11 ya da yedek) oyuncuyu koy; oradaki oyuncuyla yer değiştirir */
+function oyuncuYerlestir(T, id) {
+  const s = UI.slot, eskiIlk = T.ilk11.indexOf(id), eskiYedek = T.yedek.indexOf(id);
+  if (s == null) return T;
+  if (Number.isInteger(s)) {
+    const oradaki = T.ilk11[s];
+    if (eskiIlk >= 0) { T.ilk11[eskiIlk] = oradaki; T.ilk11[s] = id; }
+    else { T.ilk11[s] = id; if (eskiYedek >= 0) T.yedek[eskiYedek] = oradaki; }
+  } else {
+    const j = +s.slice(1), oradaki = T.yedek[j];
+    if (eskiIlk >= 0) { if (!oradaki) return T; T.ilk11[eskiIlk] = oradaki; T.yedek[j] = id; }
+    else if (eskiYedek >= 0) { T.yedek[eskiYedek] = oradaki; T.yedek[j] = id; T.yedek = T.yedek.filter(Boolean); }
+    else { if (j < T.yedek.length) T.yedek[j] = id; else T.yedek.push(id); }
+  }
+  UI.slot = null;
+  return T;
+}
+function rastgeleRakip() {
+  const k = S.D.kulupler[S.kariyer.kulup], L = S.D.ligler[k.lig].kulupler.filter(id => id !== k.id);
+  UI.rakip = L[Math.floor(Math.random() * L.length)]; return UI.rakip;
+}
+function yeniMacGunu() { const sz = S.kariyer?.sezon; return sz ? SZ.siradaki(sz) : null; }
+const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
+function yeniDunya() { if (!UI.yeniD) UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, TURETILMIS); }
+
+/* ---------- Gezinme ---------- */
+function git(ekran, p = null, kayitla = true) {
+  if (ekran !== 'ayarlar') UI.ayarTaslak = null;   // uygulanmamış ayar taslağı ekrandan çıkınca bırakılır
+  if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
+  UI.ekran = ekran; UI.p = p; UI.menu = null; UI.slot = null; UI.tut = null;
+  if (ekran === 'yeni') yeniDunya();
+  render(); window.scrollTo({ top: 0 });
+}
+
+/* ---------- Kabuk ---------- */
+const bugun = () => new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' });
+const saat = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+function serit() {
+  const k = S.kariyer && S.D.kulupler[S.kariyer.kulup], sz = S.kariyer?.sezon;
+  const sm = sz ? yeniMacGunu() : null, hafta = sm?.hafta ?? (sz ? Math.max(0, ...SZ.benimMaclar(sz).map(m => m.hafta || 0)) : 0);
+  const gd = k && sz ? gunDurumu(S) : null;
+  const durum = !k ? ['go', 'Yeni kariyer'] : S.kariyer.emekli ? ['ok', 'Emekli'] : S.kariyer.issiz ? ['ok', 'İşsiz · iş arıyorsun'] : !sz ? ['ok', 'Hazırlık'] : !sm ? ['go', 'Sezon sonu'] : gd?.tip === 'mac' ? (SZ.oynanabilir(sz, sm) ? ['go', 'Maç günü'] : ['ok', 'Gerçek hafta bekleniyor']) : S.kariyer.bekleyen?.length ? ['go', 'Onay bekleyen transfer'] : gd ? [gd.tip === 'macOnu' ? 'go' : 'ok', gd.yazi] : ['ok', 'Hazırlık'];
+  const bilgi = k ? `<div class="cell info"><small>Kulüp</small><div class="ln">${tchip(k)}</div></div><div class="cell info"><small>${sz ? (sz.tur === 'challenge' || S.kariyer.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest Sezon') : 'Lig'}</small><div class="ln"><b>${esc(S.D.ligler[k.lig].ad)}${sz ? (sm?.kupa ? ` · ${kupaBilgi(sm.kupa).kisa} ${asamaAdi(sm)}` : ` · ${hafta}. hafta`) : ''}</b></div></div>${sz ? `<div class="cell info"><small>Sıra</small><div class="ln"><b class="p">${SZ.tablo(sz).find(r => r.id === k.id)?.sira}.</b> <small>${SZ.tablo(sz).find(r => r.id === k.id)?.p} puan</small></div></div>` : `<div class="cell info"><small>Sezon</small><div class="ln"><b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)} · hazırlık</b></div></div>`}`
+    : `<div class="cell info"><small>Dünya</small><div class="ln"><b>${LIG_SIRASI.length} lig · ${Object.keys(S.D.kulupler).length} kulüp</b></div></div><div class="cell info"><small>Oyuncular</small><div class="ln"><b>${Object.keys(S.D.oyuncular).length.toLocaleString('tr-TR')} oyuncu</b></div></div>`;
+  const ilerleme = sz ? SZ.benimMaclar(sz).filter(m => m.s).length / Math.max(1, SZ.benimMaclar(sz).length) * 96 : 0;
+  const tarih = S.kariyer?.gun ? gunYazi(S.kariyer.gun) : bugun();
+  return `<div class="stripe"><div class="cell now"><span class="d">📅 ${tarih}</span><span class="stat ${durum[0]}">${durum[1]}</span><b class="clk">${saat()}</b></div>${bilgi}
+    ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur ? '▶' : '⏸'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
+}
+const MENULER = {
+  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'sd', '🧑‍💼 Sportif Direktör']]],
+  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
+  oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
+    ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
+    ['anaMenu', '', '🏁 Ana menü'], ['nav', 'hakkinda', 'ℹ️ Hakkında'], ['cikis', '', '🚪 Oyundan çık']]],
+};
+function arac() {
+  const kar = !!S.kariyer;
+  const dd = (k, cls = '') => { const m = MENULER[k]; const acik = k === 'oyun' || kar; return `<div class="dd ${k === 'oyun' ? 'r' : ''}"><button class="tb ${cls}" data-act="menu" data-v="${k}" ${acik ? '' : 'disabled'}>${m[0]} ▾</button>${UI.menu === k ? `<div class="ddm">${m[1].filter(i => kar || !i[3]).map(i => `<button data-act="${i[0]}" data-v="${i[1]}">${i[2]}</button>`).join('')}</div>` : ''}</div>`; };
+  return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>
+    ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${dd('oyun', 'or')}</div>`;
+}
+function baslik() {
+  const kar = !!S.kariyer;
+  const pn = kar ? okunmamis(S.kariyer) : 0;
+  const sekmeler = kar ? [['genel', '🏠 Genel Bakış'], ['posta', `📨 Gelen Kutusu${pn ? ` <span class="pill">${pn}</span>` : ''}`], ['kadro', '👕 Kadro'], ['taktik', '📋 Taktik'], ['sd', '🧑‍💼 Sportif Dir.'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Lig'], ['kupalar', '🏅 Kupalar'], ['haberler', '📰 Haberler'], ['transferler', '🔁 Transferler'], ['kulupler', '🛡️ Kulüpler'], ['gercek', '🌍 Gerçek Dünya']] : [['menu', '🏁 Ana Menü'], ['yeni', '👔 Yeni Kariyer'], ['gercek', '🌍 Gerçek Dünya']];
+  const cur = { macrapor: 'fikstur', maconu: 'genel', sezonsonu: 'genel', tarihce: 'lig', basin: 'genel', antrenman: 'taktik', oyuncu: kar && UI.p && S.D.oyuncular[UI.p] && S.D.oyuncular[UI.p].kulup === S.kariyer.kulup ? 'kadro' : 'kulupler', kulup: 'kulupler', hakkinda: kar ? '' : 'menu' }[UI.ekran] ?? (UI.ekran === 'kadro' && UI.p && UI.p !== S.kariyer?.kulup ? 'kulupler' : UI.ekran);
+  const alt = kar ? `Menajer Merkezi · ${esc(S.kariyer.menajer)}` : 'Menajer Merkezi';
+  return `<div class="hero">${MASCOT}<div class="ttl"><h1>Champion <em>Battle</em></h1><span class="sub">${alt}</span></div>
+    <div class="hero-r"><span class="imza-k">Mr. Anduv!</span><b class="bigclk">${saat()}</b></div>
+    <nav class="tabs">${sekmeler.map(t => `<button class="${cur === t[0] ? 'on' : ''}" data-act="nav" data-v="${t[0]}">${t[1]}</button>`).join('')}</nav></div>`;
+}
+function altSerit() {
+  let p = '', meta = '';
+  if (UI.ekran === 'gercek') p = GD.pills();
+  else if (UI.ekran === 'kadro') p = E.kadroPills(UI);
+  else if ((UI.ekran === 'taktik' || UI.ekran === 'maconu') && S.kariyer) p = E.taktikPills(taktikAl(), UI);
+  else if (UI.ekran === 'yeni') p = E.ligPills(UI.yeniD, UI.yeniLig, 'yeniLig', UI.yeniMod === 'challenge');
+  else if (UI.ekran === 'transferler') p = E.trPills(UI, S);
+  else if (UI.ekran === 'kupalar') p = E.kupaPills(S, UI);
+  else if (UI.ekran === 'posta') p = PE.postaPills(UI);
+  else if (UI.ekran === 'haberler') p = PE.haberPills(UI);
+  else if (UI.ekran === 'lig' && S.kariyer?.sezon?.tur === 'challenge' && UI.kLig === S.kariyer.sezon.lig) p = E.ligPills(S.D, UI.kLig, 'kLig') + `<span class="sp ayrac">|</span><button class="sp ${UI.tabloGercek ? '' : 'on'}" data-act="tabloGercek" data-v="0">🏆 Challenge</button><button class="sp ${UI.tabloGercek ? 'on' : ''}" data-act="tabloGercek" data-v="1">🌍 Gerçek</button>`;
+  else if (UI.ekran === 'kulupler' || UI.ekran === 'lig') p = E.ligPills(S.D, UI.kLig, 'kLig');
+  else if (UI.ekran === 'editor') p = E.ligPills(S.D, UI.edLig && S.D.ligler[UI.edLig] ? UI.edLig : (S.kariyer ? S.D.kulupler[S.kariyer.kulup].lig : 'tr'), 'edLig');
+  else if (S.kariyer) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
+  if (S.kariyer) meta = `${esc(S.D.kulupler[S.kariyer.kulup].ad)} · <b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)}</b>${S.kariyer.gun ? ` · ${gunYazi(S.kariyer.gun)}` : ''}`;
+  else meta = 'Kayıt bu cihazda tutulur';
+  return `<div class="subbar">${p}<span class="meta">${meta}</span></div>`;
+}
+
+/* ---------- Çizim ---------- */
+function govde() {
+  const kar = S.kariyer;
+  switch (UI.ekran) {
+    case 'yeni': { for (const l of GERCEK_LIGLER) if (!GM.durum[l]) GM.yukle(l); if (!AV.durum) AV.yukle(); return E.yeni({ D: UI.yeniD }, UI, UI.yeniMod === 'challenge' ? { veri: GM.oku(UI.yeniLig), durum: GM.durum[UI.yeniLig] } : null); }
+    case 'fikstur': return kar ? E.fikstur(S, UI) : E.menu(S, UI);
+    case 'macrapor': return kar?.sezon ? E.macRapor(S, UI.p) : E.menu(S, UI);
+    case 'genel': if (kar && !UI.rakip) rastgeleRakip(); return kar ? E.genel(S, UI, kar.sezon ? { sm: yeniMacGunu(), oynanabilir: SZ.oynanabilir(kar.sezon, yeniMacGunu()), bildirim: UI.bildirim, macGunu: macGunuMu(yeniMacGunu()) } : null) : E.menu(S, UI);
+    case 'kadro': return kar || UI.p ? E.kadro(S, UI, UI.p || kar.kulup) : E.menu(S, UI);
+    case 'oyuncu': return E.oyuncu(S, UI.p, UI);
+    case 'kulupler': return E.kulupler(S, UI);
+    case 'kulup': return E.kulup(S, UI.p);
+    case 'lig': return E.lig(S, UI);
+    case 'taktik': return kar ? E.taktik(S, UI, taktikAl()) : E.menu(S, UI);
+    case 'gercek': return GD.ekran();
+    case 'kayitlar': if (!UI.kayitlar) listeTazele().then(render); return KE.kayitlar(S, UI);
+    case 'posta': { if (!kar) return E.menu(S, UI); const sec = PE.postaSecili(kar, UI); if (sec && !sec.okundu) { okundu(kar, sec.id); kariyerYaz(kar); } return PE.posta(S, UI); }
+    case 'haberler': return kar ? PE.haberler(S, UI) : E.menu(S, UI);
+    case 'basin': return kar ? PE.basin(S, UI) : E.menu(S, UI);
+    case 'antrenman': return kar ? PE.antrenman(S, UI) : E.menu(S, UI);
+    case 'cikis': return KE.cikisEkrani();
+    case 'hakkinda': return E.hakkinda();
+    case 'rehber': return RH.ekran();
+    case 'editor': return editorEkran(S, UI);
+    case 'ayarlar': return ayarlarEkran(S, UI, DIL.kod);
+    case 'sezonsonu': {
+      if (!kar?.sezon || SZ.siradaki(kar.sezon) || kar.sezon.tur !== 'serbest') return kar ? E.genel(S, UI, null) : E.menu(S, UI);
+      if (!kar.sezonSonu) { kar.sezonSonu = sezonSonu(S); sezonSonuHaberleri(S, kar.sezonSonu); kariyerYaz(kar); if (RH.puanSorulsunMu({ sezonSonu: true })) { RH.puanSoruldu(-1); puanSor(); } }
+      return E.sezonSonuEkran(S, kar.sezonSonu);
+    }
+    case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
+    case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
+    case 'tarihce': return E.tarihce(S);
+    case 'isler': return kar ? E.isMerkezi(S, UI) : E.menu(S, UI);
+    case 'milli': return kar ? E.milliEkran(S, UI) : E.menu(S, UI);
+    case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
+    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); return E.macOnu(S, UI, sm, taktikAl(), rakipTaktik(S.D, rak), macGunuMu(sm)); }
+    default: return E.menu(S, UI);
+  }
+}
+/* dili yeniden yüklemeden değiştir: oyun metinleri ve arayüz anında */
+function dilAyarla(d) { dilUygula(d); DILK.en = d === 'en'; }
+function kenarSekme() {
+  const kar = !!S.kariyer;
+  return { macrapor: 'fikstur', maconu: 'genel', sezonsonu: 'genel', basin: 'genel', oyuncu: kar && UI.p && S.D.oyuncular[UI.p] && S.D.oyuncular[UI.p].kulup === S.kariyer.kulup ? 'kadro' : 'kulupler', kulup: 'kulupler' }[UI.ekran] ?? (UI.ekran === 'kadro' && UI.p && UI.p !== S.kariyer?.kulup ? 'kulupler' : UI.ekran);
+}
+export function render() {
+  ligSirasiAyarla(UI.ekran === 'yeni' && UI.yeniD ? UI.yeniD : S.D);   // lig listesi o anki dünyaya göre (eski kayıt 6, yeni kariyer 11 lig)
+  if (!dilSecildi() || !UI.dilSoruldu) { app.innerHTML = dilSecimi(dilSecildi() ? DIL.kod : null); return; }   // her açılışta önce dil sorulur, sonra ana ekran
+  const menu = UI.ekran === 'menu';
+  UI.tamYok = TAM.mobil() && !TAM.tamMi();
+  if (S.kariyer?.gun) iyilestir(S.D, S.kariyer.gun);                          // iyileşenler kadroya döner (oyun gününe göre)
+  MS.kapat();
+  const ms = MS.masaustuMu() && !(menu && !S.kariyer);
+  document.documentElement.classList.toggle('ms-on', ms);
+  if (ms) {
+    const kar = S.kariyer;
+    const kn = MS.kenar({ kar: !!kar, cur: kenarSekme(), pn: kar ? okunmamis(kar) : 0, menajer: kar?.menajer, kulupAd: kar ? S.D.kulupler[kar.kulup]?.ad : '' });
+    app.innerHTML = `<div class="frame ms${menu ? ' menu-ekran' : ''}">${kn}<div class="ms-ana">${serit()}${arac()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div></div>${KE.pencere(UI)}`;
+  } else app.innerHTML = `<div class="frame${menu ? ' menu-ekran' : ''}">${serit()}${arac()}${baslik()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div>${KE.pencere(UI)}`;
+  MS.sonrasi(app, UI);
+  menuKonum();
+  { const sb = app.querySelector('.subbar'), on = sb?.querySelector('.sp.on');   // seçili lig/sekme şeritte görünür kalsın (11 lig telefona sığmaz)
+    if (on && sb.scrollWidth > sb.clientWidth) { const x = on.offsetLeft - sb.offsetLeft, w = on.offsetWidth; if (x < sb.scrollLeft || x + w > sb.scrollLeft + sb.clientWidth) sb.scrollLeft = Math.max(0, x - (sb.clientWidth - w) / 2); } }
+  const ai = app.querySelector('#kytAd'); if (ai && document.activeElement !== ai) { ai.focus(); ai.select(); }
+}
+function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
+  const m = app.querySelector('.ddm'); if (!m) return;
+  const b = m.previousElementSibling.getBoundingClientRect(); m.classList.add('sabit');
+  m.style.top = `${b.bottom + 6}px`; m.style.left = `${Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8))}px`; m.style.right = 'auto';
+}
+addEventListener('scroll', menuKonum, { passive: true });
+addEventListener('resize', menuKonum);
+let msSon = null; addEventListener('resize', () => { const m = MS.masaustuMu(); if (msSon !== null && m !== msSon && !macKok.childElementCount) render(); msSon = m; });
+app.addEventListener('scroll', menuKonum, { capture: true, passive: true });
+
+const oyuncuAdiKisa = pid => { const o = S.D.oyuncular[pid]; return o ? `${o.ad} ${o.soyad}`.trim() : ''; };
+function kisPenceresi(kaydet = true) {                       // 2 Ocak: kış transfer dönemi (gün gün takvimde gunGec çağırır)
+  const tetik = TV.olaylar(S.D, S.kariyer.sonTetik || '');
+  const tr = kisDonemi(S, tetik);
+  S.kariyer.sonTetik = TV.sonTarih() || S.kariyer.sonTetik;
+  ekipDegerlendir(S, 'kis', { posta: m => postaEkle(S.kariyer, m) });   // devre arası: yönetim teknik ekibi gözden geçirir
+  const gel = tr.rapor.filter(x => x.tur === 'gelen').length;
+  UI.bildirim = `Kış transfer dönemi kapandı: ${gel} oyuncu geldi${tr.bekleyen.length ? `, ${tr.bekleyen.length} transfer onayını bekliyor` : ''}. Ayrıntılar Sportif Direktör ekranında.`;
+  if (kaydet) dunyaKaydet();
+  return tr;
+}
+/* gün gün ilerleme: hedef 'olay' (gelen kutusuna mesaj düşünce durur) ya da 'mac' (maç gününe kadar; yalnız önemli mesajda durur) */
+let ilerliyor = false;
+function ilerleGun(hedef) {
+  const kar = S.kariyer, sz = kar?.sezon; if (!sz || kar.emekli) { git('genel'); return; }
+  if (TAM.ucretsizBitti(kar)) { tamAc(sz.tur === 'challenge' ? 'challenge' : 'sezon'); return; }   // ücretsiz bölüm bitti: Tam Sürüm
+  if (ilerliyor) return; ilerliyor = true;
+  try {
+    takvimHazirla(S);
+    const sinir = hedef === 'mac' ? 150 : hedef === 'gun' ? 1 : 40, yeniler = [];
+    let dur = null, n = 0;
+    while (n <= sinir) {
+      const d = gunDurumu(S);
+      if (d.tip === 'sezonsonu') { if ((kar.hd?.raporGun || '') < kar.gun) { gunGec(S, { kis: () => kisPenceresi(false) }); n++; } dur = 'sezonsonu'; break; }   // son maç gününün haberleri
+      if (d.tip === 'mac') { dur = SZ.oynanabilir(sz, d.sm) ? 'mac' : 'bekle'; break; }
+      if (d.tip === 'issiz' && hedef !== 'mac' && n >= 1 && hedef !== 'olay') break;
+      if (n === sinir) break;
+      const yeni = gunGec(S, { kis: () => kisPenceresi(false) });
+      n++; yeniler.push(...yeni);
+      if (yeni.some(p => p.onem >= 2) || (hedef === 'olay' && yeni.some(p => p.onem >= 1))) { dur = 'posta'; break; }
+      if (hedef === 'gun') break;
+    }
+    if (hedef === 'gun' && !dur) { const d2 = gunDurumu(S); if (d2.tip === 'mac') dur = SZ.oynanabilir(sz, d2.sm) ? 'mac' : 'bekle'; }
+    if (n) dunyaKaydet();
+    if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
+    if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
+    if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = null; if ((kar.ayar?.basin || 'yardimci') === 'ben' && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
+    if (dur === 'posta') { const p = (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
+    render();
+  } finally { ilerliyor = false; }
+}
+/* basın toplantısı aç */
+function basinAc(m, tur, bilgi = {}) {
+  const ben = S.kariyer.kulup, s = seri(S.kariyer.sezon, ben, S.kariyer.sezon.ligler ? S.D.kulupler[ben].lig : null);
+  const yildiz = S.D.kulupler[ben].oyuncular.map(id => S.D.oyuncular[id]).filter(o => o?.sakat).sort((a, b) => b.ca - a.ca)[0];
+  UI.basin = basinKur(S, m, tur, { seri: s.G >= 3 ? s.G : s.K >= 3 ? -s.K : 0, sakatYildiz: yildiz && yildiz.ca >= 120 ? `${yildiz.ad} ${yildiz.soyad}`.trim() : '', ...bilgi });
+  UI.basinSecim = []; UI.basinSonuc = null;
+  git('basin', null, false);
+}
+function basinAsistanaBirak(m, tur, bilgi = {}) {
+  if (basinYapildiMi(S.kariyer, m.id, tur)) return;
+  const B = basinKur(S, m, tur, bilgi); basinUygula(S, B, B.sorular.map(q => asistanCevap(q)));
+}
+/* FM gibi: okunmamış mesajlar kronolojik sırayla (en eskiden en yeniye) Devam'a her basışta tek tek açılır */
+function okunmamisSira(kar) {
+  return (kar?.posta || []).map((p, i) => [p, i]).filter(([p]) => !p.okundu)
+    .sort((a, b) => (a[0].gun || '').localeCompare(b[0].gun || '') || b[1] - a[1]).map(x => x[0]);   // aynı gün: önce yazılan önce
+}
+function siradakiMesaj() {
+  const kar = S.kariyer, p = okunmamisSira(kar)[0]; if (!p) return false;
+  UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar);
+  if (UI.ekran !== 'posta') git('posta', null, UI.ekran !== 'posta'); else render();
+  return true;
+}
+/* Tam Sürüm penceresi (yalnız mobil) */
+function tamAc(neden) {
+  const bas = { sezon: TT('İlk yarı tamamlandı! Ücretsiz bölüm burada bitiyor.', 'Half-time! The free part of the game ends here.'),
+    challenge: TT('Challenge Modu Tam Sürüm\'le açılır.', 'Challenge Mode is part of the Full Version.'), menu: '' }[neden] || '';
+  UI.modal = { tip: 'tam', ust: bas, fiyat: UI.tamFiyat || null, mesaj: '' }; render();
+  TAM.fiyat().then(f => { if (f) { UI.tamFiyat = f; if (UI.modal?.tip === 'tam') { UI.modal.fiyat = f; render(); } } });
+}
+/* ---------- Olaylar ---------- */
+/* puan: kazanılan 3. ve 15. lig maçından sonra, sezon sonunda; en çok iki kez, yenilgide asla (yalnız telefonda) */
+function puanSor() {
+  setTimeout(() => { if (UI.modal || UI.ekran === 'basin' || macKok.childElementCount) return;
+    UI.modal = { tip: 'puan', baslik: TT('Oyunu beğendin mi?', 'Enjoying the game?'), metin: TT('Mağazada birkaç saniyede puan verirsen başka menajerler de bizi bulur. Önerin varsa doğrudan bize yaz.', 'A quick rating in the store helps other managers find us. Got an idea? Write to us directly.'),
+      evet: TT('Puan ver', 'Rate'), oneri: TT('Önerim var', 'I have a suggestion'), sonra: TT('Sonra', 'Later') }; render(); }, 1500);
+}
+function puanBak(fikstur, sonuc, benEv) {
+  if (!fikstur || fikstur.kupa) return;
+  const sb = benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]], sz = S.kariyer.sezon, ben = S.kariyer.kulup;
+  const n = (sz?.maclar || []).filter(x => !x.kupa && x.s && (x.ev === ben || x.dep === ben)).length;
+  if (RH.puanSorulsunMu({ galibiyet: sb[0] > sb[1], macSayisi: n })) { RH.puanSoruldu(n); puanSor(); }
+}
+const EYLEM = {
+  nav: v => { if (v === 'posta' && S.kariyer && UI.ekran !== 'posta') { const P = S.kariyer.posta || [], x = okunmamisSira(S.kariyer)[0] || P[0]; UI.postaFiltre = ''; UI.postaSec = x?.id || null; if (x) { okundu(S.kariyer, x.id); kariyerYaz(S.kariyer); } } git(v); },
+  geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
+  ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
+  menu: v => { UI.menu = UI.menu === v ? null : v; render(); },
+  devamKariyer: () => { adSor(); git('genel'); },
+  yeniLig: v => { UI.yeniLig = v; UI.yeniKulup = null; render(); },
+  yeniKulup: v => { UI.yeniKulup = v; render(); },
+  baslat: () => {
+    if (!UI.yeniKulup) return;
+    const ad = (UI.menajerAd || '').trim();
+    if (!ad) { UI.adUyari = true; render(); const i = app.querySelector('#menajerAd'); i?.scrollIntoView({ block: 'center' }); i?.focus(); return; }
+    UI.adUyari = false;
+    S.D = UI.yeniD; UI.yeniD = null; if (!S.D) return;
+    kaynakYaz(TURETILMIS);
+    const lig = S.D.kulupler[UI.yeniKulup].lig;
+    let sezon = null;
+    let challenge = null;
+    const G = Object.fromEntries(GERCEK_LIGLER.map(l => [l, GM.oku(l)]));
+    if (UI.yeniMod === 'challenge' && !(G[lig]?.maclar)) { alert('Bu lig için gerçek sezon verisi alınamadı. İnternet bağlantısını kontrol edin ya da Serbest Sezon ile başlayın.'); S.D = null; yeniDunya(); return; }
+    altLigKur(S.D); sezon = SZ.serbestKur(S.D, lig, UI.yeniKulup, S.D.tohum, G); kupalariKur(sezon, S.D, { avrupa: AV.oku(), r: rng((S.D.tohum ^ 0xc0) >>> 0) });
+    if (UI.yeniMod === 'challenge') {                         // Challenge: gerçek sonuçlar işlenir, menajer bugünkü noktadan devralır; sonrası Serbest Sezon gibi
+      if (!sezon.gercekFikstur.includes(lig)) { alert('Bu ligin gerçek fikstürü eşleştirilemedi. Serbest Sezon ile başlayabilirsiniz.'); S.D = null; yeniDunya(); return; }
+      SZ.gercekSonuclariUygula(sezon, S.D, G);
+      const bm = SZ.benimMaclar(sezon).filter(m => !m.kupa).sort((a, b) => a.zaman.localeCompare(b.zaman)), ilk = bm.find(m => !m.s);
+      if (ilk) for (const m of sezon.maclar) if (m.kupa && m.benim && !m.s && m.zaman < ilk.zaman) m.benim = false;   // devralmadan önceki kupa maçlarını eski yönetim oynadı
+      const t = SZ.tablo(sezon, false, lig).find(r => r.id === UI.yeniKulup);
+      challenge = { devralma: ilk?.hafta ?? 1, baslangic: { sira: t?.sira ?? 0, puan: t?.p ?? 0, o: t?.o ?? 0 }, lig };
+    }
+    S.kariyer = { surum: 1, kaynak: TURETILMIS.guncel || TURETILMIS.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'yardimci', oto: 'hafta' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
+      sd: { ...YONERGE_VARSAYILAN }, sonTetik: (TURETILMIS.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
+    menajerItibari(S.kariyer, S.D);
+    takvimHazirla(S, { yeniKariyer: true });
+    dunyaKaydet(); UI.kLig = lig; UI.gecmis = []; UI.ileri = [];
+    git('genel', null, false);
+  },
+  kaydet: () => { if (!S.kariyer) return; if (S.kariyer.slot?.id) yuvayaKaydet(S.kariyer.slot.id, S.kariyer.slot.ad); else EYLEM.farkli(); },
+  farkli: () => { if (!S.kariyer) return; UI.modal = { tip: 'ad', baslik: 'Farklı kaydet', deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli' }; render(); },
+  kytYukle: v => kaydetSorVe(() => { UI.modal = null; yuvaYukle(v); }),
+  kytSil: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'onay', baslik: 'Kayıt silinsin mi?', metin: `“${m?.ad || ''}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`, tamam: 'Sil', tehlike: true, is: 'sil', id: v }; render(); },
+  kytAdlandir: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'ad', baslik: 'Kaydın adını değiştir', deger: m?.ad || '', tamam: 'Değiştir', is: 'adlandir', id: v }; render(); },
+  kytDisa: async v => { const y = await KY.yuvaOku(v); if (!y) return; dosyaIndir(await KY.dosyaYap(y), KY.dosyaAdi(y.meta)); tost('⤓ Kayıt dosyası indirildi'); },
+  otoSiklik: v => { if (!S.kariyer) return; S.kariyer.ayar = { ...S.kariyer.ayar, oto: v }; kariyerYaz(S.kariyer); render(); },
+  yenidenBaslat: () => { if (!S.kariyer) return; UI.modal = { tip: 'onay', baslik: 'Kariyer yeniden başlasın mı?', metin: `${S.D.kulupler[S.kariyer.kulup].ad} ile aynı modda, sezonun başından yeni bir kariyer açılır. Kayıtlı oyunların silinmez.`, tamam: 'Yeniden başlat', is: 'yeniden' }; render(); },
+  yeniOyun: () => kaydetSorVe(() => { UI.modal = null; SONRA.yeniOyun(); }),
+  anaMenu: () => kaydetSorVe(() => { UI.modal = null; SONRA.menu(); }),
+  cikis: () => kaydetSorVe(() => { UI.modal = null; SONRA.cikis(); }),
+  mdKapat: () => { UI.modal = null; render(); },
+  mdPerde: () => {},
+  mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); },
+  mdKaydetmeden: async () => { const m = UI.modal; UI.modal = null; await sonKayitaDon(); m.sonra(); },
+  menajerAdi: () => { if (!S.kariyer) return; UI.modal = adModal(); render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); },
+  mdAdTamam: async () => {
+    const m = UI.modal, ad = (app.querySelector('#kytAd')?.value || '').trim(); if (!ad) return;
+    UI.modal = null;
+    if (m.is === 'menajer') { S.kariyer.menajer = ad; S.kariyer.degisti = true; kariyerYaz(S.kariyer); tost('👔 Menajer: ' + ad); render(); return; }
+    if (m.is === 'farkli') await yuvayaKaydet(null, ad);
+    else if (m.is === 'adlandir') { await KY.yuvaAdlandir(m.id, ad); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot.ad = ad; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
+  },
+  mdOnay: async () => {
+    const m = UI.modal; UI.modal = null;
+    if (m.is === 'sil') { await KY.yuvaSil(m.id); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
+    else if (m.is === 'yeniden') kaydetSorVe(() => { UI.modal = null; SONRA.yeniden(); });
+    else if (m.is === 'istifa') { if (istifaEt(S)) { postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT('İstifan kabul edildi', 'Resignation accepted'), metin: TT(`Yönetim istifanı kabul etti. ${S.D.kulupler[S.kariyer.issiz.eski].ad} ile yollarımız ayrıldı. Teşekkürler hocam.`, `The board has accepted your resignation. We part ways with ${AD(S.D.kulupler[S.kariyer.issiz.eski].ad)}. Thank you, boss.`), eylem: { act: 'nav', v: 'isler', etiket: TT('💼 İş merkezi', '💼 Job centre') } }); S.kariyer.degisti = true; dunyaKaydet(); git('isler'); } }
+    else if (m.is === 'pkSil') { PK.paketSil(m.i); render(); }
+    else if (m.is === 'verisil') { await RH.verileriSil(); location.reload(); }
+    else if (m.is === 'emekli') { if (emekliOl(S)) { S.kariyer.degisti = true; dunyaKaydet(); git('genel'); } }
+  },
+  istifa: () => { const kar = S.kariyer; if (!kar || kar.issiz || kar.emekli) return; if (!isAktif(kar)) { UI.modal = { tip: 'bilgi', baslik: 'İstifa', metin: 'İstifa ve iş değiştirme Serbest Sezon kariyerinde açıktır.' }; render(); return; } UI.modal = { tip: 'onay', baslik: 'İstifa edilsin mi?', metin: `${S.D.kulupler[kar.kulup].ad} teknik direktörlüğünden istifa edeceksin. Kalan maçları yeni teknik direktör oynar, itibarın biraz düşer. İş merkezinden yeni kulüplere başvurabilirsin.`, tamam: 'İstifa et', tehlike: true, is: 'istifa' }; render(); },
+  emekli: () => { const kar = S.kariyer; if (!kar || kar.emekli) return; UI.modal = { tip: 'onay', baslik: 'Emekli olunsun mu?', metin: `${kar.menajer || 'Menajer'} olarak kariyerin burada sona erecek. Tarihçen ve kayıtlı oyunların silinmez; istersen yeni bir oyun başlatabilirsin.`, tamam: 'Emekli ol', tehlike: true, is: 'emekli' }; render(); },
+  basvur: v => { const h = basvur(S, v), ad = S.D.kulupler[v].ad + ' kulübüne'; UI.bildirim = h || `📝 ${ad} başvurdun. Birkaç gün içinde cevap gelecek.`; S.kariyer.degisti = true; kariyerYaz(S.kariyer); render(); },
+  isLig: v => { UI.isLig = v; render(); },
+  isRed: v => { const b = (S.kariyer.basvurular || []).find(x => x.kulup === v && x.sonuc === 'teklif'); if (b) b.sonuc = 'red'; cevapla(S.kariyer, p => p.eylem?.act === 'isKabul' && p.eylem.v === v); kariyerYaz(S.kariyer); tost(TT('Teklif reddedildi', 'Offer declined')); render(); },
+  gorusErtele: v => { const o = S.D.oyuncular[v]; if (o) moralEkle(S.kariyer, v, -1); cevapla(S.kariyer, p => p.ref?.oyuncu === v); kariyerYaz(S.kariyer); tost(TT('Görüşme ertelendi; oyuncunun morali biraz düştü', 'Talk postponed; his morale dipped a little')); render(); },
+  isKabul: v => { const h = isKabul(S, v); if (h) { UI.bildirim = h; render(); return; }
+    cevapla(S.kariyer, p => p.eylem?.act === 'isKabul');
+    const K = S.D.kulupler[v]; UI.kLig = K.lig; UI.rakip = null; UI.sonMac = null;
+    postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT(`${K.ad}'e hoş geldin`, `Welcome to ${AD(K.ad)}`), metin: TT(`Sözleşmeni imzaladın. ${K.ad} teknik direktörü olarak göreve başladın. Yardımcı antrenör kadroyu hazırladı; taktiğine göz at.`, `You have signed your contract and taken charge as ${AD(K.ad)} manager. Your assistant has prepared the squad; take a look at your tactics.`), eylem: { act: 'nav', v: 'taktik', etiket: TT('📋 Taktik', '📋 Tactics') } });
+    UI.bildirim = `✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`; S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
+  sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(); kaynakSil(); depoSil('dunya'); S.kariyer = null; UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
+  grup: v => { UI.grup = v; render(); },
+  sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: ['ca', 'pa', 'deger', 'maas'].includes(v) ? -1 : 1 }; render(); },
+  oyuncu: v => { if (UI.gorusme?.pid !== v) UI.gorusme = null; git('oyuncu', v); },
+  kulup: v => git('kulup', v),
+  macRapor: v => git('macrapor', v),
+  kadroAc: v => { UI.grup = 'tum'; git('kadro', v === S.kariyer?.kulup ? null : v); },
+  kLig: v => { UI.kLig = v; render(); },
+  slot: v => {                                                // yere dokun: önce oyuncu seçildiyse oraya koy, yoksa aday listesini aç
+    const s = v.startsWith('y') ? v : +v;
+    if (UI.tut) { const id = UI.tut; UI.tut = null; UI.slot = s; taktikDegis(T => oyuncuYerlestir(T, id)); return; }
+    UI.slot = UI.slot === s ? null : s; render();
+  },
+  tkOyuncu: id => {                                           // listeden oyuncu: yer seçiliyse yerleştir, değilse oyuncuyu "tut"
+    if (UI.slot != null) { taktikDegis(T => oyuncuYerlestir(T, id)); return; }
+    const T = taktikAl();
+    if (UI.tut && UI.tut !== id) {                            // iki oyuncu seçildi: yerlerini değiştir
+      const a = UI.tut; UI.tut = null;
+      const yerOf = x => { const ii = T.ilk11.indexOf(x), jj = T.yedek.indexOf(x); return ii >= 0 ? ii : jj >= 0 ? 'y' + jj : null; };
+      const yb = yerOf(id), ya = yerOf(a);
+      if (yb != null) { UI.slot = yb; taktikDegis(T => oyuncuYerlestir(T, a)); }        // a, b'nin yerine (b de a'nın yerine) geçer
+      else if (ya != null) { UI.slot = ya; taktikDegis(T => oyuncuYerlestir(T, id)); }  // kadro dışı b, a'nın yerine
+      else render();
+      return;
+    }
+    UI.tut = UI.tut === id ? null : id; render();
+  },
+  dzGrup: v => { UI.dzGrup = v; render(); },
+  dizilis: v => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, v, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, dizilis: v, ilk11: yeni.ilk11, yedek: yeni.yedek }; }); },
+  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
+  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },
+  otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
+  yeniMod: v => { if (v === 'challenge' && !TAM.tamMi()) { tamAc('challenge'); return; } UI.yeniMod = v; if (v === 'challenge' && !GERCEK_LIGLER.includes(UI.yeniLig)) { UI.yeniLig = 'tr'; UI.yeniKulup = null; } git('yeni'); },
+  tamAc: () => tamAc('menu'),
+  tamAl: async () => {
+    if (!UI.modal || UI.modal.tip !== 'tam' || UI.modal.bekle) return;
+    UI.modal.bekle = true; UI.modal.mesaj = TT('Mağazaya bağlanılıyor…', 'Connecting to the store…'); render();
+    const ok = await TAM.satinAl();
+    if (ok) { UI.modal = { tip: 'bilgi', baslik: TT('★ Tam Sürüm açıldı', '★ Full Version unlocked'), metin: TT('Teşekkürler! Bütün sezonlar ve Challenge Modu artık açık. İyi maçlar!', 'Thank you! Every season and Challenge Mode are now open. Enjoy!') }; render(); return; }
+    if (UI.modal?.tip === 'tam') { UI.modal.bekle = false; UI.modal.mesaj = TT('Satın alma tamamlanamadı. Bağlantını kontrol edip yeniden dene.', 'The purchase could not be completed. Check your connection and try again.'); render(); }
+  },
+  tamGeri: async () => {
+    if (UI.modal?.tip === 'tam') { if (UI.modal.bekle) return; UI.modal.bekle = true; UI.modal.mesaj = TT('Satın alımlar kontrol ediliyor…', 'Checking your purchases…'); render(); }
+    const ok = await TAM.geriYukle();
+    if (ok) { UI.modal = { tip: 'bilgi', baslik: TT('★ Tam Sürüm geri yüklendi', '★ Full Version restored'), metin: TT('Satın alımın bulundu; bütün sezonlar ve Challenge Modu açık.', 'Your purchase was found; every season and Challenge Mode are open.') }; render(); return; }
+    if (UI.modal?.tip === 'tam') { UI.modal.bekle = false; UI.modal.mesaj = TT('Geri yüklenecek satın alım bulunamadı.', 'No purchase found to restore.'); render(); }
+    else tost(TT('Geri yüklenecek satın alım bulunamadı.', 'No purchase found to restore.'));
+  },
+  sdYon: v => { const [a, b] = v.split(':'); S.kariyer.sd = { ...(S.kariyer.sd || YONERGE_VARSAYILAN), [a]: a === 'onay' ? b === '1' : b }; kariyerYaz(S.kariyer); render(); },
+  onay: v => {                                                // bekleyen transfer: "evet:3" / "hayir:3"
+    const [k, i] = v.split(':'), b = S.kariyer.bekleyen?.[+i]; if (!b) return;
+    S.kariyer.bekleyen.splice(+i, 1);
+    if (k === 'evet') { const hata = onayla(S.D, b); UI.bildirim = hata || 'Transfer tamamlandı.'; const l = (S.kariyer.liste || []).find(y => y.pid === b.pid && !y.sonuc); if (l && !hata) { l.sonuc = 'geldi'; l.sonucNeden = 'Transfer tamamlandı.'; } if (!hata) (S.kariyer.sdRapor?.liste || []).push({ tur: b.tur === 'satis' ? 'giden' : 'gelen', pid: b.pid, ad: oyuncuAdiKisa(b.pid), ucret: b.ucret, neden: 'onayınla' }); }
+    else UI.bildirim = 'Transferi reddettin; sportif direktör başka seçeneklere bakacak.';
+    sahipsizleriSil(S.D, new Set((S.kariyer.bekleyen || []).map(x => x.pid)));
+    dunyaKaydet(); render();
+  },
+  trSekme: v => { UI.trSekme = v; render(); },
+  kupaSec: v => { UI.kupa = v; render(); },
+  secSira: v => { UI.secSira = v; render(); },
+  tavsiye: pid => {                                           // oyuncuyu sportif direktöre öner
+    const o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;
+    const K = S.D.kulupler[kar.kulup];
+    const x = tavsiyeDegerlendir(S.D, K, o, kar.sd || YONERGE_VARSAYILAN, kar.taktik?.dizilis || kulupDizilisi(S.D, K));
+    kar.liste = (kar.liste || []).filter(y => y.pid !== pid); kar.liste.push(x);
+    if (kar.liste.length > 40) kar.liste = kar.liste.slice(-40);
+    dunyaKaydet(); render();
+  },
+  cikisOner: v => {                                           // kadrodaki oyuncuyu satış ya da kiralık için SD'ye öner
+    const [pid, tur] = v.split(':'), o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar || o.kulup !== kar.kulup) return;
+    const x = cikisDegerlendir(S.D, S.D.kulupler[kar.kulup], o, tur);
+    kar.cikis = (kar.cikis || []).filter(y => y.pid !== pid); kar.cikis.push(x);
+    if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
+    kariyerYaz(kar); render();
+  },
+  cikisSil: pid => { S.kariyer.cikis = (S.kariyer.cikis || []).filter(y => y.pid !== pid); kariyerYaz(S.kariyer); render(); },
+  tavsiyeSil: pid => { S.kariyer.liste = (S.kariyer.liste || []).filter(y => y.pid !== pid); kariyerYaz(S.kariyer); render(); },
+  ara: () => { UI.arama = (app.querySelector('#oyuncuAra')?.value || '').trim(); render(); setTimeout(() => app.querySelector('#oyuncuAra')?.focus(), 0); },
+  sezonBitir: v => {                                          // "" = kulübümde kal, kulüp id = teklifi kabul
+    const oz = S.kariyer.sezonSonu; if (!oz) return;
+    if (oz.kovuldu && !v) return;
+    app.querySelector('.sezon-dugme')?.setAttribute('disabled', '');
+    const y = document.createElement('div'); y.className = 'yeni-sezon-perde'; y.innerHTML = '<div>Yeni sezon hazırlanıyor…<small>Oyuncular yaşlanıyor, altyapıdan gençler çıkıyor, sportif direktörler transfer dönemine giriyor.</small></div>'; document.body.appendChild(y);
+    setTimeout(() => {
+      try {
+        const tetik = TV.olaylar(S.D, S.kariyer.sonTetik || '');
+        const { tr } = yeniSezon(S, oz, { yeniKulup: v || null, tetikler: tetik });
+        yeniSezonTakvim(S, oz, tr);
+        ekipDegerlendir(S, 'yaz', { posta: m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun }) });   // sezon arası: teknik ekip kararları
+        { const y = S.kariyer.sezon.yil, yaz = ML.yazArasi(S, y, uyrukBilgi), ben = S.D.kulupler[S.kariyer.kulup];   // yaz turnuvaları ve Haziran milli arası
+          for (const t of yaz) { const L = (S.D.milliDurum?.turnuva?.[t.ad + t.bas]?.bizim || []).map(id => S.D.oyuncular[id]).filter(o => o && ben.oyuncular.includes(o.id));
+            postaEkle(S.kariyer, { kat: 'milli', onem: L.length ? 1 : 0, gun: S.kariyer.gun, baslik: TT(`🏆 Yaz arası: ${t.ad}`, `🏆 Summer break: ${CC(t.ad)}`), metin: TT(`${t.ad} ${t.bas} – ${t.son} tarihlerinde ${t.yer} ev sahipliğinde oynandı.${t.tahmini ? ' (Tarihler düzenine göre tahmini.)' : ''}\n\n${L.length ? `Kadromuzdan turnuvaya gidenler:\n${L.map(o => `• ${o.ad} ${o.soyad} (${uyrukBilgi(o.uyruk).ad})`).join('\n')}\n\nYeni sezona yorgun başlayabilirler.` : 'Kadromuzdan turnuvaya giden olmadı.'}`,
+              `The ${CC(t.ad)} was played from ${gunAy(t.bas)} to ${gunAy(t.son)}, hosted by ${CC(t.yer)}.${t.tahmini ? ' (Dates estimated.)' : ''}\n\n${L.length ? `Our players at the tournament:\n${L.map(o => `• ${o.ad} ${o.soyad} (${CC(uyrukBilgi(o.uyruk).ad)})`).join('\n')}\n\nThey may start the new season tired.` : 'None of our players went to the tournament.'}`) }); } }
+        S.kariyer.sonTetik = TV.sonTarih() || S.kariyer.sonTetik;
+        UI.kLig = S.D.kulupler[S.kariyer.kulup].lig; UI.rakip = null; UI.sonMac = null;
+        const gel = tr.rapor.filter(x => x.tur === 'gelen').length, git_ = tr.rapor.filter(x => x.tur === 'giden').length;
+        UI.bildirim = `${S.kariyer.sezon.sezon} sezonu başladı. Yaz transfer dönemi kapandı: ${gel} oyuncu geldi, ${git_} oyuncu ayrıldı${tr.bekleyen.length ? `, ${tr.bekleyen.length} transfer onayını bekliyor` : ''}.`;
+        dunyaKaydet();
+      } catch (e) { console.error(e); UI.bildirim = 'Yeni sezon hazırlanırken bir hata oldu: ' + e.message; }
+      y.remove(); UI.gecmis = []; git('genel', null, false);
+    }, 60);
+  },
+  tabloGercek: v => { UI.tabloGercek = v === '1'; render(); },
+  edKulup: v => { UI.edKulup = v; render(); },
+  edLig: v => { UI.edLig = v; UI.edKulup = null; render(); },
+  edKulupKaydet: v => { const q = id => app.querySelector('#' + id)?.value; if (PK.kulupDuzenle(S.D, v, { ad: q('edAd'), kisa: q('edKisa'), renk1: q('edR1'), renk2: q('edR2'), stad: q('edStad') })) { dunyaKaydet(); tost('💾 Kulüp kaydedildi · Benim paketim'); } render(); },
+  edOyuncuKaydet: () => { const deg = {}; app.querySelectorAll('.ed-i').forEach(i => { (deg[i.dataset.o] ||= {})[i.dataset.f] = i.value; }); let n = 0;
+    for (const [id, x] of Object.entries(deg)) { const o = S.D.oyuncular[id]; if (!o || (x.ad === o.ad && x.soyad === o.soyad) || !(x.ad || x.soyad).trim()) continue; PK.oyuncuDuzenle(S.D, id, x.ad, x.soyad); n++; }
+    if (n) dunyaKaydet(); tost(n ? `💾 ${n} oyuncu adı kaydedildi` : 'Değişiklik yok'); render(); },
+  pkAcKapa: v => { PK.paketAcKapa(+v); render(); },
+  pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
+  pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
+  dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
+  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
+  ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
+  ayVazgec: () => { UI.ayarTaslak = null; render(); },
+  ayUygula: () => {
+    const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
+    if (deg('tema')) temaYaz(T.tema === 'koyu' ? 'koyu' : 'acik');
+    if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
+    if (S.kariyer) {
+      if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
+      if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };
+      if (deg('kadro')) S.kariyer.otoKadro = T.kadro === '1';
+      if (deg('basin') || deg('kayit') || deg('kadro')) kariyerYaz(S.kariyer);
+    }
+    if (deg('dil')) dilAyarla(T.dil);
+    UI.ayarTaslak = null; render(); tost(TT('✔ Ayarlar kaydedildi', '✔ Settings saved'));
+  },
+  otoDevamAyar: v => { otoDevamYaz(+v); OTO.son = Date.now(); OTO.dur = false; render(); },
+  temaSec: v => { temaYaz(v === 'koyu' ? 'koyu' : 'acik'); render(); },
+  otoDevamDur: () => { OTO.dur = !OTO.dur; OTO.son = Date.now(); render(); },
+  otoKadroAyar: v => { S.kariyer.otoKadro = v === '1'; kariyerYaz(S.kariyer); render(); },
+  kisayollar: () => { UI.modal = { tip: 'kisayol', liste: MS.KISAYOLLAR }; render(); },
+  /* Menajer Rehberi, puan, paylaş, görüş, verileri sil (test kullanıcılarının önerileri) */
+  rhTamam: v => { RH.goruldu(v); render(); },
+  rhKapat: () => { RH.kapat(); tost(TT('Rehber kapandı. Ayarlar → Nasıl Oynanır\'dan yeniden açabilirsin.', 'Tips turned off. Turn them back on from Settings → How to Play.')); render(); },
+  rhBastan: () => { RH.bastan(); tost(TT('Rehber baştan gösterilecek.', 'Tips will be shown again.')); render(); },
+  paylas: v => RH.paylas(v ? decodeURIComponent(v) : '', tost),
+  bizeYaz: () => RH.bizeYaz(S.kariyer ? `${S.D.kulupler[S.kariyer.kulup]?.kisa || ''} ${S.D.sezon}` : ''),
+  puanVer: () => { UI.modal = null; RH.puanVer(); render(); },
+  puanSonra: () => { UI.modal = null; RH.puanErtele(); render(); },
+  puanOneri: () => { UI.modal = null; RH.puanErtele(); RH.bizeYaz(); render(); },
+  verilerimiSil: () => { UI.modal = { tip: 'onay', baslik: TT('Bütün veriler silinsin mi?', 'Delete all data?'), metin: TT('Bu cihazdaki bütün kariyerler, kayıt dosyaları, ayarlar ve rehber ilerlemesi silinir; oyun ilk açılış haline döner. Tam Sürüm satın alımın korunur. Bu işlem geri alınamaz.', 'Every career, save file, setting and tip progress on this device will be deleted and the game returns to its first-launch state. Your Full Version purchase is kept. This cannot be undone.'), tamam: TT('Hepsini sil', 'Delete everything'), tehlike: true, is: 'verisil' }; render(); },
+  devam: () => {
+    OTO.son = Date.now(); OTO.hazir = true;
+    const z = zorunluBekleyen(S.kariyer)[0];
+    if (z) {                                                     // yanıt bekleyen mesaj: seçim yapılmadan ilerlenmez
+      if (UI.ekran === 'posta' && UI.postaSec === z.id) { tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
+      UI.postaSec = z.id; UI.postaFiltre = ''; okundu(S.kariyer, z.id); kariyerYaz(S.kariyer); git('posta', null, UI.ekran !== 'posta'); tost(TT('❗ Bu mesaj yanıt bekliyor', '❗ This message needs a reply')); return;
+    }
+    if (siradakiMesaj()) return;
+    const kar = S.kariyer, d = kar?.sezon && !kar.issiz && !kar.emekli ? gunDurumu(S) : null;
+    if (d?.tip === 'mac' && UI.ekran === 'maconu' && SZ.oynanabilir(kar.sezon, d.sm)) {   // maç günü: Devam ile de maça çıkılır
+      const rak = S.D.kulupler[d.sm.ev === kar.kulup ? d.sm.dep : d.sm.ev];
+      UI.modal = { tip: 'macsec', sm: d.sm.id, metin: `${TT('Rakip', 'Opponent')}: ${AD(rak?.ad || '')}` }; render(); return;
+    }
+    ilerleGun('gun');
+  },  // FM'deki "Devam": önce okunmamış mesajlar sırayla, bitince bir sonraki olaya kadar gün gün
+  macaKadar: () => ilerleGun('mac'),
+  postaAc: v => { const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
+  postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
+  postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
+  haberFiltre: v => { UI.haberFiltre = v; render(); },
+  haberLig: v => { UI.haberLig = v; render(); },
+  antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
+  basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },
+  basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
+  basinAsistan: () => { if (!UI.basin) return; UI.basinSecim = UI.basin.sorular.map(q => asistanCevap(q)); EYLEM.basinBitir(); },
+  basinBitir: () => {
+    const B = UI.basin; if (!B || UI.basinSonuc) return;
+    const sec = B.sorular.map((q, i) => UI.basinSecim?.[i] ?? asistanCevap(q));
+    UI.basinSonuc = basinUygula(S, B, sec);
+    postaEkle(S.kariyer, { kat: 'basin', onem: 0, baslik: TT(`Basın toplantısı · ${B.tur === 'once' ? 'maç önü' : 'maç sonu'}`, `Press conference · ${B.tur === 'once' ? 'pre-match' : 'post-match'}`), metin: B.sorular.map((q, i) => `${CC(q.kim)}: “${CC(q.s)}”\n${TT('Siz', 'You')}: “${CC(q.c[sec[i]].y)}”`).join('\n\n') });
+    okundu(S.kariyer, S.kariyer.posta[0].id);
+    kariyerYaz(S.kariyer); render();
+  },
+  basinKapat: () => { const B = UI.basin; UI.basin = null; UI.basinSonuc = null; if (B?.tur === 'once' && yeniMacGunu()?.id === B.mac) git('maconu', null, false); else git('genel', null, false); },
+  gorus: v => {
+    const [pid, tur] = v.split(':'), sz = S.kariyer.sezon, toplam = sz ? SZ.benimMaclar(sz).filter(m => m.s && m.benim).length : 0;
+    const oran = toplam ? Math.min(1, (sz.mac?.[pid] || 0) / toplam) : 0.5;
+    const r = gorus(S.kariyer, S.D, pid, tur, S.kariyer.gun || new Date().toISOString().slice(0, 10), oran);
+    UI.gorusme = r ? { pid, ...r } : { pid, hata: 'Şu an görüşme yapılamıyor.' };
+    if (r && !r.hata) cevapla(S.kariyer, p => p.ref?.oyuncu === pid);
+    kariyerYaz(S.kariyer); render();
+  },
+  zihniyet: v => taktikDegis(T => ({ ...T, zihniyet: v })),
+  pres: v => taktikDegis(T => ({ ...T, pres: v })),
+  mac: v => {
+    const D = S.D; if (!S.kariyer) return;
+    let [mod, hedef] = v.split(':'); const sz = S.kariyer.sezon;
+    if (mod === 'oyna') mod = 'izle';                          // Kaptan Mecit modu ayrı oyun oldu: eski kısayol/kayıtlar izlemeye gider
+    let fikstur = null, evId, depId;
+    if (hedef?.startsWith('@')) {                              // sezon maçı
+      fikstur = sz?.maclar.find(m => m.id === hedef.slice(1));
+      if (!fikstur || fikstur.s || !SZ.oynanabilir(sz, fikstur)) return;
+      if (!macGunuMu(fikstur)) { UI.bildirim = `Maç günü henüz gelmedi (${gunYazi(gunAl(fikstur.zaman))}). Devam ile o güne ilerle.`; git('genel'); return; }
+      evId = fikstur.ev; depId = fikstur.dep;
+    } else {                                                   // hazırlık maçı
+      const r = hedef || UI.rakip || rastgeleRakip();
+      if (!D.kulupler[r] || r === S.kariyer.kulup) return;
+      evId = S.kariyer.kulup; depId = r;
+    }
+    const benEv = evId === S.kariyer.kulup, ben = D.kulupler[S.kariyer.kulup], rakip = D.kulupler[benEv ? depId : evId];
+    kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
+    if (S.kariyer.otoKadro && fikstur) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
+    const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
+    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres }; };
+    if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
+    const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
+    const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
+    const takimlar = benEv ? [benP, rakP] : [rakP, benP];
+    const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
+    const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
+    const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
+      if (fikstur || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz
+      if (fikstur) {                                           // sakatlıklar ve oynanan maçlar
+        const zaman = fikstur.zaman, r = rng((hash(fikstur.id) ^ 0x5a1) >>> 0), kul = [evK, depK];
+        if (sonuc.sakatlar) for (const [t, id] of sonuc.sakatlar) { const o = D.oyuncular[id]; if (o) sakatla(D, o, sakatlikUret(o, r, kul[t], zaman)); }
+        else for (const K of kul) { const x = simMac(D, K.id, zaman, r); if (K.id === S.kariyer.kulup) sonuc.sakatlar = x.sakat.map(o => [benIdx, o.id]); }   // 🎮 Kaptan Mecit maçı: sakatlık sonradan
+        const yeniSakat = (sonuc.sakatlar || []).map(([t, id]) => D.oyuncular[id]).filter(o => o?.kulup === S.kariyer.kulup);
+        if (yeniSakat.length) UI.bildirim = `🩹 Sağlık ekibi: ${yeniSakat.map(o => `${o.soyad} (${o.sakat.tur}, ${donusYazi(o.sakat)})`).join(', ')}.`;
+        if (sz) for (const [, id] of sonuc.kond || []) (sz.mac ||= {})[id] = (sz.mac[id] || 0) + 1;
+      }
+      const kayit = { rakip: rakip.id, ev: benEv, mod, skor: benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]], goller: (sonuc.goller || []).map(g => ({ ...g, t: g.t === benIdx ? 0 : 1 })), sut: sonuc.sut, topla: sonuc.topla, tarih: new Date().toISOString(), macId: fikstur?.id };
+      if (fikstur) kartIsle(D, sonuc, benIdx, fikstur, [evK, depK]);
+      if (fikstur) for (const [t, id, n] of sonuc.notlar || []) { if (t !== benIdx || !n) continue; const o = D.oyuncular[id]; if (o) o.form = [...(o.form || []), n].slice(-6); }   // form grafiği: son maç notları
+      if (fikstur && sonuc.uz) fikstur.uz = { ...sonuc.uz };   // uzatma/penaltı sahada oynandı: simülasyon yerine bu sonuç
+      if (fikstur) { const fm = sz.maclar.find(x => x.id === fikstur.id); if (fm) fm.rap = SZ.raporKur(sonuc); }   // fikstürden açılan maç raporu
+      if (fikstur) SZ.sonucIsle(sz, D, fikstur.id, sonuc.skor, (sonuc.goller || []).map(g => ({ t: g.t, dk: g.dk, ek: g.ek, ad: g.ad, id: g.id ?? null, aid: g.aid ?? null, asist: g.asist ?? null, ...(g.penalti ? { pen: 1 } : {}) })));
+      else S.kariyer.maclar = [...(S.kariyer.maclar || []), kayit].slice(-30);
+      if (fikstur && S.kariyer.gun) {                          // gelen kutusu, yönetim/taraftar/moral, taraftar köşesi
+        const oynayan = (sonuc.kond || []).filter(x => x[0] === benIdx).map(x => x[1]);
+        const yeniSakatlar = (sonuc.sakatlar || []).map(([, id]) => D.oyuncular[id]).filter(Boolean);
+        macSonrasi(S, fikstur, sonuc, { ilk11: benT.ilk11.slice(), oynayan: oynayan.length ? oynayan : benT.ilk11.slice(), sakatlar: yeniSakatlar });
+      }
+      dunyaKaydet();
+      UI.sonMac = kayit;
+      if (fikstur?.kupa && fikstur.asama !== 'lig') {               // kupa eşleşmesi bitti mi: uzatma, penaltı, tur
+        const ayni = sz.maclar.filter(x => x.kupa === fikstur.kupa && x.esle === fikstur.esle);
+        if (ayni.every(x => x.s)) {
+          const son = ayni.find(x => x.uz) || fikstur, w = eslesmeSonuc(sz, D, fikstur.kupa, fikstur.esle, rng(hash(fikstur.id)));
+          const uz = son.uz ? (son.uz.pen ? ` Uzatmalar sonunda ${son.uz.toplam[0]}-${son.uz.toplam[1]}, penaltılar ${son.uz.pen[0]}-${son.uz.pen[1]}.` : ` Uzatmalarda ${son.uz.toplam[0]}-${son.uz.toplam[1]}.`) : '';
+          const ad = `${kupaBilgi(fikstur.kupa).ad} ${asamaAdi(fikstur)}`;
+          UI.bildirim = (fikstur.asama === 'final' ? (w === S.kariyer.kulup ? `🏆 ${kupaBilgi(fikstur.kupa).ad} şampiyonuyuz!` : `${kupaBilgi(fikstur.kupa).ad} finalini kaybettik.`) : w === S.kariyer.kulup ? `✅ ${ad}: tur atladık!` : `❌ ${ad}: elendik.`) + uz + (UI.bildirim ? ' ' + UI.bildirim : '');
+          SZ.ilerle(sz, D, fikstur.zaman); dunyaKaydet();
+        }
+      }
+      if (fikstur && kisGerekli(sz) && !S.kariyer.gun) { const b = UI.bildirim; kisPenceresi(); if (b) UI.bildirim = b + ' ' + UI.bildirim; }
+      if (fikstur && S.kariyer.gun) {                          // maç sonu basın toplantısı
+        const skorBen = benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]];
+        const golcu = (sonuc.goller || []).filter(g => g.t === benIdx && g.id).map(g => D.oyuncular[g.id]?.soyad).filter(Boolean)[0];
+        if ((S.kariyer.ayar?.basin || 'yardimci') === 'ben') { basinAc(fikstur, 'sonra', { skorBen, skor: `${skorBen[0]}-${skorBen[1]}`, golcu }); kariyerYaz(S.kariyer); return; }
+        basinAsistanaBirak(fikstur, 'sonra', { skorBen, golcu });
+      }
+      puanBak(fikstur, sonuc, benEv);
+      git('genel', null, false);
+    };
+    if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
+      const M = motorKur({ takimlar, uzatmaFark }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
+    }
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render() });
+  },
+};
+app.addEventListener('click', e => {
+  MS.kapat();
+  if (MS.basliktanSirala(e, UI, render)) return;
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (UI.menu && !e.target.closest('.ddm')) { UI.menu = null; render(); } return; }
+  if (el.disabled) return;
+  const act = el.dataset.act, v = el.dataset.v;
+  if (GD.eylem(act, v)) { render(); return; }
+  if (UI.menu && act !== 'menu') UI.menu = null;
+  if (act === 'mac' && UI.modal?.tip === 'macsec') UI.modal = null;
+  EYLEM[act]?.(v);
+});
+app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'paketDosya' || !e.target.files?.[0]) return;
+  try { const p = PK.paketEkle(JSON.parse(await e.target.files[0].text())); const n = PK.uygula(S.D, [p]); dunyaKaydet(); tost(`📦 ${p.ad} eklendi · ${n.o} oyuncu, ${n.k} kulüp`); }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; }
+  render();
+});
+app.addEventListener('change', async e => {
+  if (e.target.id !== 'kytDosya' || !e.target.files?.[0]) return;
+  try {
+    const y = await KY.dosyaOku(e.target.files[0]);
+    const m = await KY.yuvaYaz({ ad: (y.meta?.ad || 'Kayıt') + ' (dosyadan)', tur: 'el' }, { kariyer: y.kariyer, dunya: y.dunya || null, kaynak: y.kaynak || null }, y.meta || {});
+    await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
+  } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; render(); }
+});
+app.addEventListener('change', e => { if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); });
+app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
+app.addEventListener('contextmenu', e => MS.sagTik(e, app));
+addEventListener('blur', () => MS.kapat());
+document.addEventListener('keydown', e => {
+  if (!UI.dilSoruldu) { if (e.key === 'Enter') { const b = app.querySelector('.dil-d .pri'); if (b) { e.preventDefault(); b.click(); } } return; }   // dil seçim ekranında başka kısayol yok
+  const k = !UI.modal && !UI.menu && !macKok.childElementCount && MS.tus(e);
+  if (k) {
+    const btn = s => { const b = app.querySelector(s); return b && !b.disabled; };
+    if (k.act === 'devam') { if (btn('.devam')) { e.preventDefault(); EYLEM.devam(); } return; }
+    if (k.act === 'macaKadar') { if (btn('.macakadar')) EYLEM.macaKadar(); return; }
+    if (k.act === 'navNo') { const m = MS.kenarMaddeleri(!!S.kariyer)[k.v - 1]; if (m) EYLEM.nav(m[0]); return; }
+    EYLEM[k.act]?.(); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.kariyer && !macKok.childElementCount) EYLEM.kaydet(); return; }
+  if (e.key !== 'Escape') return; if (UI.modal) { UI.modal = null; render(); return; } if (UI.menu) UI.menu = null; else if (UI.slot != null || UI.tut) { UI.slot = null; UI.tut = null; } else return; render(); });
+/* otomatik devam: ayarlardaki aralıkla Devam'a basar; maç günü, pencere, maç ve basın ekranlarında durur */
+const OTO = { son: Date.now(), dur: false, hazir: false };   // hazir: oyun açılınca otomatik devam, oyuncu Devam'a bir kez kendisi basana kadar beklemede
+function otoGoster(kalan) {                                 // Devam düğmesinde geri sayım: dolan çubuk + kalan saniye
+  const pr = app.querySelector('.devam .oto-pr'), t = app.querySelector('.devam .oto-sn'); if (!pr || !t) return;
+  const n = otoDevamOku();
+  if (kalan == null) { pr.style.width = '0'; t.textContent = OTO.hazir ? '' : TT('⏱ Otomatik: bir kez bas', '⏱ Auto: press once'); return; }
+  pr.style.width = Math.min(100, 100 - kalan / (n * 1000) * 100).toFixed(1) + '%';
+  t.textContent = TT(`⏱ ${Math.ceil(kalan / 1000)} sn`, `⏱ ${Math.ceil(kalan / 1000)} s`);
+}
+setInterval(() => {
+  const n = otoDevamOku(); const bekle = () => { OTO.son = Date.now(); otoGoster(null); };
+  if (!OTO.hazir || ['menu', 'yeni', 'hakkinda'].includes(UI.ekran)) return bekle();
+  if (!n || OTO.dur || !S.kariyer?.sezon || UI.modal || UI.menu || macKok.childElementCount || ilerliyor) return bekle();
+  if (['basin', 'sezonsonu', 'maconu', 'kayitlar', 'ayarlar', 'editor'].includes(UI.ekran) || document.visibilityState === 'hidden') return bekle();
+  if (document.activeElement?.closest?.('input, textarea, select')) return bekle();
+  if (zorunluBekleyen(S.kariyer).length) return bekle();
+  const d = gunDurumu(S); if (!d || d.tip === 'sezonsonu' || (d.tip === 'mac' && !okunmamisSira(S.kariyer).length && UI.ekran === 'maconu')) return bekle();
+  const gecen = Date.now() - OTO.son;
+  if (gecen >= n * 1000) { OTO.son = Date.now(); EYLEM.devam(); } else otoGoster(n * 1000 - gecen);
+}, 250);
+setInterval(() => { const c = app.querySelector('.clk'), b = app.querySelector('.bigclk'); if (c) c.textContent = saat(); if (b) b.textContent = saat(); }, 15000);
+
+if (TAM.mobil() && !TAM.tamMi()) setTimeout(() => TAM.geriYukle().then(ok => { if (ok) render(); }), 2500);   // başka cihazda / yeniden kurulumda alınmışsa
+dilBaslat();
+app.innerHTML = '<div class="yukleniyor">Champion Battle yükleniyor…</div>';
+kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).finally(async () => {
+  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);   // menüde gösterilecek bir dünya hazır dursun
+  await listeTazele().catch(() => {});
+  render();
+  challengeTazele();
+  transferTazele();
+});
+ekipGmAyarla(l => GM.oku(l));
+/* 4.0 ilk açılış: yeni oyun olduğu ve 3.x kayıtlarının taşınmadığı bir kez söylenir */
+try { if (!localStorage.getItem('cbm4.hosgeldin40')) { localStorage.setItem('cbm4.hosgeldin40', '1'); setTimeout(() => { if (UI.modal) return; UI.modal = { tip: 'bilgi', baslik: 'Champion Battle Manager 4.0', metin: TT('Champion Battle Manager baştan yazıldı: altı lig, gerçek fikstür ve sonuçlar, gün gün ilerleyen kariyer, sportif direktör, hakem ve VAR, maçı teknik alandan yönetme. Önceki sürümlerdeki kayıtlar ve modlar bu sürüme taşınmaz; yeni bir Serbest Sezon ya da Challenge başlat. İyi oyunlar!', 'Champion Battle Manager has been rebuilt from scratch: six leagues, real fixtures and results, a day-by-day career, a director of football, referees and VAR, and running the match from the touchline. Saves and modes from earlier versions do not carry over; start a new Free Season or Challenge. Enjoy!') }; render(); }, 600); } } catch (e) { /* depolama yok */ }
+if (import.meta.env?.DEV) window.CBM = { S, UI, render, LIG_SIRASI };
