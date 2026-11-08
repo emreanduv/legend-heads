@@ -471,3 +471,7 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .mzk-rol { display: flex; flex-wrap: wrap; gap: 4px; }
 .mzk-msj { padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.06); border-left: 4px solid #8a8f73; }
 .mzk-msj.mzk-kabul { border-left-color: #2e8b3e; } .mzk-msj.mzk-karsi { border-left-color: #d79b1c; } .mzk-msj.mzk-ret, .mzk-msj.mzk-hata { border-left-color: #b83a2b; }
+
+.rt.aralik { min-width: 46px; font-size: .86em; opacity: .9; }
+.gozlem-s { padding-top: 6px; }
+.konusma { margin: 8px 0 10px; } .konusma .row { flex-wrap: wrap; gap: 4px; } .konusma-t { font-style: italic; margin: 6px 0 0; }

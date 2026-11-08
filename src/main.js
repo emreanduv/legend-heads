@@ -64,7 +64,7 @@ import { ekipDegerlendir, ekipGmAyarla, personelHazirla } from './core/ekip.js';
 import { istifaEt, basvur, isKabul, emekliOl, isAktif } from './core/is.js';
 import * as ML from './core/milli.js';
 import { uyrukBilgi } from './data/names/havuz.js';
-import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle } from './core/iliski.js';
+import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
@@ -710,6 +710,7 @@ const EYLEM = {
   trSekme: v => { UI.trSekme = v; render(); },
   kupaSec: v => { UI.kupa = v; render(); },
   secSira: v => { UI.secSira = v; render(); },
+  gozlem: pid => { const g = MZ.gozlemIste(S, pid); UI.bildirim = g === null ? 'Scout\'ların hepsi görevde (en çok 5). Raporlar gelince yeniden dene.' : g ? `🔍 Scout yola çıktı; rapor ${g.slice(8)}.${g.slice(5, 7)} günü gelecek.` : ''; kariyerYaz(S.kariyer); render(); },
   mzkAc: v => {                                               // görüşme penceresi: teklif / kiralık / sözleşme uzatma
     const [pid, tur] = v.split(':'), o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;
     const K = S.D.kulupler[kar.kulup];
@@ -830,10 +831,17 @@ const EYLEM = {
     const kar = S.kariyer, d = kar?.sezon && !kar.issiz && !kar.emekli ? gunDurumu(S) : null;
     if (d?.tip === 'mac' && UI.ekran === 'maconu' && SZ.oynanabilir(kar.sezon, d.sm)) {   // maç günü: Devam ile de maça çıkılır
       const rak = S.D.kulupler[d.sm.ev === kar.kulup ? d.sm.dep : d.sm.ev];
-      UI.modal = { tip: 'macsec', sm: d.sm.id, metin: `${TT('Rakip', 'Opponent')}: ${AD(rak?.ad || '')}` }; render(); return;
+      const ks = kar.konusma?.sm === d.sm.id ? kar.konusma : null;
+      UI.modal = { tip: 'macsec', sm: d.sm.id, metin: `${TT('Rakip', 'Opponent')}: ${AD(rak?.ad || '')}`, konusmalar: KONUSMA.map(([k, a]) => [k, TT(a, a)]), secili: ks?.tur || null, tepki: ks?.tepki || '' }; render(); return;
     }
     ilerleGun('gun');
   },  // FM'deki "Devam": önce okunmamış mesajlar sırayla, bitince bir sonraki olaya kadar gün gün
+  konusma: v => {                                             // maç önü takım konuşması (bir kez)
+    const m = UI.modal, kar = S.kariyer; if (!m || m.tip !== 'macsec' || m.secili) return;
+    const sm = kar.sezon.maclar.find(x => x.id === m.sm); if (!sm) return;
+    const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki };
+    m.secili = v; m.tepki = k.tepki; render();
+  },
   macaKadar: () => ilerleGun('mac'),
   postaAc: v => { const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
   postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
@@ -890,6 +898,7 @@ const EYLEM = {
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
     const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
+      if (S.kariyer.konusma) S.kariyer.konusma = null;          // takım konuşması yalnız bu maç için
       if (fikstur || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz
       if (fikstur) {                                           // sakatlıklar ve oynanan maçlar
         const zaman = fikstur.zaman, r = rng((hash(fikstur.id) ^ 0x5a1) >>> 0), kul = [evK, depK];

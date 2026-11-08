@@ -170,3 +170,53 @@ export function uzatmaTeklif(S, pid, { maas, yil }) {
 /* ---------- yardımcılar ---------- */
 function gunSonra(g, n) { return new Date(Date.parse(g + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
 export const para = v => paraYazi(Math.round(v || 0));
+
+/* ---------- gözlem (klasik menajerlikteki scout raporu) ----------
+   Kendi ülkendeki ligler ve kendi kadron bilinir; başka ülkedeki oyuncunun özellikleri scout gönderilene kadar
+   aralık olarak görünür (scout ne kadar iyiyse aralık o kadar dar). Rapor bir hafta sürer. */
+export function bilinir(S, o) {
+  const kar = S.kariyer; if (!kar || !o) return true;
+  if (o.kulup === kar.kulup || kar.gozlem?.[o.id]) return true;
+  const benim = S.D.kulupler[kar.kulup]?.lig?.slice(0, 2), onun = o.kulup ? S.D.kulupler[o.kulup]?.lig?.slice(0, 2) : null;
+  return !!onun && onun === benim;
+}
+export function belirsizlik(S) { const sc = S.D.kulupler[S.kariyer.kulup]?.ekip?.scout ?? 8; return clamp(Math.round((22 - sc) / 4), 1, 5); }
+/* özelliğin görünen aralığı: gerçek değer aralığın içinde, yeri oyuncuya özgü sabit */
+export function ozAralik(S, o, k) {
+  const v = o.oz[k], w = belirsizlik(S), kay = hash(`${o.id}|${k}`) % (w + 1);
+  let lo = v - kay, hi = lo + w;
+  if (lo < 1) { hi += 1 - lo; lo = 1; } if (hi > 20) { lo -= hi - 20; hi = 20; }
+  return [Math.max(1, lo), hi];
+}
+export function gozlemIste(S, pid) {
+  const kar = S.kariyer; kar.gozlemIstek ||= {};
+  if (kar.gozlem?.[pid] || kar.gozlemIstek[pid]) return false;
+  if (Object.keys(kar.gozlemIstek).length >= 5) return null;                        // aynı anda en çok 5 görev
+  kar.gozlemIstek[pid] = gunSonra(kar.gun, 7);
+  return kar.gozlemIstek[pid];
+}
+export function gozlemleriIsle(S, gun) {
+  const kar = S.kariyer, cik = [];
+  for (const [pid, g] of Object.entries(kar.gozlemIstek || {})) {
+    if (g > gun) continue;
+    delete kar.gozlemIstek[pid];
+    const o = S.D.oyuncular[pid]; if (!o) continue;
+    (kar.gozlem ||= {})[pid] = gun;
+    cik.push({ onem: 1, baslik: T(`Scout raporu: ${adi(o)}`, `Scout report: ${adi(o)}`), metin: T(`Scout'umuz ${adi(o)} için raporunu tamamladı; oyuncunun bütün özellikleri artık kartında.`, `Our scout has finished his report on ${adi(o)}; all his attributes are now on his profile.`), eylem: { act: 'oyuncu', v: pid, etiket: T('👤 Oyuncuya git', '👤 View player') } });
+  }
+  const anahtar = Object.keys(kar.gozlem || {});
+  if (anahtar.length > 300) for (const pid of anahtar.slice(0, anahtar.length - 300)) delete kar.gozlem[pid];   // kayıt şişmesin
+  return cik;
+}
+
+/* ---------- sözleşmesi bitenler: Ocak'ta uyarı; "sözleşmeleri ben yönetirim" seçiliyse yenilenmeyen oyuncu yazın bedelsiz gider ---------- */
+export function sozlesmeUyarisi(S, gun) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup];
+  if (gun.slice(5) !== '01-03' || !K) return null;
+  const L = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.kiralik && o.sozlesme.bitis <= D.sezon + 1).sort((a, b) => b.ca - a.ca);
+  if (!L.length) return null;
+  const ben = kar.sd?.sozlesme === 'menajer';
+  return { onem: 2, baslik: T(`Sözleşmesi bu sezon biten ${L.length} oyuncu`, `${L.length} players out of contract this summer`),
+    metin: T(`${L.slice(0, 10).map(o => `• ${adi(o)} (${o.yas})`).join('\n')}${L.length > 10 ? `\n… ve ${L.length - 10} oyuncu daha` : ''}\n\n${ben ? 'Sözleşmeleri sen yönetiyorsun: yenilemediğin oyuncular 30 Haziran\'da bedelsiz ayrılır. Oyuncunun kartından "Sözleşme uzatmayı görüş".' : 'Sözleşmeleri şu an sportif direktör yenileyecek. İstersen bir oyuncunun kartından kendin görüşebilirsin.'}`,
+      `${L.slice(0, 10).map(o => `• ${adi(o)} (${o.yas})`).join('\n')}${L.length > 10 ? `\n… and ${L.length - 10} more` : ''}\n\n${ben ? 'You manage contracts: players you do not renew leave on a free on 30 June. Use "Negotiate a contract extension" on a player\'s profile.' : 'The director of football will renew contracts for now. You can negotiate yourself from a player\'s profile.'}`) };
+}

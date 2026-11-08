@@ -46,4 +46,24 @@ benim.sozlesme.bitis = D.sezon + 1;
 const u = MZ.uzatmaTeklif(S, benim.id, { maas: Math.round(benim.sozlesme.maas * 1.4), yil: 3 });
 console.log('uzatma:', u.tur, u.metin);
 if (u.tur === 'kabul' && benim.sozlesme.bitis !== D.sezon + 3) throw new Error('uzatma yazılmadı');
+// gözlem: başka ülkedeki oyuncu aralıkla görünür, gerçek değer aralığın içinde; scout raporu bir hafta sonra
+const yab = D.oyuncular[D.kulupler[D.ligler.en.kulupler[2]].oyuncular[4]];
+if (MZ.bilinir(S, yab)) throw new Error('yabancı oyuncu bilinmemeli');
+for (const k of Object.keys(yab.oz)) { const [a, b] = MZ.ozAralik(S, yab, k); if (yab.oz[k] < a || yab.oz[k] > b || a < 1 || b > 20) throw new Error('aralık yanlış ' + k); }
+S.kariyer.gun = '2026-09-01';
+const g = MZ.gozlemIste(S, yab.id); if (g !== '2026-09-08') throw new Error('gözlem tarihi ' + g);
+if (MZ.gozlemleriIsle(S, '2026-09-07').length) throw new Error('erken rapor');
+if (MZ.gozlemleriIsle(S, '2026-09-08').length !== 1 || !MZ.bilinir(S, yab)) throw new Error('rapor gelmedi');
+// takım konuşması
+const IL = await import('../src/core/iliski.js');
+const sm = { ev: ben, dep: D.ligler.tr.kulupler.sort((a, b) => kulupGucu(D, a) - kulupGucu(D, b))[0] };
+const km = IL.konusmaEtkisi(S.kariyer, D, sm, 'sakin'), kb = IL.konusmaEtkisi(S.kariyer, D, sm, 'motive');
+console.log('favori maç konuşması: sakin', km.etki, '· motive', kb.etki);
+if (!(km.etki > kb.etki)) throw new Error('favoriyken sakinleştirmek daha iyi olmalı');
+// sözleşmeleri menajer yönetiyorsa yenilenmeyen oyuncu bedelsiz ayrılır
+const SD = await import('../src/core/sd.js');
+const { rng } = await import('../src/core/rng.js');
+const biten = K.oyuncular.map(id => D.oyuncular[id]).find(o => !o.kiralik && o.id !== benim.id); biten.sozlesme.bitis = D.sezon;
+SD.sozlesmeler(D, rng(3), { kullanici: { kulup: ben, yon: { sozlesme: 'menajer' } }, rapor: [] });
+if (biten.kulup === ben) throw new Error('yenilenmeyen oyuncu kadroda kaldı');
 console.log('görüşme testi tamam');

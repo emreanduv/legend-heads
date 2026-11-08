@@ -39,10 +39,27 @@ export const seviyeYazi = v => v >= 85 ? 'Çok yüksek' : v >= 68 ? 'Yüksek' : 
 export function motorBonus(kar, D) {
   const A = ANTRENMAN[antrenmanAl(kar)];
   const oyuncu = {};
-  for (const id of D.kulupler[kar.kulup].oyuncular) oyuncu[id] = (moralAl(kar, id) - 13) * 0.005;
+  const tk = kar.konusma?.etki || 0;                                   // maç önü takım konuşması
+  for (const id of D.kulupler[kar.kulup].oyuncular) oyuncu[id] = (moralAl(kar, id) - 13) * 0.005 + tk;
   const E = D.kulupler[kar.kulup].ekip || {};
   const ekipRisk = (1.12 - (E.kondisyoner ?? 10) * 0.012) * (1.06 - (E.saglik ?? 10) * 0.006);   // kondisyoner ve sağlık ekibi
   return { bonus: A.bonus, oBonus: oyuncu, risk: A.risk * ekipRisk, yardimci: E.yardimci ?? 10 };
+}
+
+/* maç önü takım konuşması: etkisi maçtaki durumla (favori mi, sürpriz mi arıyoruz) ve takımın moraliyle değişir.
+   Oyuncuların tepkisi gösterilir; sayılar gösterilmez. */
+export const KONUSMA = [['motive', '🔥 Motive et'], ['sakin', '😌 Baskıyı al, rahat oynayın'], ['beklenti', '🏆 Bugün kazanmalıyız'], ['yok', '🤐 Konuşma yapma']];
+export function konusmaEtkisi(kar, D, sm, tur) {
+  if (tur === 'yok') return { etki: 0, tepki: T('Oyuncular sessizce hazırlandı.', 'The players prepared quietly.') };
+  const ben = kar.kulup, b = beklenen(D, sm.ev, sm.dep), p = sm.ev === ben ? b.ev : b.dep, m = takimMorali(kar, D);
+  let e = tur === 'motive' ? (p < 0.4 ? 0.025 : p < 0.6 ? 0.012 : -0.004) + (m < 11 ? 0.008 : 0)
+    : tur === 'sakin' ? (p > 0.6 ? 0.02 : p > 0.4 ? 0.008 : -0.008) + (m > 15 ? 0.004 : 0)
+    : (p > 0.6 ? 0.012 : p > 0.4 ? 0.016 : -0.012) - (m < 10 ? 0.008 : 0);
+  const tepki = e >= 0.015 ? T('Oyuncular ayağa kalktı; gözleri parlıyor, sahaya çıkmak için sabırsızlar.', 'The players are on their feet, eyes shining, eager to get out there.')
+    : e > 0.004 ? T('Takım dikkatle dinledi ve başını salladı.', 'The team listened carefully and nodded.')
+    : e >= 0 ? T('Oyuncular dinledi ama pek etkilenmiş görünmüyor.', 'The players listened but did not seem moved.')
+    : T('Soyunma odasında gerginlik var; bazı oyuncular konuşmayı yanlış anladı.', 'There is tension in the dressing room; some players took the talk the wrong way.');
+  return { etki: e, tepki };
 }
 
 /* beklenen puan: güç farkından (hızlı simülasyonla aynı formül) */

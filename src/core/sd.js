@@ -196,6 +196,7 @@ export function sozlesmeler(D, r, ctx) {
     const O = kadro(D, K).sort((a, b) => b.ca - a.ca), hedef = kulupGucu(D, K.id);
     O.forEach((o, i) => {
       if (o.sozlesme.bitis > D.sezon || o.kiralik) return;
+      if (ctx.kullanici?.kulup === K.id && ctx.kullanici.yon?.sozlesme === 'menajer') return serbestBirak(D, K, o, ctx, T('sözleşmesi yenilenmedi, bedelsiz ayrıldı', 'contract not renewed, left on a free'));
       const ister = (i < 18 && o.yas <= 32) || (o.yas <= 23 && o.pa >= hedef * 0.95) || (o.mevki === 'KL' && i < 22 && o.yas <= 35);
       const yildizGider = o.ca > hedef * 1.12 && K.itibar < 70 && r() < 0.4;              // sözleşmesi biten yıldız daha büyük kulübe kaçar
       if (ister && !yildizGider) {

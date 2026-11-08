@@ -318,7 +318,9 @@ export function oyuncu(S, id, UI = {}) {
   if (!o) return `<div class="pnl"><div class="bd dim">Bu oyuncu artık futbol oynamıyor.</div></div>`;
   const k = D.kulupler[o.kulup] || { ad: o.durum === 'serbest' ? 'Serbest oyuncu' : 'Yurt dışı', kisa: '—', renk1: '#5b6770', renk2: '#d9d2c0', oyuncular: [o.id] };
   const gruplar = o.mevki === 'KL' ? [['Kalecilik', OZELLIK.kaleci], ['Zihinsel', OZELLIK.zihinsel], ['Fiziksel', OZELLIK.fiziksel]] : [['Teknik', OZELLIK.teknik], ['Zihinsel', OZELLIK.zihinsel], ['Fiziksel', OZELLIK.fiziksel]];
-  const kol = ([b, L]) => `<div class="ozk"><div class="ozb">${b}</div>${L.map(([kk, ad]) => `<div class="oz"><span>${ad}</span><b class="rt ${ozRenk(o.oz[kk])}">${o.oz[kk]}</b></div>`).join('')}</div>`;
+  const bil = MZ.bilinir(S, o);
+  const ozGos = kk => { if (bil) return `<b class="rt ${ozRenk(o.oz[kk])}">${o.oz[kk]}</b>`; const [a, b] = MZ.ozAralik(S, o, kk); return `<b class="rt aralik ${ozRenk(Math.round((a + b) / 2))}">${a}–${b}</b>`; };
+  const kol = ([b, L]) => `<div class="ozk"><div class="ozb">${b}</div>${L.map(([kk, ad]) => `<div class="oz"><span>${ad}</span>${ozGos(kk)}</div>`).join('')}</div>`;
   const ky = kisilikYorum(o.kisilik);
   const kom = k.oyuncular.map(x => D.oyuncular[x]).filter(Boolean).sort((p, q) => MEVKI_SIRA.indexOf(p.mevki) - MEVKI_SIRA.indexOf(q.mevki) || q.ca - p.ca);
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
@@ -328,10 +330,10 @@ export function oyuncu(S, id, UI = {}) {
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶</button></div>
     </div>
     <div class="okart">
-      <div class="pnl ozler"><div class="cap">Özellikler <span>1–20</span></div><div class="ozg">${gruplar.map(kol).join('')}</div></div>
+      <div class="pnl ozler"><div class="cap">Özellikler <span>${bil ? '1–20' : 'tahmini · scout raporu yok'}</span></div><div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>
       <div class="okart-sag">
         <div class="pnl"><div class="cap">Değerlendirme</div><div class="bd">
-          <div class="kv"><div><span>Mevcut yetenek</span><b>${yildizHtml(yildiz(o.ca, YREF))}</b></div><div><span>Potansiyel</span><b>${yildizHtml(yildiz(o.pa, YREF), 'var(--green)')}</b></div><div><span>Kişilik</span><b>${ky}</b></div></div>
+          <div class="kv"><div><span>Mevcut yetenek</span><b>${yildizHtml(yildiz(o.ca, YREF))}</b></div><div><span>Potansiyel</span><b>${bil ? yildizHtml(yildiz(o.pa, YREF), 'var(--green)') : '<span class="dim">bilinmiyor</span>'}</b></div><div><span>Kişilik</span><b>${ky}</b></div></div>
           <div class="row mevkiler">${sahaMini(o)}<div><div><b>${MEVKI[o.mevki].ad}</b></div>${o.ikinci.map(m => `<div class="dim">${MEVKI[m].ad}</div>`).join('')}<div class="dim" style="margin-top:6px">Ayak: <b>${o.ayak}</b></div></div></div>
         </div></div>
         <div class="pnl"><div class="cap">Kişisel bilgiler</div><div class="bd"><div class="kv">
@@ -605,6 +607,7 @@ export function sdEkran(S, UI) {
     <div class="pnl"><div class="cap">Yönergelerin <span>kararı o verir</span></div><div class="bd">
       <div class="sd-y"><span class="dim">Öncelik</span><div class="row">${ONCELIK.map(([v, a]) => `<button class="sp ${yon.oncelik === v ? 'on' : ''}" data-act="sdYon" data-v="oncelik:${v}">${a}</button>`).join('')}</div></div>
       <div class="sd-y"><span class="dim">Politika</span><div class="row">${POLITIKA.map(([v, a]) => `<button class="sp ${yon.politika === v ? 'on' : ''}" data-act="sdYon" data-v="politika:${v}">${a}</button>`).join('')}</div></div>
+      <div class="sd-y"><span class="dim">Sözleşmeler</span><div class="row">${[['sd', 'Sportif direktör yeniler'], ['menajer', 'Ben yönetirim']].map(([v, a]) => `<button class="sp ${(yon.sozlesme || 'sd') === v ? 'on' : ''}" data-act="sdYon" data-v="sozlesme:${v}">${a}</button>`).join('')}</div></div>
       <p class="dim kucuk-yazi">Sen teknik direktörsün: saha, kadro ve taktik senin. Transferleri, sözleşmeleri ve bütçeyi kulüp adına sportif direktör ve yönetim yönetir. Yönergelerin ve oyuncu tavsiyelerin onun için birer öneridir. Gerçek dünyada kulübün bir oyuncu aldıysa, sattıysa, kiraya verdiyse ya da biriyle yollarını ayırdıysa bu SD'nin gündemine girer (🌍): mantıklıysa oyunda da aynısını ilk iş olarak dener; oyundaki koşullar farklıysa olmayabilir, olmazsa sonraki dönem yine dener.</p>
     </div></div>
     <div class="pnl"><div class="cap">Bütçe ve ekip</div><div class="bd"><div class="kv">
@@ -673,7 +676,13 @@ function cikisHtml(D, x, kisa = false) {
     ${kisa ? '' : `${x.fiyat ? `<div class="kv tv-kv"><div><span>Hedef satış bedeli</span><b>${para(x.fiyat)}</b></div></div>` : ''}<ul class="tv-g">${x.gerekce.map(g => `<li><span>${GERE_IKON[g.t] || '•'}</span>${esc(g.m)}</li>`).join('')}</ul>`}
     <div class="row">${x.sonuc ? '' : `<button class="btn kucuk" data-act="cikisOner" data-v="${x.pid}:${sat ? 'kirala' : 'sat'}">${sat ? '🔁 Kiralığa çevir' : '💰 Satışa çevir'}</button>`}<button class="btn kucuk" data-act="cikisSil" data-v="${x.pid}">${x.sonuc ? 'Listeden kaldır' : 'Vazgeç'}</button></div></div>`;
 }
-/* menajerin kendi görüşmeleri: transfer teklifi, kiralık, sözleşme uzatma */
+/* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
+function gozlemSatiri(S, o) {
+  const kar = S.kariyer; if (!kar || kar.issiz) return '';
+  const g = kar.gozlemIstek?.[o.id];
+  return `<div class="bd gozlem-s">${g ? `<span class="dim">🔍 Scout yolda · rapor ${tarihKisa(g)}</span>` : `<button class="btn kucuk" data-act="gozlem" data-v="${o.id}">🔍 Scout gönder</button> <span class="dim kucuk-yazi">bir haftada tam rapor</span>`}</div>`;
+}
+/* menajerin kendi görüşmeleri: transfer teklifi, kiralık, sozleşme uzatma */
 function muzakerePaneli(S, o) {
   const kar = S.kariyer;
   if (!kar || kar.issiz || kar.sezon?.tur !== 'serbest') return '';
