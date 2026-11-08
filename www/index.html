@@ -313,15 +313,15 @@ const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
 const SURUM='1.1.0';
 const IPUCU={
-  kontrol:['Kontroller','◀ ▶ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Klavyede ← → ↑, Boşluk ve S.'],
+  kontrol:['Kontroller','◀ ▶ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
   nazar:['Nazar boncuğu','Gökten düştü! Topla ya da kafanla dokunup al: bir süre kalene gelen top geri seker.'],
   cay:['İnce belli çay','Gökten düştü! Alırsan bir süre daha hızlı koşarsın, topa rakipten önce yetiş.'],
   simit:['Simit','Gökten düştü! Alırsan kafan büyür: topa daha kolay dokunur, kaleni daha iyi kapatırsın.'],
   lokum:['Lokum','Gökten düştü! Alırsan rakibine yapışır ve onu ağırlaştırır: tam atak zamanı.'],
-  altin:['Altın gol','Süre bitti, skor eşit: ilk golü atan kazanır. Acele etme, kaleni boş bırakma.'],
+  altin:['Altın gol','Süre bitti, skor eşit: ilk golü atan kazanır. Süper bar artık dolmaz; dolu barın varsa bir kez kullanabilirsin.'],
   bereket:['Bereket maçı','Her efsanenin 3. maçında gökten çok daha sık güçlendirme yağar. Hepsini topla!'],
-  final:['Final','Efsanenin 5. maçı 90 saniye sürer. Kazanırsan sıradaki efsane açılır.'],
+  final:['Final','Efsanenin 5. maçı, efsanenin en sert hâli. Kazanırsan sıradaki efsane açılır.'],
   yildiz:['Yıldızlar','Kazan: 1 yıldız. İki farkla kazan: 2 yıldız. İki farkla ve gol yemeden kazan: 3 yıldız. Maçları haritadan tekrar oynayabilirsin.'],
   harita:['Efsaneler Yolu','Bir efsaneye dokun, alttan maçını seç. Bir efsanenin finalini kazanınca sıradaki açılır.'],
   mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.']
@@ -377,7 +377,7 @@ const OPP=[
 ];
 const GEN_FILL=["Keloğlan'ın anası tribünde, gözü oğlunda.","Simitçi tribünde işi bitiriyor.","Bu maçı çay ocaklarında konuşurlar."];
 const ITEM_LINE={nazar:"Nazar boncuğu! Kaleye göz değmez artık.",cay:"İnce belli çay! Hız kesmek yok.",simit:"Simit kafa! Kafa büyüdü, kale küçüldü.",lokum:"Lokum yapıştı! Rakip ağırlaştı."};
-function levelCfg(i){const o=Math.floor(i/5),m=i%5;return{i,o,m,opp:OPP[o],d:i/39,time:m===4?90:60,bereket:m===2,final:m===4,label:m===4?'Final':`Maç ${m+1}`};}
+function levelCfg(i){const o=Math.floor(i/5),m=i%5;return{i,o,m,opp:OPP[o],d:i/39,time:60,bereket:m===2,final:m===4,label:m===4?'Final':`Maç ${m+1}`};}
 
 const THEMES={
   olimpos:{sky:['#2b0f5e','#a0207a','#ff6a4a','#ffc93c'],ray:['rgba(255,201,60,0.14)','rgba(255,61,154,0.10)'],ring:['#ffc93c','#ff3d9a','#ff7a45','#ffc93c','#fff3dc'],far:'#6b2f93',near:'#3d1a72',snow:'#ffd9ec',land:'temple',stands:['#2c1460','#24104d'],pitch:['#2fae5a','#279a4e'],line:'rgba(255,243,220,0.65)'},
@@ -427,7 +427,7 @@ let state='title',paused=false,tick=0,frames=0,golden=false,goalT=0,lastScorer=n
 let LV=levelCfg(0),theme=THEMES.olimpos,selOpp=0;
 const live=()=>state==='play'||state==='goal';
 const score={kel:0,opp:0};
-function mk(slot){return{slot,ch:'kel',name:'Keloğlan',x:240,y:GROUND-71,vx:0,vy:0,r:38,baseR:38,facing:1,speed:5.4,onGround:true,kickT:0,kicked:false,meter:0,meterRate:0.09,armed:0,stun:0,cheer:0,noise:0,
+function mk(slot){return{slot,ch:'kel',name:'Keloğlan',x:240,y:GROUND-71,vx:0,vy:0,r:38,baseR:38,facing:1,speed:5.4,onGround:true,kickT:0,kicked:false,meter:0,meterRate:0.09,dashT:0,dashDir:0,prevDir:0,tapDir:0,tapT:-99,armed:0,stun:0,cheer:0,noise:0,
   ai:{kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3},sup:KEL_SUP,fx:{nazar:0,cay:0,simit:0,lokum:0}};}
 const P={kel:mk('kel'),opp:mk('opp')};
 P.opp.facing=-1;P.opp.x=720;
@@ -490,11 +490,13 @@ function aiInput(p){
   target+=p.noise;
   const dx=target-p.x;
   if(dx>10)i.right=true;else if(dx<-10)i.left=true;
+  if(Math.abs(dx)>230&&p.onGround&&!p.dashT&&Math.random()<A.def*0.03)i.dash=true;
   const near=Math.abs(b.x-p.x)<110;
   if(near&&b.y<p.y-p.r*0.4&&b.vy>-3&&Math.random()<A.jump)i.jump=true;
   if(b.mode&&b.owner!==p&&Math.abs(b.x-p.x)<220&&b.y<p.y&&Math.random()<A.jump)i.jump=true;
   const ahead=(b.x-p.x)*f;
   if(ahead>0&&ahead<75&&b.y>p.y-10&&Math.random()<A.kick)i.kick=true;
+  if(b.mode&&b.owner!==p&&ahead>0&&ahead<60&&b.y>p.y-10&&Math.random()<A.def*0.35)i.kick=true;
   if(p.meter>=100&&!p.armed&&ahead>0&&ahead<200&&Math.random()<A.sup)i.super=true;
   return i;
 }
@@ -507,7 +509,10 @@ function updPlayer(p,inp){
   if(p.stun>0){p.stun--;inp={};}
   const sp=(p.fx.cay>0?1.45:1)*(p.fx.lokum>0?0.6:1),jm=(p.fx.cay>0?1.12:1)*(p.fx.lokum>0?0.78:1);
   const dir=(inp.right?1:0)-(inp.left?1:0);
-  if(p.stun>0)p.vx*=0.92;else p.vx+=(dir*p.speed*sp-p.vx)*(p.onGround?0.3:0.18);
+  if(dir!==0&&p.prevDir!==dir){if(p.tapDir===dir&&tick-p.tapT<16&&p.onGround&&p.stun<=0){p.dashT=16;p.dashDir=dir;sfx('head');burst(p.x-dir*20,p.y+p.r+20,6,[C.cream]);}p.tapDir=dir;p.tapT=tick;}
+  if(inp.dash&&dir&&!p.dashT&&p.onGround){p.dashT=16;p.dashDir=dir;}
+  p.prevDir=dir;if(p.dashT>0){p.dashT--;if(dir!==p.dashDir)p.dashT=0;}
+  if(p.stun>0)p.vx*=0.92;else p.vx+=(dir*p.speed*sp*(p.dashT>0?2.05:1)-p.vx)*(p.dashT>0?0.5:p.onGround?0.3:0.18);
   if(inp.jump&&p.onGround){p.vy=-12.4*jm;p.onGround=false;}
   if(p.cheer>0){p.cheer--;if(p.onGround&&p.cheer%32===0)p.vy=-8;}
   if(inp.kick&&p.kickT===0){p.kickT=KICK_T;p.kicked=false;}
@@ -519,7 +524,7 @@ function updPlayer(p,inp){
   p.x=clamp(p.x,GW+10,W-GW-10);
   if(p.kickT>0)p.kickT--;
   if(p.armed>0)p.armed--;
-  if(live())p.meter=Math.min(100,p.meter+p.meterRate);
+  if(live()&&!golden)p.meter=Math.min(100,p.meter+p.meterRate);
   for(const k in p.fx)if(p.fx[k]>0)p.fx[k]--;
 }
 function separate(a,b){
@@ -539,7 +544,7 @@ function collide(cx,cy,cr,cvx,cvy,e){
 }
 function onTouch(p,kind){
   const b=ball;b.last=p;
-  if(b.cd[p.slot]<=0){if(live())p.meter=Math.min(100,p.meter+7);b.cd[p.slot]=18;if(kind!=='kick')sfx('head');}
+  if(b.cd[p.slot]<=0){if(live()&&!golden)p.meter=Math.min(100,p.meter+7);b.cd[p.slot]=18;if(kind!=='kick')sfx('head');}
   if(kind==='kick')sfx('kick');
   if(p.armed>0)launchSuper(p);
 }
@@ -552,6 +557,14 @@ function launchSuper(p){
   say(p.slot==='kel'?"KEL PARILTISI! Top altın gibi uçuyor!":`${s.name}! ${p.name} topu ateşledi!`,2);
   shake=RM?0:9;sfx('super');burst(b.x,b.y,18,[s.color,C.cream]);
 }
+function counterSuper(p){
+  const b=ball,s=b.mode;b.owner=p;b.last=p;b.trail=[];b.zt=0;
+  const gx=p.facing>0?W-GW/2:GW/2,dist=Math.max(80,Math.abs(gx-b.x)),v=Math.max(15,Math.abs(b.vx));
+  if(s.style==='lob'){b.vx=p.facing*clamp(dist/45,8,18);b.vy=-9;b.modeT=75;}
+  else{b.vx=p.facing*v;b.baseVy=clamp((392-b.y)/(dist/v),-8,8);b.vy=b.baseVy;b.modeT=Math.ceil(dist/v)+30;}
+  sfx('super');shake=RM?0:10;burst(b.x,b.y,20,[C.sun,C.cream,s.color]);
+  say(p.slot==='kel'?`Keloğlan karşıladı! ${s.name} geri dönüyor!`:`${p.name} karşıladı! Top geri geliyor!`,2);
+}
 function stunHit(p){
   const b=ball,o=b.owner;
   p.stun=o?o.sup.stun:55;p.vx=(o?o.facing:1)*9;p.vy=-7;p.onGround=false;
@@ -563,6 +576,7 @@ function touchPlayer(p){
   const b=ball;if(b.mode&&b.owner===p)return;
   const fp=footPos(p);
   const hHit=overlap(p.x,p.y,p.r),fHit=overlap(fp.x,fp.y,12),bHit=overlap(p.x,p.y+p.r+8,14);
+  if(b.mode&&(fHit||hHit||bHit)&&p.kickT>0&&!p.kicked&&(b.x-p.x)*p.facing>0&&b.y>p.y-p.r*0.5){p.kicked=true;counterSuper(p);return;}
   if(b.mode&&(hHit||fHit||bHit)){stunHit(p);return;}
   if(hHit){collide(p.x,p.y,p.r,p.vx,p.vy,0.78);if(b.y<p.y-p.r*0.3)b.vy-=1.2;onTouch(p,'head');}
   if(bHit){collide(p.x,p.y+p.r+8,14,p.vx,p.vy,0.5);onTouch(p,'body');}
@@ -1011,7 +1025,7 @@ function drawReady(){
     const a=Math.min(1,(110-introT)/12);ctx.save();ctx.globalAlpha=a;
     outlined(up(LV.label),480,170,'800 22px "Baloo 2", sans-serif',C.teal,6);
     outlined(`KELOĞLAN  VS  ${up(LV.opp.name)}`,480,210,'40px Bungee, Impact, sans-serif',C.sun,8);
-    outlined(LV.opp.stad+(LV.final?' · 90 saniye':LV.bereket?' · Bereket maçı: bol güçlendirme':''),480,250,'800 20px "Baloo 2", sans-serif',C.cream,6);
+    outlined(LV.opp.stad+(LV.final?' · Final maçı':LV.bereket?' · Bereket maçı: bol güçlendirme':''),480,250,'800 20px "Baloo 2", sans-serif',C.cream,6);
     ctx.restore();
   }else outlined('HAZIR',480,230,'54px Bungee, Impact, sans-serif',C.sun,8);
 }
@@ -1097,7 +1111,7 @@ $('homeBtn').addEventListener('click',goTitle);
 function howAc(geri){
   const d=PK.durum();
   $('howIc').innerHTML=`<div class="eyebrow">Keloğlan'ın taktik defteri</div><h2 class="title sm">Nasıl Oynanır</h2>
-  <div class="kutu"><p>Her maç 60 saniye (final 90). Süre bitince çok gol atan kazanır, eşitlikte altın gol oynanır. Koş, zıpla, kafayla ya da şutla topu rakibin kalesine yolla. Topa dokundukça ve zamanla süper bar dolar. Gökten düşen güçlendirmeleri kap.</p>
+  <div class="kutu"><p>Her maç 60 saniye. Süre bitince çok gol atan kazanır, eşitlikte altın gol oynanır: süper bar artık dolmaz, ilk gol kazanır. Koş, zıpla, kafayla ya da şutla topu rakibin kalesine yolla. Topa dokundukça ve zamanla süper bar dolar. Gökten düşen güçlendirmeleri kap.</p>
   <p class="keyhint">Klavye: <kbd>←</kbd> <kbd>→</kbd> koş · <kbd>↑</kbd> zıpla · <kbd>Boşluk</kbd> vur · <kbd>S</kbd> süper · <kbd>Esc</kbd> mola</p></div>
   <p class="note">Rehber${d.kapali?' kapalı':''} · altın çerçeveliler henüz görmediğin ipuçları</p>
   <div class="rhListe">${RH_SIRA.map(k=>`<div class="${d.gor[k]?'':'yeni'}"><b>${IPUCU[k][0]}</b>${IPUCU[k][1]}</div>`).join('')}</div>
