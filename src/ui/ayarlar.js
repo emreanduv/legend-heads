@@ -5,7 +5,7 @@ import { mobil } from './rehber.js';
 
 const OTO = 'cbm.otoDevam';
 export const OTO_SECENEK = [[0, 'Kapalı'], [3, '3 saniye'], [5, '5 saniye'], [10, '10 saniye']];
-export function otoDevamOku() { try { const x = localStorage.getItem(OTO); if (x == null) return 10; const v = +x; return [0, 3, 5, 10].includes(v) ? v : 10; } catch { return 10; } }
+export function otoDevamOku() { try { const x = localStorage.getItem(OTO); if (x == null) return 0; const v = +x; return [0, 3, 5, 10].includes(v) ? v : 0; } catch { return 0; } }   // varsayılan: kapalı
 export function otoDevamYaz(v) { try { localStorage.setItem(OTO, String(v)); } catch { /* depolama yok */ } }
 
 const TEMA = 'cbm.tema';
@@ -50,7 +50,7 @@ export function ayarlar(S, UI, dil) {
 
 /* ilk açılış: dil seçimi */
 export function dilSecimi(secili = null) {
-  const b = (v, et) => `<button class="btn ${(secili || 'en') === v ? 'pri ' : ''}buyuk" data-act="dilSec" data-v="${v}">${et}</button>`;
+  const b = (v, et) => `<button class="btn ${(secili || 'tr') === v ? 'pri ' : ''}buyuk" data-act="dilSec" data-v="${v}">${et}</button>`;
   return `<div class="dil-perde" data-ceviri="yok"><div class="dil-kutu">${MASCOT}<h1>Champion <em>Battle</em> Manager</h1>
     <p>Choose your language<br><span>Dilini seç</span></p>
     <div class="dil-d">${b('en', '🇬🇧 English')}${b('tr', '🇹🇷 Türkçe')}</div>
