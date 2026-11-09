@@ -43,7 +43,7 @@ export function menu(S, UI) {
   return `<div class="anamenu">
     <div class="am-logo">${MASCOT}<div><h1>Champion <em>Battle</em> Manager</h1><p class="sub">Altı lig · ${Object.keys(S.D.kulupler).length} kulüp · ${Object.keys(S.D.oyuncular).length.toLocaleString('tr-TR')} oyuncu</p></div></div>
     <div class="am-btn">
-      ${k ? `<button class="btn pri buyuk" data-act="devamKariyer">▶ Kariyere devam · ${esc(k.ad)}</button>` : ''}
+      ${k ? `<button class="btn pri buyuk" data-act="devamKariyer">▶︎ Kariyere devam · ${esc(k.ad)}</button>` : ''}
       <button class="btn ${k ? '' : 'pri'} buyuk mod-btn" data-act="yeniMod" data-v="serbest">👔 Serbest Sezon<small>Bugünün kadroları ve gerçek fikstürle sezonu baştan başlat; ligler, kupalar ve Avrupa senin elinde. Sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="challenge">🏆 Challenge Modu<small>Gerçek sezonun bugünkü noktasından devral: o ana kadarki bütün sonuçlar gerçek. Sonrası Serbest Sezon gibi sezonlar boyu sürer.</small></button>
       <button class="btn buyuk" data-act="nav" data-v="gercek">🌍 Gerçek Dünya</button>
@@ -329,7 +329,7 @@ export function oyuncu(S, id, UI = {}) {
   return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">
       <div class="no">${o.no}</div>
       <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b></h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
-      <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶</button></div>
+      <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">
       <div class="pnl ozler"><div class="cap">Özellikler <span>${bil ? '1–20' : 'tahmini · scout raporu yok'}</span></div><div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>

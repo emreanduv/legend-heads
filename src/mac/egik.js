@@ -66,11 +66,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="strip">Maç başlamak üzere</div></div>
     ${oyna ? `<div class="dokun"><div class="kol"><i></i></div><button class="tus pas" type="button">PAS<small>X</small></button><button class="tus sut" type="button">ŞUT<small>Z</small></button></div>` : ''}
     <div class="tekrar-r" hidden aria-label="Tekrar">R</div>
-    <div class="tekrar" hidden><span>TEKRAR</span><b></b><button class="mbtn" data-m="tekrarGec" type="button">Geç ▶</button></div>
+    <div class="tekrar" hidden><span>TEKRAR</span><b></b><button class="mbtn" data-m="tekrarGec" type="button">Geç ▶︎</button></div>
     <div class="devre ov2" hidden></div>
     <div class="ov"><h1>${esc(ev.ad)} – ${esc(dep.ad)}</h1>
       <div class="sub">${oyna ? (dokunmatik ? 'Ekranın sol yarısında parmağını kaydır: koş · PAS · ŞUT<br>Topsuzken PAS oyuncu değiştirir, ŞUT top kapar.' : 'Yön tuşları / WASD koş · X pas · Z şut · P duraklat<br>Topsuzken X oyuncu değiştirir, Z top kapar.') : 'Maç kendi kendine oynanır, kamera topu takip eder.'}</div>
-      <div class="row"><button class="mbtn big" data-m="basla" type="button">${oyna ? '🎮 Maça çık' : '▶ Maçı başlat'}</button>${oyna ? '' : '<button class="mbtn" data-m="sonuc" type="button">⏩ Sonucu gör</button>'}<button class="mbtn" data-m="cik" type="button">Vazgeç</button></div>
+      <div class="row"><button class="mbtn big" data-m="basla" type="button">${oyna ? '🎮 Maça çık' : '▶︎ Maçı başlat'}</button>${oyna ? '' : '<button class="mbtn" data-m="sonuc" type="button">⏩ Sonucu gör</button>'}<button class="mbtn" data-m="cik" type="button">Vazgeç</button></div>
       <div class="row"><button class="mbtn ses-ov" data-m="ses" type="button">🔊 Tribün sesi: açık</button>${yonetici >= 0 && takimlar ? '<button class="mbtn as-ov" data-m="asistan" type="button">🤖 Asistan değişikliği: açık</button>' : ''}</div>
       ${uzatmaFark != null ? '<div class="dv-not">Eleme maçı: eşitlikte 2×15 dakika uzatma (+1 değişiklik hakkı), sonra penaltılar.</div>' : ''}
       <div class="sig">Bir Mr. Anduv! yapımıdır.</div></div>
@@ -240,7 +240,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
       ${zih}
       ${yonetici >= 0 && takimlar && !uz ? `<div class="dv-zih dv-konus"><span>Konuşma</span>${M.konusuldu?.[yonetici] ? `<em>“${esc(M.konusmaTepki || '')}”</em>` : [['ovgu', '👏 Harika gidiyorsunuz'], ['elestiri', '😠 Bu oyun yetmez!'], ['sakin', '🧠 Sakin kalın, plana sadık'], ['yok', '🤐 Sessiz']].map(([v, a]) => `<button class="mbtn" data-m="konus" data-v="${v}" type="button">${a}</button>`).join('')}</div>` : ''}
-      <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
+      <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶︎ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
       <div class="dv-not">${uz ? `2×15 dakika uzatma: her takıma +1 değişiklik hakkı (toplam ${M.hak.sayi}) ve +1 değişiklik arası. Eşitlik bozulmazsa penaltılar.` : `İkinci yarıda takımlar taraf değiştirir. Devre arasındaki değişiklikler ${M.hak.ara} değişiklik arasından sayılmaz.`} Kalan hak: <b>${M.kalanHak(yonetici)}</b>.</div></div>`;
     if (!(yonetici >= 0 && takimlar)) d.querySelector('.as-ov')?.remove(); else asistanDugme();
     d.hidden = false;
