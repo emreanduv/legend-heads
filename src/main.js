@@ -34,6 +34,7 @@ import { editor as editorEkran } from './ui/editor.js';
 import * as PK from './core/paket.js';
 import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.js';
 import * as TAM from './core/tamsurum.js';
+import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
 import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, otoDevamOku, otoDevamYaz, temaUygula, temaYaz } from './ui/ayarlar.js';
 temaUygula();
@@ -145,6 +146,40 @@ function challengeTransfer() {
   return ol.length;
 }
 let kayitSirasi = Promise.resolve();
+/* iCloud eşitleme (iOS): son durumu oyuncunun kendi iCloud'una yaz; başka iPhone/iPad'de açılınca kaldığı yerden sorulur */
+function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup) return; try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.kariyer?.kulup) kayitSirasi = kayitSirasi.then(() => bulutaYaz(true)); });
+async function bulutKontrol(elle = false) {
+  if (!BL.bulutVar() || (UI.bulutSoruldu && !elle)) return; UI.bulutSoruldu = true;
+  const b = await BL.bulutBilgi();
+  if (elle && !b) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'da kayıt bulunamadı. iPhone Ayarlar → Apple kimliği → iCloud\'da iCloud Drive açık mı, bak; oyun açıkken kariyerin kendiliğinden iCloud\'a da yazılır.', 'No save found in iCloud. Check that iCloud Drive is on in iPhone Settings → Apple ID → iCloud; while you play, your career is also written to iCloud automatically.') }; render(); return; }
+  if (b) UI.bulutTamam = true;
+  if (!b || (!elle && b.cihaz === BL.cihazKimligi())) return;
+  const yerel = S.kariyer?._t || 0; if (!elle && b.t <= yerel + 60e3) return;
+  const m = b.meta || {}, ne = [m.kulupAd, m.sezon, m.hafta ? `${m.hafta}. ${TT('hafta', 'week')}` : '', m.menajer].filter(Boolean).join(' · ');
+  const tarih = new Date(b.t).toLocaleString(DILK.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  UI.modal = { tip: 'onay', is: 'bulutYukle', baslik: TT('☁️ iCloud\'da daha yeni bir kariyer var', '☁️ A newer career is in iCloud'),
+    metin: TT(`Başka bir cihazda ${tarih} tarihinde kaydedilmiş: ${ne}. ${S.kariyer ? 'Bu cihazdaki kariyerden daha yeni. ' : ''}Kaldığın yerden devam etmek için yükle.`, `Saved on another device on ${tarih}: ${ne}. ${S.kariyer ? 'It is newer than the career on this device. ' : ''}Load it to carry on where you left off.`),
+    tamam: TT('☁️ Yükle ve devam et', '☁️ Load and continue') };
+  render();
+}
+async function bulutYukle() {
+  app.innerHTML = '<div class="yukleniyor">' + TT('iCloud\'dan yükleniyor…', 'Loading from iCloud…') + '</div>';
+  const y = await BL.bulutOku();
+  if (!y) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'daki kayıt okunamadı. Biraz sonra yeniden dene.', 'The iCloud save could not be read. Try again in a moment.') }; render(); return; }
+  await kayitSirasi;
+  if (S.kariyer?.kulup) { try { await KY.otoKaydet(kayitPaketi(), kayitMeta()); } catch (e) { /* bu cihazdaki kariyer otomatik kayda yedeklenir */ } }
+  const k = y.kariyer; k.slot = null; k.degisti = false;
+  if (y.dunya) await depoYaz('dunya', y.dunya); else await depoSil('dunya');
+  if (y.kaynak) kaynakYaz(y.kaynak);
+  kariyerYaz(k);
+  S.kariyer = null; S.D = null; UI.gecmis = []; UI.ileri = []; UI.rakip = null; UI.sonMac = null; UI.bildirim = null; UI.basin = null; UI.basinSonuc = null; UI.postaSec = null; UI.gorusme = null;
+  await kariyerAc().catch(e => { console.error(e); S.kariyer = null; });
+  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+  await listeTazele().catch(() => {});
+  if (!S.kariyer) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('Kayıttaki kulüp bu sürümde bulunamadı. Uygulamayı güncelleyip yeniden dene.', 'The club in this save is not in this version. Update the app and try again.') }; git('menu', null, false); return; }
+  tost(TT('☁️ iCloud\'dan yüklendi', '☁️ Loaded from iCloud')); git('genel', null, false);
+}
 function dunyaKaydet(oto = true) {                           // dünya önce, kariyer sonra (kariyer dünyaya işaret eder)
   if (!S.kariyer) return;
   S.kariyer.degisti = true;
@@ -152,7 +187,7 @@ function dunyaKaydet(oto = true) {                           // dünya önce, ka
   if (S.kariyer.sezon?.tur === 'serbest') {
     S.kariyer.dunyaKayitli = true;
     const D = S.D, k = S.kariyer;
-    kayitSirasi = kayitSirasi.then(() => depoYaz('dunya', D)).then(() => kariyerYaz(k)).catch(e => console.error('kayıt', e));
+    kayitSirasi = kayitSirasi.then(() => depoYaz('dunya', D)).then(() => kariyerYaz(k)).then(() => bulutaYaz()).catch(e => console.error('kayıt', e));
   } else {                                                    // Challenge dünyası tohumdan kurulur: sakatlıklar kariyerde saklanır
     S.kariyer.sakat = Object.fromEntries((S.D.sakatlar || []).map(id => [id, S.D.oyuncular[id]?.sakat]).filter(x => x[1]));
     kariyerYaz(S.kariyer);
@@ -419,7 +454,7 @@ function govde() {
     case 'lig': return E.lig(S, UI);
     case 'taktik': return kar ? E.taktik(S, UI, taktikAl()) : E.menu(S, UI);
     case 'gercek': return GD.ekran();
-    case 'kayitlar': if (!UI.kayitlar) listeTazele().then(render); return KE.kayitlar(S, UI);
+    case 'kayitlar': UI.bulutVar = BL.bulutVar(); if (!UI.kayitlar) listeTazele().then(render); return KE.kayitlar(S, UI);
     case 'posta': { if (!kar) return E.menu(S, UI); const sec = PE.postaSecili(kar, UI); if (sec && !sec.okundu) { okundu(kar, sec.id); kariyerYaz(kar); } return PE.posta(S, UI); }
     case 'haberler': return kar ? PE.haberler(S, UI) : E.menu(S, UI);
     case 'basin': return kar ? PE.basin(S, UI) : E.menu(S, UI);
@@ -429,7 +464,7 @@ function govde() {
     case 'hakkinda': return E.hakkinda();
     case 'rehber': return RH.ekran();
     case 'editor': return editorEkran(S, UI);
-    case 'ayarlar': return ayarlarEkran(S, UI, DIL.kod);
+    case 'ayarlar': UI.bulutVar = BL.bulutVar(); return ayarlarEkran(S, UI, DIL.kod);
     case 'sezonsonu': {
       if (!kar?.sezon || SZ.siradaki(kar.sezon) || kar.sezon.tur !== 'serbest') return kar ? E.genel(S, UI, null) : E.menu(S, UI);
       if (!kar.sezonSonu) { kar.sezonSonu = sezonSonu(S); sezonSonuHaberleri(S, kar.sezonSonu); kariyerYaz(kar); if (RH.puanSorulsunMu({ sezonSonu: true })) { RH.puanSoruldu(-1); puanSor(); } }
@@ -621,6 +656,7 @@ const EYLEM = {
   anaMenu: () => kaydetSorVe(() => { UI.modal = null; SONRA.menu(); }),
   cikis: () => kaydetSorVe(() => { UI.modal = null; SONRA.cikis(); }),
   mdKapat: () => { UI.modal = null; render(); },
+  bulutElle: () => bulutKontrol(true).catch(() => {}),
   mdPerde: () => {},
   mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); },
   mdKaydetmeden: async () => { const m = UI.modal; UI.modal = null; await sonKayitaDon(); m.sonra(); },
@@ -638,7 +674,8 @@ const EYLEM = {
     else if (m.is === 'yeniden') kaydetSorVe(() => { UI.modal = null; SONRA.yeniden(); });
     else if (m.is === 'istifa') { if (istifaEt(S)) { postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT('İstifan kabul edildi', 'Resignation accepted'), metin: TT(`Yönetim istifanı kabul etti. ${S.D.kulupler[S.kariyer.issiz.eski].ad} ile yollarımız ayrıldı. Teşekkürler hocam.`, `The board has accepted your resignation. We part ways with ${AD(S.D.kulupler[S.kariyer.issiz.eski].ad)}. Thank you, boss.`), eylem: { act: 'nav', v: 'isler', etiket: TT('💼 İş merkezi', '💼 Job centre') } }); S.kariyer.degisti = true; dunyaKaydet(); git('isler'); } }
     else if (m.is === 'pkSil') { PK.paketSil(m.i); render(); }
-    else if (m.is === 'verisil') { await RH.verileriSil(); location.reload(); }
+    else if (m.is === 'verisil') { await RH.verileriSil(); await BL.bulutSil(); location.reload(); }
+    else if (m.is === 'bulutYukle') await bulutYukle();
     else if (m.is === 'emekli') { if (emekliOl(S)) { S.kariyer.degisti = true; dunyaKaydet(); git('genel'); } }
   },
   istifa: () => { const kar = S.kariyer; if (!kar || kar.issiz || kar.emekli) return; if (!isAktif(kar)) { UI.modal = { tip: 'bilgi', baslik: 'İstifa', metin: 'İstifa ve iş değiştirme Serbest Sezon kariyerinde açıktır.' }; render(); return; } UI.modal = { tip: 'onay', baslik: 'İstifa edilsin mi?', metin: `${S.D.kulupler[kar.kulup].ad} teknik direktörlüğünden istifa edeceksin. Kalan maçları yeni teknik direktör oynar, itibarın biraz düşer. İş merkezinden yeni kulüplere başvurabilirsin.`, tamam: 'İstifa et', tehlike: true, is: 'istifa' }; render(); },
@@ -794,13 +831,14 @@ const EYLEM = {
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
   pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
-  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
+  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   // yeni cihazda iCloud dosyaları birkaç saniyede iner UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
   ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
   ayUygula: () => {
     const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
     if (deg('tema')) temaYaz(T.tema === 'koyu' ? 'koyu' : 'acik');
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
+    if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
     if (S.kariyer) {
       if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
       if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };

@@ -2,6 +2,7 @@
 import { esc, MASCOT } from './parca.js';
 import { OTO_SIKLIK } from '../core/kayitlar.js';
 import { mobil } from './rehber.js';
+import { bulutAcik } from '../core/bulut.js';
 
 const OTO = 'cbm.otoDevam';
 export const OTO_SECENEK = [[0, 'Kapalı'], [3, '3 saniye'], [5, '5 saniye'], [10, '10 saniye']];
@@ -16,7 +17,7 @@ export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* d
 /* geçerli ayarlar (taslağın karşılaştırıldığı değerler) */
 export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), bulut: bulutAcik() ? '1' : '0', ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
   const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
@@ -29,6 +30,7 @@ export function ayarlar(S, UI, dil) {
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
     ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
+    ${UI.bulutVar ? sat('bulut', '☁️ iCloud eşitleme', 'Kariyerin kendi iCloud hesabına da kaydedilir; aynı Apple kimliğiyle açtığın başka iPhone ya da iPad\'de kaldığın yerden devam edersin. Bizim sunucumuza hiçbir şey gitmez.', b('bulut', '1', 'Açık') + b('bulut', '0', 'Kapalı')) : ''}
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'İlk sezonun ilk yarısı ücretsiz; Tam Sürüm sezonun devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
   ${kar ? `<div class="pnl"><div class="cap">👔 Kariyer</div><div class="bd ay">
@@ -41,7 +43,7 @@ export function ayarlar(S, UI, dil) {
     ${sat('pay', '📣 Arkadaşına öner', 'Oyunu telefonunun paylaşım menüsüyle gönder.', '<button class="sp" data-act="paylas">Paylaş</button>')}
     ${mobil() ? sat('puan', '★ Puan ver', 'Beğendiysen mağazada birkaç saniyede puan verebilirsin.', '<button class="sp" data-act="puanVer">Puan ver</button>') : ''}
     ${sat('yaz', '✉️ Görüş ve öneri', 'Sürüm ve cihaz bilgisi hazır bir e-postayla bize yaz.', '<button class="sp" data-act="bizeYaz">Bize yaz</button>')}
-    ${sat('sil', '🗑️ Verilerimi sil', 'Bu cihazdaki kariyerleri, kayıtları ve ayarları siler. Tam Sürüm satın alımın korunur.', '<button class="sp kirmizi" data-act="verilerimiSil">Sil</button>')}
+    ${sat('sil', '🗑️ Verilerimi sil', UI.bulutVar ? 'Bu cihazdaki kariyerleri, kayıtları ve ayarları, iCloud\'daki kopyayla birlikte siler. Tam Sürüm satın alımın korunur.' : 'Bu cihazdaki kariyerleri, kayıtları ve ayarları siler. Tam Sürüm satın alımın korunur.', '<button class="sp kirmizi" data-act="verilerimiSil">Sil</button>')}
   </div></div>
   <div class="ay-onay ${degisen.length ? 'var' : ''}"><span>${degisen.length ? `<b>${degisen.length}</b> değişiklik uygulanmadı` : 'Kaydedilmemiş değişiklik yok'}</span>
     <button class="btn" data-act="ayVazgec" ${degisen.length ? '' : 'disabled'}>Vazgeç</button><button class="btn pri" data-act="ayUygula" ${degisen.length ? '' : 'disabled'}>✔ Değişiklikleri uygula</button></div>

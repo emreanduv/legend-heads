@@ -28,6 +28,7 @@ export function kayitlar(S, UI) {
   return `<div class="ph"><h2>💾 Oyun kayıtları</h2><span class="dim">${k ? `Etkin oyun: <b>${esc(k.slot?.ad || 'kaydedilmemiş kariyer')}</b>${k.degisti ? ' · <span class="kyt-uyari">kaydedilmemiş ilerleme var</span>' : ''}` : 'Etkin oyun yok'}</span></div>
   <div class="pnl"><div class="bd kyt-ust">
     ${k ? `<button class="btn pri buyuk" data-act="kaydet">💾 Kaydet <small>Ctrl/⌘ + S</small></button><button class="btn buyuk" data-act="farkli">📝 Farklı kaydet…</button>` : ''}
+    ${UI.bulutVar ? '<button class="btn buyuk" data-act="bulutElle">☁️ iCloud\'daki kaydı aç</button>' : ''}
     <label class="btn buyuk kyt-dosya">📂 Kayıt dosyası aç…<input type="file" id="kytDosya" accept=".cbm,.json,application/json,application/octet-stream" hidden></label>
     ${k ? `<button class="btn buyuk" data-act="yenidenBaslat">🔄 Yeniden başlat</button>` : ''}
     <button class="btn buyuk" data-act="yeniOyun">🆕 Yeni oyun</button>
@@ -36,7 +37,7 @@ export function kayitlar(S, UI) {
   <div class="pnl"><div class="cap">Kayıtlı oyunlar <span>${el.length} kayıt</span></div>${tablo(el, 'Henüz kayıtlı oyun yok. Kaydet ile ilk kaydını oluştur.')}</div>
   <div class="pnl"><div class="cap">Otomatik kayıtlar <span>sırayla dönen ${OTO_SAYI} dosya · en eskisinin üstüne yazılır</span></div>${tablo(oto, 'Henüz otomatik kayıt yok.')}
     ${k ? `<div class="bd kyt-ayar"><b>Otomatik kayıt sıklığı</b> ${OTO_SIKLIK.map(([v, a]) => `<button class="sp ${sik === v ? 'on' : ''}" data-act="otoSiklik" data-v="${v}">${a}</button>`).join('')}</div>` : ''}</div>
-  <p class="dim kyt-k kyt-not">Kayıtlar bu cihazda saklanır. Başka bir cihaza taşımak ya da yedeklemek için ⤓ ile kayıt dosyasını indir, öbür cihazda “Kayıt dosyası aç” ile yükle.</p>`;
+  ${UI.bulutVar ? '<p class="dim kyt-k kyt-not">iCloud eşitleme açıkken son durumun kendi iCloud hesabına da yazılır; aynı Apple kimliğiyle başka iPhone ya da iPad\'de açınca kaldığın yerden devam edersin.</p>' : ''}<p class="dim kyt-k kyt-not">Kayıtlar bu cihazda saklanır. Başka bir cihaza taşımak ya da yedeklemek için ⤓ ile kayıt dosyasını indir, öbür cihazda “Kayıt dosyası aç” ile yükle.</p>`;
 }
 
 /* onay / ad pencereleri */
