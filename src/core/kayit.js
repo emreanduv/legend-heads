@@ -1,10 +1,28 @@
-/* Kayıt: dünya tohumdan yeniden üretildiği için yalnız kariyer bilgisi (ve ileride değişiklikler) saklanır. */
+/* Kayıt: dünya tohumdan yeniden üretildiği için yalnız kariyer bilgisi (ve ileride değişiklikler) saklanır.
+   Dört kıtanın fikstürüyle kariyer kaydı sezon içinde 3 MB'ı geçebilir; localStorage (iOS'ta ~5 MB) dolabilir.
+   Bu yüzden her kayıt IndexedDB'ye de yazılır; açılışta ikisinden yenisi alınır (kariyerYukle). localStorage'a
+   sığmazsa oradaki eski kopya silinir ki açılışta eski kayıt yüklenmesin. */
 const ANAHTAR = 'cbm4.kariyer';
-export function kariyerOku() {
-  try { const k = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); return k && k.surum === 1 && Number.isFinite(k.tohum) && k.kulup ? k : null; } catch (e) { return null; }
+const gecerli = k => k && k.surum === 1 && Number.isFinite(k.tohum) && k.kulup ? k : null;
+let kariyerBellek;   // undefined: henüz yüklenmedi
+const yerelOku = () => { try { return gecerli(JSON.parse(localStorage.getItem(ANAHTAR) || 'null')); } catch (e) { return null; } };
+export async function kariyerYukle() {
+  let d = null; try { d = gecerli(await depoOku(ANAHTAR)); } catch (e) { /* depo yok */ }
+  const y = yerelOku();
+  kariyerBellek = d && y ? ((d._t || 0) >= (y._t || 0) ? d : y) : (d || y);
+  return kariyerBellek;
 }
-export function kariyerYaz(k) { try { localStorage.setItem(ANAHTAR, JSON.stringify(k)); return true; } catch (e) { return false; } }
-export function kariyerSil() { try { localStorage.removeItem(ANAHTAR); } catch (e) { /* depolama yok */ } }
+export function kariyerOku() { return kariyerBellek !== undefined ? kariyerBellek : yerelOku(); }
+export function kariyerYaz(k) {
+  if (!k) return false;
+  k._t = Date.now(); kariyerBellek = k;
+  let yerel = false;
+  try { localStorage.setItem(ANAHTAR, JSON.stringify(k)); yerel = true; } catch (e) { try { localStorage.removeItem(ANAHTAR); } catch (e2) { /* */ } }
+  let depo = false;
+  try { depoYaz(ANAHTAR, k).catch(() => {}); depo = true; } catch (e) { /* depo yok */ }
+  return yerel || depo;
+}
+export function kariyerSil() { kariyerBellek = null; try { localStorage.removeItem(ANAHTAR); } catch (e) { /* depolama yok */ } depoSil(ANAHTAR).catch(() => {}); }
 
 /* Kariyerin başladığı türetilmiş veri anlık görüntüsü: oyun güncellense de kayıtlı dünya değişmesin.
    İki kıtanın verisi localStorage için büyük (1,5 MB üstü): IndexedDB'de durur, açılışta belleğe alınır (kaynakYukle).

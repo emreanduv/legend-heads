@@ -23,7 +23,7 @@ import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla } from './core/d
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
 function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
-import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle } from './core/kayit.js';
+import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle } from './core/kayit.js';
 import TURETILMIS from './data/turetilmis.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
@@ -83,7 +83,7 @@ const UI = {
 /* Serbest kariyerde dünya yaşar (transfer, yaşlanma, düşme): IndexedDB'de saklanır. Challenge dünyası tohumdan + gerçek transferlerden kurulur. */
 async function kariyerAc() {
   await kaynakYukle();
-  const kayit = kariyerOku();
+  const kayit = await kariyerYukle();
   if (!kayit) return;
   let D = null;
   if (kayit.dunyaKayitli) { D = await depoOku('dunya'); if (D && D.tohum !== kayit.tohum) D = null; }
@@ -658,6 +658,7 @@ const EYLEM = {
   oyuncu: v => { if (UI.gorusme?.pid !== v) UI.gorusme = null; git('oyuncu', v); },
   kulup: v => git('kulup', v),
   macRapor: v => git('macrapor', v),
+  ligHafta: v => { const [l, h] = String(v).split(':'); (UI.ligHafta ||= {})[l] = +h; render(); },
   kadroAc: v => { UI.grup = 'tum'; git('kadro', v === S.kariyer?.kulup ? null : v); },
   kLig: v => { UI.kLig = v; render(); },
   slot: v => {                                                // yere dokun: önce oyuncu seçildiyse oraya koy, yoksa aday listesini aç

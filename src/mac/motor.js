@@ -661,6 +661,20 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       duranKur('penalti', p.team, wx, wy, atici, 2.6);
     } };
   }
+  /* orta hakem: çapraz sistem. Oyunu arkadan izler (hücum eden takımın 15-18 m gerisinde), yan hakemle oyunu arasına alır
+     (sağ yarıda yan hakem üst çizgide → hakem alt tarafta; sol yarıda tersi), ceza sahasına girmez, topa 10 m'den fazla yaklaşmaz. */
+  function hakemGit(dt) {
+    const tk = M.poss?.team ?? M.son?.team;
+    if (tk === 0 || tk === 1) ref.yon = dirOf(tk);
+    const yon = ref.yon || 1;
+    let hx = clamp(ball.x - yon * 16, 17, L - 17);
+    const kosegen = WD * (0.22 + 0.56 * ball.x / L);        // köşegen: yan hakemin bulunduğu kenarın karşı tarafı
+    let hy = clamp(kosegen * 0.6 + ball.y * 0.4, 4, WD - 4);
+    const dx = hx - ball.x, dy = hy - ball.y, d = Math.hypot(dx, dy);
+    if (d < 10) { const k = 10 / Math.max(d, 0.1); hx = clamp(ball.x + dx * k, 17, L - 17); hy = clamp(ball.y + (d < 0.1 ? 10 : dy * k), 4, WD - 4); }
+    git(ref, hx, hy, 6.2, dt);
+  }
+
   /* yan hakemler: kendi yarı sahalarında ofsayt çizgisini izler */
   M.yan = [1, 2].map(i => ({ team: 2, yan: i, x: i === 1 ? L * 0.7 : L * 0.3, y: i === 1 ? -1.3 : WD + 1.3, y0: i === 1 ? -1.3 : WD + 1.3, vx: 0, vy: 0, ph: 0, skin: i === 1 ? '#c99a74' : '#e0b48e', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1, bayrak: 0 }));
   function yanHakemler(dt) {
@@ -879,7 +893,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       P.x = clamp(P.x, -0.4, L + 0.4); P.y = clamp(P.y, -0.4, WD + 0.4);
     }
     // hakem
-    git(ref, clamp(ball.x - 8, 4, L - 4), clamp(ball.y - 12, 3, WD - 3), 5.5, dt);
+    hakemGit(dt);
     yanHakemler(dt);
   }
 

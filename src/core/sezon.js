@@ -151,19 +151,57 @@ export function serbestKur(D, lig, kid, tohum, gercek = null) {
 const GOL_AG = { SF: 6, SĞK: 3, SLK: 3, OOS: 2.6, SĞO: 1.4, SLO: 1.4, MOS: 1.3, DOS: .6, STP: .55, SĞB: .45, SLB: .45, KL: 0 };
 const AS_AG = { OOS: 4, SĞK: 3.2, SLK: 3.2, SĞO: 2.6, SLO: 2.6, MOS: 2.4, SF: 2, SĞB: 1.6, SLB: 1.6, DOS: 1, STP: .4, KL: .05 };
 function sec(r, liste, f) { const w = liste.map(f), t = w.reduce((a, b) => a + b, 0); let u = r() * t, i = 0; while (i < w.length - 1 && u > w[i]) { u -= w[i]; i++; } return liste[i]; }
-export function golleriDagit(D, kid, n, r, t) {
+export function golleriDagit(D, kid, n, r, t, oynayan = null) {
   const K = D.kulupler[kid]; if (!K || K.hafif || !n) return [];
-  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca).slice(0, 15);
+  const yedek = new Set((oynayan || []).slice(11));
+  const O = oynayan?.length ? oynayan : K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca).slice(0, 15);
   const out = [];
   for (let i = 0; i < n; i++) {
-    const g = sec(r, O, o => (GOL_AG[o.mevki] ?? 1) * (o.oz.bit + o.oz.tsz * 0.5 + 4));
-    const a = r() < 0.72 ? sec(r, O.filter(o => o !== g), o => (AS_AG[o.mevki] ?? 1) * (o.oz.pas + o.oz.viz * 0.6 + o.oz.ort * 0.4 + 3)) : null;
-    out.push({ t, dk: 1 + Math.floor(r() * 90), id: g.id, aid: a?.id ?? null });
+    const sure = o => yedek.has(o) ? 0.35 : 1;                 // yedekler ~30 dakika oynar
+    const g = sec(r, O, o => sure(o) * (GOL_AG[o.mevki] ?? 1) * (o.oz.bit + o.oz.tsz * 0.5 + 4));
+    const a = r() < 0.72 ? sec(r, O.filter(o => o !== g), o => sure(o) * (AS_AG[o.mevki] ?? 1) * (o.oz.pas + o.oz.viz * 0.6 + o.oz.ort * 0.4 + 3)) : null;
+    const ys = yedek.has(g) || yedek.has(a);                // oyuna sonradan girenin golü/asisti ikinci yarının sonlarında
+    out.push({ t, dk: ys ? 62 + Math.floor(r() * 29) : 1 + Math.floor(r() * 90), id: g.id, aid: a?.id ?? null });
   }
   return out;
 }
 export function istatIsle(sz, goller) {
   for (const g of goller || []) { if (g.id) sz.gol[g.id] = (sz.gol[g.id] || 0) + 1; if (g.aid) sz.asist[g.aid] = (sz.asist[g.aid] || 0) + 1; }
+}
+/* simüle maçın raporu (kendi maçlarındaki raporla aynı biçim, istatistiksiz). Kayıtta yalnız oynayanlar ve kartlar
+   sıkıştırılmış tutulur (maç başı ~150 bayt); notlar ve oyuncu değişiklikleri açılırken maçın kimliğinden aynı şekilde yeniden üretilir.
+   Kendi rastgele üretecini kullanır; maç sonuçlarını ve dünyanın gidişini değiştirmez. */
+const rapRng = t => { const r = rng(hash('rapor|' + t)); for (let i = 0; i < 4; i++) r(); return r; };
+const idSik = id => /^o\d+$/.test(id) ? +id.slice(1) : id, idAc = x => typeof x === 'number' ? 'o' + x : x;
+function simRaporSik(m, oyn, kart) {
+  const r = rapRng('k' + m.id);
+  return { s: 1, a: oyn[0].map(o => idSik(o.id)), b: oyn[1].map(o => idSik(o.id)), k: kart.map(([t, id, tur]) => [t, idSik(id), tur, 5 + Math.floor(r() * 85)]).sort((x, y) => x[3] - y[3]) };
+}
+export function raporAc(D, m) {
+  const R = m?.rap; if (!R || !R.s) return R;
+  const r = rapRng('n' + m.id), n = [], d = [], k = R.k.map(([t, id, tur, dk]) => [t, idAc(id), tur, dk]);
+  const gol = {}, asist = {}; for (const g of m.goller || []) { if (g.id) gol[g.id] = (gol[g.id] || 0) + 1; if (g.aid) asist[g.aid] = (asist[g.aid] || 0) + 1; }
+  for (const t of [0, 1]) {
+    const L = (t ? R.b : R.a).map(idAc), fark = m.s[t] - m.s[1 - t], yedi = m.s[1 - t];
+    const ilk = L.slice(0, 11);
+    const ilkOlay = id => Math.min(99, ...(m.goller || []).filter(g => g.id === id || g.aid === id).map(g => g.dk), ...k.filter(x => x[1] === id).map(x => x[3]));
+    const sonOlay = id => Math.max(0, ...(m.goller || []).filter(g => g.id === id || g.aid === id).map(g => g.dk), ...k.filter(x => x[1] === id).map(x => x[3]));
+    for (const id of L.slice(11)) {                              // yedek, ilk olayından önce; çıkan, son olayından sonra oyundan alınır
+      const uygun = ilk.slice(1).filter(x => !d.some(y => y[1] === x) && !k.some(y => y[1] === x && y[2] === 'K'));
+      const gr = mv => ['STP', 'SĞB', 'SLB'].includes(mv) ? 0 : ['SĞK', 'SLK', 'SF'].includes(mv) ? 2 : 1, g = gr(D?.oyuncular?.[id]?.mevki);
+      const ayni = uygun.filter(x => gr(D?.oyuncular?.[x]?.mevki) === g), havuz = ayni.length ? ayni : uygun;   // yedek, kendi mevki grubundan birinin yerine
+      const c = havuz[Math.floor(r() * havuz.length)]; if (!c) continue;
+      const enGec = Math.min(88, ilkOlay(id) - 1), enErken = Math.max(46, sonOlay(c) + 1);
+      if (enErken <= enGec) d.push([t, c, id, enErken + Math.floor(r() * (enGec - enErken + 1))]);
+    }
+    for (const id of L) {
+      const mv = D?.oyuncular?.[id]?.mevki;
+      let v = 6.4 + (fark > 0 ? 0.4 : fark < 0 ? -0.3 : 0) + (gol[id] || 0) * 0.9 + (asist[id] || 0) * 0.5 - k.reduce((a, x) => a + (x[1] === id ? (x[2] === 'K' ? 1.2 : 0.3) : 0), 0) + r.norm(0, 0.45);
+      if (mv === 'KL' || ['STP', 'SĞB', 'SLB'].includes(mv)) v += yedi === 0 ? 0.5 : -0.15 * yedi;
+      n.push([t, id, Math.round(Math.max(4, Math.min(9.9, v)) * 10) / 10]);
+    }
+  }
+  return { n, k, d };
 }
 /* belirli bir zamana kadar senin dışındaki bütün maçları oynat */
 function ilerleBir(sz, D, zaman) {
@@ -175,15 +213,17 @@ function ilerleBir(sz, D, zaman) {
     m.s = hizliSkor(D, m.ev, m.dep, r);
     if (sz.v >= 2) {
       if (m.kupa) avrupaOdulu(D, m);
-      m.goller = [...golleriDagit(D, m.ev, m.s[0], r, 0), ...golleriDagit(D, m.dep, m.s[1], r, 1)].sort((a, b) => a.dk - b.dk);
-      if (!m.kupa) istatIsle(sz, m.goller);
       const cezali = [m.ev, m.dep].flatMap(kid => (D.kulupler[kid]?.oyuncular || []).map(id => D.oyuncular[id]).filter(o => o?.ceza > 0));
-      for (const kid of [m.ev, m.dep]) { const x = simMac(D, kid, m.zaman, r);
+      const oyn = [], kart = [];
+      for (const [t, kid] of [[0, m.ev], [1, m.dep]]) { const x = simMac(D, kid, m.zaman, r); oyn.push(x.oynayan);
         for (const o of x.oynayan) {                              // kartlar: maç başı takım başına ~1,7 sarı, nadiren kırmızı
           const q = r();
-          if (q < 0.004) o.ceza = (o.ceza || 0) + 1 + (q < 0.002 ? 1 : 0);
-          else if (q < 0.16 && !m.kupa) { o.sariSay = (o.sariSay || 0) + 1; if (o.sariSay % (D.kulupler[kid].lig.startsWith('tr') ? 4 : 5) === 0) o.ceza = (o.ceza || 0) + 1; }
+          if (q < 0.004) { o.ceza = (o.ceza || 0) + 1 + (q < 0.002 ? 1 : 0); kart.push([t, o.id, 'K']); }
+          else if (q < 0.16) { kart.push([t, o.id, 'S']); if (!m.kupa) { o.sariSay = (o.sariSay || 0) + 1; if (o.sariSay % (D.kulupler[kid].lig.startsWith('tr') ? 4 : 5) === 0) o.ceza = (o.ceza || 0) + 1; } }
         } for (const o of x.oynayan) (sz.mac ||= {})[o.id] = (sz.mac[o.id] || 0) + 1; if (x.sakat.length) (sz.sakatlar ||= []).push(...x.sakat.map(o => [o.id, m.zaman])); }
+      m.goller = [...golleriDagit(D, m.ev, m.s[0], r, 0, oyn[0]), ...golleriDagit(D, m.dep, m.s[1], r, 1, oyn[1])].sort((a, b) => a.dk - b.dk);   // golleri sahadakiler atar
+      if (!m.kupa) istatIsle(sz, m.goller);
+      m.rap = simRaporSik(m, oyn, kart);
       for (const o of cezali) { o.ceza--; if (!o.ceza) delete o.ceza; }   // cezalılar bu maçı çekti
     }
   }

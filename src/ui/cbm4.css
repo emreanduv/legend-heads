@@ -477,3 +477,6 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .konusma { margin: 8px 0 10px; } .konusma .row { flex-wrap: wrap; gap: 4px; } .konusma-t { font-style: italic; margin: 6px 0 0; }
 .kirmizi-y { color: var(--red, #b83a2b); }
 .fin-t { table-layout: fixed; width: 100%; } .fin-t td:first-child { white-space: normal; } .fin-t td.r { text-align: right; white-space: nowrap; }
+.posta-oy { flex-wrap: wrap; gap: 6px; }
+
+.span3 { grid-column: 1 / -1; }

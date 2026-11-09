@@ -214,6 +214,20 @@ function sezonPaneli(S, UI, { sm, oynanabilir, bildirim, macGunu = true }) {
     <div class="pnl"><div class="cap">🏆 Puan durumu <span><button class="btn kucuk" data-act="nav" data-v="lig">Tümü</button></span></div><div class="tw"><table class="lt dar-lt"><tbody>${mini.map(r => `<tr class="${z(r.sira)} ${r.id === ben ? 'me' : ''}"><td class="r pos">${r.sira}.</td><td>${tchip(D.kulupler[r.id], true)}</td><td class="c">${r.o}</td><td class="c">${r.av > 0 ? '+' : ''}${r.av}</td><td class="c"><b class="pts">${r.p}</b></td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
+/* ---------- Sonuç satırı (lig haftası, kupa, kulüp): oynanmış her maç raporuna açılır ---------- */
+function sonucSatir(S, m, tarihli = true) {
+  const D = S.D, ben = S.kariyer?.kulup, e = D.kulupler[m.ev], d = D.kulupler[m.dep], me = m.ev === ben || m.dep === ben, acik = m.s && (m.rap || m.goller);
+  return `<tr class="${me ? 'me' : ''}${acik ? ' click' : ''}"${acik ? ` data-act="macRapor" data-v="${esc(m.id)}"` : ''}>${tarihli ? `<td class="dim gizle-tel">${tarihSaat(m.zaman).split(' ').slice(0, 2).join(' ')}</td>` : ''}<td class="r">${tchip(e)}</td><td class="c">${m.s ? `<b>${m.s[0]} - ${m.s[1]}</b>${uzYazi(m)}` : '<span class="dim">–</span>'}</td><td>${tchip(d)}</td><td class="c dim">${acik ? '📋' : ''}</td></tr>`;
+}
+function haftaPaneli(S, UI, sz, lig) {
+  const L = sz.maclar.filter(m => m.lig === lig && !m.kupa && m.hafta); if (!L.length) return '';
+  const son = Math.max(...L.map(m => m.hafta)), oyn = L.filter(m => m.s).reduce((a, m) => Math.max(a, m.hafta), 0);
+  const hf = Math.min(son, Math.max(1, UI.ligHafta?.[lig] ?? (oyn || 1)));
+  const H = L.filter(m => m.hafta === hf).sort((a, b) => (a.zaman || '').localeCompare(b.zaman || ''));
+  const ok = (h, t) => h >= 1 && h <= son ? `<button class="btn kucuk" data-act="ligHafta" data-v="${lig}:${h}">${t}</button>` : `<button class="btn kucuk" disabled>${t}</button>`;
+  return `<div class="pnl"><div class="cap">📋 ${hf}. hafta <span>${ok(hf - 1, '◀︎')} ${ok(hf + 1, '▶︎')}</span></div><div class="tw"><table class="kp-t"><tbody>${H.map(m => sonucSatir(S, m)).join('')}</tbody></table></div><div class="bd dim kucuk-yazi">Oynanmış bir maça dokun: goller, kartlar, oyuncu notları.</div></div>`;
+}
+
 /* ---------- Fikstür ---------- */
 export function fikstur(S, UI) {
   const D = S.D, sz = S.kariyer.sezon, ben = S.kariyer.kulup;
@@ -236,7 +250,7 @@ const notRenk = n => n >= 8 ? 'n-cok' : n >= 7 ? 'n-iyi' : n >= 6 ? 'n-orta' : '
 export function macRapor(S, id) {
   const D = S.D, sz = S.kariyer.sezon, ben = S.kariyer.kulup, m = sz?.maclar.find(x => x.id === id);
   if (!m || !m.s) return `<div class="ph"><h2>📋 Maç raporu</h2></div><div class="pnl"><div class="bd dim">Bu maç henüz oynanmadı.</div></div>`;
-  const K = [D.kulupler[m.ev], D.kulupler[m.dep]], R = m.rap, G = m.goller || [];
+  const K = [D.kulupler[m.ev], D.kulupler[m.dep]], R = SZ.raporAc(D, m), G = m.goller || [];
   const ad = pid => { const o = D.oyuncular[pid]; return o ? esc(o.soyad || oyuncuAdi(o)) : '—'; };
   const oyLink = (pid, metin) => D.oyuncular[pid] ? `<a class="gc-link" data-act="oyuncu" data-v="${pid}">${metin}</a>` : metin;
   const dkY = g => `${g.dk}${g.ek ? '+' + g.ek : ''}'`;
@@ -249,7 +263,7 @@ export function macRapor(S, id) {
   const ust = `<div class="pnl span2"><div class="cap">${m.kupa ? yarisma(m) + ' ' + esc(asamaAdi(m)) : `${m.hafta}. hafta`} <span>${tarihSaat(m.zaman)}${m.notr ? ' · tarafsız saha' : ''}</span></div><div class="bd">
     <div class="fixcard rapor-skor"><div class="side">${rozet(K[0], true)}${tchip(K[0])}</div><div class="vs"><span class="scr">${m.s[0]} - ${m.s[1]}</span>${uz}</div><div class="side">${rozet(K[1], true)}${tchip(K[1])}</div></div>
     <div class="rapor-goller"><div>${golcuSat(0)}</div><div>${golcuSat(1)}</div></div></div></div>`;
-  if (!R) return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="nav" data-v="fikstur">← Fikstür</button></span></div>${ust}
+  if (!R) return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="geri">◀︎ Geri</button></span></div>${ust}
     <div class="pnl"><div class="bd dim">Oyuncu notları, kartlar ve istatistikler bu güncellemeden sonra oynanan maçlarda tutulur. Bu maçın gol bilgisi yukarıda.</div></div>`;
   const N = R.n.map(([t, pid, n]) => ({ t, pid, n, o: D.oyuncular[pid] })).filter(x => x.o);
   const yildizO = N.slice().sort((a, b) => b.n - a.n || (gol[b.pid] || 0) - (gol[a.pid] || 0))[0];
@@ -265,7 +279,7 @@ export function macRapor(S, id) {
     ...(R.k || []).map(([t, pid, r, d]) => ({ dk: d, t, h: `${r === 'K' ? '🟥' : '🟨'} ${ad(pid)}`, y: `${d}'` })),
     ...(R.d || []).map(([t, o, i, d]) => ({ dk: d + 0.001, t, h: `🔁 <span class="dim">↓</span> ${ad(o)} <span class="dim">↑</span> ${ad(i)}`, y: `${d}'` }))].sort((a, b) => a.dk - b.dk);
   const akis = `<div class="pnl span2"><div class="cap">⏱ Maçın akışı</div><div class="bd rapor-akis">${olay.map(e => `<div class="ra-sat ${e.t ? 'dep' : 'ev'}"><span class="ra-dk">${e.y}</span><span class="ra-h">${e.h}</span></div>`).join('') || '<div class="dim">Kayda değer olay yok.</div>'}</div></div>`;
-  return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="nav" data-v="fikstur">← Fikstür</button></span></div>
+  return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="geri">◀︎ Geri</button></span></div>
     <div class="grid rapor">${ust}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${akis}</div>`;
 }
 
@@ -388,8 +402,14 @@ export function kulup(S, id) {
    <div class="grid g3">
     <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>
       <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
-    <div class="pnl span2"><div class="cap">⭐ Öne çıkan oyuncular</div><div class="tw"><table><tbody>${yildizlar.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td>${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="r">${para(o.deger)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${kulupSonMaclar(S, id)}<div class="pnl span2"><div class="cap">⭐ Öne çıkan oyuncular</div><div class="tw"><table><tbody>${yildizlar.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td>${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="r">${para(o.deger)}</td></tr>`).join('')}</tbody></table></div></div>
    </div>`;
+}
+
+function kulupSonMaclar(S, id) {
+  const sz = S.kariyer?.sezon; if (!sz) return '';
+  const L = sz.maclar.filter(m => m.s && (m.ev === id || m.dep === id)).sort((a, b) => (b.zaman || '').localeCompare(a.zaman || '')).slice(0, 6);
+  return L.length ? `<div class="pnl span3"><div class="cap">📋 Son maçlar <span>dokun: maç raporu</span></div><div class="tw"><table class="kp-t"><tbody>${L.map(m => sonucSatir(S, m)).join('')}</tbody></table></div></div>` : '';
 }
 
 /* ---------- Sezon tahmini ---------- */
@@ -413,7 +433,7 @@ function ligSezon(S, UI, sz, lig = sz.lig) {
   return `<div class="ph"><h2>🏆 ${esc(D.ligler[lig].ad)} · <g>${gercek ? 'gerçek puan durumu' : sz.tur === 'challenge' ? 'Challenge puan durumu' : 'puan durumu'}</g></h2><span class="r">${sz.tur === 'challenge' ? (gercek ? 'Gerçek dünyada olanlar' : 'Gerçek sonuçlar + senin maçların') : sz.sezon}</span></div>
    <div class="tw"><table class="lt"><thead><tr><th class="r">Sıra</th><th>Kulüp</th><th class="c">${DILK.en ? 'P' : 'O'}</th><th class="c">${DILK.en ? 'W' : 'G'}</th><th class="c">${DILK.en ? 'D' : 'B'}</th><th class="c">${DILK.en ? 'L' : 'M'}</th><th class="c gizle-tel">${DILK.en ? 'F' : 'A'}</th><th class="c gizle-tel">${DILK.en ? 'A' : 'Y'}</th><th class="c">Av</th><th class="c">P</th><th class="c gizle-tel">Form</th></tr></thead><tbody>
    ${t.map(r => `<tr class="click ${z(r.sira)} ${r.id === ben ? 'me' : ''}" data-act="kulup" data-v="${r.id}"><td class="r pos">${r.sira}.</td><td>${tchip(D.kulupler[r.id])}</td><td class="c">${r.o}</td><td class="c">${r.g}</td><td class="c">${r.b}</td><td class="c">${r.m}</td><td class="c gizle-tel">${r.a}</td><td class="c gizle-tel">${r.y}</td><td class="c">${r.av > 0 ? '+' : ''}${r.av}</td><td class="c"><b class="pts">${r.p}</b></td><td class="c gizle-tel">${fm(r.form)}</td></tr>`).join('')}
-   </tbody></table></div><div class="legend"><span class="lg"><i style="background:var(--green)"></i>Lider</span><span class="lg"><i style="background:#6f9fc7"></i>İlk dört</span><span class="lg"><i style="background:var(--red)"></i>Son üç</span></div>${krallar}`;
+   </tbody></table></div><div class="legend"><span class="lg"><i style="background:var(--green)"></i>Lider</span><span class="lg"><i style="background:#6f9fc7"></i>İlk dört</span><span class="lg"><i style="background:var(--red)"></i>Son üç</span></div>${krallar}${haftaPaneli(S, UI, sz, lig)}`;
 }
 
 /* ---------- Hakkında ---------- */
@@ -817,8 +837,7 @@ export function kupalar(S, UI) {
   const kod = UI.kupa && sz.kupalar[UI.kupa] ? UI.kupa : varsayilanKupa(S), k = sz.kupalar[kod];
   if (!k) return '';
   const maclar = sz.maclar.filter(m => m.kupa === kod);
-  const satir = m => { const e = D.kulupler[m.ev], d = D.kulupler[m.dep], me = m.ev === ben || m.dep === ben;
-    return `<tr class="${me ? 'me' : ''}"><td class="dim gizle-tel">${tarihSaat(m.zaman).split(' ').slice(0, 2).join(' ')}</td><td class="r">${tchip(e)}</td><td class="c">${m.s ? `<b>${m.s[0]} - ${m.s[1]}</b>${uzYazi(m)}` : '<span class="dim">–</span>'}</td><td>${tchip(d)}</td></tr>`; };
+  const satir = m => sonucSatir(S, m);
   let ust = '';
   if (k.tip === 'avrupa') {
     const t = ligAsamasiTablo(sz, kod);

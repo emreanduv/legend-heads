@@ -241,5 +241,5 @@ export function kesifRaporu(S, gun) {
   return { onem: 1, baslik: T('Scout raporu: geleceğin yıldızı olabilir', 'Scout report: a future star?'),
     metin: T(`Scout'larımız bu ay şu gençleri izledi; bugünkü özellikleri sıradan görünse de potansiyelleri çok yüksek:\n${aday.map(satir).join('\n')}\n\nOyuncunun kartında potansiyeli artık görünüyor. Gençler forma buldukça hızla gelişir.`,
       `Our scouts watched these youngsters this month; their current attributes look ordinary, but their potential is very high:\n${aday.map(satir).join('\n')}\n\nTheir potential is now visible on their profiles. Young players improve quickly when they play.`),
-    eylem: { act: 'oyuncu', v: aday[0].id, etiket: T('👤 İlk oyuncuya git', '👤 View first player') } };
+    oyuncular: aday.map(o => [o.id, adi(o)]) };
 }

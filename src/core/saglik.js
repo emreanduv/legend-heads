@@ -48,12 +48,18 @@ export function sakatla(D, o, s) {
 import { DILK } from './metin.js';
 export const donusYazi = s => { const g = Math.ceil(s.gun / 7); return DILK.en ? (s.gun <= 10 ? `${s.gun} days` : g <= 8 ? `~${g} weeks` : `~${Math.round(s.gun / 30)} months`) : s.gun <= 10 ? `${s.gun} gün` : g <= 8 ? `~${g} hafta` : `~${Math.round(s.gun / 30)} ay`; };
 
+const SAV = ['STP', 'SĞB', 'SLB'], ORTA = ['DOS', 'MOS', 'OOS', 'SĞO', 'SLO'], HUC = ['SĞK', 'SLK', 'SF'];
 /* ekransız maç: oynayan (sağlam en iyi 14) oyunculara risk uygula; oynayanları da döndür */
 export function simMac(D, kid, zaman, r) {
   const K = D.kulupler[kid]; if (!K || K.hafif) return { oynayan: [], sakat: [] };
   const t = String(zaman).slice(0, 10);
   const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !sakatMi(o, t) && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca);
-  const oynayan = O.slice(0, 11).concat(O.slice(11, 14).filter(() => r() < 0.75));
+  /* dengeli ilk 11: bir kaleci, dört savunmacı, üç orta saha, üç hücumcu (eksik kalan yer en iyi kalanla dolar); yedekler saha oyuncusu */
+  const kl = O.find(o => o.mevki === 'KL'), saha = O.filter(o => o.mevki !== 'KL'), secil = new Set(kl ? [kl] : []);
+  for (const [grup, n] of [[SAV, 4], [ORTA, 3], [HUC, 3]]) for (const o of saha.filter(o => grup.includes(o.mevki)).slice(0, n)) secil.add(o);
+  for (const o of saha) { if (secil.size >= 11) break; secil.add(o); }
+  const ilk = O.filter(o => secil.has(o)).sort((a, b) => (a.mevki === 'KL' ? -1 : 0) - (b.mevki === 'KL' ? -1 : 0)), yedek = saha.filter(o => !secil.has(o)).slice(0, 3);
+  const oynayan = ilk.concat(yedek.filter(() => r() < 0.75));
   const sakat = [];
   for (const o of oynayan) if (r() < macRiski(o, 1) * (oynayan.indexOf(o) >= 11 ? 0.4 : 1)) { const s = sakatlikUret(o, r, K, zaman); sakatla(D, o, s); sakat.push(o); }
   return { oynayan, sakat };
