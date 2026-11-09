@@ -23,3 +23,6 @@ Yayın sırası: incelemedeki/testteki mağazada gönderilen sürüme onay gelen
 - Derlemeden önce depoyu güncelle (`git fetch`), başka bir oturumun son değişikliklerini ezme; birleştirmeden önce farkı kontrol et.
 - Mağaza incelemesine göndermeden önce derleme TestFlight / kapalı testte cihazda açılıp yeni özellikler gözle doğrulanır.
 - Yayınlanan her sürümden sonra `store/SON-SURUM` güncellenir.
+
+### Reklam panoları (Mr. Anduv! marka tutarlılığı)
+Herhangi bir oyunda/uygulamada reklam ya da reklam panosu varsa **yalnız Mr. Anduv! ortak pano seti** kullanılır: Kaptan Mecit 3 `km3/veri/takimlar.json` → `"panolar"` (Champion Battle Manager ile aynı). Aynı metinler, aynı zemin/yazı renkleri; panolar 7 saniyede bir döner (`(i*5 + tur*3) % n`). Başka marka, kurum ya da uydurma marka yok. Listeye yeni oyun/hesap eklenince bütün repolarda güncellenir. Bu repoda: `www/index.html` → `PANOLAR` ve `drawBoards()`.
