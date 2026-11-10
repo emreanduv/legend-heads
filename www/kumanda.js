@@ -229,15 +229,23 @@
     return { ust: n(c.paddingTop), sag: n(c.paddingRight), alt: n(c.paddingBottom), sol: n(c.paddingLeft) };
   }
   const yer = (el, o) => { for (const p of ['left', 'right', 'top', 'bottom', 'transform']) el.style[p] = o[p] ?? ''; };
+  // sahne boyu piksel olarak: iPhone'da kapsayıcı birimleri (cqw/cqh) dolguyu saymayıp sahneyi kumandanın üstüne taşırıyordu
+  function sahne(st, w, h) {
+    if (!st) return;
+    const gw = Math.floor(Math.max(100, Math.min(w, h * 16 / 9))), gh = Math.floor(gw * 9 / 16);
+    st.style.width = gw + 'px'; st.style.height = gh + 'px';
+  }
   function yerles() {
     const app = $('app'); if (!app) return;
-    if (!gbAcik) { app.style.padding = ''; app.style.alignItems = ''; return; }
+    const st = $('stage');
+    if (!gbAcik) { app.style.padding = ''; app.style.alignItems = ''; if (st) { st.style.width = ''; st.style.height = ''; } return; }
     const vw = innerWidth, vh = innerHeight, g = guvenli(), q = (s) => kabuk.querySelector(s);
     const hac = q('.lh-hac'), A = q('.lh-dug.a'), B = q('.lh-dug.b'), ad = q('.lh-ad'), menu = q('.lh-menu'), imza = q('.lh-imza'), ip = q('.lh-ipucu');
     if (vh >= vw) {
       const K = Math.round(Math.min(330, Math.max(270, vh * 0.4))) + g.alt;
       const ustB = Math.max(16, g.ust + 18);
       app.style.padding = `${ustB}px ${10 + g.sag}px ${K + 8}px ${10 + g.sol}px`;
+      sahne(st, vw - 20 - g.sol - g.sag, vh - ustB - K - 8);
       app.style.alignItems = 'start';           // Gameboy gibi: ekran üstte
       const ust = vh - K;                       // kumanda alanının üst kenarı
       const ekranAlt = ustB + Math.min((vw - 20 - g.sol - g.sag) * 9 / 16, ust - ustB - 8);
@@ -249,10 +257,11 @@
       yer(menu, { left: '50%', bottom: 16 + g.alt + 'px', transform: 'translateX(-50%)' });
       yer(imza, { right: 14 + g.sag + 'px', bottom: 20 + g.alt + 'px' });
     } else {
-      const S = Math.round(Math.min(200, Math.max(168, vw * 0.21)));
+      const S = Math.round(Math.min(190, Math.max(152, vw * 0.18)));
       const sol = S + g.sol, sag = S + g.sag;
       app.style.alignItems = '';
       app.style.padding = `${Math.max(6, g.ust)}px ${sag}px ${Math.max(6, g.alt)}px ${sol}px`;
+      sahne(st, vw - sol - sag - 8, vh - Math.max(6, g.ust) - Math.max(6, g.alt));
       const ort = vh / 2;
       yer(ad, { left: g.sol + S / 2 + 'px', top: Math.max(8, g.ust + 4) + 'px', transform: 'translateX(-50%) scale(.8)' });
       yer(hac, { left: g.sol + (S - 144) / 2 + 'px', top: ort - 72 + 'px' });
