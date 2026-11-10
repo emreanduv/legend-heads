@@ -277,14 +277,16 @@
       // dik: ekran + kumanda tek parça bir konsol gibi ortada; kumanda küçük ve ekranın hemen altında
       kabuk.classList.add('kucuk');
       const KG = 238, ARA = 46;                                  // kumanda yüksekliği, ekranla kumanda arası (logo)
-      const sw = vw - 20 - g.sol - g.sag, sh = Math.floor(sw * 9 / 16);
+      const sw = vw - 20 - g.sol - g.sag;
+      // dik ekranda sahne 16:9'dan daha uzun: oyun yakın kamerayla topu izler, karakterler büyük görünür
+      const sh = Math.floor(Math.max(sw * 9 / 16, Math.min(sw / 1.15, vh - g.ust - g.alt - ARA - KG - 24)));
       const toplam = sh + ARA + KG;
       let ustB = Math.max(g.ust + 12, Math.round((vh - toplam) / 2));
       if (ustB + toplam > vh - g.alt - 6) ustB = Math.max(g.ust + 8, vh - g.alt - 6 - toplam);
       const P = ustB + sh + ARA;                                 // kumandanın üst kenarı
       app.style.alignItems = 'start';
       app.style.padding = `${ustB}px ${10 + g.sag}px ${Math.max(0, vh - ustB - sh)}px ${10 + g.sol}px`;
-      sahne(st, sw, sh);
+      st.style.width = sw + 'px'; st.style.height = sh + 'px';
       yer(ad, { left: '50%', top: ustB + sh + 12 + 'px', transform: 'translateX(-50%) scale(.85)' });
       yer(hac, { left: 22 + g.sol + 'px', top: P + 12 + 'px' });
       yer(A, { right: 24 + g.sag + 'px', top: P + 8 + 'px' });
