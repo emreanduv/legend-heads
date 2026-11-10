@@ -8,12 +8,12 @@
   var ANAHTAR = 'mranduv.dil';
   var kod = null;
   try { kod = localStorage.getItem(ANAHTAR); } catch (e) {}
-  var SOZ = {}, KALIP = [], eksik = new Set();
+  var SOZ = {}, KALIP = [], eksik = new Set(), DEGER = {};
   var TR_HARF = /[ğüşıöçĞÜŞİÖÇ]/;
 
   function hazirla() {
     var src = window.DIL_EN || {};
-    Object.keys(src).forEach(function (k) {
+    Object.keys(src).forEach(function (k) { DEGER[src[k]] = 1;
       if (/\{\d\}/.test(k)) {
         var parca = k.split(/(\{\d\})/), sira = [], rx = '^';
         parca.forEach(function (p) {
@@ -38,7 +38,7 @@
         return bas + out + son;
       }
     }
-    if (TR_HARF.test(ic)) eksik.add(ic);
+    if (TR_HARF.test(ic) || (window.DIL_TOPLA && /[A-Za-z]{2}/.test(ic) && !DEGER[ic])) eksik.add(ic);
     return s;
   }
 
