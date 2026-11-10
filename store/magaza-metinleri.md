@@ -45,6 +45,18 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,zeus,thor,arcade,head ball,soccer,tepegöz
 
+**Sürüm 1.3.0 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
+Yeni: İngilizce!
+• Oyun ilk açılışta dilini soruyor: Türkçe ya da English
+• Bütün menüler, ipuçları ve maç anlatımı İngilizce de oynanabiliyor
+• Dil, Ayarlar > Dil düğmesinden her zaman değiştirilebilir
+
+**Version 1.3.0 notes (English, no emoji)**
+New: English language!
+• The game asks for your language on first launch: Turkish or English
+• All menus, tips and match commentary are now available in English
+• You can switch language any time from Settings > Language
+
 **Sürüm 1.2.7 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
 Yeni: Klasik kumanda!
 • Ayarlar > Klasik kumanda: telefon dikken ekranın altına, yan çevrilince iki yanına eski usul atari kumandası gelir
