@@ -163,9 +163,10 @@
     .lh-hac i.d{left:48px;top:0;width:48px;height:144px;border-radius:10px}
     .lh-hac i.y{left:0;top:48px;width:144px;height:48px;border-radius:10px}
     .lh-hac i.m{left:50px;top:50px;width:44px;height:44px;border:0;border-radius:0;background:#140a2e}
-    .lh-hac b{position:absolute;color:var(--cream);font:400 15px var(--f-display);line-height:1;opacity:.8}
+    .lh-hac b{position:absolute;width:0;height:0;border:8px solid transparent;opacity:.85}
+    .lh-hac .b1{border-bottom-color:var(--cream)}.lh-hac .b2{border-top-color:var(--cream)}.lh-hac .b3{border-right-color:var(--cream)}.lh-hac .b4{border-left-color:var(--cream)}
     .lh-hac .b1{left:65px;top:13px}.lh-hac .b2{left:65px;bottom:13px}.lh-hac .b3{left:12px;top:64px}.lh-hac .b4{right:12px;top:64px}
-    .lh-hac.on-yukari .b1,.lh-hac.on-asagi .b2,.lh-hac.on-sol .b3,.lh-hac.on-sag .b4{color:var(--sun);opacity:1}
+    .lh-hac.on-yukari .b1{border-bottom-color:var(--sun);opacity:1}.lh-hac.on-asagi .b2{border-top-color:var(--sun);opacity:1}.lh-hac.on-sol .b3{border-right-color:var(--sun);opacity:1}.lh-hac.on-sag .b4{border-left-color:var(--sun);opacity:1}
     .lh-hac small{position:absolute;font:800 9px var(--f-body);letter-spacing:1px;color:var(--teal);white-space:nowrap}
     .lh-hac .e1{left:50%;top:-16px;transform:translateX(-50%)}.lh-hac .e2{left:50%;bottom:-16px;transform:translateX(-50%)}
     .lh-dug{position:absolute;width:72px;height:72px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -202,7 +203,7 @@
     k.className = 'lh-kabuk'; k.setAttribute('aria-label', 'Klasik kumanda');
     k.innerHTML = `<div class="lh-ad">LEGEND HEADS</div>
       <div class="lh-hac" data-t="hac"><i class="d"></i><i class="y"></i><i class="m"></i>
-        <b class="b1">▲&#xFE0E;</b><b class="b2">▼&#xFE0E;</b><b class="b3">◀&#xFE0E;</b><b class="b4">▶&#xFE0E;</b>
+        <b class="b1"></b><b class="b2"></b><b class="b3"></b><b class="b4"></b>
         <small class="e1">ZIPLA</small><small class="e2">SÜPER</small></div>
       <div class="lh-dug b" data-t="b">B<small>ZIPLA</small></div>
       <div class="lh-dug a" data-t="a">A<small>VUR</small></div>
@@ -278,16 +279,17 @@
       kabuk.classList.add('kucuk');
       const KG = 238, ARA = 46;                                  // kumanda yüksekliği, ekranla kumanda arası (logo)
       const sw = vw - 20 - g.sol - g.sag;
-      // dik ekranda sahne 16:9'dan daha uzun: oyun yakın kamerayla topu izler, karakterler büyük görünür
-      const sh = Math.floor(Math.max(sw * 9 / 16, Math.min(sw / 1.15, vh - g.ust - g.alt - ARA - KG - 24)));
-      const toplam = sh + ARA + KG;
-      let ustB = Math.max(g.ust + 12, Math.round((vh - toplam) / 2));
-      if (ustB + toplam > vh - g.alt - 6) ustB = Math.max(g.ust + 8, vh - g.alt - 6 - toplam);
-      const P = ustB + sh + ARA;                                 // kumandanın üst kenarı
+      // Tamga Yolu düzeni: ekran en üstte tam genişlikte, neredeyse kare (240:224); kumanda kalan alanın ortasında.
+      // Sahne 16:9'dan uzun olduğu için oyun yakın kamerayla topu izler, karakterler büyük görünür.
+      const ustB = g.ust + 10;
+      const sh = Math.floor(Math.max(sw * 9 / 16, Math.min(sw * 224 / 240, vh - ustB - g.alt - ARA - KG - 16)));
+      const kalan = vh - g.alt - (ustB + sh);
+      const bosluk = Math.max(0, Math.round((kalan - ARA - KG) / 2));
+      const P = ustB + sh + bosluk + ARA;                                 // kumandanın üst kenarı
       app.style.alignItems = 'start';
       app.style.padding = `${ustB}px ${10 + g.sag}px ${Math.max(0, vh - ustB - sh)}px ${10 + g.sol}px`;
       st.style.width = sw + 'px'; st.style.height = sh + 'px';
-      yer(ad, { left: '50%', top: ustB + sh + 12 + 'px', transform: 'translateX(-50%) scale(.85)' });
+      yer(ad, { left: '50%', top: ustB + sh + bosluk + 12 + 'px', transform: 'translateX(-50%) scale(.85)' });
       yer(hac, { left: 22 + g.sol + 'px', top: P + 12 + 'px' });
       yer(A, { right: 24 + g.sag + 'px', top: P + 8 + 'px' });
       yer(B, { right: 98 + g.sag + 'px', top: P + 50 + 'px' });
