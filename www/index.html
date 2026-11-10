@@ -311,7 +311,7 @@ function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e)
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
-const SURUM='1.1.0';
+const SURUM='1.2.0';
 const IPUCU={
   kontrol:['Kontroller','◀ ▶ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
@@ -324,9 +324,10 @@ const IPUCU={
   final:['Final','Efsanenin 5. maçı, efsanenin en sert hâli. Kazanırsan sıradaki efsane açılır.'],
   yildiz:['Yıldızlar','Kazan: 1 yıldız. İki farkla kazan: 2 yıldız. İki farkla ve gol yemeden kazan: 3 yıldız. Maçları haritadan tekrar oynayabilirsin.'],
   harita:['Efsaneler Yolu','Bir efsaneye dokun, alttan maçını seç. Bir efsanenin finalini kazanınca sıradaki açılır.'],
-  mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.']
+  mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.'],
+  kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀ ▶ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Bluetooth oyun kumandası ve klavye de çalışır.']
 };
-const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final'];
+const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final','kumanda'];
 const PK=MrAnduvPaket({ad:'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:'com.anduv.legendheads',iosId:'',ipuclari:IPUCU,
   eskiMi:SAVE.stars.some(x=>x>0),
   temel:['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin'].concat(SAVE.stars[2]>0?['bereket']:[],SAVE.stars[4]>0?['final']:[]),
@@ -454,11 +455,11 @@ const timeLeft=()=>Math.max(0,LV.time-frames/60);
 const keys={},touch={};
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'kick',KeyK:'kick',KeyJ:'kick',KeyS:'super',KeyL:'super'};
 addEventListener('keydown',e=>{
-  if(e.code==='Escape'&&live()){if(rhDur)return;paused?resume():pause();return;}
+  if(e.code==='Escape'&&live()&&!paused){if(rhDur)return;pause();return;}
   const a=KEYMAP[e.code];if(a){keys[a]=true;if(live())e.preventDefault();}
 });
 addEventListener('keyup',e=>{const a=KEYMAP[e.code];if(a)keys[a]=false;});
-function clearInput(){for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;document.querySelectorAll('.pad button.on').forEach(b=>b.classList.remove('on'));}
+function clearInput(){for(const k in keys)keys[k]=false;for(const k in touch)touch[k]=false;for(const k in window.__lhKum||{})window.__lhKum[k]=false;document.querySelectorAll('.pad button.on').forEach(b=>b.classList.remove('on'));}
 addEventListener('blur',()=>{clearInput();if(live())pause();});
 // Yön tuşları tek parça: parmak kaydırınca sol/sağ arasında geçer, aradaki boşluk ölü bölge değil
 {const dp=document.getElementById('dpad'),bl=dp.querySelector('[data-act=left]'),br=dp.querySelector('[data-act=right]');const ids=new Map();
@@ -477,7 +478,8 @@ document.querySelectorAll('.pad .act button').forEach(b=>{
   b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');},{passive:true});
-function humanInput(){const i={};for(const a of ['left','right','jump','kick','super'])i[a]=!!(keys[a]||touch[a]);return i;}
+const KUM=window.__lhKum={}; // klasik kumanda + gerçek kumanda (kumanda.js) buraya yazar
+function humanInput(){const i={};for(const a of ['left','right','jump','kick','super'])i[a]=!!(keys[a]||touch[a]||KUM[a]);return i;}
 
 /* ---------- AI ---------- */
 function aiInput(p){
@@ -1140,6 +1142,7 @@ function howAc(geri){
 /* Ayarlar: ses, Nasıl Oynanır, puan ver (telefonda), arkadaşına öner, görüş ve öneri, verilerimi sil */
 function ayarAc(geri){
   $('setIc').innerHTML=`<div class="eyebrow">Legend Heads · v${SURUM}</div><h2 class="title sm">Ayarlar</h2>
+  <div class="row"><button class="btn ghost" type="button" id="aKum">🎮 Klasik kumanda: ${window.__lhKumanda?.acik()?'Açık':'Kapalı'}</button></div>
   <div class="row"><button class="btn ghost" type="button" id="aSnd">${SAVE.muted?'Ses: kapalı':'Ses: açık'}</button><button class="btn ghost" type="button" id="aHow">Nasıl Oynanır</button>${PK.mobil()?'<button class="btn" type="button" id="aPuan">★ Puan ver</button>':''}<button class="btn ghost" type="button" id="aPay">Arkadaşına öner</button></div>
   <div class="kutu" id="aKutu"><h3>Görüş ve öneri</h3><p>Bir hata mı buldun, bir fikrin mi var? Bize yaz: e-posta sürüm bilgisiyle hazır açılır, sen gönderirsin.</p>
    <div class="row"><button class="pill" type="button" id="aYaz">Bize yaz</button></div>
@@ -1147,6 +1150,7 @@ function ayarAc(geri){
    <div class="row"><button class="pill" type="button" id="aSil">Verilerimi sil</button></div></div>
   <div class="row"><button class="btn" type="button" id="aOk">Tamam</button></div>
   <p class="note made">Bir Mr. Anduv! yapımıdır.</p>`;
+  $('aKum').addEventListener('click',()=>{sfx('tap',true);const a=window.__lhKumanda?.degistir();$('aKum').textContent='🎮 Klasik kumanda: '+(a?'Açık':'Kapalı');if(a)rhGoster('kumanda');});
   $('aSnd').addEventListener('click',()=>{toggleMute();sfx('tap',true);$('aSnd').textContent=SAVE.muted?'Ses: kapalı':'Ses: açık';});
   $('aHow').addEventListener('click',()=>{sfx('tap',true);howAc(()=>ayarAc(geri));});
   if($('aPuan'))$('aPuan').addEventListener('click',()=>{sfx('tap',true);PK.puanVer();});
@@ -1223,8 +1227,10 @@ function start(){
   const ready=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
   ready.catch(()=>{}).then(()=>{fg=buildFg(theme);});
 }
+window.__LH={live,pause,resume,show,durdu:()=>paused,rhDur:()=>rhDur,rhAktif:()=>rhAktif,clearInput};
 start();
 })();
 </script>
+<script src="kumanda.js"></script>
 </body>
 </html>

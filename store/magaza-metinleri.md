@@ -45,6 +45,20 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,zeus,thor,arcade,head ball,soccer,tepegöz
 
+**Sürüm 1.2 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
+Yeni: Klasik kumanda!
+• Ayarlar > Klasik kumanda: telefon dikken ekranın altına, yan çevrilince iki yanına eski usul atari kumandası gelir
+• Yön haçıyla koş, A ile vur, B ile zıpla, A ve B birlikte süper şut; MENÜ maçı durdurur
+• Bluetooth oyun kumandası ve klavyeyle de oynanır; menülerde yön tuşlarıyla gezinilir
+• Ayar varsayılan olarak kapalı; dokunmatik kontroller aynen duruyor
+
+**Sürüm 1.2 notes (English, no emoji)**
+New: Classic controller mode!
+• Settings > Classic controller: a retro handheld pad appears below the game in portrait, or on both sides in landscape
+• D-pad to run, A to shoot, B to jump, A and B together for the super shot; MENU pauses
+• Works with Bluetooth game controllers and keyboards too; menus can be navigated with the D-pad
+• Off by default; touch controls stay as they were
+
 **Sürüm 1.1 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
 Test ekibimizin önerileriyle gelen yenilikler:
 • Rehber: oyunda yeni bir şeyle ilk karşılaştığında kısa bir ipucu çıkar ("Anladım" ya da "Rehberi kapat")
