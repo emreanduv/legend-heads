@@ -284,20 +284,25 @@
       const ustB = g.ust + 10;
       const sh = Math.floor(Math.max(sw * 9 / 16, Math.min(sw * 224 / 240, vh - ustB - g.alt - ARA - KG - 16)));
       const kalan = vh - g.alt - (ustB + sh);
-      const bosluk = Math.max(0, Math.round((kalan - ARA - KG) / 2));
+      // alt kısımda yer varsa tuşlar büyür (genişliğe sığdığı kadar): z = büyütme katsayısı
+      const z = Math.max(1, Math.min(1.4, (kalan - ARA - 8) / KG, (vw - g.sol - g.sag - 56) / 280));
+      const bosluk = Math.max(0, Math.round((kalan - ARA - KG * z) / 2));
       const P = ustB + sh + bosluk + ARA;                                 // kumandanın üst kenarı
       app.style.alignItems = 'start';
       app.style.padding = `${ustB}px ${10 + g.sag}px ${Math.max(0, vh - ustB - sh)}px ${10 + g.sol}px`;
       st.style.width = sw + 'px'; st.style.height = sh + 'px';
+      const sc = `scale(${z.toFixed(3)})`;
+      hac.style.transformOrigin = '0 0'; A.style.transformOrigin = B.style.transformOrigin = ip.style.transformOrigin = '100% 0';
       yer(ad, { left: '50%', top: ustB + sh + bosluk + 12 + 'px', transform: 'translateX(-50%) scale(.85)' });
-      yer(hac, { left: 22 + g.sol + 'px', top: P + 12 + 'px' });
-      yer(A, { right: 24 + g.sag + 'px', top: P + 8 + 'px' });
-      yer(B, { right: 98 + g.sag + 'px', top: P + 50 + 'px' });
-      yer(ip, { right: 34 + g.sag + 'px', top: P + 122 + 'px' });
-      yer(menu, { left: '50%', top: P + 166 + 'px', transform: 'translateX(-50%)' });
-      yer(imza, { left: '50%', top: P + 210 + 'px', transform: 'translateX(-50%)' });
+      yer(hac, { left: 22 + g.sol + 'px', top: P + 12 * z + 'px', transform: sc });
+      yer(A, { right: 24 + g.sag + 'px', top: P + 8 * z + 'px', transform: sc });
+      yer(B, { right: 24 + 74 * z + g.sag + 'px', top: P + 50 * z + 'px', transform: sc });
+      yer(ip, { right: 34 + g.sag + 'px', top: P + 124 * z + 'px', transform: sc });
+      yer(menu, { left: '50%', top: P + (166 * z) + 'px', transform: 'translateX(-50%) ' + sc });
+      yer(imza, { left: '50%', top: P + 166 * z + 44 * z + 'px', transform: 'translateX(-50%)' });
     } else {
       kabuk.classList.remove('kucuk');
+      for (const el of [hac, A, B, ip]) el.style.transformOrigin = '';
       const S = Math.round(Math.min(190, Math.max(152, vw * 0.18)));
       const sol = S + g.sol, sag = S + g.sag;
       app.style.alignItems = '';
