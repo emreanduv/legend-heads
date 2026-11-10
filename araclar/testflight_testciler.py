@@ -6,7 +6,13 @@ TESTERS=[e.strip() for e in os.environ.get("TESTERS","").split(",") if e.strip()
 GROUP="Mr. Anduv! Testçiler"; GROUP2="Mr. Anduv! Dış Testçiler"; BASE="https://api.appstoreconnect.apple.com"
 def tok(): return jwt.encode({"iss":ISSUER,"iat":int(time.time()),"exp":int(time.time())+1100,"aud":"appstoreconnect-v1"},P8,algorithm="ES256",headers={"kid":KEY_ID,"typ":"JWT"})
 def api(m,path,body=None,params=None,ok=(200,201,204)):
-    r=requests.request(m,BASE+path,headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"},json=body,params=params)
+    for deneme in range(4):   # Apple API bazen bağlantıyı koparır / 5xx döner: birkaç kez dene
+        try:
+            r=requests.request(m,BASE+path,headers={"Authorization":"Bearer "+tok(),"Content-Type":"application/json"},json=body,params=params,timeout=60)
+            if r.status_code<500: break
+        except requests.RequestException:
+            if deneme==3: raise
+        time.sleep(3*(deneme+1))
     if r.status_code not in ok: return None, r
     return (r.json() if r.text else {}), r
 def err(r): 
