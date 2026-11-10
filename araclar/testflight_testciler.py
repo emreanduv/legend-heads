@@ -60,6 +60,10 @@ for a in apps["data"]:
             else: line.append(f"{e.split('@')[0]}:HATA "+err(r))
         else: line.append(f"{e.split('@')[0]}:ok")
     # en son derleme
+    son,_=api("GET","/v1/builds",params={"filter[app]":aid,"sort":"-uploadedDate","limit":1})
+    if son and son["data"]:
+        sa=son["data"][0]["attributes"]
+        if sa.get("processingState")!="VALID": line.append(f"son yüklenen {sa.get('version')}:{sa.get('processingState')}")
     b,_=api("GET","/v1/builds",params={"filter[app]":aid,"sort":"-uploadedDate","limit":1,"filter[processingState]":"VALID"})
     if not b or not b["data"]: summary.append(line+["derleme yok"]); continue
     bid=b["data"][0]["id"]; bv=b["data"][0]["attributes"]["version"]
