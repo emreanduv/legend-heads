@@ -177,6 +177,14 @@
     .lh-menu{position:absolute;padding:7px 20px;border-radius:999px;background:var(--magenta);color:var(--cream);border:2px solid var(--ink);
       font:400 12px var(--f-display);letter-spacing:2px;box-shadow:0 4px 0 var(--ink)}
     .lh-menu.bas{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+    .lh-dondur{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+      background:linear-gradient(160deg,#3a1a72,#1b0d3d);color:var(--cream);font:700 16px var(--f-body)}
+    .lh-dondur[hidden]{display:none}
+    .lh-dondur .ik{font-size:64px;line-height:1;animation:lhDon 2.4s ease-in-out infinite}
+    @keyframes lhDon{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+    .lh-dondur h2{margin:0;font:400 24px var(--f-display);color:var(--sun);text-shadow:2px 2px 0 var(--magenta)}
+    .lh-dondur p{margin:0;opacity:.85;max-width:300px}
+    .lh-dondur button{margin-top:6px;font:400 15px var(--f-display);background:var(--teal);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:12px 22px;box-shadow:0 5px 0 var(--ink)}
     .lh-ipucu{position:absolute;color:var(--cream);opacity:.55;font:700 10px var(--f-body);white-space:nowrap;pointer-events:none}`;
     document.head.appendChild(s);
   }
@@ -235,7 +243,23 @@
     const gw = Math.floor(Math.max(100, Math.min(w, h * 16 / 9))), gh = Math.floor(gw * 9 / 16);
     st.style.width = gw + 'px'; st.style.height = gh + 'px';
   }
+  // telefon dikken ve klasik kumanda kapalıyken: "yan çevir ya da klasik kumandayı aç" perdesi
+  let dondur = null;
+  const dokunmatik = () => matchMedia('(pointer:coarse)').matches || !!window.Capacitor?.isNativePlatform?.();
+  function dondurGuncelle(dik) {
+    const goster = dik && !gbAcik && dokunmatik();
+    if (goster && !dondur) {
+      dondur = document.createElement('div'); dondur.className = 'lh-dondur';
+      dondur.innerHTML = `<div class="ik">📱</div><h2>Telefonu yan çevir</h2><p>Maç sahası yatay ekrana göre. Dik tutarak oynamak istersen eski usul kumandayı aç: ekran üstte, tuşlar altta.</p>
+        <button type="button">🎮 Klasik kumandayı aç</button><p style="font-size:12px;opacity:.6">Sonradan Ayarlar'dan kapatabilirsin.</p>`;
+      dondur.querySelector('button').addEventListener('click', () => window.__lhKumanda.degistir());
+      document.body.appendChild(dondur);
+    }
+    if (dondur) dondur.hidden = !goster;
+    if (goster && LH.live() && !LH.durdu()) LH.pause();
+  }
   function yerles() {
+    dondurGuncelle(innerHeight > innerWidth);
     const app = $('app'); if (!app) return;
     const st = $('stage');
     if (!gbAcik) { app.style.padding = ''; app.style.alignItems = ''; if (st) { st.style.width = ''; st.style.height = ''; } return; }
