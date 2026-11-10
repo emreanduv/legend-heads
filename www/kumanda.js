@@ -185,6 +185,14 @@
     .lh-dondur h2{margin:0;font:400 24px var(--f-display);color:var(--sun);text-shadow:2px 2px 0 var(--magenta)}
     .lh-dondur p{margin:0;opacity:.85;max-width:300px}
     .lh-dondur button{margin-top:6px;font:400 15px var(--f-display);background:var(--teal);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:12px 22px;box-shadow:0 5px 0 var(--ink)}
+    .lh-kabuk.kucuk .lh-hac{width:120px;height:120px}
+    .lh-kabuk.kucuk .lh-hac i.d{left:40px;width:40px;height:120px}
+    .lh-kabuk.kucuk .lh-hac i.y{top:40px;width:120px;height:40px}
+    .lh-kabuk.kucuk .lh-hac i.m{left:42px;top:42px;width:36px;height:36px}
+    .lh-kabuk.kucuk .lh-hac .b1{left:53px;top:10px}.lh-kabuk.kucuk .lh-hac .b2{left:53px;bottom:10px}
+    .lh-kabuk.kucuk .lh-hac .b3{left:10px;top:52px}.lh-kabuk.kucuk .lh-hac .b4{right:10px;top:52px}
+    .lh-kabuk.kucuk .lh-dug{width:62px;height:62px;font-size:22px}
+    .lh-kabuk.kucuk .lh-menu{padding:6px 18px;font-size:11px}
     .lh-ipucu{position:absolute;color:var(--cream);opacity:.55;font:700 10px var(--f-body);white-space:nowrap;pointer-events:none}`;
     document.head.appendChild(s);
   }
@@ -266,21 +274,26 @@
     const vw = innerWidth, vh = innerHeight, g = guvenli(), q = (s) => kabuk.querySelector(s);
     const hac = q('.lh-hac'), A = q('.lh-dug.a'), B = q('.lh-dug.b'), ad = q('.lh-ad'), menu = q('.lh-menu'), imza = q('.lh-imza'), ip = q('.lh-ipucu');
     if (vh >= vw) {
-      const K = Math.round(Math.min(330, Math.max(270, vh * 0.4))) + g.alt;
-      const ustB = Math.max(16, g.ust + 18);
-      app.style.padding = `${ustB}px ${10 + g.sag}px ${K + 8}px ${10 + g.sol}px`;
-      sahne(st, vw - 20 - g.sol - g.sag, vh - ustB - K - 8);
-      app.style.alignItems = 'start';           // Gameboy gibi: ekran üstte
-      const ust = vh - K;                       // kumanda alanının üst kenarı
-      const ekranAlt = ustB + Math.min((vw - 20 - g.sol - g.sag) * 9 / 16, ust - ustB - 8);
-      yer(ad, { left: '50%', top: Math.round(Math.max(ekranAlt + 14, (ekranAlt + ust) / 2 - 10)) + 'px', transform: 'translateX(-50%)' });
-      yer(hac, { left: 16 + g.sol + 'px', top: ust + 56 + 'px' });
-      yer(A, { right: 18 + g.sag + 'px', top: ust + 58 + 'px' });
-      yer(B, { right: 104 + g.sag + 'px', top: ust + 108 + 'px' });
-      yer(ip, { right: 40 + g.sag + 'px', top: ust + 196 + 'px' });
-      yer(menu, { left: '50%', bottom: 16 + g.alt + 'px', transform: 'translateX(-50%)' });
-      yer(imza, { right: 14 + g.sag + 'px', bottom: 20 + g.alt + 'px' });
+      // dik: ekran + kumanda tek parça bir konsol gibi ortada; kumanda küçük ve ekranın hemen altında
+      kabuk.classList.add('kucuk');
+      const KG = 238, ARA = 46;                                  // kumanda yüksekliği, ekranla kumanda arası (logo)
+      const sw = vw - 20 - g.sol - g.sag, sh = Math.floor(sw * 9 / 16);
+      const toplam = sh + ARA + KG;
+      let ustB = Math.max(g.ust + 12, Math.round((vh - toplam) / 2));
+      if (ustB + toplam > vh - g.alt - 6) ustB = Math.max(g.ust + 8, vh - g.alt - 6 - toplam);
+      const P = ustB + sh + ARA;                                 // kumandanın üst kenarı
+      app.style.alignItems = 'start';
+      app.style.padding = `${ustB}px ${10 + g.sag}px ${Math.max(0, vh - ustB - sh)}px ${10 + g.sol}px`;
+      sahne(st, sw, sh);
+      yer(ad, { left: '50%', top: ustB + sh + 12 + 'px', transform: 'translateX(-50%) scale(.85)' });
+      yer(hac, { left: 22 + g.sol + 'px', top: P + 12 + 'px' });
+      yer(A, { right: 24 + g.sag + 'px', top: P + 8 + 'px' });
+      yer(B, { right: 98 + g.sag + 'px', top: P + 50 + 'px' });
+      yer(ip, { right: 34 + g.sag + 'px', top: P + 122 + 'px' });
+      yer(menu, { left: '50%', top: P + 166 + 'px', transform: 'translateX(-50%)' });
+      yer(imza, { left: '50%', top: P + 210 + 'px', transform: 'translateX(-50%)' });
     } else {
+      kabuk.classList.remove('kucuk');
       const S = Math.round(Math.min(190, Math.max(152, vw * 0.18)));
       const sol = S + g.sol, sag = S + g.sag;
       app.style.alignItems = '';
