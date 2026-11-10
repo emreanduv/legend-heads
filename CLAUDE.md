@@ -27,12 +27,20 @@ Yayın sırası: incelemedeki/testteki mağazada gönderilen sürüme onay gelen
 ### Reklam panoları (Mr. Anduv! marka tutarlılığı)
 Herhangi bir oyunda/uygulamada reklam ya da reklam panosu varsa **yalnız Mr. Anduv! ortak pano seti** kullanılır: Kaptan Mecit 3 `km3/veri/takimlar.json` → `"panolar"` (Champion Battle Manager ile aynı). Aynı metinler, aynı zemin/yazı renkleri; panolar 7 saniyede bir döner (`(i*5 + tur*3) % n`). Başka marka, kurum ya da uydurma marka yok. Listeye yeni oyun/hesap eklenince bütün repolarda güncellenir. Bu repoda: `www/index.html` → `PANOLAR` ve `drawBoards()`.
 
-### Klasik kumanda (Gameboy modu) standardı
-Kendi kumandasını yazmadan önce en son çalışan sürüm kopyalanır, sıfırdan yazılmaz. Altın örnek (Emre en iyi bunu buldu): emreanduv/emreanduv-tamga-yolu `index.html` (#kabuk, #cerceve, #kontrol): ekran en üstte tam genişlikte, neredeyse kare; kumanda kalan alanda ortada; oklar CSS üçgen. Diğer örnek uygulamalar: DOM/canvas oyunlarda emreanduv/legend-heads `www/kumanda.js`, Phaser oyunlarda emreanduv/kurt-yolu `src/kumanda.js`. iPhone'da denenip onaylanmış kurallar:
-- Yerleşim JS ile piksel olarak hesaplanır; `vh`, `cqw/cqh`, `transform` ve dolguya güvenilmez (WebKit'te oyun taşıyor). Güvenli alan (çentik/saat) bir ölçüm kutusuyla `env(safe-area-inset-*)`'ten okunur. Döndürme ve yeniden boyutlanmada birkaç kez yeniden ölçülür.
-- Dik ekranda ekran ve kumanda tek parça konsol gibi ortalanır; kumanda küçük ve sıkı (≈220–240 px yükseklik, yön haçı ≈120–132 px, A/B ≈62–66 px). Oyun ekranı mümkün olan en büyük boyda: yatay oyunlarda sahne dik ekranda daha uzun ve yakın kamera topu/oyuncuyu izler; dikey oyunlarda klasik modda ekran boyu kumandaya göre seçilir.
-- Yan ekranda yön haçı solda, A/B sağda, oyun ortada; kenar panelleri ince (≈150–190 px).
-- Ok işaretlerine `&#xFE0E;` eklenir (iPhone ◀ ▶'yı mavi emojiye çeviriyor).
-- Uygulama dik ve yatay iki yönü de destekler (Info.plist ve AndroidManifest). Klasik kumanda kapalıyken oyunun desteklemediği yönde "telefonu çevir ya da klasik kumandayı aç" perdesi çıkar.
-- Odak çerçevesi kamera kaymasını ve düğmenin kendi boyunu hesaba katar. Menülerde yön tuşları gezer, A basar, B geri, MENÜ mola. Gerçek oyun kumandası (Gamepad API) ve klavye de çalışır. Ayar varsayılan olarak kapalı, Ayarlar'dan açılır; ilk açılışta ipucu kartı.
-- Her oyunun kabuğu kendi temasında (renk, yazı, logo); "Bir Mr. Anduv! yapımıdır." kumandada da görünür.
+### Klasik kumanda (Gameboy modu) standardı — Emre'nin onayladığı ölçü (Kurt Yolu 1.3.5, 11 Kasım 2026)
+Bütün oyun ve uygulamalarda bundan sonra bu tarif uygulanır. Kendi kumandasını sıfırdan yazma; en son çalışan sürümü kopyala: Phaser oyunlarında emreanduv/kurt-yolu `src/kumanda.js` (+ `src/theme.js` gbGenislik), DOM/canvas oyunlarında emreanduv/legend-heads `www/kumanda.js`, emreanduv/kaptan-mecit `www/klasik/kumanda.js`.
+
+**Ölçü (dik ekran):**
+- Oyun ekranı altın/tema çerçevenin içine **boşluksuz** oturur: içeride siyah bant yok, çerçeve ekranın iki kenarına yapışık (kenar payı ≈6 px, çerçeve iç payı ≈7 px, ince çift halka).
+- Çerçeve saatin/çentiğin hemen altından başlar (güvenli alan + ≈6 px), kumandanın hemen üstünde biter; arada boş zemin kalmaz.
+- Kumanda altta kendi zemininde, ≈222–240 px yükseklik; yön haçı ≈130 px, A/B ≈66 px, MENÜ hapı, oyunun adı ve "Bir Mr. Anduv! yapımıdır.".
+- Boşluğu oyun alanını büyüterek kapat, çerçeveyi daraltarak değil: oyunun görüş alanı (genişlik/yükseklik) kumandanın üstünde kalan kutunun oranına göre seçilir (Kurt Yolu: genişlik 360–480; Legend Heads/Kaptan Mecit: sahne oranı serbest, kamera izler). Karakterler küçülmez, daha fazla alan görünür.
+- Kutunun ölçüsü telefonun gerçek ölçüsüyle (güvenli alan dahil) yerleşim oturduktan sonra hesaplanır ve cihazda saklanır; açılıştaki tahminden farklıysa oyun ana menüdeyken bir kez yeniden kurulur. iPhone açılışın ilk anında güvenli alanı 0 bildirebilir.
+
+**Kurallar:**
+- Yerleşim JS ile piksel olarak; `vh`, `cqw/cqh` ve dolguya güvenilmez (WebKit'te taşma). Güvenli alan ölçüm kutusuyla `env(safe-area-inset-*)`'ten okunur; döndürme/yeniden boyutlanmada birkaç kez yeniden ölçülür.
+- Oklar CSS üçgen (ya da `&#xFE0E;`); iPhone ◀ ▶'yı emojiye çeviriyor.
+- Yan ekranda: yön haçı solda, A/B sağda, oyun ortada tam yükseklikte; paneller ≈150–190 px.
+- Odak çerçevesi kamera kaymasını ve düğmenin kendi boyunu hesaba katar. Menülerde yön tuşları gezer, A basar, B geri, MENÜ mola. Bluetooth oyun kolu (Gamepad API) ve klavye her modda çalışır.
+- Ayar varsayılan olarak kapalı, Ayarlar'dan açılır; ipucu kartı. Klasik kumanda kapalıyken oyunun desteklemediği yönde "telefonu çevir ya da klasik kumandayı aç" perdesi.
+- Her oyunun kabuğu kendi temasında (renk, yazı, logo).
