@@ -282,10 +282,12 @@
       // Tamga Yolu düzeni: ekran en üstte tam genişlikte, neredeyse kare (240:224); kumanda kalan alanın ortasında.
       // Sahne 16:9'dan uzun olduğu için oyun yakın kamerayla topu izler, karakterler büyük görünür.
       const ustB = g.ust + 10;
-      const sh = Math.floor(Math.max(sw * 9 / 16, Math.min(sw * 224 / 240, vh - ustB - g.alt - ARA - KG - 16)));
+      // onaylı ölçü (Kurt Yolu 1.3.5): sahne kumandaya kadar bütün alanı doldurur, kamera izler; kumanda 1,15 kat
+      const zH = 1.15;
+      const sh = Math.floor(Math.max(sw * 9 / 16, vh - ustB - g.alt - ARA - KG * zH - 10));
       const kalan = vh - g.alt - (ustB + sh);
       // alt kısımda yer varsa tuşlar büyür (genişliğe sığdığı kadar): z = büyütme katsayısı
-      const z = Math.max(1, Math.min(1.4, (kalan - ARA - 8) / KG, (vw - g.sol - g.sag - 56) / 280));
+      const z = Math.max(1, Math.min(zH, (kalan - ARA - 8) / KG, (vw - g.sol - g.sag - 56) / 280));
       const bosluk = Math.max(0, Math.round((kalan - ARA - KG * z) / 2));
       const P = ustB + sh + bosluk + ARA;                                 // kumandanın üst kenarı
       app.style.alignItems = 'start';
