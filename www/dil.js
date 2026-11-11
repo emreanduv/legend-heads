@@ -53,12 +53,12 @@
     var nokta = ic.match(/^([\s\S]+?)([.!:]+)$/);
     if (nokta) { var y2 = t(nokta[1]); if (y2 !== nokta[1]) return bas + y2 + nokta[2] + son; }
     if (!t.ic) {
-      var parca = ic.split(/(?<=[.!?…])\s+/);
+      var parca = ic.split(/((?<=[.!?…"])\s+)/);   // ayraçlar (boşluk, satır sonu) korunur
       if (parca.length > 1) {
         t.ic = true;
         try {
-          var tamam = true, cik = parca.map(function (x) { var y = t(x); if (y === x && cevrilmedi(x)) tamam = false; return y; });
-          if (tamam) return bas + cik.join(' ') + son;
+          var tamam = true, cik = parca.map(function (x, i) { if (i % 2) return x; var y = t(x); if (y === x && cevrilmedi(x)) tamam = false; return y; });
+          if (tamam) return bas + cik.join('') + son;
         } finally { t.ic = false; }
       }
     }
@@ -143,7 +143,8 @@
   hazirla();
   if (kod === 'en') tuvalYamala();
   function basla() {
-    if (!kod) sor(function (k) { kod = k; if (k === 'en') { tuvalYamala(); uygula(); } else uygula(); });
+    // İlk seçimde English: sayfa yeniden açılır ki oyunun açılışta kurduğu bütün yazılar (tuval, oyun motoru) baştan İngilizce kurulsun
+    if (!kod) sor(function (k) { if (k === 'en') { location.reload(); return; } kod = k; uygula(); });
     else uygula();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
