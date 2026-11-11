@@ -151,6 +151,8 @@
   window.DIL = {
     get kod() { return kod || 'tr'; },
     t: t,
+    // HTML metni: etiketler korunur, aradaki yazı parçaları ayrı ayrı çevrilir (ör. daktilo gibi akan yazıdan önce)
+    html: function (h) { if (kod !== 'en' || typeof h !== 'string') return h; return h.split(/(<[^>]*>)/).map(function (p) { return p.charAt(0) === '<' ? p : t(p); }).join(''); },
     eksik: function () { return Array.from(eksik); },
     ad: function () { return kod === 'en' ? 'English' : 'Türkçe'; },
     degistir: function () {
