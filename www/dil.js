@@ -23,19 +23,43 @@
         KALIP.push({ rx: new RegExp(rx + '$'), sira: sira, hedef: src[k] });
       } else SOZ[k] = src[k];
     });
+    // Özel kalıp önce: sabit yazısı uzun olan kalıp, kısa ve genel olandan önce denenir
+    KALIP.forEach(function (K) { K.uz = K.rx.source.replace(/\(\[\\s\\S\]\+\?\)/g, '').length; });
+    KALIP.sort(function (a, b) { return b.uz - a.uz; });
   }
 
+  // Çevrilmeden kalan parça: harf içeriyor ve sözlükte (Türkçe ya da İngilizce değer olarak) yok
+  function cevrilmedi(p) { var k = p.trim(); return /[A-Za-zÇĞİÖŞÜçğıöşü]{2}/.test(k) && !DEGER[k] && !Object.prototype.hasOwnProperty.call(SOZ, k); }
+  var derin = 0;
   function t(s) {
     if (kod !== 'en' || typeof s !== 'string' || !s) return s;
+    if (derin > 12) return s;   // güvenlik: kalıplar iç içe sonsuza dönmesin
+    derin++;
+    try { return t0(s); } finally { derin--; }
+  }
+  function t0(s) {
     var bas = s.match(/^\s*/)[0], son = s.match(/\s*$/)[0], ic = s.trim();
     if (!ic) return s;
     if (Object.prototype.hasOwnProperty.call(SOZ, ic)) return bas + SOZ[ic] + son;
     for (var i = 0; i < KALIP.length; i++) {
       var m = ic.match(KALIP[i].rx);
       if (m) {
-        var out = KALIP[i].hedef, K = KALIP[i];
-        K.sira.forEach(function (n, j) { out = out.split('{' + n + '}').join(t(m[j + 1])); });
-        return bas + out + son;
+        var out = KALIP[i].hedef, K = KALIP[i], olmadi = false;
+        K.sira.forEach(function (n, j) { var p = t(m[j + 1]); if (p === m[j + 1] && cevrilmedi(p)) olmadi = true; out = out.split('{' + n + '}').join(p); });
+        if (!olmadi) return bas + out + son;   // yakalanan parça çevrilemediyse bu kalıp yanlış eşleşmiştir; sıradakine bak
+      }
+    }
+    // Parçalardan kurulan cümleler: cümle cümle çevir (hepsi bulunursa); sondaki noktayı ayırıp dene
+    var nokta = ic.match(/^([\s\S]+?)([.!:]+)$/);
+    if (nokta) { var y2 = t(nokta[1]); if (y2 !== nokta[1]) return bas + y2 + nokta[2] + son; }
+    if (!t.ic) {
+      var parca = ic.split(/(?<=[.!?…])\s+/);
+      if (parca.length > 1) {
+        t.ic = true;
+        try {
+          var tamam = true, cik = parca.map(function (x) { var y = t(x); if (y === x && cevrilmedi(x)) tamam = false; return y; });
+          if (tamam) return bas + cik.join(' ') + son;
+        } finally { t.ic = false; }
       }
     }
     if (TR_HARF.test(ic) || (window.DIL_TOPLA && /[A-Za-z]{2}/.test(ic) && !DEGER[ic])) eksik.add(ic);
