@@ -1,0 +1,20 @@
+name: App Store Connect · uygulama adını değiştir
+on:
+  workflow_dispatch:
+    inputs:
+      adlar:
+        description: "bundleId=Yeni Ad; ile ayrılmış"
+        default: "com.anduv.nutukakisi=Nutuk Salonu;com.anduv.firsatakisi=Fırsat Vitrini"
+jobs:
+  ad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Adları değiştir
+        env:
+          ASC_KEY_ID: DJSHKK6T3P
+          ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          ADLAR: ${{ inputs.adlar }}
+        run: python3 araclar/asc_ad_degistir.py
