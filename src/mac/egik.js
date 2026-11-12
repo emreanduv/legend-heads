@@ -7,6 +7,7 @@ import { motorKur, L, WD } from './motor.js';
 import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
+import { modernAc } from './modern.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,7 +48,7 @@ function formalar(ev, dep) {
 }
 
 
-export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis }) {
+export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr' }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
   const oyna = mod === 'oyna' && benim >= 0;
@@ -60,7 +61,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="skor" aria-label="Skor"><div class="clk">0'</div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div>
-      <div class="ctrls">${oyna ? '' : '<button class="mbtn" data-m="hiz" type="button">Hız x1</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>'}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
+      <div class="ctrls">${oyna ? '' : '<button class="mbtn" data-m="hiz" type="button">Hız x1</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>'}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
       <div class="strip">Maç başlamak üzere</div></div>
@@ -156,6 +157,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function evt(t, tur = '', takim = null) {
     if (hizli) return; evEl.textContent = t; evEl.classList.toggle('goal', tur === 'gol'); for (const k of ['kart', 'kirmizi', 'var', 'ofsayt', 'penalti']) evEl.classList.toggle(k, tur === k);
     if (tur) SES.olay(tur, tur === 'gol' ? { ev: M.goller[M.goller.length - 1]?.t === 0 } : tur === 'bitti' ? { evKazandi: M.penaltilar ? M.penaltilar.gol[0] > M.penaltilar.gol[1] : M.skor[0] > M.skor[1], depKazandi: M.penaltilar ? M.penaltilar.gol[1] > M.penaltilar.gol[0] : M.skor[1] > M.skor[0] } : tur === 'penGol' || tur === 'penKacti' ? { ev: M.penaltilar?.at[0] > M.penaltilar?.at[1] } : { t: takim });
+    MD?.olay(tur, takim);
     if (tur === 'gol') tekrarIste = true;
     if (tur === 'sakat' && M.sonSakat?.team === yonetici && takimlar && yonetici >= 0 && !M.asistan[yonetici]) sakatPanelIste = true;
     if (tur === 'degisiklik' && $('.dgp')) degCiz();
@@ -170,6 +172,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   asistanDugme();
   M.benim = oyna ? benim : -1;
   const players = M.players, ball = M.ball, ref = M.ref;
+  /* Modern: aynı maç Kaptan Mecit 3'ün 3B stadyumunda çizilir (hazır olana kadar klasik görünüm) */
+  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
   const dirOf = t => M.sagaMi(t) ? 1 : -1;
   const inp = { k: new Set(), joy: null };
   let ctlT = 0;
@@ -387,7 +391,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       SES.guncelle(dt, ger, hucumEden === 0, !!tekrar, M.skor[0] - M.skor[1]);
       TH.hucum = hucumEden; TH.ger = tekrar ? 0 : ger;
     }
-    updCam(); render(t);
+    updCam(); if (!(MD && MD.yayinla(dt))) render(t);
     raf = requestAnimationFrame(frame);
   }
   function startMatch() {
@@ -409,6 +413,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
     if (m === 'basla') startMatch();
     else if (m === 'dur') durdur();
+    else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
     else if (m === 'ses') { SES.ac(!SES.acik); if (SES.acik && running && !paused && !hizli) SES.baslat(); sesDugme(); }
     else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; }
     else if (m === 'sonuc') sonucaGit();
@@ -480,7 +485,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     $('.tus.sut').addEventListener('pointerdown', e => { e.preventDefault(); tusSut(); });
   }
   function kapat() {
-    kapali = true; cancelAnimationFrame(raf); SES.kapat(); ak.abort();
+    kapali = true; cancelAnimationFrame(raf); SES.kapat(); ak.abort(); MD?.kapat();
     window.removeEventListener('resize', resizeGec); window.removeEventListener('orientationchange', resizeGec); window.visualViewport?.removeEventListener('resize', resizeGec); window.visualViewport?.removeEventListener('scroll', oturt); html?.classList?.remove('arena-on'); if (kok.style) for (const k of ['left', 'top', 'width', 'height', 'right', 'bottom']) kok.style[k] = ''; window.removeEventListener('keydown', tusAsagi); window.removeEventListener('keyup', tusYukari);
     kok.innerHTML = '';
   }

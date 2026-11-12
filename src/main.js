@@ -36,7 +36,7 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, otoDevamOku, otoDevamYaz, temaUygula, temaYaz } from './ui/ayarlar.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, otoDevamOku, otoDevamYaz, temaUygula, temaYaz } from './ui/ayarlar.js';
 temaUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
@@ -488,7 +488,8 @@ function kenarSekme() {
 }
 export function render() {
   ligSirasiAyarla(UI.ekran === 'yeni' && UI.yeniD ? UI.yeniD : S.D);   // lig listesi o anki dünyaya göre (eski kayıt 6, yeni kariyer 11 lig)
-  if (!dilSecildi() || !UI.dilSoruldu) { app.innerHTML = dilSecimi(dilSecildi() ? DIL.kod : null); return; }   // her açılışta önce dil sorulur, sonra ana ekran
+  if (!dilSecildi() || !UI.dilSoruldu) { app.innerHTML = dilSecimi(dilSecildi() ? DIL.kod : null); return; }
+  if (!UI.gorunumSoruldu) { app.innerHTML = gorunumSecimi(DIL.kod === 'en'); return; }   // sonra Klasik / Modern   // her açılışta önce dil sorulur, sonra ana ekran
   const menu = UI.ekran === 'menu';
   UI.tamYok = TAM.mobil() && !TAM.tamMi();
   if (S.kariyer?.gun) iyilestir(S.D, S.kariyer.gun);                          // iyileşenler kadroya döner (oyun gününe göre)
@@ -831,13 +832,15 @@ const EYLEM = {
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
   pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
-  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   // yeni cihazda iCloud dosyaları birkaç saniyede iner UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
+  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
+  gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); },
   ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
   ayUygula: () => {
     const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
     if (deg('tema')) temaYaz(T.tema === 'koyu' ? 'koyu' : 'acik');
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
+    if (deg('gorunum')) gorunumYaz(T.gorunum);
     if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
     if (S.kariyer) {
       if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
@@ -988,7 +991,7 @@ const EYLEM = {
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
       const M = motorKur({ takimlar, uzatmaFark }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render() });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod });
   },
 };
 app.addEventListener('click', e => {

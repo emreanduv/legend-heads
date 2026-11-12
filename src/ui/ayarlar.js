@@ -17,7 +17,7 @@ export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* d
 /* geçerli ayarlar (taslağın karşılaştırıldığı değerler) */
 export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), bulut: bulutAcik() ? '1' : '0', ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), bulut: bulutAcik() ? '1' : '0', ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
   const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
@@ -30,6 +30,7 @@ export function ayarlar(S, UI, dil) {
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
     ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
+    ${sat('gorunum', '🏟️ Maç görünümü', 'Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Sonuçlar ikisinde de aynı.', b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
     ${UI.bulutVar ? sat('bulut', '☁️ iCloud eşitleme', 'Kariyerin kendi iCloud hesabına da kaydedilir; aynı Apple kimliğiyle açtığın başka iPhone ya da iPad\'de kaldığın yerden devam edersin. Bizim sunucumuza hiçbir şey gitmez.', b('bulut', '1', 'Açık') + b('bulut', '0', 'Kapalı')) : ''}
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'İlk sezonun ilk yarısı ücretsiz; Tam Sürüm sezonun devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
@@ -51,6 +52,19 @@ export function ayarlar(S, UI, dil) {
 }
 
 /* ilk açılış: dil seçimi */
+/* maç görünümü: Klasik (bildiğin CBM) · Modern (aynı oyun, maçlar Kaptan Mecit 3'ün 3B stadyumunda); her açılışta dilden sonra sorulur */
+const GORUNUM = 'cbm.gorunum';
+export function gorunumOku() { try { return localStorage.getItem(GORUNUM) === 'modern' ? 'modern' : 'klasik'; } catch { return 'klasik'; } }
+export function gorunumYaz(v) { try { localStorage.setItem(GORUNUM, v === 'modern' ? 'modern' : 'klasik'); } catch { /* */ } }
+export function gorunumSecimi(en = false) {
+  const g = gorunumOku();
+  const b = (v, bas, alt, ik) => `<button class="gor-s ${v}${g === v ? ' on' : ''}" data-act="gorunumSec" data-v="${v}"><i>${ik}</i><strong>${bas}</strong><small>${alt}</small></button>`;
+  return `<div class="dil-perde" data-ceviri="yok"><div class="dil-kutu">${MASCOT}<h1>Champion <em>Battle</em> Manager</h1>
+    <p>${en ? 'How do you want to watch matches?' : 'Maçları nasıl izleyelim?'}</p>
+    <div class="gor-d">${b('klasik', en ? 'Classic' : 'Klasik', en ? 'The CBM you know · classic match view' : 'Bildiğin CBM · klasik maç görünümü', '⚽')}${b('modern', 'Modern', en ? 'Same career · matches in a 3D stadium' : 'Aynı kariyer · maçlar 3B stadyumda', '🏟️')}</div>
+    <small>${en ? 'Career, tactics and results are the same in both. You can change it later in Settings.' : 'Kariyer, taktik ve sonuçlar ikisinde de aynı. Daha sonra Ayarlar\'dan değiştirebilirsin.'}</small>
+    <div class="imza">${en ? 'A Mr. Anduv! production' : 'Bir Mr. Anduv! yapımıdır.'}</div></div></div>`;
+}
 export function dilSecimi(secili = null) {
   const b = (v, et) => `<button class="btn ${(secili || 'tr') === v ? 'pri ' : ''}buyuk" data-act="dilSec" data-v="${v}">${et}</button>`;
   return `<div class="dil-perde" data-ceviri="yok"><div class="dil-kutu">${MASCOT}<h1>Champion <em>Battle</em> Manager</h1>

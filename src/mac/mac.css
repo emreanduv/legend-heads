@@ -89,3 +89,8 @@ html.arena-on,html.arena-on body{overflow:hidden}
 /* dikey telefon: skor tablosu üstte tam görünür, düğmeler altında sarılır */
 .mac .skor{flex:none}
 @media (max-width:700px){.mac .top{flex-direction:column;align-items:stretch;gap:6px}.mac .skor{align-self:flex-start;max-width:100%}.mac .ctrls{justify-content:flex-start}.mac .ctrls .mbtn{font-size:14px;padding:5px 9px}}
+
+/* Modern: Kaptan Mecit 3 stadyumu (iframe) klasik tuvalin yerine; düğmeler ve skor üstte kalır */
+.mac .km3-ifr{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;pointer-events:none;opacity:0;transition:opacity .6s}
+.mac.km3-hazir .km3-ifr{opacity:1}
+.mac.km3-hazir>canvas{visibility:hidden}

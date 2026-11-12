@@ -480,3 +480,11 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .posta-oy { flex-wrap: wrap; gap: 6px; }
 
 .span3 { grid-column: 1 / -1; }
+
+/* açılış: Klasik / Modern seçimi */
+.gor-d{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gor-s{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:12px;border:2px solid var(--line,#0002);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+.gor-s i{font-style:normal;font-size:30px}.gor-s strong{font-family:var(--f-num);font-size:24px}.gor-s small{margin:0!important;font-size:12px;color:var(--ink-dim)}
+.gor-s.on{border-color:var(--green);box-shadow:0 0 0 3px #2e9a4a33}
+.gor-s.modern{background:linear-gradient(160deg,#10203a,#1d3b3a);color:#fff}.gor-s.modern small{color:#cfe3dc}
+@media (max-width:420px){.gor-d{grid-template-columns:1fr}}
