@@ -3,13 +3,14 @@
    3B hazır olana kadar ve açılamazsa (WebGL2 yok, dosya yok) klasik görünüm sürer. */
 const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '#c9a46a'];
 
-export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null }) {
+export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null }) {
   const ifr = document.createElement('iframe');
   ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
   ifr.src = `modern/index.html?cbm=1&dil=${dil === 'en' ? 'en' : 'tr'}`;
   kok.prepend(ifr);
   const oyuncular = [...M.players];                            // sabit sıra: dizideki yeri köprüdeki numarası
   const once = oyuncular.map(p => ({ o: p.o, gk: p.gk, kc: p.kc || 0, dalis: null, disari: false }));
+  let kutOnce = 0, kutGol = null, onceTop = null, agTop = null;
   let hazir = false, kuruldu = false, kapali = false, kamera = 0, bekleme = 0, son = '';
   const bekleyen = [];
   const no = (p, i) => p.o?.no ?? (i % 11) + 1;
@@ -39,14 +40,33 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null }) {
       const kc = p.kc || 0; if (kc > s.kc + 0.05 && M.son === p) bekleyen.push(['vurus', i, Math.min(1, Math.hypot(b.vx, b.vy) / 28)]); s.kc = kc;
       if (p.dalis && p.dalis !== s.dalis) { bekleyen.push(['uc', i, (p.dalis.y - p.y) * (p.team === 0 ? 1 : -1) >= 0 ? 1 : -1]); } s.dalis = p.dalis || null;
     });
-    const gol = M.goller[M.goller.length - 1];
-    const kare = { k, b: [+b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), +b.vx.toFixed(2), +b.vy.toFixed(2)], s: M.skor, dk: String(M.saatYazi()).replace(/'/g, ''),
-      yon0: M.sagaMi(0) ? 1 : -1, d: M.bitti ? 'bitti' : M.kutlama > 0 && gol ? 'gol' + gol.t : 'oyun' };
+    /* gol sevinci yalnız top çizgiyi geçtikten sonra ve VAR iptal etmediyse; tekrarda da top ağlara girince başlar */
+    if (M.kutlama > kutOnce + 1) kutGol = M.goller[M.goller.length - 1] || null;
+    kutOnce = M.kutlama;
+    const sevinc = M.kutlama > 0 && kutGol && M.goller.includes(kutGol) && (!tekrarda?.() || b.x < 0 || b.x > 105);
+    const tb = topGorsel(b, dt);
+    const kare = { k, b: tb, s: M.skor, dk: String(M.saatYazi()).replace(/'/g, ''),
+      yon0: M.sagaMi(0) ? 1 : -1, d: M.bitti ? 'bitti' : sevinc ? 'gol' + kutGol.t : 'oyun' };
     const metin = JSON.stringify(kare);
     if (metin !== son) { w.__cbmKare = metin; son = metin; }
     if (bekleyen.length) { w.__cbmOlay = (w.__cbmOlay || []).concat(bekleyen.splice(0)); }
     w.__cbmKamera = kamera;
     return true;
+  }
+  /* motor golde topu çizginin hemen arkasında durdurur; 3B'de top ağlara gidip filelere çarpar, sonra düşer */
+  function topGorsel(b, dt) {
+    const dondu = (b.x < 0 || b.x > 105) && b.vx === 0 && b.vy === 0;
+    if (dondu && onceTop && !agTop) agTop = { ...onceTop, x: b.x };
+    if (!dondu) agTop = null;
+    if (agTop) {
+      const T = agTop, d = Math.min(dt, 0.05), arka = b.x < 0 ? -2.0 : 107.0;
+      T.x += T.vx * d; T.y += T.vy * d; T.z = Math.min(2.3, Math.max(0.11, T.z + T.vz * d)); T.vz -= 9.8 * d;
+      if ((arka < 0 && T.x < arka) || (arka > 0 && T.x > arka)) { T.x = arka; T.vx *= -0.12; T.vy *= 0.3; T.vz = Math.min(T.vz, 0); }
+      T.y = Math.min(37.3, Math.max(30.7, T.y)); if (T.z <= 0.11) { T.vx *= 0.9; T.vy *= 0.9; T.vz = 0; }
+      return [T.x, T.y, T.z, T.vx, T.vy].map(v => +v.toFixed(2));
+    }
+    onceTop = { x: b.x, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz || 0 };
+    return [+b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2), +b.vx.toFixed(2), +b.vy.toFixed(2)];
   }
   function olay(tur, takim) {                                  // motor olayı: gol, düdük
     if (tur === 'gol') { const g = M.goller[M.goller.length - 1]; if (g) bekleyen.push(['gol', g.t]); }

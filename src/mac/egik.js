@@ -173,7 +173,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   M.benim = oyna ? benim : -1;
   const players = M.players, ball = M.ball, ref = M.ref;
   /* Modern: aynı maç Kaptan Mecit 3'ün 3B stadyumunda çizilir (hazır olana kadar klasik görünüm) */
-  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
+  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, tekrarda: () => !!tekrar, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
   const dirOf = t => M.sagaMi(t) ? 1 : -1;
   const inp = { k: new Set(), joy: null };
   let ctlT = 0;
