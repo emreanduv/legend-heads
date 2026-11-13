@@ -3,7 +3,7 @@
    3B hazır olana kadar ve açılamazsa (WebGL2 yok, dosya yok) klasik görünüm sürer. */
 const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '#c9a46a'];
 
-export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null }) {
+export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null, hiz = null }) {
   const ifr = document.createElement('iframe');
   ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
   ifr.src = `modern/index.html?cbm=1&dil=${dil === 'en' ? 'en' : 'tr'}`;
@@ -46,7 +46,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     const sevinc = M.kutlama > 0 && kutGol && M.goller.includes(kutGol) && (!tekrarda?.() || b.x < 0 || b.x > 105);
     const tb = topGorsel(b, dt);
     const kare = { k, b: tb, s: M.skor, dk: String(M.saatYazi()).replace(/'/g, ''),
-      yon0: M.sagaMi(0) ? 1 : -1, d: M.bitti ? 'bitti' : sevinc ? 'gol' + kutGol.t : 'oyun' };
+      h: +(hiz?.() ?? 1).toFixed(2), yon0: M.sagaMi(0) ? 1 : -1, d: M.bitti ? 'bitti' : sevinc ? 'gol' + kutGol.t : 'oyun' };
     const metin = JSON.stringify(kare);
     if (metin !== son) { w.__cbmKare = metin; son = metin; }
     if (bekleyen.length) { w.__cbmOlay = (w.__cbmOlay || []).concat(bekleyen.splice(0)); }
