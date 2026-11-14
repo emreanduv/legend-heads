@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.9.6';
+export const SURUM = '4.9.7';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -47,6 +47,8 @@ const IPUCU = {
     ['📂 Saves', 'Save, save as, load. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
   editor: [['🛠️ Editör', 'Oyuncu ve kulüp adlarını değiştir, ad paketi yükle. Değişiklikler yalnız bu cihazdaki dünyada geçerlidir.'],
     ['🛠️ Editor', 'Rename players and clubs or load a name pack. Changes apply only to the world on this device.']],
+  analist: [['🔎 Veri analisti', 'Bu sezonun verisiyle oyuncu ara: mevki, yaş ve bütçe filtresi, gol/maç ve asist/maça göre sıralama. Bilgi yüzdesi düşük oyuncuya scout gönder; rapor gelince özellikleri, artı ve eksileri ve "İmza at / İzlemeye devam / Unut" önerisi kartında görünür.'],
+    ['🔎 Data analyst', 'Search players with this season\'s data: filter by position, age and budget, sort by goals or assists per game. Send a scout to players you know little about; his report shows their attributes, strengths and weaknesses and a "Sign him / Keep watching / Forget him" recommendation on the profile.']],
   istatistik: [['📊 İstatistikler', 'Lig sekmesinde gol, asist, maç ve kart listeleri, en golcü takım, en iyi savunma, iç saha ve deplasman tabloları, 🔬 gol beklentisi (xG) tablosu ve süren seriler var. Her maç raporunda şut haritası ve analistin yorumu bulunur. Kulübüm sekmesinde oyuncularının sezonu: başlığa dokunarak sırala.'],
     ['📊 Statistics', 'The League tab lists goals, assists, appearances and cards, the top-scoring team, the best defence, home and away tables, a 🔬 expected goals (xG) table and current runs. Every match report has a shot map and the analyst\'s verdict. The My club tab shows your players\' season: tap a header to sort.']],
   tarihce: [['📜 Tarihçe', 'Şampiyonlar, kupalar ve emekli efsaneler burada. Menajerlik kariyerinde her sezonun sırası, galibiyet-beraberlik-mağlubiyeti ve galibiyet yüzdesi; 🏅 Sezon ödüllerinde ligin yılın oyuncusu, en iyi genci, yılın menajeri ve sezonun 11\'i var.'],
@@ -60,7 +62,7 @@ const IPUCU = {
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
 };
-export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'analist', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
 
 export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
 function kaydet(d) { yaz(ANAHTAR, d); }

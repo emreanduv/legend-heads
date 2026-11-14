@@ -395,7 +395,7 @@ export function oyuncu(S, id, UI = {}) {
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">
-      <div class="pnl ozler"><div class="cap">Özellikler <span>${bil ? '1–20' : 'tahmini · scout raporu yok'}</span></div><div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>
+      <div class="pnl ozler"><div class="cap">Özellikler <span>${S.kariyer && o.kulup !== S.kariyer.kulup ? `<b class="bilgi b${Math.min(4, Math.floor(MZ.bilgiYuzde(S, o) / 25))}">Bilgi %${MZ.bilgiYuzde(S, o)}</b> · ` : ''}${bil ? '1–20' : 'tahmini'}</span></div>${bil ? scoutPaneli(S, o) : ''}<div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>
       <div class="okart-sag">
         <div class="pnl"><div class="cap">Değerlendirme</div><div class="bd">
           <div class="kv"><div><span>Mevcut yetenek</span><b>${yildizHtml(yildiz(o.ca, YREF))}</b></div><div><span>Potansiyel</span><b>${bil ? yildizHtml(yildiz(o.pa, YREF), 'var(--green)') : '<span class="dim">bilinmiyor</span>'}</b></div><div><span>Kişilik</span><b>${ky}</b></div></div>
@@ -794,6 +794,12 @@ export function finans(S) {
   </div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
+function scoutPaneli(S, o) {
+  const R = S.kariyer && !S.kariyer.issiz ? MZ.scoutRaporu(S, o) : null; if (!R) return '';
+  const [ik, tr] = MZ.ONERI[R.oneri], yer = { ilk: 'İlk 11\'e girer', rotasyon: 'Rotasyon oyuncusu', yedek: 'Bizde yedek kalır' }[R.yer];
+  return `<div class="bd scout-r"><div class="sr-ust"><span class="sr-oneri o-${R.oneri}">${ik} ${tr}</span><span class="dim">${yer}${R.umut ? ' · <b>büyük potansiyel</b>' : ''}${R.pahali ? ' · bütçe üstü' : ''}</span></div>
+    <div class="sr-ae"><div><small class="dim">Artılar</small> ${R.arti.map(([a, v]) => `<span class="sr-c arti">${a} <b>${v}</b></span>`).join('')}</div><div><small class="dim">Eksiler</small> ${R.eksi.map(([a, v]) => `<span class="sr-c eksi">${a} <b>${v}</b></span>`).join('')}</div></div></div>`;
+}
 function gozlemSatiri(S, o) {
   const kar = S.kariyer; if (!kar || kar.issiz) return '';
   const g = kar.gozlemIstek?.[o.id];
@@ -951,4 +957,29 @@ function kulupIstEkran(S, UI, sz) {
   return `<div class="pnl"><div class="cap">👕 Oyuncular <span>başlığa dokun: sırala</span></div><div class="tw"><table class="lt ist-t"><thead><tr>${th('mevki', 'Mevki')}${th('ad', 'Oyuncu', '')}${th('mac', 'Maç')}${th('gol', 'Gol')}${th('asist', 'Asist')}${th('ort', 'G+A/maç', 'c gizle-tel')}${th('sari', '🟨')}${th('kirmizi', '🟥')}</tr></thead><tbody>
     ${X.map(x => `<tr class="click" data-act="oyuncu" data-v="${x.id}"><td class="c">${mevkiEt(x.o.mevki)}</td><td><b>${esc(oyuncuAdi(x.o))}</b>${x.o.sakat ? ' 🩹' : ''}</td><td class="c">${x.mac}</td><td class="c">${x.gol || ''}</td><td class="c">${x.asist || ''}</td><td class="c gizle-tel">${x.mac ? ((x.gol + x.asist) / x.mac).toFixed(2) : ''}</td><td class="c">${x.sari || ''}</td><td class="c">${x.kirmizi || ''}</td></tr>`).join('')}
     <tr class="toplam"><td></td><td><b>Toplam</b></td><td></td><td class="c"><b>${top.gol}</b></td><td class="c"><b>${top.asist}</b></td><td class="gizle-tel"></td><td class="c"><b>${top.sari}</b></td><td class="c"><b>${top.kirmizi}</b></td></tr></tbody></table></div></div>`;
+}
+
+/* ---------- 🔎 Veri analisti: sezonun verisiyle oyuncu araması (FM'deki veri analisti) ---------- */
+export function analist(S, UI) {
+  const D = S.D, kar = S.kariyer, sz = kar?.sezon; if (!sz) return '<div class="dim">Sezon yok.</div>';
+  const F = { grup: 'F', yas: 99, butce: 0, sira: 'g', min: 5, ...(UI.an || {}) }, K = D.kulupler[kar.kulup];
+  const GR = [['F', 'Forvet'], ['O', 'Orta saha'], ['D', 'Defans'], ['K', 'Kaleci']], YAS = [[99, 'Hepsi'], [23, '≤23'], [21, '≤21'], [19, '≤19']];
+  const SIRA = [['g', 'Gol/maç'], ['a', 'Asist/maç'], ['ga', 'G+A/maç'], ['m', 'Maç'], ['d', 'Değer']];
+  const sec = (k, L) => L.map(([v, ad]) => `<button class="sp ${String(F[k]) === String(v) ? 'on' : ''}" data-act="anFiltre" data-v="${k}:${v}">${ad}</button>`).join('');
+  const L = [];
+  for (const [id, m] of Object.entries(sz.mac || {})) {
+    if (m < F.min) continue; const o = D.oyuncular[id]; if (!o || o.kulup === kar.kulup || !o.kulup) continue;
+    if ((MEVKI[o.mevki]?.grup || 'O') !== F.grup || o.yas > F.yas) continue;
+    if (F.butce && o.deger > K.butce) continue;
+    const g = sz.gol?.[id] || 0, a = sz.asist?.[id] || 0;
+    L.push({ o, m, g, a, gm: g / m, am: a / m, gam: (g + a) / m });
+  }
+  const anahtar = { g: x => x.gm, a: x => x.am, ga: x => x.gam, m: x => x.m, d: x => x.o.deger }[F.sira];
+  L.sort((x, y) => anahtar(y) - anahtar(x) || y.m - x.m);
+  const f2 = v => v.toFixed(2);
+  return `<div class="ph"><h2>🔎 Veri analisti</h2><span class="r">${sz.sezon} · ${L.length} oyuncu</span></div>
+  <div class="pnl"><div class="bd an-f"><div class="row pills">${sec('grup', GR)}</div><div class="row pills">${sec('yas', YAS)}<button class="sp ${F.butce ? 'on' : ''}" data-act="anFiltre" data-v="butce:${F.butce ? 0 : 1}">💶 Bütçeme uygun</button></div><div class="row pills"><span class="dim kucuk-yazi">Sırala:</span> ${sec('sira', SIRA)}</div>
+  <p class="dim kucuk-yazi">Bu sezon en az ${F.min} maça çıkmış, başka kulüplerdeki oyuncular. Bilgi yüzdesi düşük olana scout gönder: gerçek özellikleri ve önerisi gelsin.</p></div></div>
+  <div class="pnl"><div class="tw"><table class="lt an-t"><thead><tr><th>Mevki</th><th>Oyuncu</th><th class="gizle-tel">Kulüp</th><th class="c">Yaş</th><th class="c gizle-tel">Maç</th><th class="c gizle-tel">Gol</th><th class="c gizle-tel">Asist</th><th class="c">${{ g: 'Gol/maç', a: 'Asist/maç', ga: 'G+A/maç', m: 'G+A/maç', d: 'G+A/maç' }[F.sira]}</th><th class="r gizle-tel">Değer</th><th class="c">Bilgi</th></tr></thead><tbody>
+    ${L.slice(0, 40).map(x => { const b = MZ.bilgiYuzde(S, x.o), oran = F.sira === 'g' ? x.gm : F.sira === 'a' ? x.am : x.gam; return `<tr class="click" data-act="oyuncu" data-v="${x.o.id}"><td>${mevkiEt(x.o.mevki)}</td><td><b>${esc(oyuncuAdi(x.o))}</b><div class="dim kucuk-yazi goster-tel">${esc(D.kulupler[x.o.kulup]?.kisa || '')} · ${x.m} maç · ${x.g}G ${x.a}A</div></td><td class="gizle-tel">${tchip(D.kulupler[x.o.kulup], true)}</td><td class="c">${x.o.yas}</td><td class="c gizle-tel">${x.m}</td><td class="c gizle-tel">${x.g}</td><td class="c gizle-tel">${x.a}</td><td class="c"><b>${f2(oran)}</b></td><td class="r gizle-tel">${para(x.o.deger)}</td><td class="c"><span class="bilgi b${Math.min(4, Math.floor(b / 25))}">%${b}</span></td></tr>`; }).join('') || '<tr><td class="dim">Bu filtrelere uyan oyuncu yok.</td></tr>'}</tbody></table></div></div>`;
 }

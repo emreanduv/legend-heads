@@ -5,7 +5,8 @@
    Sonuçlar belirlenimcidir (aynı teklif aynı cevabı alır): kayıt yükleyip yeniden denemek işe yaramaz.
    Sportif direktör yerinde durur: menajer isterse transferleri ona bırakır (temsilci), isterse kendisi yürütür. */
 import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
-import { maasHesapla, yuvarla } from './dunya.js';
+import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
+import { OZELLIK } from '../data/ozellikler.js';
 import { kurallariUygula, adayKurali } from './kural.js';
 import { numaraVer, haber } from './evrim.js';
 import { hash, clamp } from './rng.js';
@@ -174,16 +175,41 @@ export const para = v => paraYazi(Math.round(v || 0));
 /* ---------- gözlem (klasik menajerlikteki scout raporu) ----------
    Kendi ülkendeki ligler ve kendi kadron bilinir; başka ülkedeki oyuncunun özellikleri scout gönderilene kadar
    aralık olarak görünür (scout ne kadar iyiyse aralık o kadar dar). Rapor bir hafta sürer. */
-export function bilinir(S, o) {
-  const kar = S.kariyer; if (!kar || !o) return true;
-  if (o.kulup === kar.kulup || kar.gozlem?.[o.id]) return true;
-  const benim = S.D.kulupler[kar.kulup]?.lig?.slice(0, 2), onun = o.kulup ? S.D.kulupler[o.kulup]?.lig?.slice(0, 2) : null;
-  return !!onun && onun === benim;
+/* bilgi yüzdesi (FM'deki gibi): kendi kadron ve scout raporu %100; kendi ülkenin ligleri iyi bilinir; başka ülkelerde
+   büyük ligler ve tanınmış oyuncular daha çok bilinir; scout ekibi ne kadar iyiyse bilgi o kadar geniştir. */
+export function bilgiYuzde(S, o) {
+  const kar = S.kariyer; if (!kar || !o) return 100;
+  if (o.kulup === kar.kulup || kar.gozlem?.[o.id]) return 100;
+  const D = S.D, benim = D.kulupler[kar.kulup]?.lig?.slice(0, 2), lig = o.kulup ? D.kulupler[o.kulup]?.lig : null;
+  if (lig && lig.slice(0, 2) === benim) return 80;
+  const sc = D.kulupler[kar.kulup]?.ekip?.scout ?? 8;
+  return clamp(Math.round(8 + sc * 1.6 + (lig ? ligItibar(lig) * 22 : 0) + Math.max(0, o.ca - 120) * 0.25), 5, 70);
 }
-export function belirsizlik(S) { const sc = S.D.kulupler[S.kariyer.kulup]?.ekip?.scout ?? 8; return clamp(Math.round((22 - sc) / 4), 1, 5); }
+export function bilinir(S, o) { return bilgiYuzde(S, o) >= 80; }
+export function belirsizlik(S, o) {
+  const sc = S.D.kulupler[S.kariyer.kulup]?.ekip?.scout ?? 8, b = o ? bilgiYuzde(S, o) : 40;
+  return clamp(Math.round((22 - sc) / 4 + (60 - b) / 25), 1, 6);
+}
+/* scout raporu: artılar, eksiler, kadrodaki yeri ve öneri (imza at / izlemeye devam / unut) */
+export function scoutRaporu(S, o) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar?.kulup]; if (!K || !o || o.kulup === kar.kulup) return null;
+  const kl = o.mevki === 'KL', gr = kl ? ['kaleci', 'zihinsel', 'fiziksel'] : ['teknik', 'zihinsel', 'fiziksel'];
+  const L = gr.flatMap(g => OZELLIK[g]).map(([k, ad]) => [ad, o.oz[k] ?? 10]).sort((a, b) => b[1] - a[1]);
+  const ayni = K.oyuncular.map(id => D.oyuncular[id]).filter(x => x && x.mevki === o.mevki).sort((a, b) => b.ca - a.ca);
+  const ilk = ayni[0]?.ca ?? 0, ikinci = ayni[1]?.ca ?? 0;
+  const yer = o.ca >= ilk + 3 ? 'ilk' : o.ca >= ikinci ? 'rotasyon' : 'yedek', umut = o.yas <= 21 && o.pa >= ilk + 6;
+  const pahali = o.deger > K.butce * 1.15, oneri = (yer === 'ilk' || umut) && !pahali ? 'imza' : yer === 'yedek' && !umut ? 'unut' : 'izle';
+  return { oneri, yer, umut, pahali, arti: L.slice(0, 3), eksi: L.slice(-2).reverse(), deger: o.deger };
+}
+export const ONERI = { imza: ['✅', 'İmza at', 'Sign him'], izle: ['👀', 'İzlemeye devam', 'Keep watching'], unut: ['✖️', 'Unut', 'Forget him'] };
+export function raporMetni(S, o, R) {
+  const yer = { ilk: T('ilk 11\'imize hemen girer', 'would walk into our first XI'), rotasyon: T('rotasyonda süre alır', 'would be a rotation option'), yedek: T('bizde yedek kalır', 'would be a backup for us') }[R.yer];
+  return T(`Öneri: ${ONERI[R.oneri][0]} ${ONERI[R.oneri][1]}\n\nArtıları: ${R.arti.map(([a, v]) => `${a} (${v})`).join(', ')}\nEksileri: ${R.eksi.map(([a, v]) => `${a} (${v})`).join(', ')}\n\n${adi(o)} ${yer}.${R.umut ? ' Genç ve potansiyeli yüksek; yıllar içinde takımın yıldızı olabilir.' : ''}${R.pahali ? ' Ancak bonservisi bütçemizin üstünde.' : ''}`,
+    `Recommendation: ${ONERI[R.oneri][0]} ${ONERI[R.oneri][2]}\n\nStrengths: ${R.arti.map(([a, v]) => `${A(a)} (${v})`).join(', ')}\nWeaknesses: ${R.eksi.map(([a, v]) => `${A(a)} (${v})`).join(', ')}\n\n${adi(o)} ${yer}.${R.umut ? ' He is young with high potential and could become our star.' : ''}${R.pahali ? ' His fee is above our budget, though.' : ''}`);
+}
 /* özelliğin görünen aralığı: gerçek değer aralığın içinde, yeri oyuncuya özgü sabit */
 export function ozAralik(S, o, k) {
-  const v = o.oz[k], w = belirsizlik(S), kay = hash(`${o.id}|${k}`) % (w + 1);
+  const v = o.oz[k], w = belirsizlik(S, o), kay = hash(`${o.id}|${k}`) % (w + 1);
   let lo = v - kay, hi = lo + w;
   if (lo < 1) { hi += 1 - lo; lo = 1; } if (hi > 20) { lo -= hi - 20; hi = 20; }
   return [Math.max(1, lo), hi];
@@ -202,7 +228,8 @@ export function gozlemleriIsle(S, gun) {
     delete kar.gozlemIstek[pid];
     const o = S.D.oyuncular[pid]; if (!o) continue;
     (kar.gozlem ||= {})[pid] = gun;
-    cik.push({ onem: 1, baslik: T(`Scout raporu: ${adi(o)}`, `Scout report: ${adi(o)}`), metin: T(`Scout'umuz ${adi(o)} için raporunu tamamladı; oyuncunun bütün özellikleri artık kartında.`, `Our scout has finished his report on ${adi(o)}; all his attributes are now on his profile.`), eylem: { act: 'oyuncu', v: pid, etiket: T('👤 Oyuncuya git', '👤 View player') } });
+    const R = scoutRaporu(S, o);
+    cik.push({ onem: 1, baslik: T(`Scout raporu: ${adi(o)}${R ? ' · ' + ONERI[R.oneri][0] + ' ' + ONERI[R.oneri][1] : ''}`, `Scout report: ${adi(o)}${R ? ' · ' + ONERI[R.oneri][0] + ' ' + ONERI[R.oneri][2] : ''}`), metin: (R ? raporMetni(S, o, R) + '\n\n' : '') + T(`Oyuncunun bütün özellikleri artık kartında.`, `All his attributes are now on his profile.`), eylem: { act: 'oyuncu', v: pid, etiket: T('👤 Oyuncuya git', '👤 View player') } });
   }
   const anahtar = Object.keys(kar.gozlem || {});
   if (anahtar.length > 300) for (const pid of anahtar.slice(0, anahtar.length - 300)) delete kar.gozlem[pid];   // kayıt şişmesin

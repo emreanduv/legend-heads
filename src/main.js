@@ -401,7 +401,7 @@ function serit() {
     ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur ? '▶︎' : '⏸︎'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
 }
 const MENULER = {
-  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'sd', '🧑‍💼 Sportif Direktör']]],
+  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti']]],
   lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
@@ -474,6 +474,7 @@ function govde() {
       return E.sezonSonuEkran(S, kar.sezonSonu);
     }
     case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
+    case 'analist': return kar ? E.analist(S, UI) : E.menu(S, UI);
     case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
     case 'istatistik': return kar ? E.istatistik(S, UI) : E.menu(S, UI);
     case 'tarihce': return E.tarihce(S);
@@ -927,6 +928,7 @@ const EYLEM = {
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
   istSek: v => { UI.istSek = v; render(); },
+  anFiltre: v => { const [k, x] = v.split(':'); UI.an = { ...(UI.an || {}), [k]: k === 'grup' || k === 'sira' ? x : +x }; render(); },
   istLig: v => { UI.istLig = v; render(); },
   istSira: v => { UI.istSira = v; render(); },
   haberLig: v => { UI.haberLig = v; render(); },
