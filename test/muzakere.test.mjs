@@ -70,6 +70,7 @@ if (biten.kulup === ben) throw new Error('yenilenmeyen oyuncu kadroda kaldı');
 const FN = await import('../src/core/finans.js');
 const SZ2 = await import('../src/core/sezon.js');
 S.kariyer.sezon = SZ2.serbestKur(D, 'tr', ben, 77); S.kariyer.gun = '2026-07-20';
+K.butce = Math.max(K.butce, 2e6);   // aktarım denemesi için yeterli bütçe
 const b0 = K.butce, m0 = K.maasButcesi;
 if (FN.butceAktar(S, 1e6) || K.butce !== b0 - 1e6 || K.maasButcesi !== m0 + Math.round(1e6 / 52)) throw new Error('aktarım');
 const g0 = FN.gorusmeDurumu(S); if (!g0.acik) throw new Error('görüşme açık olmalı');

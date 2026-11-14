@@ -113,6 +113,7 @@ export function oyuncuUret(r, { id, kulup, lig, mevki, hedefCA, kullanilan, numa
   else if (yas <= 24) pa = caGercek + Math.round(r() * 28);
   else if (yas <= 28) pa = caGercek + Math.round(r() * 10);
   else pa = caGercek;
+  if (sabit?.pot && yas <= 23) pa += Math.round(sabit.pot * (yas <= 20 ? 32 : 20));   // genç yaşta milli takım ya da üst düzey ligde oynamak: yüksek potansiyel
   pa = clamp(pa, caGercek, 200);
   const isim = sabit ? (VERI.kurgu && sabit.k != null ? kurguAd(sabit.k, UYRUK[uyruk] ? uyruk : YAKIN_HAVUZ[uyruk] || ly.yerli) : { ad: sabit.ad, soyad: sabit.soyad }) : isimUret(r, UYRUK[uyruk] ? uyruk : ly.yerli, kullanilan);
   const boy = sabit?.boy || Math.round(mevki === 'KL' ? r.norm(190, 4) : mevki === 'STP' ? r.norm(188, 4) : mevki === 'SF' ? r.norm(183, 6) : ['SĞK', 'SLK', 'OOS'].includes(mevki) ? r.norm(176, 5) : r.norm(180, 5));
@@ -171,9 +172,38 @@ function kaynakKulupleri(L, lk, r) {
     return { id: c.id, ad, kisa, renk1, renk2, guc, sehir: c.sehir, kaynak: c };
   });
 }
+/* Gerçek kariyerden güç (yalnız açık olgular: Vikipedi'deki kulüp kariyeri, maç ve gol sayıları, milli maçlar, ünlülük):
+   - ünlülük (Vikipedi dil sayısı, 0–1) temel ölçü
+   - milli maç sayısı (80+ maç = tam puan)
+   - son 4 sezonda oynadığı liglerin düzeyi, maç sayısıyla ağırlıklı (çok az maç oynayanın puanı azalır)
+   - hücumcu ve orta sahalarda maç başına gol
+   Sonuç, kulüp içindeki sıralamayı ve kulüp ortalamasından sapmayı belirler; genç ve üst düzeyde oynayanın potansiyeli yükselir. */
+let DIS_KULUP = [];
+const ULKE_LIG = { TR: 'tr', GB: 'en', EN: 'en', DE: 'de', ES: 'es', IT: 'it', FR: 'fr', NL: 'nl', PT: 'pt', BE: 'be', AT: 'at', GR: 'gr', AR: 'ar', BR: 'br', MX: 'mx', US: 'us', JP: 'jp', KR: 'kr', SA: 'sa', QA: 'qa', CN: 'cn', AU: 'au', EG: 'eg', MA: 'ma', ZA: 'za', DZ: 'dz', TN: 'tn' };
+function refItibar(ref) {
+  if (typeof ref === 'string') { const lk = ref.split('-')[0]; return ligItibar(lk); }
+  const u = DIS_KULUP[ref]?.ulke, lk = ULKE_LIG[u];
+  return lk && LIG_ITIBAR[lk] != null ? LIG_ITIBAR[lk] * 0.9 : 0.45;
+}
+const HUC = ['SF', 'SĞK', 'SLK'], ORTA = ['OOS', 'SĞO', 'SLO', 'MOS'];
+export function gercekPerformans(o, mevki, sezon = SEZON) {
+  const caps = o.mi?.[0] > 0 ? o.mi[0] : 0, capsS = Math.min(1, Math.log1p(caps) / Math.log1p(80));
+  const son = (o.g || []).filter(x => (x[1] || sezon) >= sezon - 4 && x[3] > 0 && !x[5]);
+  const mac = son.reduce((t, x) => t + x[3], 0);
+  const lvlS = mac ? clamp((son.reduce((t, x) => t + x[3] * refItibar(x[2]), 0) / mac - 0.45) / 0.55, 0, 1) * Math.min(1, mac / 60) : null;
+  const gol = son.reduce((t, x) => t + Math.max(0, x[4]), 0), gpa = mac >= 10 ? gol / mac : 0;
+  const gS = HUC.includes(mevki) ? Math.min(1, gpa / 0.55) : ORTA.includes(mevki) ? Math.min(1, gpa / 0.25) : 0;
+  const un = o.un || 0;
+  const v = lvlS == null ? 0.7 * un + 0.3 * capsS : 0.45 * un + 0.25 * capsS + 0.22 * lvlS + 0.08 * gS;
+  const yas = yasHesapla(o.dogum, sezon);
+  const pot = yas != null && yas <= 23 ? Math.max(capsS, lvlS ?? 0) : 0;
+  return { v, pot };
+}
+
 function kaynakKadro(r, c, lk, K, hedef, kullanilan, yeniId, D) {
   const need = Object.fromEntries(KADRO_DUZENI.map(([m, n]) => [m, n]));
-  const sahip = [...c.kaynak.oyuncular].sort((a, b) => (b.un || 0) - (a.un || 0));
+  const PF = new Map(c.kaynak.oyuncular.map(o => [o, gercekPerformans(o, o.mevki)]));
+  const sahip = [...c.kaynak.oyuncular].sort((a, b) => PF.get(b).v - PF.get(a).v);
   const atanan = [];
   const ata = (o, m) => { atanan.push([o, m]); need[m] = (need[m] ?? 0) - 1; };
   const genel = o => GENEL_MEVKI[o.mevki] && !(o.kesin && (o.mevki === 'MOS' || o.mevki === 'SF'));   // bilgi kutusundan gelen MOS/SF kesindir
@@ -185,14 +215,14 @@ function kaynakKadro(r, c, lk, K, hedef, kullanilan, yeniId, D) {
     if (o.mevki === 'D' && o.boy >= 185 && (need.STP ?? 0) > -1) { ata(o, 'STP'); continue; }
     ata(o, secenek.reduce((a, b) => (need[b] ?? 0) > (need[a] ?? 0) ? b : a));
   }
-  const n = atanan.length, unOrt = atanan.reduce((s, [o]) => s + (o.un || 0), 0) / Math.max(1, n);
+  const n = atanan.length, vOrt = atanan.reduce((s, [o]) => s + PF.get(o).v, 0) / Math.max(1, n);
   const kullNo = new Set(); const noVer = (o, m) => { if (o?.no && !kullNo.has(o.no)) { kullNo.add(o.no); return o.no; } let x = m === 'KL' ? 1 : 2; while (kullNo.has(x) || (m !== 'KL' && (x === 1 || x === 12))) x++; kullNo.add(x); return x; };
   atanan.forEach(([o, m], i) => {
     const rk = n > 1 ? i / (n - 1) : 0;
-    const ca = hedef * (1.12 - 0.36 * rk) + ((o.un || 0) - unOrt) * 34;
+    const ca = hedef * (1.12 - 0.36 * rk) + (PF.get(o).v - vOrt) * 40;
     const yas = yasHesapla(o.dogum);
     const p = oyuncuUret(r, { id: yeniId(), kulup: K.id, lig: lk, mevki: m, hedefCA: ca, kullanilan, numara: noVer(o, m),
-      sabit: { k: o.k, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: o.dogum || undefined } });
+      sabit: { k: o.k, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: o.dogum || undefined } });
     D.oyuncular[p.id] = p; K.oyuncular.push(p.id);
   });
   // eksik mevkiler: altyapıdan kurmaca gençler
@@ -226,6 +256,7 @@ export function mevkiDuzelt(D, kaynak) {
 /* ---------- Dünya ---------- */
 export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
   const r = rng(tohum >>> 0);
+  DIS_KULUP = kaynak?.disKulup || [];
   const D = { surum: 1, tohum: tohum >>> 0, sezon: SEZON, ligler: {}, kulupler: {}, oyuncular: {}, turetilmis: !!kaynak, veriSeti: VERI.kurgu ? 'kurgu' : 'turetilmis' };
   const kullanilan = new Set();
   let oid = 1;
