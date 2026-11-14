@@ -27,6 +27,18 @@ export function evDepTablo(sz, lig, ev) {
   return Object.values(T).sort((a, b) => b.p - a.p || (b.a - b.y) - (a.a - a.y) || b.a - a.a);
 }
 
+/* takım başına sezon xG / xGA (lig maçları): oynanan maçın raporundan, simüle maçta m.xg'den */
+export function xgTablo(sz, lig) {
+  const set = new Set((lig && sz.ligler?.[lig]) || sz.kulupler), T = {};
+  for (const id of set) T[id] = { id, o: 0, xg: 0, xga: 0, a: 0, y: 0 };
+  for (const m of sz.maclar) {
+    if (m.kupa || !m.s || !set.has(m.ev) || !set.has(m.dep)) continue;
+    const x = m.rap?.i?.xg || m.xg; if (!x) continue;
+    for (const [id, t] of [[m.ev, 0], [m.dep, 1]]) { const r = T[id]; r.o++; r.xg += +x[t]; r.xga += +x[1 - t]; r.a += m.s[t]; r.y += m.s[1 - t]; }
+  }
+  return Object.values(T).filter(r => r.o).map(r => ({ ...r, fark: r.xg - r.xga })).sort((a, b) => b.fark - a.fark);
+}
+
 /* lig özeti: oyuncu listeleri ve takım rekorları */
 export function ligIstatistik(sz, D, lig) {
   const set = new Set((lig && sz.ligler?.[lig]) || sz.kulupler), ligde = id => set.has(D.oyuncular[id]?.kulup);
@@ -42,6 +54,7 @@ export function ligIstatistik(sz, D, lig) {
     golcu: [...t].sort((a, b) => b.a - a.a).slice(0, 5), savunma: t.filter(x => x.o).sort((a, b) => a.y - b.y).slice(0, 5),
     sertlik: Object.entries(kartTakim).sort((a, b) => b[1] - a[1]).slice(0, 5),
     ev: evDepTablo(sz, lig, true), dep: evDepTablo(sz, lig, false),
+    xg: xgTablo(sz, lig),
     seri: { yenilmez: enUzun('Y'), galibiyet: enUzun('G'), kazanamayan: enUzun('K') },
   };
 }

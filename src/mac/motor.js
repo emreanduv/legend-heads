@@ -73,7 +73,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     duran: null,          // duran top: {tip, takim, sure, yer, uygulayan}
     ctl: null, giris: null, // oyna modu: kontrol edilen oyuncu ve yön [wx, wy, güç]
     benim: -1,
-    istat: { dbg: { pasAl: 0, pasRakip: 0, pasDis: 0, pasBos: 0, ilk: 0, kafa: 0, blok: 0 }, sut: [0, 0], isabet: [0, 0], top: [0, 0], korner: [0, 0], faul: [0, 0], sari: [0, 0], kirmizi: [0, 0], var: 0, ofsayt: [0, 0], xg: [0, 0], pas: [0, 0], isabetliPas: [0, 0] },
+    istat: { dbg: { pasAl: 0, pasRakip: 0, pasDis: 0, pasBos: 0, ilk: 0, kafa: 0, blok: 0 }, sut: [0, 0], isabet: [0, 0], top: [0, 0], korner: [0, 0], faul: [0, 0], sari: [0, 0], kirmizi: [0, 0], var: 0, ofsayt: [0, 0], xg: [0, 0], pas: [0, 0], isabetliPas: [0, 0], sutlar: [] },
     goller: [], olaylar: [],
   };
   let decT = 0, kararPlan = null, sonPasci = null, sonPasT = -99;
@@ -217,7 +217,10 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const g = xG(p.team, p.x, p.y, baski(p)) * (kafa ? 0.55 : 1);
     vur(p, wx, wy, v, vz, 'sut');
     M.ucus.atan = p; M.ucus.xg = g; M.ucus.isabet = false;
-    M.istat.sut[p.team]++; M.istat.xg[p.team] += g;
+    /* raporlanan xG bu motorun gerçek gol oranına göre ayarlı (binlerce şuttan ölçüldü); kararlar ham değeri kullanır */
+    const gx = kafa ? Math.min(0.6, 0.12 + g * 1.3) : Math.min(0.9, g * 2.6 / (1 + g * 2.6));
+    M.istat.sut[p.team]++; M.istat.xg[p.team] += gx;
+    M.ucus.si = M.istat.sutlar.push([p.team, Math.round(rx), Math.round(ry), Math.round(gx * 100) / 100, 0, kafa ? 1 : 0, dk()]) - 1;
     yaz(kafa ? TR_EN(`${p.ad} kafayı vurdu!`, `${p.ad} goes for goal with a header!`) : d > 24 ? TR_EN(`${p.ad} uzaktan denedi!`, `${p.ad} tries from distance!`) : TR_EN(`${p.ad} şut çekti!`, `${p.ad} shoots!`), 'sut', p.team);
   }
   const baski = p => enYakin(rakipler(p.team), p.x, p.y)[1];
@@ -444,7 +447,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const ry = 34 + yon * (isabet ? R(1.6, 3.2) : R(3.8, 5));
       const [wx, wy] = wld(p.team, L + 1, ry);
       vur(p, wx, wy, 24 + p.a.bit * 3, R(0.2, 1.4), 'sut');
-      M.ucus.atan = p; M.ucus.xg = 0.76; M.ucus.penalti = true; M.istat.sut[p.team]++; M.istat.xg[p.team] += 0.76;
+      M.ucus.atan = p; M.ucus.xg = 0.76; M.ucus.penalti = true; M.istat.sut[p.team]++; M.istat.xg[p.team] += 0.76; M.ucus.si = M.istat.sutlar.push([p.team, 94, 34, 0.76, 0, 0, dk()]) - 1;
       gk.dalis = { y: wld(p.team, L, 34 + (rnd() < 0.55 ? yon : -yon) * 2.5)[1], t: 0.15 };
       return;
     }
@@ -485,7 +488,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const u = M.ucus, sp = hyp(ball.vx, ball.vy);
     if (u && u.tip === 'sut' && u.from.team !== gk.team) {
       const kaleye = Math.abs(ball.y + ball.vy * Math.abs((goalX(u.from.team) - ball.x) / (ball.vx || 1e-6)) - 34) < 3.75;
-      if (!u.isabet && kaleye) { u.isabet = true; M.istat.isabet[u.from.team]++; u.from.pf = (u.from.pf || 0) + 0.6; gk.pf = (gk.pf || 0) + 0.45; }
+      if (!u.isabet && kaleye) { u.isabet = true; M.istat.isabet[u.from.team]++; if (u.si != null) M.istat.sutlar[u.si][4] = 1; u.from.pf = (u.from.pf || 0) + 0.6; gk.pf = (gk.pf || 0) + 0.45; }
       const ulas = clamp(0.86 + gk.a.ref * 0.2 + gk.a.cev * 0.04 - Math.max(0, uzak - 1.4) * 0.25 - Math.max(0, sp - 21) * 0.02 - (u.penalti ? 0.5 : 0), 0.05, 0.97);
       if (rnd() > ulas) { gk.kc = 0.8; return; }                // yetişemedi
       const tut = clamp(0.5 + gk.a.elk * 0.25 - (sp - 18) * 0.03, 0.15, 0.92);
@@ -731,6 +734,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const kk = !atan;
     let asist = u?.asist || (sonPasci && sonPasci.team === t && sonPasci !== atan && M.clock - sonPasT < 240 ? sonPasci : null);
     if (u && u.tip === 'sut' && !u.isabet) M.istat.isabet[t]++;
+    if (u && u.tip === 'sut' && u.from.team === t && u.si != null) M.istat.sutlar[u.si][4] = 2;
     const g = { t, dk: dk(), ek: ek(), ad: kk ? 'Kendi kalesine' : atan.ad, id: atan?.o?.id, asist: kk ? null : asist?.ad, aid: kk ? null : asist?.o?.id ?? null, penalti: !!u?.penalti };
     M.goller.push(g);
     if (atan) atan.pf = (atan.pf || 0) + 2.2; if (asist && !kk) asist.pf = (asist.pf || 0) + 1.2;
@@ -1259,7 +1263,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     /* skor: 90 dakikanın skoru (lig/kupa kayıtları için); uzatma oynandıysa uz: { uzatma: uzatmada atılanlar, pen: penaltılar } */
     const s90 = M.skor90 || M.skor, uz = M.uzatmaVar ? { uzatma: [M.skor[0] - s90[0], M.skor[1] - s90[1]], ...(M.penaltilar ? { pen: [...M.penaltilar.gol] } : {}) } : null;
     return { kond: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(p.kond * 100)]).concat(M.cikanlar.flatMap((l, t) => l.map(o => [t, o.id, null]))), kartlar: M.kartlar.slice(), skor: [...s90], toplamSkor: [...M.skor], uz, goller: M.goller, sut: M.istat.sut, isabet: M.istat.isabet, korner: M.istat.korner, faul: M.istat.faul, ofsayt: M.istat.ofsayt,
-      xg: M.istat.xg.map(v => Math.round(v * 100) / 100), topla: [y, 100 - y], pas: M.istat.pas, isabetliPas: M.istat.isabetliPas, olaylar: M.olaylar, sakatlar: M.sakatlar.slice(),
+      xg: M.istat.xg.map(v => Math.round(v * 100) / 100), sutlar: M.istat.sutlar, topla: [y, 100 - y], pas: M.istat.pas, isabetliPas: M.istat.isabetliPas, olaylar: M.olaylar, sakatlar: M.sakatlar.slice(),
       notlar: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(M.not(p) * 10) / 10]), sari: [...M.istat.sari], kirmizi: [...M.istat.kirmizi], var: M.istat.var, degisiklik: M.degisiklik.map(x => x.sayi), degisimler: (M.degisimler || []).slice() };
   };
   M.sonucaGit = () => { M.devreBekle = false; M.devreDevam(); let n = 0; while (!M.bitti && n++ < 2e6) adim(1 / 60); };

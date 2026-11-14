@@ -30,6 +30,15 @@ export const benimMaclar = sz => sz.maclar.filter(m => m.ev === sz.kulup || m.de
 export const siradaki = sz => benimMaclar(sz).filter(m => !m.s && m.benim).sort((a, b) => (a.zaman || '9').localeCompare(b.zaman || '9'))[0];   // ertelenen maç sırayı bozmasın: hep en erken tarihli
 export function gercekSonHafta(sz) { let h = 0; for (const m of sz.maclar) if (m.gs && m.hafta > h) h = m.hafta; return h; }
 export function oynanabilir(sz, m) { return !!m; }        // gerçeğin önüne geçmek serbest: oynanmamış maçlar simüle edilir
+/* simüle maçın gol beklentisi: skorun çekildiği Poisson ortalaması ile atılan gollerin karışımı (gerçek maçlarda xG ile skor böyle ilişkilidir) */
+export function hizliBeklenti(D, evId, depId) {
+  const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
+  return [clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6)];
+}
+function simXg(D, m) {
+  const l = hizliBeklenti(D, m.ev, m.dep), r = rapRng('x' + m.id);
+  return l.map((x, t) => Math.round(Math.max(0.1, x * 0.62 + m.s[t] * 0.3 + r.norm(0, 0.22)) * 10) / 10);
+}
 export function hizliSkor(D, evId, depId, r) {               // güç farkından Poisson skor
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
   const lh = clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), la = clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6);
@@ -211,6 +220,7 @@ function ilerleBir(sz, D, zaman) {
     const r = rng((sz.tohum ^ hash(m.id)) >>> 0);
     if (sz.v >= 2) iyilestir(D, m.zaman);
     m.s = hizliSkor(D, m.ev, m.dep, r);
+    if (sz.v >= 2) m.xg = simXg(D, m);
     if (sz.v >= 2) {
       if (m.kupa) avrupaOdulu(D, m);
       const cezali = [m.ev, m.dep].flatMap(kid => (D.kulupler[kid]?.oyuncular || []).map(id => D.oyuncular[id]).filter(o => o?.ceza > 0));
@@ -251,7 +261,7 @@ export function raporKur(x) {
   for (const [t, id, not] of x.notlar || []) n.set(id, [t, id, not]);
   const r2 = v => Array.isArray(v) ? v.map(y => Math.round(y * 100) / 100) : v;
   return { n: [...n.values()], k: (x.kartlar || []).filter(k => k[1]).map(k => k.slice(0, 4)), d: (x.degisimler || []).map(d => d.slice(0, 4)),
-    i: { topla: x.topla, sut: x.sut, isabet: x.isabet, xg: r2(x.xg), korner: x.korner, faul: x.faul, ofsayt: x.ofsayt, pas: x.pas, ipas: x.isabetliPas }, ...(x.uz ? { uz: x.uz } : {}) };
+    i: { topla: x.topla, sut: x.sut, isabet: x.isabet, xg: r2(x.xg), korner: x.korner, faul: x.faul, ofsayt: x.ofsayt, pas: x.pas, ipas: x.isabetliPas }, ...(x.sutlar?.length ? { sh: x.sutlar.filter(z => z[6] <= 120).slice(0, 60) } : {}), ...(x.uz ? { uz: x.uz } : {}) };
 }
 
 /* ---------- senin maçının sonucu ---------- */

@@ -304,7 +304,32 @@ export function macRapor(S, id) {
     ...(R.d || []).map(([t, o, i, d]) => ({ dk: d + 0.001, t, h: `🔁 <span class="dim">↓</span> ${ad(o)} <span class="dim">↑</span> ${ad(i)}`, y: `${d}'` }))].sort((a, b) => a.dk - b.dk);
   const akis = `<div class="pnl span2"><div class="cap">⏱ Maçın akışı</div><div class="bd rapor-akis">${olay.map(e => `<div class="ra-sat ${e.t ? 'dep' : 'ev'}"><span class="ra-dk">${e.y}</span><span class="ra-h">${e.h}</span></div>`).join('') || '<div class="dim">Kayda değer olay yok.</div>'}</div></div>`;
   return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="geri">◀︎ Geri</button></span></div>
-    <div class="grid rapor">${ust}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${akis}</div>`;
+    <div class="grid rapor">${ust}${analizPaneli(m, R, K)}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${akis}</div>`;
+}
+
+/* maç analizi: xG, şut haritası ve analistin yorumu */
+function analizPaneli(m, R, K) {
+  const xg = R?.i?.xg || m.xg; if (!xg) return '';
+  const sh = R?.sh || [], f = x => (+x).toFixed(2), s = m.s;
+  const W = 210, H = 136, sx = x => 5 + x / 105 * (W - 10), sy = y => 5 + y / 68 * (H - 10);
+  const nokta = ([t, rx, ry, g, son, kafa, dk]) => { const x = t ? 105 - rx : rx, y = t ? 68 - ry : ry, r = 2.2 + Math.sqrt(g) * 7;
+    return `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="${r.toFixed(1)}" class="sh t${t} s${son}"><title>${dk}' · xG ${f(g)}${kafa ? ' · kafa' : ''}${son === 2 ? ' · GOL' : son === 1 ? ' · isabetli' : ''}</title></circle>`; };
+  const harita = sh.length ? `<svg viewBox="0 0 ${W} ${H}" class="sh-harita" role="img" aria-label="Şut haritası">
+    <rect x="5" y="5" width="${W - 10}" height="${H - 10}" class="sh-saha"/><line x1="${W / 2}" y1="5" x2="${W / 2}" y2="${H - 5}" class="sh-cz"/><circle cx="${W / 2}" cy="${H / 2}" r="${9.15 / 105 * (W - 10)}" class="sh-cz"/>
+    <rect x="5" y="${sy(13.85)}" width="${16.5 / 105 * (W - 10)}" height="${40.3 / 68 * (H - 10)}" class="sh-cz"/><rect x="${sx(105 - 16.5)}" y="${sy(13.85)}" width="${16.5 / 105 * (W - 10)}" height="${40.3 / 68 * (H - 10)}" class="sh-cz"/>
+    ${sh.filter(z => z[0] === 0).map(nokta).join('')}${sh.filter(z => z[0] === 1).map(nokta).join('')}</svg>
+    <div class="sh-acik dim kucuk-yazi"><span><i class="sh-o t0"></i> ${esc(K[0].kisa || '')} → </span><span>← <i class="sh-o t1"></i> ${esc(K[1].kisa || '')}</span><span>● büyüklük = xG · dolu = isabetli · halkalı = gol</span></div>` : '';
+  return `<div class="pnl span2"><div class="cap">🔬 Maç analizi <span>xG ${f(xg[0])} – ${f(xg[1])}</span></div><div class="bd analiz">${harita}<p class="analist">🧑‍💼 ${analistYorumu(s, xg, K)}</p></div></div>`;
+}
+function analistYorumu(s, xg, K) {
+  const [a, b] = xg.map(Number), fark = a - b, A = esc(K[0].ad), B = esc(K[1].ad);
+  const kazanan = s[0] > s[1] ? 0 : s[1] > s[0] ? 1 : -1, xgUstun = Math.abs(fark) < 0.35 ? -1 : fark > 0 ? 0 : 1;
+  const bitir = t => s[t] - xg[t];
+  if (kazanan >= 0 && xgUstun === kazanan) return `${[A, B][kazanan]} hak ederek kazandı: pozisyon kalitesinde de üstündü (xG ${(kazanan ? b : a).toFixed(2)} – ${(kazanan ? a : b).toFixed(2)}).`;
+  if (kazanan >= 0 && xgUstun === 1 - kazanan) return `${[A, B][1 - kazanan]} daha iyi pozisyonlar buldu ama bitiremedi; ${[A, B][kazanan]} az fırsatı iyi değerlendirdi${bitir(kazanan) > 1 ? ' (bitiricilik farkı yarattı)' : ''}.`;
+  if (kazanan >= 0) return `Pozisyon kalitesi dengeliydi; farkı ${[A, B][kazanan]} bitiriciliği yarattı.`;
+  if (xgUstun >= 0) return `${[A, B][xgUstun]} kazanmaya daha yakındı (xG ${Math.max(a, b).toFixed(2)} – ${Math.min(a, b).toFixed(2)}), beraberlik onun için kayıp sayılır.`;
+  return a + b < 1.2 ? 'Az pozisyonlu, kapalı bir maç; iki takım da net fırsat bulamadı.' : 'Dengeli bir maç: iki takım da benzer kalitede pozisyonlar buldu, beraberlik adil.';
 }
 
 /* ---------- Hazırlık maçı ---------- */
@@ -913,6 +938,7 @@ export function istatistik(S, UI) {
   <div class="pnl"><div class="cap">🔥 Süren seriler</div><div class="bd"><div class="kv">${sr('Yenilmezlik', L.seri.yenilmez, 'Y')}${sr('Galibiyet serisi', L.seri.galibiyet, 'G')}${sr('Kazanamama', L.seri.kazanamayan, 'K')}</div></div></div>
   <div class="grid g2 kral">${oy('⚽ Gol krallığı', L.gol)}${oy('🎯 Asist krallığı', L.asist)}${oy('⭐ Gol + asist', L.golAsist)}${oy('👟 En çok maç', L.mac)}${oy('🟨 Sarı kart', L.sari)}${oy('🟥 Kırmızı kart', L.kirmizi)}</div>
   <div class="grid g3">${tk('⚽ En golcü takım', L.golcu, x => x.a)}${tk('🧱 En az gol yiyen', L.savunma, x => x.y)}${tk('🟨 En sert takım', L.sertlik, x => x[1])}</div>
+  ${L.xg.length ? `<div class="pnl"><div class="cap">🔬 Gol beklentisi (xG) <span>pozisyon kalitesi · gerçek skorla fark</span></div><div class="tw"><table class="lt"><thead><tr><th class="r">#</th><th>Kulüp</th><th class="c">xG</th><th class="c">xGA</th><th class="c">Fark</th><th class="c gizle-tel">Gol − xG</th><th class="c gizle-tel">Yenen − xGA</th></tr></thead><tbody>${L.xg.map((r, i) => { const f = v => (v > 0 ? '+' : '') + v.toFixed(1); return `<tr class="click ${r.id === kar.kulup ? 'me' : ''}" data-act="kulup" data-v="${r.id}"><td class="r pos">${i + 1}.</td><td>${tchip(D.kulupler[r.id], true)}</td><td class="c">${r.xg.toFixed(1)}</td><td class="c">${r.xga.toFixed(1)}</td><td class="c"><b>${f(r.fark)}</b></td><td class="c gizle-tel ${r.a - r.xg > 2 ? 'iyi' : r.a - r.xg < -2 ? 'kotu' : ''}">${f(r.a - r.xg)}</td><td class="c gizle-tel ${r.y - r.xga < -2 ? 'iyi' : r.y - r.xga > 2 ? 'kotu' : ''}">${f(r.y - r.xga)}</td></tr>`; }).join('')}</tbody></table></div></div>` : ''}
   <div class="grid g2">${tablo('🏠 İç saha tablosu', L.ev)}${tablo('✈️ Deplasman tablosu', L.dep)}</div>`;
 }
 function kulupIstEkran(S, UI, sz) {
