@@ -488,3 +488,6 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .gor-s.on{border-color:var(--green);box-shadow:0 0 0 3px #2e9a4a33}
 .gor-s.modern{background:linear-gradient(160deg,#10203a,#1d3b3a);color:#fff}.gor-s.modern small{color:#cfe3dc}
 @media (max-width:420px){.gor-d{grid-template-columns:1fr}}
+
+.ed-hizli{vertical-align:middle;margin-left:6px;padding:2px 8px}
+.ed-lig{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.ed-lig label{flex:1;min-width:200px}

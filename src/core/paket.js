@@ -1,9 +1,9 @@
 /* Veri paketleri (editör + ileride Steam Workshop): oyuncu ve kulüp adlarını, kulüp renklerini ve stat adlarını değiştirir.
    Paket bir JSON dosyasıdır; dünyayı değiştirmez, yalnız üzerine uygulanır. Oyuncular kaynak anahtarıyla (yoksa kimliğiyle),
    kulüpler kimliğiyle eşleşir; böylece paket yeni sezonlarda ve veri güncellemelerinde de tutar.
-   Biçim: { tur:'cbm-paket', surum:1, ad, yazar, aciklama, oyuncular:{ '<anahtar|id>':{ad,soyad} }, kulupler:{ '<id>':{ad,kisa,renk1,renk2,stad} } } */
+   Biçim: { tur:'cbm-paket', surum:1, ad, yazar, aciklama, oyuncular:{ '<anahtar|id>':{ad,soyad} }, kulupler:{ '<id>':{ad,kisa,renk1,renk2,stad} }, ligler?:{ '<kod>': ad } } */
 const ANAHTAR = 'cbm.paketler';
-export const BOS = () => ({ tur: 'cbm-paket', surum: 1, ad: 'Benim paketim', yazar: '', aciklama: '', oyuncular: {}, kulupler: {} });
+export const BOS = () => ({ tur: 'cbm-paket', surum: 1, ad: 'Benim paketim', yazar: '', aciklama: '', oyuncular: {}, kulupler: {}, ligler: {} });
 
 export function paketleriOku() {
   try { const x = JSON.parse(localStorage.getItem(ANAHTAR) || '[]'); return Array.isArray(x) ? x.filter(gecerli) : []; } catch { return []; }
@@ -22,6 +22,7 @@ export function suz(p) {
     if (v.ad) x.ad = temiz(v.ad, 40); if (v.kisa) x.kisa = temiz(v.kisa, 4).toLocaleUpperCase('tr');
     if (HEX.test(v.renk1 || '')) x.renk1 = v.renk1; if (HEX.test(v.renk2 || '')) x.renk2 = v.renk2; if (v.stad) x.stad = temiz(v.stad, 60);
     if (Object.keys(x).length) o.kulupler[temiz(k, 40)] = x; }
+  for (const [k, v] of Object.entries(p.ligler || {}).slice(0, 200)) { const ad = temiz(v, 50); if (ad) o.ligler[temiz(k, 12)] = ad; }
   return o;
 }
 
@@ -40,6 +41,7 @@ export function uygula(D, paketler = paketleriOku()) {
       const K = D.kulupler[id]; if (!K) continue;
       if (v.ad) K.ad = v.ad; if (v.kisa) K.kisa = v.kisa; if (v.renk1) K.renk1 = v.renk1; if (v.renk2) K.renk2 = v.renk2; if (v.stad && K.stad) K.stad.ad = v.stad; nk++;
     }
+    for (const [kod, ad] of Object.entries(p.ligler || {})) if (D.ligler?.[kod] && ad) D.ligler[kod].ad = ad;
   }
   return { o: no, k: nk };
 }
@@ -62,7 +64,12 @@ export function kulupDuzenle(D, kid, alanlar) {
   p.kulupler[kid] = x; uygula(D, [{ oyuncular: {}, kulupler: { [kid]: x } }]);
   return paketleriYaz(L);
 }
+export function ligDuzenle(D, kod, ad) {
+  if (!D.ligler?.[kod] || !temiz(ad, 50)) return false;
+  const L = paketleriOku(), p = kendiPaketim(L); p.ligler ||= {}; p.ligler[kod] = temiz(ad, 50); D.ligler[kod].ad = p.ligler[kod];
+  return paketleriYaz(L);
+}
 export function paketEkle(p) { const L = paketleriOku(); const s = suz(p); L.push(s); paketleriYaz(L); return s; }
 export function paketSil(i) { const L = paketleriOku(); L.splice(i, 1); paketleriYaz(L); }
 export function paketAcKapa(i) { const L = paketleriOku(); if (L[i]) L[i].kapali = !L[i].kapali; paketleriYaz(L); }
-export const paketDosyasi = p => JSON.stringify({ tur: 'cbm-paket', surum: 1, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, oyuncular: p.oyuncular, kulupler: p.kulupler }, null, 1);
+export const paketDosyasi = p => JSON.stringify({ tur: 'cbm-paket', surum: 1, ad: p.ad, yazar: p.yazar, aciklama: p.aciklama, oyuncular: p.oyuncular, kulupler: p.kulupler, ligler: p.ligler || {} }, null, 1);

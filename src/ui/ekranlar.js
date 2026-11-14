@@ -342,7 +342,7 @@ export function oyuncu(S, id, UI = {}) {
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
   return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">
       <div class="no">${o.no}</div>
-      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b></h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
+      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">
@@ -401,7 +401,7 @@ export function kulup(S, id) {
   return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
    <div class="grid g3">
     <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>
-      <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
+      <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button><button class="btn" data-act="duzenle" data-v="${id}" title="Kulübün ve oyuncularının adlarını editörde değiştir">✏️ Adları düzenle</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
     ${kulupSonMaclar(S, id)}<div class="pnl span2"><div class="cap">⭐ Öne çıkan oyuncular</div><div class="tw"><table><tbody>${yildizlar.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td>${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="r">${para(o.deger)}</td></tr>`).join('')}</tbody></table></div></div>
    </div>`;
 }

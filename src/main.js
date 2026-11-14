@@ -25,6 +25,7 @@ const VARSAYILAN_VERI = () => 'turetilmis';
 function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
 import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle } from './core/kayit.js';
 import TURETILMIS from './data/turetilmis.js';
+import * as GV from './core/guncelVeri.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
 import * as MZ from './core/muzakere.js';
@@ -175,7 +176,7 @@ async function bulutYukle() {
   kariyerYaz(k);
   S.kariyer = null; S.D = null; UI.gecmis = []; UI.ileri = []; UI.rakip = null; UI.sonMac = null; UI.bildirim = null; UI.basin = null; UI.basinSonuc = null; UI.postaSec = null; UI.gorusme = null;
   await kariyerAc().catch(e => { console.error(e); S.kariyer = null; });
-  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+  if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());
   await listeTazele().catch(() => {});
   if (!S.kariyer) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('Kayıttaki kulüp bu sürümde bulunamadı. Uygulamayı güncelleyip yeniden dene.', 'The club in this save is not in this version. Update the app and try again.') }; git('menu', null, false); return; }
   tost(TT('☁️ iCloud\'dan yüklendi', '☁️ Loaded from iCloud')); git('genel', null, false);
@@ -252,7 +253,7 @@ async function yuvaYukle(id) {
   S.kariyer = null; S.D = null; UI.gecmis = []; UI.ileri = []; UI.rakip = null; UI.sonMac = null; UI.bildirim = null; UI.basin = null; UI.basinSonuc = null; UI.postaSec = null; UI.gorusme = null;
   app.innerHTML = '<div class="yukleniyor">Kayıt yükleniyor…</div>';
   await kariyerAc().catch(e => { console.error(e); S.kariyer = null; });
-  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+  if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());
   if (!S.kariyer) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Kayıttaki kulüp bu sürümde bulunamadı.' }; git('menu', null, false); return; }
   S.kariyer.degisti = false; UI.adSoruldu = false; adSor();
   tost('📂 Yüklendi · ' + y.meta.ad); git('genel', null, false);
@@ -272,7 +273,7 @@ async function sonKayitaDon() {
   const y = await KY.yuvaOku(id); if (!y) return;
   const k = y.kariyer; k.slot = { id, ad: y.meta.ad }; k.degisti = false;
   if (y.dunya) await depoYaz('dunya', y.dunya); if (y.kaynak) kaynakYaz(y.kaynak); kariyerYaz(k);
-  S.kariyer = null; S.D = null; await kariyerAc().catch(() => {}); if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);
+  S.kariyer = null; S.D = null; await kariyerAc().catch(() => {}); if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());
 }
 const SONRA = {
   cikis: async () => { S.cikti = true; if (window.cbmMasaustu) { window.cbmMasaustu.cikis(); return; } try { window.close(); } catch (e) { /* tarayıcı izin vermez */ } UI.gecmis = []; UI.ileri = []; git('cikis', null, false); },
@@ -371,7 +372,7 @@ function rastgeleRakip() {
 }
 function yeniMacGunu() { const sz = S.kariyer?.sezon; return sz ? SZ.siradaki(sz) : null; }
 const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
-function yeniDunya() { if (!UI.yeniD) UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, TURETILMIS); }
+function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); } }   // yeni kariyer: en güncel kadrolar
 
 /* ---------- Gezinme ---------- */
 function git(ekran, p = null, kayitla = true) {
@@ -623,7 +624,7 @@ const EYLEM = {
     if (!ad) { UI.adUyari = true; render(); const i = app.querySelector('#menajerAd'); i?.scrollIntoView({ block: 'center' }); i?.focus(); return; }
     UI.adUyari = false;
     S.D = UI.yeniD; UI.yeniD = null; if (!S.D) return;
-    kaynakYaz(TURETILMIS);
+    const KY_ = UI.yeniKaynak || GV.enGuncel(); UI.yeniKaynak = null; kaynakYaz(KY_);
     const lig = S.D.kulupler[UI.yeniKulup].lig;
     let sezon = null;
     let challenge = null;
@@ -638,8 +639,8 @@ const EYLEM = {
       const t = SZ.tablo(sezon, false, lig).find(r => r.id === UI.yeniKulup);
       challenge = { devralma: ilk?.hafta ?? 1, baslangic: { sira: t?.sira ?? 0, puan: t?.p ?? 0, o: t?.o ?? 0 }, lig };
     }
-    S.kariyer = { surum: 1, kaynak: TURETILMIS.guncel || TURETILMIS.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'yardimci', oto: 'hafta' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
-      sd: { ...YONERGE_VARSAYILAN }, sonTetik: (TURETILMIS.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
+    S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'yardimci', oto: 'hafta' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
+      sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
     menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
     dunyaKaydet(); UI.kLig = lig; UI.gecmis = []; UI.ileri = [];
@@ -828,6 +829,9 @@ const EYLEM = {
   edOyuncuKaydet: () => { const deg = {}; app.querySelectorAll('.ed-i').forEach(i => { (deg[i.dataset.o] ||= {})[i.dataset.f] = i.value; }); let n = 0;
     for (const [id, x] of Object.entries(deg)) { const o = S.D.oyuncular[id]; if (!o || (x.ad === o.ad && x.soyad === o.soyad) || !(x.ad || x.soyad).trim()) continue; PK.oyuncuDuzenle(S.D, id, x.ad, x.soyad); n++; }
     if (n) dunyaKaydet(); tost(n ? `💾 ${n} oyuncu adı kaydedildi` : 'Değişiklik yok'); render(); },
+  edLigKaydet: v => { const ad = app.querySelector('#edLigAd')?.value; if (PK.ligDuzenle(S.D, v, ad)) { dunyaKaydet(); tost(TT('💾 Lig adı kaydedildi', '💾 League name saved')); } render(); },
+  /* oyuncu ya da kulüp sayfasından editöre: o kulübün sayfası açılır */
+  duzenle: v => { const K = S.D.kulupler[v]; if (!K) return; UI.edLig = K.lig; UI.edKulup = v; git('editor'); },
   pkAcKapa: v => { PK.paketAcKapa(+v); render(); },
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
   pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
@@ -1063,11 +1067,21 @@ if (TAM.mobil() && !TAM.tamMi()) setTimeout(() => TAM.geriYukle().then(ok => { i
 dilBaslat();
 app.innerHTML = '<div class="yukleniyor">Champion Battle yükleniyor…</div>';
 kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).finally(async () => {
-  if (!S.D) S.D = dunyaUret(20261023, TURETILMIS);   // menüde gösterilecek bir dünya hazır dursun
+  await GV.cihazdakiniOku();
+  if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());   // menüde gösterilecek bir dünya hazır dursun
   await listeTazele().catch(() => {});
   render();
   challengeTazele();
   transferTazele();
+  /* haftalık güncel kadrolar: yeni veri geldiyse yeni kariyerler onunla kurulur (devam eden kariyer etkilenmez) */
+  GV.internettenYenile().then(yeni => {
+    if (!yeni) return;
+    UI.yeniD = null;
+    if (!S.kariyer) S.D = dunyaUret(20261023, GV.enGuncel());
+    const t = GV.guncelTarih().split('-').reverse().join('.');
+    tost(TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`));
+    if (!S.kariyer && !UI.modal && ['menu', 'yeni'].includes(UI.ekran)) render();
+  });
 });
 ekipGmAyarla(l => GM.oku(l));
 /* 4.0 ilk açılış: yeni oyun olduğu ve 3.x kayıtlarının taşınmadığı bir kez söylenir */

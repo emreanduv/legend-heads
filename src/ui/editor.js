@@ -24,6 +24,7 @@ export function editor(S, UI) {
   <div class="pnl"><div class="cap">📦 Veri paketleri <span>sırayla uygulanır · sonraki öncekini ezer</span></div>${paketler}
     <div class="bd kyt-ust"><label class="btn">📂 Paket dosyası aç…<input type="file" id="paketDosya" accept=".json,.cbmpaket,application/json" hidden></label>
     <span class="dim kyt-k">Yeni paketler yeni başlatılan oyunlara ve yüklenen kayıtlara uygulanır; açık oyunda hemen görünür.</span></div></div>
+  <div class="pnl"><div class="cap">🏆 Lig adı <span>${esc(D.ligler[lig].ad)}</span></div><div class="bd ed-form ed-lig"><label class="gen">Ad<input id="edLigAd" value="${esc(D.ligler[lig].ad)}" maxlength="50"></label><button class="btn pri" data-act="edLigKaydet" data-v="${lig}">💾 Lig adını kaydet</button></div></div>
   <div class="ed-izgara">
     <div class="pnl"><div class="cap">🛡️ Kulüpler <span>${esc(D.ligler[lig].ad)}</span></div><div class="tw"><table class="lt"><tbody>${kulupler.map(k => `<tr class="click ${k.id === kid ? 'me' : ''}" data-act="edKulup" data-v="${k.id}"><td>${tchip(k)}</td><td class="dim">${esc(k.sehir || '')}</td></tr>`).join('')}</tbody></table></div></div>
     <div>
