@@ -1,0 +1,22 @@
+name: App Store Connect · API şeması (uç noktaları listele)
+on:
+  workflow_dispatch:
+    inputs:
+      ara:
+        description: "yol/şema içinde aranacak sözcük (regex)"
+        default: "inAppPurchaseVersion|inAppPurchaseLocalization|inAppPurchaseImage|AppStoreReviewScreenshot|reviewSubmissionItem"
+jobs:
+  sema:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Şemayı indir ve ara
+        env: { ARA: "${{ inputs.ara }}" }
+        run: |
+          curl -sL -o s.zip https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip
+          unzip -o -q s.zip; f=$(ls *.json | head -1); echo "şema: $f $(jq -r .info.version $f)"
+          jq -r --arg a "$ARA" '.paths | to_entries[] | select(.key|test($a)) | .key as $k | .value | to_entries[] | select(.key|test("get|post|patch|delete")) | "\(.key|ascii_upcase) \($k)\(if .value.deprecated then "  [DEPRECATED]" else "" end)"' $f
+          echo "---- şemalar"
+          for s in InAppPurchaseLocalizationV2CreateRequest InAppPurchaseLocalizationCreateRequest InAppPurchaseVersionCreateRequest InAppPurchaseAppStoreReviewScreenshotCreateRequest InAppPurchaseVersionAppStoreReviewScreenshotCreateRequest ReviewSubmissionItemCreateRequest; do
+            echo "== $s"; jq -c --arg s "$s" '.components.schemas[$s].properties.data.properties | {attributes: (.attributes.properties // {} | keys), relationships: (.relationships.properties // {} | map_values(.properties.data.properties.type.enum // .properties.data.properties.type))}' $f 2>/dev/null
+          done
+          jq -r '.components.schemas | keys[] | select(test("InAppPurchase.*(Version|Localization|Screenshot|Image).*CreateRequest"))' $f

@@ -1,7 +1,7 @@
 /* Legend Heads · Klasik kumanda (Gameboy modu) + gerçek oyun kumandası + klavyeyle menü gezintisi.
    Kurt Yolu'ndaki kumanda.js ile aynı yaklaşım, Legend Heads'in kendi atari kabuğuyla:
    - Ayarlar → "Klasik kumanda" açılınca telefon dikken ekranın altına, yan çevrilince iki yanına kumanda gelir.
-   - Maçta: ◀ ▶ koş, ▲ ya da B zıpla, A vur, A+B ya da ▼ süper, MENÜ mola.
+   - Maçta: ◀︎ ▶︎ koş, ▲ ya da B zıpla, A vur, A+B ya da ▼ süper, MENÜ mola.
    - Menülerde: yön tuşları düğmeler arasında gezer, A basar, B geri döner, MENÜ moladan çıkar.
    - Bluetooth/USB oyun kumandası (standart düzen) ve klavye de aynı şekilde çalışır.
    Ayar yalnız bu cihazda saklanır (lh-kumanda). Varsayılan: kapalı. Bir Mr. Anduv! yapımıdır. */

@@ -270,8 +270,8 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
   </div>
   <div class="pad" id="pad" hidden>
       <div class="grp dpad" id="dpad">
-        <button type="button" data-act="left" aria-label="Sola">◀</button>
-        <button type="button" data-act="right" aria-label="Sağa">▶</button>
+        <button type="button" data-act="left" aria-label="Sola">◀︎</button>
+        <button type="button" data-act="right" aria-label="Sağa">▶︎</button>
       </div>
       <div class="grp act">
         <button type="button" class="sup" data-act="super">SÜPER</button>
@@ -317,7 +317,7 @@ const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
 const SURUM='1.4.0';
 const IPUCU={
-  kontrol:['Kontroller','◀ ▶ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
+  kontrol:['Kontroller','◀︎ ▶︎ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
   nazar:['Nazar boncuğu','Gökten düştü! Topla ya da kafanla dokunup al: bir süre kalene gelen top geri seker.'],
   cay:['İnce belli çay','Gökten düştü! Alırsan bir süre daha hızlı koşarsın, topa rakipten önce yetiş.'],
@@ -329,7 +329,7 @@ const IPUCU={
   yildiz:['Yıldızlar','Kazan: 1 yıldız. İki farkla kazan: 2 yıldız. İki farkla ve gol yemeden kazan: 3 yıldız. Maçları haritadan tekrar oynayabilirsin.'],
   harita:['Efsaneler Yolu','Bir efsaneye dokun, alttan maçını seç. Bir efsanenin finalini kazanınca sıradaki açılır.'],
   mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.'],
-  kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀ ▶ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Bluetooth oyun kumandası ve klavye de çalışır.']
+  kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀︎ ▶︎ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Bluetooth oyun kumandası ve klavye de çalışır.']
 };
 const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final','kumanda'];
 const PK=MrAnduvPaket({ad:'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:'com.anduv.legendheads',iosId:'',ipuclari:IPUCU,
