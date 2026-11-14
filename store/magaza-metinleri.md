@@ -45,6 +45,12 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head ball,soccer,arcade
 
+**Sürüm 1.4.2 notları (emojisiz)**
+- Stadyum panoları yenilendi: her pano bir Mr. Anduv! oyununun afişi; dakikada bir bütün panolarda ortak imza anı.
+
+**Version 1.4.2 notes (English, no emoji)**
+- New stadium boards: each one is a poster for a Mr. Anduv! game, and once a minute every board joins for a shared signature moment.
+
 **Sürüm 1.4.1 notları (emojisiz)**
 - iPhone'da yön okları ve klasik kumanda işaretleri artık her yerde düz çiziliyor.
 
