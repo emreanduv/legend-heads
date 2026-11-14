@@ -150,6 +150,15 @@ function kulupSatar(D, o, alici, oncelik) {
 }
 export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const satan = o.kulup ? D.kulupler[o.kulup] : null, kaynak = satan ? satan.id : o.durum || 'yurtdisi';
+  /* sonraki satıştan pay: eski kulübü bedelin payını alır; genç oyuncu satılınca satan kulüp yeni bir pay koyar */
+  const P = o.satisPay; delete o.satisPay;
+  if (P && satan && ucret > 0 && D.kulupler[P.kulup] && P.kulup !== alici.id) {
+    const pay = Math.round(ucret * P.oran); D.kulupler[P.kulup].butce += pay; satan.butce -= pay;
+    D.kulupler[P.kulup].satisSezon = (D.kulupler[P.kulup].satisSezon || 0) + pay;
+    (D.payOdeme ||= []).push({ kulup: P.kulup, pid: o.id, tutar: pay, oran: P.oran, alici: alici.id });
+    if (D.payOdeme.length > 40) D.payOdeme = D.payOdeme.slice(-40);
+  }
+  if (satan && ucret > 0 && o.yas <= 23) o.satisPay = { kulup: satan.id, oran: 0.15 };
   if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += ucret; satan.satisSezon = (satan.satisSezon || 0) + ucret; }
   alici.alimSezon = (alici.alimSezon || 0) + ucret;
   D.serbestler = (D.serbestler || []).filter(x => x !== o.id);

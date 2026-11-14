@@ -16,7 +16,7 @@ const pencereMi = gun => { const a = +gun.slice(5, 7); return a === 1 || (a >= 6
 const ust = (D, kid) => kulupGucu(D, kid) * (0.85 + ligItibar(D.kulupler[kid].lig) * 0.25);
 
 /* aday kulüp: daha güçlü, o mevkideki en iyisi bu oyuncudan zayıf */
-function talipBul(D, o, r) {
+export function talipBul(D, o, r) {
   const g = ust(D, o.kulup), L = [];
   for (const lk of Object.keys(D.ligler)) for (const kid of D.ligler[lk].kulupler || []) {
     if (kid === o.kulup) continue;

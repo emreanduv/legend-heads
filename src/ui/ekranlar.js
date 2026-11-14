@@ -407,7 +407,7 @@ export function oyuncu(S, id, UI = {}) {
           <div><span>Doğum tarihi</span><b>${tarih(o.dogum)}</b></div><div><span>Uyruk</span><b>${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</b></div>
           <div><span>Boy / kilo</span><b>${o.boy} cm · ${o.kilo} kg</b></div></div></div></div>
         <div class="pnl"><div class="cap">Sözleşme</div><div class="bd"><div class="kv">
-          <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
+          <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>${o.sozlesme.sk ? `<div><span>Serbest kalma bedeli</span><b>${para(o.sozlesme.sk)}</b></div>` : ''}${o.sozlesme.prim ? `<div><span>Maç primi</span><b>${para(Math.round(o.sozlesme.maas * o.sozlesme.prim))}</b></div>` : ''}${o.satisPay && S.D.kulupler[o.satisPay.kulup] ? `<div><span>Sonraki satıştan pay</span><b>%${Math.round(o.satisPay.oran * 100)} · ${esc(S.D.kulupler[o.satisPay.kulup].kisa)}</b></div>` : ''}` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
         ${PE.gorusmePaneli(S, o, UI)}
         ${talimatPaneli(S, o)}
         ${muzakerePaneli(S, o)}
@@ -779,12 +779,12 @@ export function finans(S) {
       ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>${para(top(h.gelir))}</b></td></tr></tbody></table></div></div>
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
-      ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${sat('Transfer alımları', h.gider.alim, true)}
+      ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
       <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : '#b83a2b'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
       <p class="dim kucuk-yazi">Transfer satışları ve kupa ödülleri transfer bütçesine eklenir; bilet ve yayın gelirleri maaşları karşılar. Yönetim gelecek sezonun bütçesini lig sırasına ve kalan bütçeye göre belirler.</p></div></div>
     <div class="pnl"><div class="cap">Bütçe aktarımı</div><div class="bd">
-      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div></div>
+      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div>${S.kariyer?.ffp != null ? `<div><span>Maaş / gelir</span><b style="color:${S.kariyer.ffp > 80 ? '#b83a2b' : S.kariyer.ffp > 70 ? '#b07a12' : 'var(--green)'}">%${S.kariyer.ffp}</b></div>` : ''}</div>
       <p class="dim kucuk-yazi">Transfer bütçesinden 1 M €, maaş bütçesine haftalık ~19 bin € olarak geçer (yıllık karşılık).</p>
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
@@ -849,6 +849,9 @@ export function muzakereHtml(S, m) {
   return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
     ${adim('Haftalık maaş', m.maas, [['maas:-10', '−10%'], ['maas:-2', '−2%'], ['maas:2', '+2%'], ['maas:10', '+10%']], v => para(v) + '/hf')}
     ${m.kiralik ? '' : adim('Süre', m.yil, [['yil:-1', '−'], ['yil:1', '+']], v => `${v} yıl`)}
+    ${m.kiralik ? '' : `${adim('İmza parası', m.imza || 0, [['imza:-1', '−'], ['imza:1', '+']], v => v ? para(v) : 'Yok')}
+    <div class="mzk-satir"><span>Serbest kalma bedeli</span><div class="mzk-rol">${MZ.SK_SEC.map(([k, ad]) => `<button class="sp ${(m.sk || 0) === k ? 'on' : ''}" data-act="mzk" data-v="sk:${k}">${ad}</button>`).join('')}</div></div>
+    <div class="mzk-satir"><span>Maç primi</span><div class="mzk-rol">${MZ.PRIM_SEC.map(([k, ad]) => `<button class="sp ${(m.prim || 0) === k ? 'on' : ''}" data-act="mzk" data-v="prim:${k}">${ad}</button>`).join('')}</div></div>`}
     ${m.asama === 'sozlesme' ? `<div class="mzk-satir"><span>Rol</span><div class="mzk-rol">${MZ.ROLLER.map(([k, ad]) => `<button class="sp ${m.rol === k ? 'on' : ''}" data-act="mzk" data-v="rol:${k}">${ad}</button>`).join('')}</div></div>` : ''}
     <p class="dim kucuk-yazi">Menajerinin ilk isteği: ${para(ister)}/hf civarı.</p>
     ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Sözleşmeyi teklif et</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;

@@ -77,7 +77,20 @@ export function teklifYap(S, pid, ucret, { kiralik = false } = {}) {
 }
 
 /* ---------- 2) oyuncuyla sözleşme ---------- */
-export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false }) {
+/* sözleşme maddeleri (FM'deki gibi): imza parası (bir kez, transfer bütçesinden), serbest kalma bedeli (değerin katı;
+   düşük madde oyuncuyu ikna eder ama başka kulübün kapıyı çalmasını kolaylaştırır), maç primi (maaşın yüzdesi, oynadığı her resmî maçta).
+   Dönen: isteklilik artışı ve imza parası */
+export const SK_SEC = [[0, 'Yok'], [1.5, '1,5× değer'], [2.5, '2,5× değer'], [4, '4× değer']];
+export const PRIM_SEC = [[0, 'Yok'], [0.05, 'Maaşın %5'], [0.1, '%10'], [0.2, '%20']];
+export function maddeEtkisi(o, { imza = 0, sk = 0, prim = 0 }, maas) {
+  const k = o.kisilik || {}; let p = 0;
+  p += Math.min(0.12, imza / Math.max(1, maas * 52) * 0.6);
+  if (sk) p += sk <= 1.5 ? 0.08 : sk <= 2.5 ? 0.04 : 0.01; else if ((k.hir ?? 11) >= 14) p -= 0.03;   // hırslı oyuncu kapının açık kalmasını ister
+  p += Math.min(0.08, prim * 0.45);
+  return p;
+}
+const maddeler = (o, sk, prim) => ({ ...(sk ? { sk: yuvarla(o.deger * sk) } : {}), ...(prim ? { prim } : {}) });
+export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0 }) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
   const ister = istenenMaas(D, o, K), bekl = beklenenRol(D, o, K);
   if (!kiralik && maasToplam(D, K) + maas > K.maasButcesi * 1.1) return { tur: 'hata', metin: T('Maaş bütçen bu sözleşmeye yetmiyor.', 'Your wage budget does not cover this contract.') };
@@ -87,11 +100,12 @@ export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = fa
   const rf = ROL_SIRA[bekl] - ROL_SIRA[rol];                            // verilen rol beklenenden yüksekse artı
   p += rf > 0 ? 0.08 * rf : rf < 0 ? 0.15 * rf : 0;
   if (o.yas >= 30) p += (yil <= 2 ? 0.05 : -0.06 * (yil - 2)); else if (o.yas <= 23 && yil >= 4) p += 0.04;
-  if (kiralik) p += 0.1;
+  if (kiralik) p += 0.1; else p += maddeEtkisi(o, { imza, sk, prim }, maas);
+  if (!kiralik && imza && K.butce < ucret + imza) return { tur: 'hata', metin: T('Bütçen bonservis ve imza parasına yetmiyor.', 'Your budget does not cover the fee plus the signing-on fee.') };
   const zar = (hash(`${pid}|${K.id}|${D.sezon}`) % 1000) / 1000 * 0.16 - 0.08;   // oyuncuya özgü sabit sapma
   p += zar;
   if (p >= 0.55) {
-    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, kiralik });
+    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, kiralik, ...(kiralik ? {} : { imza, ...maddeler(o, sk, prim) }) });
     return { tur: 'kabul', ...sonuc };
   }
   if (p >= 0.38) {
@@ -125,8 +139,10 @@ function uygula(S, a) {
     haber(D, { tur: 'transfer', d: pencereAdi(kar.gun), kiralik: true, o: { id: o.id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: sahip.id, to: K.id, ucret: 0 });
   } else {
     if (K.butce < a.ucret) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
+    if (K.butce < a.ucret + (a.imza || 0)) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
     transferEt(D, o, K, a.ucret, a.maas, { pencere: pencereAdi(kar.gun) });
-    o.sozlesme = { bitis: D.sezon + a.yil, maas: a.maas };
+    if (a.imza) { K.butce -= a.imza; K.alimSezon = (K.alimSezon || 0) + a.imza; }
+    o.sozlesme = { bitis: D.sezon + a.yil, maas: a.maas, ...(a.sk ? { sk: a.sk } : {}), ...(a.prim ? { prim: a.prim } : {}) };
   }
   if (a.rol === 'yildiz' || a.rol === 'ilk11') (kar.soz ||= {})[o.id] = { gun: kar.gun, kalan: 8, oynadi: 0 };   // forma sözü tutulmazsa morali bozulur
   if (kar.muzakere) delete kar.muzakere[o.id];
@@ -149,7 +165,7 @@ export function anlasmalariIsle(S, gun) {
 }
 
 /* ---------- kendi oyuncuna sözleşme uzatma ---------- */
-export function uzatmaTeklif(S, pid, { maas, yil }) {
+export function uzatmaTeklif(S, pid, { maas, yil, imza = 0, sk = 0, prim = 0 }) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
   if (!o || o.kulup !== K.id || o.kiralik) return { tur: 'hata', metin: T('Bu oyuncuyla sözleşme görüşemezsin.', 'You cannot negotiate with this player.') };
   const k = kayit(kar, pid), kapali = gorusmeDurumu(kar, pid, kar.gun);
@@ -162,7 +178,9 @@ export function uzatmaTeklif(S, pid, { maas, yil }) {
   p -= ((o.kisilik?.sad ?? 11) - 11) / 50;                              // sadakati düşük oyuncu zorlar
   if (o.yas >= 30) p += yil <= 2 ? 0.05 : -0.06 * (yil - 2);
   p += (hash(`${pid}|uzat|${D.sezon}`) % 1000) / 1000 * 0.16 - 0.08;
-  if (p >= 0.55) { o.sozlesme = { bitis: D.sezon + yil, maas }; k.ret = 0; return { tur: 'kabul', metin: T(`${o.soyad} yeni sözleşmeyi imzaladı: ${D.sezon + yil} yazına kadar, haftalık ${para(maas)}.`, `${o.soyad} signed the new contract: until summer ${D.sezon + yil}, ${para(maas)} a week.`) }; }
+  p += maddeEtkisi(o, { imza, sk, prim }, maas);
+  if (imza && K.butce < imza) return { tur: 'hata', metin: T('Transfer bütçen imza parasına yetmiyor.', 'Your transfer budget does not cover the signing-on fee.') };
+  if (p >= 0.55) { if (imza) { K.butce -= imza; K.alimSezon = (K.alimSezon || 0) + imza; } o.sozlesme = { bitis: D.sezon + yil, maas, ...maddeler(o, sk, prim) }; k.ret = 0; return { tur: 'kabul', metin: T(`${o.soyad} yeni sözleşmeyi imzaladı: ${D.sezon + yil} yazına kadar, haftalık ${para(maas)}.`, `${o.soyad} signed the new contract: until summer ${D.sezon + yil}, ${para(maas)} a week.`) }; }
   k.ret++; if (k.ret >= 3) { k.kapali = gunSonra(kar.gun, 21); k.ret = 0; }
   if (p >= 0.38) { const yeni = yuvarla(Math.max(maas * 1.08, ister * (1 + (0.55 - p)))); return { tur: 'karsi', maas: yeni, metin: T(`Menajeri haftalık ${para(yeni)} istiyor.`, `His agent wants ${para(yeni)} a week.`) }; }
   return { tur: 'ret', metin: T('Oyuncu teklifini geri çevirdi.', 'The player turned your offer down.') };
@@ -269,4 +287,38 @@ export function kesifRaporu(S, gun) {
     metin: T(`Scout'larımız bu ay şu gençleri izledi; bugünkü özellikleri sıradan görünse de potansiyelleri çok yüksek:\n${aday.map(satir).join('\n')}\n\nOyuncunun kartında potansiyeli artık görünüyor. Gençler forma buldukça hızla gelişir.`,
       `Our scouts watched these youngsters this month; their current attributes look ordinary, but their potential is very high:\n${aday.map(satir).join('\n')}\n\nTheir potential is now visible on their profiles. Young players improve quickly when they play.`),
     oyuncular: aday.map(o => [o.id, adi(o)]) };
+}
+
+/* ---------- serbest kalma bedeli: transfer döneminde güçlü bir kulüp bedeli öderse oyuncu görüşmesiz gider ---------- */
+export function serbestKalmaHaftalik(S, gun, talipBul, rng) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup]; if (!K || !pencereAcik(gun)) return [];
+  const cik = [], r = rng(hash('sk' + kar.kulup + gun) >>> 0);
+  for (const id of [...K.oyuncular]) {
+    const o = D.oyuncular[id], sk = o?.sozlesme?.sk; if (!sk || o.kiralik) continue;
+    const ucuz = o.deger / sk;                                   // bedel değerine ne kadar yakınsa o kadar cazip
+    if (r() > 0.02 + 0.3 * ucuz * ucuz) continue;               // 1,5× → haftada ~%15, 4× → ~%4
+    const kid = talipBul(D, o, r), A = kid && D.kulupler[kid]; if (!A || A.butce < sk) continue;
+    transferEt(D, o, A, sk, Math.max(maasHesapla(o, A), Math.round(o.sozlesme.maas * 1.3)), { pencere: pencereAdi(gun) });
+    cik.push({ kat: 'sd', onem: 2, baslik: T(`${A.ad}, ${adi(o)} için serbest kalma bedelini ödedi`, `${A.ad} have triggered ${adi(o)}'s release clause`),
+      metin: T(`${A.ad}, ${adi(o)} için sözleşmesindeki ${para(sk)} serbest kalma bedelini yatırdı. Oyuncu kulüple anlaştı ve ayrıldı; bedel transfer bütçemize eklendi.`, `${A.ad} paid the ${para(sk)} release clause in ${adi(o)}'s contract. He agreed terms and has left; the fee has gone into our transfer budget.`) });
+  }
+  return cik;
+}
+/* sonraki satıştan pay: eski oyuncumuz satıldıysa haber */
+export function payOdemeleri(S) {
+  const D = S.D, kar = S.kariyer, cik = [];
+  for (const x of D.payOdeme || []) {
+    if (x.kulup !== kar.kulup || x.bildirildi) continue; x.bildirildi = true;
+    const o = D.oyuncular[x.pid], A = D.kulupler[x.alici];
+    cik.push({ kat: 'sd', onem: 1, baslik: T(`Sonraki satıştan pay: ${para(x.tutar)}`, `Sell-on fee: ${para(x.tutar)}`),
+      metin: T(`Eski oyuncumuz ${o ? adi(o) : ''} ${A?.ad || 'başka bir kulübe'} transfer oldu. Sözleşmedeki %${Math.round(x.oran * 100)} sonraki satıştan pay maddesiyle ${para(x.tutar)} transfer bütçemize geldi.`,
+        `Our former player ${o ? adi(o) : ''} has moved to ${A?.ad || 'another club'}. Thanks to the ${Math.round(x.oran * 100)}% sell-on clause, ${para(x.tutar)} has come into our transfer budget.`) });
+  }
+  return cik;
+}
+/* maç primleri: oynayan oyuncuların primi gider olarak yazılır */
+export function primOde(D, K, oynayan) {
+  let t = 0; for (const id of oynayan || []) { const o = D.oyuncular[id]; if (o?.sozlesme?.prim && o.kulup === K.id) t += Math.round(o.sozlesme.maas * o.sozlesme.prim); }
+  if (t) K.primSezon = (K.primSezon || 0) + t;
+  return t;
 }

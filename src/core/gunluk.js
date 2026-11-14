@@ -14,13 +14,14 @@ import { haberEkle, macHaberleri, sakatlikHaberleri, transferHaberleri, haberSuz
 import { ANTRENMAN, antrenmanAl, iliskiHazirla, moralAl, moralEkle, moralYazi, takimMorali, seviyeYazi, haftalikIliski, huzursuzlukHaftalik, macSonuIliski, sozTakip, taraftarPaylas, beklenen } from './iliski.js';
 import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
-import { soylentiHaftalik } from './soylenti.js';
+import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
 import { milliIlerle } from './milli.js';
-import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu } from './muzakere.js';
+import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
+import { sezonHesap } from './finans.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
 
@@ -114,6 +115,16 @@ export function gunGec(S, hook = {}) {
   // menajerin dönem dışında anlaştığı transferler: dönem açılınca kadroya katılır
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
+  for (const m of payOdemeleri(S)) posta(m);
+  if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: maaş / gelir oranı (FFP benzeri basit kural)
+    try { const h = sezonHesap(S), hf = Math.max(4, h.hafta), gelir = (h.gelir.bilet + h.gelir.yayin + h.gelir.odul) / hf * 52, maasY = h.haftalik * 52, oran = gelir > 0 ? maasY / gelir : 0;
+      kar.ffp = Math.round(oran * 100);
+      if (oran > 0.8 && (!kar.ffpUyari || yarin >= kar.ffpUyari)) { kar.ffpUyari = new Date(Date.parse(yarin) + 90 * 864e5).toISOString().slice(0, 10);
+        posta({ kat: 'yonetim', onem: 2, baslik: T(`Yönetim: maaşlar gelirin %${kar.ffp}'ine ulaştı`, `Board: wages have reached ${kar.ffp}% of income`),
+          metin: T(`Mali kurallar gereği maaş giderimizin yıllık gelirimizin %70'ini geçmemesi bekleniyor; şu an %${kar.ffp}. Yeni sözleşmelerde dikkatli olun ya da yüksek maaşlı oyuncuları satmayı düşünün. Durum düzelmezse yönetimin güveni sarsılabilir.`,
+            `Financial rules expect wages to stay below 70% of annual income; we are at ${kar.ffp}%. Be careful with new contracts or consider selling high earners. The board's confidence may suffer if this continues.`) });
+        if (kar.iliski) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }
+  }
   { const t = tesisGunluk(kar, D, yarin); if (t) posta({ kat: 'yonetim', onem: 1, baslik: T(`${TESIS[t.tur].ikon} ${TESIS[t.tur].ad} yenilendi`, `${TESIS[t.tur].ikon} ${t.tur === 'antrenman' ? 'Training ground' : 'Youth academy'} upgraded`),
     metin: T(`Yönetim: "Çalışmalar tamamlandı. ${TESIS[t.tur].ad} artık ${t.seviye}. seviyede (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Oyuncularımız daha iyi koşullarda gelişecek.' : 'Önümüzdeki yazlardan itibaren altyapıdan daha iyi gençler bekliyoruz.'}"`,
       `The board: "The work is complete. The ${t.tur === 'antrenman' ? 'training ground' : 'youth academy'} is now level ${t.seviye} (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Our players will develop in better conditions.' : 'We expect better youngsters from the academy from next summer on.'}"`),
@@ -193,6 +204,7 @@ function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
+  for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
   { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
     const oran = pid => top >= 6 ? Math.min(1, (sz.mac?.[pid] || 0) / top) : 1;          // sezonun başında kimse huzursuz olmaz
@@ -257,6 +269,7 @@ export function macSonrasi(S, m, sonuc, { ilk11 = [], oynayan = [], sakatlar = [
   const D = S.D, kar = S.kariyer, ben = kar.kulup, evMi = m.ev === ben, rak = evMi ? m.dep : m.ev;
   const skorBen = evMi ? m.s : [m.s[1], m.s[0]];
   const x = macSonuIliski(kar, D, m, skorBen, oynayan, SZ);
+  primOde(D, D.kulupler[ben], oynayan);
   for (const s of sozTakip(kar, D, ilk11)) {
     const o = D.oyuncular[s.pid]; if (!o) continue;
     postaEkle(kar, { kat: 'oyuncu', onem: s.tutuldu ? 0 : 1, baslik: s.tutuldu ? T(`${OT(o)} memnun`, `${OT(o)} is happy`) : T(`${OT(o)} sözünüzü tutmadığınızı düşünüyor`, `${OT(o)} feels you broke your promise`), metin: s.tutuldu ? T(`${OT(o)} verdiğiniz forma sözünü tuttuğunuz için teşekkür etti.`, `${OT(o)} thanked you for keeping your promise of playing time.`) : T(`${OT(o)} kendisine verilen forma sözünün tutulmadığını söylüyor ve hayal kırıklığı içinde. Morali ciddi biçimde düştü.`, `${OT(o)} says the promise of playing time was not kept and he is disappointed. His morale has dropped sharply.`), ref: { oyuncu: o.id } });

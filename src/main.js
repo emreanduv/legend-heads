@@ -776,9 +776,13 @@ const EYLEM = {
     else if (alan === 'maas') m.maas = Math.max(1000, Math.round(m.maas * (1 + d / 100) / 500) * 500);
     else if (alan === 'yil') m.yil = Math.max(1, Math.min(5, m.yil + +d));
     else if (alan === 'rol') m.rol = d;
+    else if (alan === 'imza') { const adimI = Math.max(10000, Math.round(m.maas * 8 / 10000) * 10000); m.imza = Math.max(0, (m.imza || 0) + adimI * +d); }
+    else if (alan === 'sk') m.sk = +d;
+    else if (alan === 'prim') m.prim = +d;
     else if (alan === 'gonder') {
       if (m.asama === 'teklif') { const c = MZ.teklifYap(S, m.pid, m.ucret); mzkCevap(m.pid, c, false); dunyaKaydet(); return; }
-      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, kiralik: m.kiralik });
+      const md = { imza: m.imza || 0, sk: m.sk || 0, prim: m.prim || 0 };
+      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil, ...md }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, kiralik: m.kiralik, ...md });
       m.mesaj = c.metin; m.sonuc = c.tur;
       if (c.tur === 'karsi' && c.maas) m.maas = c.maas;
       if (c.tur === 'kabul') { m.bitti = true; postaEkle(S.kariyer, { kat: 'sd', onem: 2, baslik: m.asama === 'uzat' ? TT('Sözleşme imzalandı', 'Contract signed') : TT('Transfer anlaşması', 'Transfer agreed'), metin: c.metin }); }

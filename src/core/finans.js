@@ -11,7 +11,7 @@ const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 const lk2 = lk => String(lk).slice(0, 2);
 
 /* sezon sayaçları (transfer ve ödül akışı) yeni sezonda sıfırlanır */
-export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; } }
+export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; } }
 
 /* bu sezonun hesabı (bugüne kadar) */
 export function sezonHesap(S) {
@@ -30,7 +30,7 @@ export function sezonHesap(S) {
   const haftalik = kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
   const maas = haftalik * Math.min(52, hafta);
   const gelir = { bilet, yayin, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
-  const gider = { maas, alim: K.alimSezon || 0 };
+  const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
   return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta };
 }

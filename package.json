@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node araclar/tekdosya.mjs",
     "preview": "vite preview",
-    "test": "node test/dunya.test.mjs && node test/muzakere.test.mjs && node test/dongu.test.mjs 4 && node test/takvim.test.mjs 1 && node test/sezon.test.mjs && node test/mac.test.mjs && node test/taktik.test.mjs 2 && node test/motor.test.mjs 3 && node test/degisiklik.test.mjs 16 && node test/soylenti.test.mjs && node test/odul.test.mjs && node test/istatistik.test.mjs && node test/scout.test.mjs && node test/dinamik.test.mjs",
+    "test": "node test/dunya.test.mjs && node test/muzakere.test.mjs && node test/dongu.test.mjs 4 && node test/takvim.test.mjs 1 && node test/sezon.test.mjs && node test/mac.test.mjs && node test/taktik.test.mjs 2 && node test/motor.test.mjs 3 && node test/degisiklik.test.mjs 16 && node test/soylenti.test.mjs && node test/odul.test.mjs && node test/istatistik.test.mjs && node test/scout.test.mjs && node test/dinamik.test.mjs && node test/sozlesme.test.mjs",
     "veri": "node araclar/veri-al.mjs"
   },
   "keywords": [],
