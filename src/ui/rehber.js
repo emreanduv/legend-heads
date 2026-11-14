@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.9.3';
+export const SURUM = '4.9.4';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -47,6 +47,8 @@ const IPUCU = {
     ['📂 Saves', 'Save, save as, load. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
   editor: [['🛠️ Editör', 'Oyuncu ve kulüp adlarını değiştir, ad paketi yükle. Değişiklikler yalnız bu cihazdaki dünyada geçerlidir.'],
     ['🛠️ Editor', 'Rename players and clubs or load a name pack. Changes apply only to the world on this device.']],
+  istatistik: [['📊 İstatistikler', 'Lig sekmesinde gol, asist, maç ve kart listeleri, en golcü takım, en iyi savunma, iç saha ve deplasman tabloları ve süren seriler var. Kulübüm sekmesinde oyuncularının sezonu: başlığa dokunarak sırala.'],
+    ['📊 Statistics', 'The League tab lists goals, assists, appearances and cards, the top-scoring team, the best defence, home and away tables and current runs. The My club tab shows your players\' season: tap a header to sort.']],
   tarihce: [['📜 Tarihçe', 'Şampiyonlar, kupalar ve emekli efsaneler burada. Menajerlik kariyerinde her sezonun sırası, galibiyet-beraberlik-mağlubiyeti ve galibiyet yüzdesi; 🏅 Sezon ödüllerinde ligin yılın oyuncusu, en iyi genci, yılın menajeri ve sezonun 11\'i var.'],
     ['📜 History', 'Champions, cups and retired legends live here. Your manager career shows each season\'s finish, win-draw-loss record and win rate; 🏅 Season awards lists the league\'s Player of the Season, Young Player, Manager of the Season and Team of the Season.']],
   haberler: [['📰 Haberler ve söylentiler', 'Maçlar, transferler, sakatlıklar ve 🗞️ transfer söylentileri burada. Oyuncuna bir kulüp ilgi gösterirse basın sana sorar: "Satılık değil" ya da "Teklifleri dinleriz" diyebilirsin; oyuncunun ve taraftarın tepkisi kişiliğine göre değişir.'],
@@ -58,7 +60,7 @@ const IPUCU = {
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
 };
-export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
 
 export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
 function kaydet(d) { yaz(ANAHTAR, d); }

@@ -402,7 +402,7 @@ function serit() {
 }
 const MENULER = {
   kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'sd', '🧑‍💼 Sportif Direktör']]],
-  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
+  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
     ['anaMenu', '', '🏁 Ana menü'], ['nav', 'hakkinda', 'ℹ️ Hakkında'], ['cikis', '', '🚪 Oyundan çık']]],
@@ -475,6 +475,7 @@ function govde() {
     }
     case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
     case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
+    case 'istatistik': return kar ? E.istatistik(S, UI) : E.menu(S, UI);
     case 'tarihce': return E.tarihce(S);
     case 'isler': return kar ? E.isMerkezi(S, UI) : E.menu(S, UI);
     case 'milli': return kar ? E.milliEkran(S, UI) : E.menu(S, UI);
@@ -925,6 +926,9 @@ const EYLEM = {
   postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
+  istSek: v => { UI.istSek = v; render(); },
+  istLig: v => { UI.istLig = v; render(); },
+  istSira: v => { UI.istSira = v; render(); },
   haberLig: v => { UI.haberLig = v; render(); },
   antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
   basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },

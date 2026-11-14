@@ -9,6 +9,7 @@ import { DILK } from '../core/metin.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
+import * as IS from '../core/istatistik.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli } from '../core/tesis.js';
 import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
@@ -891,4 +892,35 @@ export function kupalar(S, UI) {
   const benimLig = k.tip === 'avrupa' ? `<div class="pnl"><div class="cap">Lig aşaması maçların</div><div class="tw"><table class="kp-t"><tbody>${maclar.filter(m => m.asama === 'lig' && (m.ev === ben || m.dep === ben)).sort((a, b) => a.zaman.localeCompare(b.zaman)).map(satir).join('') || '<tr><td class="dim">Bu kupada değilsin.</td></tr>'}</tbody></table></div></div>` : '';
   return `<div class="ph"><h2>🏅 ${esc(k.ad)}</h2><span class="r">${k.sampiyon ? `🏆 Şampiyon: ${esc(D.kulupler[k.sampiyon].ad)}` : k.katilim.includes(ben) ? esc(kupaDurum(sz, k, ben)) : 'Bu kupada değilsin'}</span></div>
    ${turlar}${benimLig}${ust}`;
+}
+
+/* ---------- 📊 İstatistikler: lig ve kulüp ---------- */
+export function istatistik(S, UI) {
+  const D = S.D, kar = S.kariyer, sz = kar?.sezon; if (!sz) return '<div class="dim">Sezon yok.</div>';
+  const sek = UI.istSek || 'lig', lig = UI.istLig && sz.ligler?.[UI.istLig] ? UI.istLig : (D.kulupler[kar.kulup]?.lig || sz.lig);
+  const sekme = [['lig', '🏆 Lig'], ['kulup', '⭐ Kulübüm']].map(([k, a]) => `<button class="sp ${sek === k ? 'on' : ''}" data-act="istSek" data-v="${k}">${a}</button>`).join('');
+  const ust = `<div class="ph"><h2>📊 İstatistikler · <g>${sek === 'lig' ? esc(D.ligler[lig]?.ad || '') : esc(D.kulupler[kar.kulup].ad)}</g></h2><span class="r">${sz.sezon}</span></div><div class="row pills">${sekme}</div>`;
+  if (sek === 'kulup') return ust + kulupIstEkran(S, UI, sz);
+  const L = IS.ligIstatistik(sz, D, lig);
+  const ligSec = sz.ligler ? `<div class="row pills">${LIG_SIRASI.filter(l => sz.ligler[l]).map(l => `<button class="sp ${l === lig ? 'on' : ''}" data-act="istLig" data-v="${l}">${esc(D.ligler[l].ad)}</button>`).join('')}</div>` : '';
+  const oy = (baslik, X, birim = '') => `<div class="pnl"><div class="cap">${baslik}</div><div class="tw"><table><tbody>${X.length ? X.map((x, i) => `<tr class="click" data-act="oyuncu" data-v="${x.id}"><td class="r pos">${i + 1}.</td><td>${mevkiEt(x.o.mevki)} <b>${esc(oyuncuAdi(x.o))}</b></td><td>${x.o.kulup ? tchip(D.kulupler[x.o.kulup], true) : ''}</td><td class="r"><b>${x.x}</b>${birim}</td></tr>`).join('') : '<tr><td class="dim">Henüz yok</td></tr>'}</tbody></table></div></div>`;
+  const tk = (baslik, X, f) => `<div class="pnl"><div class="cap">${baslik}</div><div class="tw"><table><tbody>${X.map((x, i) => `<tr class="click ${x.id === kar.kulup || x[0] === kar.kulup ? 'me' : ''}" data-act="kulup" data-v="${x.id || x[0]}"><td class="r pos">${i + 1}.</td><td>${tchip(D.kulupler[x.id || x[0]])}</td><td class="r"><b>${f(x)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  const tablo = (baslik, X) => `<div class="pnl"><div class="cap">${baslik}</div><div class="tw"><table class="lt"><thead><tr><th class="r">#</th><th>Kulüp</th><th class="c">${DILK.en ? 'P' : 'O'}</th><th class="c">${DILK.en ? 'W' : 'G'}</th><th class="c">${DILK.en ? 'D' : 'B'}</th><th class="c">${DILK.en ? 'L' : 'M'}</th><th class="c gizle-tel">Av</th><th class="c">P</th></tr></thead><tbody>${X.map((r, i) => `<tr class="click ${r.id === kar.kulup ? 'me' : ''}" data-act="kulup" data-v="${r.id}"><td class="r pos">${i + 1}.</td><td>${tchip(D.kulupler[r.id], true)}</td><td class="c">${r.o}</td><td class="c">${r.g}</td><td class="c">${r.b}</td><td class="c">${r.m}</td><td class="c gizle-tel">${r.a - r.y > 0 ? '+' : ''}${r.a - r.y}</td><td class="c"><b>${r.p}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+  const sr = (ad, x, k) => x && x[k] ? `<div><span>${ad}</span><b>${tchip(D.kulupler[x.id], true)} ${x[k]} maç</b></div>` : '';
+  return ust + ligSec + `
+  <div class="pnl"><div class="cap">🔥 Süren seriler</div><div class="bd"><div class="kv">${sr('Yenilmezlik', L.seri.yenilmez, 'Y')}${sr('Galibiyet serisi', L.seri.galibiyet, 'G')}${sr('Kazanamama', L.seri.kazanamayan, 'K')}</div></div></div>
+  <div class="grid g2 kral">${oy('⚽ Gol krallığı', L.gol)}${oy('🎯 Asist krallığı', L.asist)}${oy('⭐ Gol + asist', L.golAsist)}${oy('👟 En çok maç', L.mac)}${oy('🟨 Sarı kart', L.sari)}${oy('🟥 Kırmızı kart', L.kirmizi)}</div>
+  <div class="grid g3">${tk('⚽ En golcü takım', L.golcu, x => x.a)}${tk('🧱 En az gol yiyen', L.savunma, x => x.y)}${tk('🟨 En sert takım', L.sertlik, x => x[1])}</div>
+  <div class="grid g2">${tablo('🏠 İç saha tablosu', L.ev)}${tablo('✈️ Deplasman tablosu', L.dep)}</div>`;
+}
+function kulupIstEkran(S, UI, sz) {
+  const D = S.D, X = IS.kulupIstatistik(sz, D, S.kariyer.kulup);
+  const [k, y] = (UI.istSira || 'mac:-1').split(':'), yon = +y || -1;
+  const deger = x => k === 'ad' ? oyuncuAdi(x.o) : k === 'mevki' ? MEVKI_SIRA.indexOf(x.o.mevki) : k === 'ort' ? (x.mac ? (x.gol + x.asist) / x.mac : 0) : x[k];
+  X.sort((a, b) => { const p = deger(a), q = deger(b); return (typeof p === 'string' ? p.localeCompare(q) : p - q) * yon || b.mac - a.mac; });
+  const top = X.reduce((t, x) => ({ mac: Math.max(t.mac, x.mac), gol: t.gol + x.gol, asist: t.asist + x.asist, sari: t.sari + x.sari, kirmizi: t.kirmizi + x.kirmizi }), { mac: 0, gol: 0, asist: 0, sari: 0, kirmizi: 0 });
+  const th = (key, ad, cls = 'c') => `<th class="${cls} click" data-act="istSira" data-v="${key}:${k === key ? -yon : (key === 'ad' || key === 'mevki' ? 1 : -1)}">${ad}${k === key ? (yon > 0 ? ' ▲&#xFE0E;' : ' ▼&#xFE0E;') : ''}</th>`;
+  return `<div class="pnl"><div class="cap">👕 Oyuncular <span>başlığa dokun: sırala</span></div><div class="tw"><table class="lt ist-t"><thead><tr>${th('mevki', 'Mevki')}${th('ad', 'Oyuncu', '')}${th('mac', 'Maç')}${th('gol', 'Gol')}${th('asist', 'Asist')}${th('ort', 'G+A/maç', 'c gizle-tel')}${th('sari', '🟨')}${th('kirmizi', '🟥')}</tr></thead><tbody>
+    ${X.map(x => `<tr class="click" data-act="oyuncu" data-v="${x.id}"><td class="c">${mevkiEt(x.o.mevki)}</td><td><b>${esc(oyuncuAdi(x.o))}</b>${x.o.sakat ? ' 🩹' : ''}</td><td class="c">${x.mac}</td><td class="c">${x.gol || ''}</td><td class="c">${x.asist || ''}</td><td class="c gizle-tel">${x.mac ? ((x.gol + x.asist) / x.mac).toFixed(2) : ''}</td><td class="c">${x.sari || ''}</td><td class="c">${x.kirmizi || ''}</td></tr>`).join('')}
+    <tr class="toplam"><td></td><td><b>Toplam</b></td><td></td><td class="c"><b>${top.gol}</b></td><td class="c"><b>${top.asist}</b></td><td class="gizle-tel"></td><td class="c"><b>${top.sari}</b></td><td class="c"><b>${top.kirmizi}</b></td></tr></tbody></table></div></div>`;
 }
