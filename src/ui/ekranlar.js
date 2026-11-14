@@ -10,6 +10,8 @@ import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
 import * as IS from '../core/istatistik.js';
+import * as DN from '../core/dinamik.js';
+import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli } from '../core/tesis.js';
 import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
@@ -982,4 +984,25 @@ export function analist(S, UI) {
   <p class="dim kucuk-yazi">Bu sezon en az ${F.min} maça çıkmış, başka kulüplerdeki oyuncular. Bilgi yüzdesi düşük olana scout gönder: gerçek özellikleri ve önerisi gelsin.</p></div></div>
   <div class="pnl"><div class="tw"><table class="lt an-t"><thead><tr><th>Mevki</th><th>Oyuncu</th><th class="gizle-tel">Kulüp</th><th class="c">Yaş</th><th class="c gizle-tel">Maç</th><th class="c gizle-tel">Gol</th><th class="c gizle-tel">Asist</th><th class="c">${{ g: 'Gol/maç', a: 'Asist/maç', ga: 'G+A/maç', m: 'G+A/maç', d: 'G+A/maç' }[F.sira]}</th><th class="r gizle-tel">Değer</th><th class="c">Bilgi</th></tr></thead><tbody>
     ${L.slice(0, 40).map(x => { const b = MZ.bilgiYuzde(S, x.o), oran = F.sira === 'g' ? x.gm : F.sira === 'a' ? x.am : x.gam; return `<tr class="click" data-act="oyuncu" data-v="${x.o.id}"><td>${mevkiEt(x.o.mevki)}</td><td><b>${esc(oyuncuAdi(x.o))}</b><div class="dim kucuk-yazi goster-tel">${esc(D.kulupler[x.o.kulup]?.kisa || '')} · ${x.m} maç · ${x.g}G ${x.a}A</div></td><td class="gizle-tel">${tchip(D.kulupler[x.o.kulup], true)}</td><td class="c">${x.o.yas}</td><td class="c gizle-tel">${x.m}</td><td class="c gizle-tel">${x.g}</td><td class="c gizle-tel">${x.a}</td><td class="c"><b>${f2(oran)}</b></td><td class="r gizle-tel">${para(x.o.deger)}</td><td class="c"><span class="bilgi b${Math.min(4, Math.floor(b / 25))}">%${b}</span></td></tr>`; }).join('') || '<tr><td class="dim">Bu filtrelere uyan oyuncu yok.</td></tr>'}</tbody></table></div></div>`;
+}
+
+/* ---------- 🤝 Soyunma odası dinamikleri ---------- */
+export function dinamikEkran(S, UI) {
+  const D = S.D, kar = S.kariyer, d = DN.dinamik(kar, D), gun = kar.gun || '';
+  const bek = DN.toplantiBekle(kar, gun);
+  const satir = x => `<tr class="click" data-act="oyuncu" data-v="${x.o.id}"><td>${mevkiEt(x.o.mevki)}</td><td><b>${esc(oyuncuAdi(x.o))}</b>${x.o.id === kar.taktik?.kaptan ? ' ©' : ''}</td><td class="c">${x.o.yas}</td><td class="c gizle-tel">${x.kd} ${DILK.en ? "yr" : "yıl"}</td><td class="r"><span class="mrl ${moralRenk(moralAl(kar, x.o.id))}">${moralYazi(moralAl(kar, x.o.id))}</span></td></tr>`;
+  const kat = (b, s, L) => L.length ? `<tr class="dn-kat"><td colspan="5">${b} <span class="dim">${s}</span></td></tr>${L.map(satir).join('')}` : '';
+  const lid = d.H.filter(x => x.seviye === 'lider'), etk = d.H.filter(x => x.seviye === 'etkili'), dig = d.H.filter(x => x.seviye === 'diger');
+  const grup = g => `<div class="dn-g"><div class="dn-gb"><b>${g.bayrak ? bayrak(g.bayrak) + ' ' : ''}${esc(g.ad)}</b> <span class="mrl ${moralRenk(g.moral)}">${moralYazi(g.moral)}</span></div><div class="dim kucuk-yazi">${g.L.slice(0, 8).map(x => esc(x.o.soyad)).join(', ')}${g.L.length > 8 ? ` +${g.L.length - 8}` : ''}</div></div>`;
+  const cevap = UI.toplantiCevap;
+  return `<div class="ph"><h2>🤝 Soyunma odası</h2><span class="r">${esc(D.kulupler[kar.kulup].ad)}</span></div>
+  <div class="grid g2">
+    <div class="pnl"><div class="cap">Takım uyumu</div><div class="bd"><div class="dn-uyum"><div class="dn-bar"><i style="width:${d.uyum}%"></i></div><b>${DN.uyumYazi(d.uyum)}</b></div>
+      <p class="dim kucuk-yazi">Uyum; oyuncuların kulüpte geçirdiği süreden, yeni gelenlerin sayısından, liderlerin moralinden ve gruplar arasındaki moral farkından oluşur. Sıkı bir takım sahada biraz daha iyi oynar.</p></div></div>
+    <div class="pnl"><div class="cap">🗣️ Takım toplantısı <span>${bek ? `${bek} gün sonra` : 'hazır'}</span></div><div class="bd"><div class="row pills">${DN.TOPLANTI.map(([k, a]) => `<button class="btn kucuk" data-act="toplanti" data-v="${k}" ${bek ? 'disabled' : ''}>${a}</button>`).join('')}</div>
+      ${cevap ? `<div class="gr-cevap">${esc(cevap)}</div>` : '<p class="dim kucuk-yazi">Oyuncular sözlerinize son maçlara ve kişiliklerine göre tepki verir: kötü giden bir dönemde övgü boş görünebilir, iyi giderken eleştiri kırabilir.</p>'}</div></div>
+  </div>
+  <div class="pnl"><div class="cap">👥 Sosyal gruplar</div><div class="bd dn-gl">${d.G.map(grup).join('') || '<span class="dim">Belirgin bir grup yok.</span>'}</div></div>
+  <div class="pnl"><div class="cap">🏛️ Hiyerarşi <span>kıdem, kaptanlık, yetenek ve liderlikten</span></div><div class="tw"><table class="lt"><tbody>
+    ${kat('👑 Takım liderleri', 'morali takıma yayılır', lid)}${kat('⭐ Etkili oyuncular', '', etk)}${kat('Diğerleri', '', dig)}</tbody></table></div></div>`;
 }
