@@ -47,6 +47,7 @@ import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
 import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
 import { yatirimIste } from './core/tesis.js';
+import { soylentiCevap } from './core/soylenti.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
@@ -794,6 +795,14 @@ const EYLEM = {
     const x = cikisDegerlendir(S.D, S.D.kulupler[kar.kulup], o, tur);
     kar.cikis = (kar.cikis || []).filter(y => y.pid !== pid); kar.cikis.push(x);
     if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
+    kariyerYaz(kar); render();
+  },
+  soylentiCevap: v => {
+    const [pid, tur] = v.split(':'), kar = S.kariyer; if (!kar) return;
+    const m = soylentiCevap(kar, S.D, pid, tur);
+    const p = (kar.posta || []).find(x => x.ref?.oyuncu === pid && x.kat === 'basin' && x.eylem?.act === 'soylentiCevap' && !x.cevaplandi);
+    if (p) { p.cevaplandi = true; p.okundu = true; p.eylem = null; p.eylem2 = null; p.metin += '\n\n— ' + (m || ''); }
+    if (m) tost(m.length > 90 ? m.slice(0, 88) + '…' : m);
     kariyerYaz(kar); render();
   },
   tesisIste: tur => {

@@ -69,7 +69,7 @@ export const EN = {
   'Takım': 'Team', 'Sezon': 'Season',
   // transferler, haberler, milli
   'Tüm dünya': 'Whole world', 'Gerçekten yansıyan': 'Mirrored from reality', 'gerçek dünyadaki bir transferden esinlendi': 'inspired by a real-world transfer', 'Dönem': 'Window', 'Nereden': 'From',
-  'Nereye': 'To', 'Bedel': 'Fee', 'Transfer': 'Transfer', 'Tüm haberler': 'All news', 'Gol ve rekor': 'Goals and records', 'Sakatlık': 'Injuries', 'Hafta özetleri': 'Weekly roundups',
+  'Nereye': 'To', 'Bedel': 'Fee', 'Transfer': 'Transfer', 'Tüm haberler': 'All news', 'Söylenti': 'Rumours', 'Gol ve rekor': 'Goals and records', 'Sakatlık': 'Injuries', 'Hafta özetleri': 'Weekly roundups',
   'Haberler oyun dünyasındaki olaylardan yazılır': 'News is written from events in the game world', 'Bütün ligler': 'All leagues', 'Milli aralar ve turnuvalar': 'International breaks and tournaments',
   'Bu sezonun milli araları': "This season's international breaks", 'ligler durur': 'leagues pause', 'Yaklaşan turnuvalar': 'Upcoming tournaments', 'Kadromuzun milli oyuncuları': 'Our internationals',
   'çağrılma adayı': 'call-up candidate', 'Sonuçlar': 'Results', 'Yenile': 'Refresh', 'Şampiyonlar': 'Champions', 'İlk sezon bitince burada görünecek.': 'Appears here once the first season ends.',

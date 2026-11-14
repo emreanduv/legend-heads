@@ -14,6 +14,7 @@ import { haberEkle, macHaberleri, sakatlikHaberleri, transferHaberleri, haberSuz
 import { ANTRENMAN, antrenmanAl, iliskiHazirla, moralAl, moralEkle, moralYazi, takimMorali, seviyeYazi, haftalikIliski, huzursuzlukHaftalik, macSonuIliski, sozTakip, taraftarPaylas, beklenen } from './iliski.js';
 import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
+import { soylentiHaftalik } from './soylenti.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
@@ -190,6 +191,7 @@ function rakipRaporu(S, sm, posta, ne = 'Yarınki') {
 function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
+  if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
   { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
     const oran = pid => top >= 6 ? Math.min(1, (sz.mac?.[pid] || 0) / top) : 1;          // sezonun başında kimse huzursuz olmaz
     for (const o of huzursuzlukHaftalik(kar, D, oran)) posta({ kat: 'oyuncu', onem: 1, baslik: T(`${OT(o)} transfer talebinde bulundu`, `${OT(o)} has handed in a transfer request`),

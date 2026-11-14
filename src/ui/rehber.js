@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.9.1';
+export const SURUM = '4.9.2';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -47,6 +47,8 @@ const IPUCU = {
     ['📂 Saves', 'Save, save as, load. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
   editor: [['🛠️ Editör', 'Oyuncu ve kulüp adlarını değiştir, ad paketi yükle. Değişiklikler yalnız bu cihazdaki dünyada geçerlidir.'],
     ['🛠️ Editor', 'Rename players and clubs or load a name pack. Changes apply only to the world on this device.']],
+  haberler: [['📰 Haberler ve söylentiler', 'Maçlar, transferler, sakatlıklar ve 🗞️ transfer söylentileri burada. Oyuncuna bir kulüp ilgi gösterirse basın sana sorar: "Satılık değil" ya da "Teklifleri dinleriz" diyebilirsin; oyuncunun ve taraftarın tepkisi kişiliğine göre değişir.'],
+    ['📰 News and rumours', 'Matches, transfers, injuries and 🗞️ transfer rumours live here. If a club shows interest in one of your players the press will ask you: say "Not for sale" or "We\'ll listen to offers"; how the player and the fans react depends on his personality.']],
   finans: [['📊 Finans ve tesisler', 'Gelir, gider ve bütçe burada. 🏟️ Tesisler bölümünden yönetimden yılda bir yatırım isteyebilirsin: antrenman tesisi oyuncuların gelişimini, altyapı tesisi her yaz gelen gençleri iyileştirir.'],
     ['📊 Finances and facilities', 'Income, spending and budgets live here. In 🏟️ Facilities you can ask the board for one investment a year: the training ground improves player development, the youth academy improves each summer\'s intake.']],
   oyuncu: [['🧑 Oyuncu kartı', 'Kendi oyuncunla buradan görüş (öv, daha fazlasını iste, forma sözü ver) ve 🎯 bireysel talimat ver: şut, top sürme, pas, hücum katkısı. Uzun süre mutsuz kalan ya da yeteneğine göre az oynayan oyuncu transfer talebinde bulunabilir; ikna etmeyi dene ya da talebi kabul et.'],
@@ -54,7 +56,7 @@ const IPUCU = {
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
 };
-export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'isler', 'gercek', 'kayitlar', 'editor'];
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'isler', 'gercek', 'kayitlar', 'editor'];
 
 export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
 function kaydet(d) { yaz(ANAHTAR, d); }

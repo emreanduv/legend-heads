@@ -31,7 +31,7 @@ export function posta(S, UI) {
 export const postaPills = UI => KATEGORI.map(([k, a]) => `<button class="sp ${(UI.postaFiltre || '') === k ? 'on' : ''}" data-act="postaFiltre" data-v="${k}">${a}</button>`).join('');
 
 /* ---------- Haber Merkezi ---------- */
-const HABER_KAT = [['', 'Tüm haberler'], ['kulubum', '⭐ Kulübüm'], ['lig', '🏆 Ligler'], ['kupa', '🏅 Kupalar'], ['transfer', '🔁 Transfer'], ['rekor', '⚽ Gol ve rekor'], ['saglik', '🩹 Sakatlık'], ['ozet', '📋 Hafta özetleri']];
+const HABER_KAT = [['', 'Tüm haberler'], ['kulubum', '⭐ Kulübüm'], ['lig', '🏆 Ligler'], ['kupa', '🏅 Kupalar'], ['transfer', '🔁 Transfer'], ['soylenti', '🗞️ Söylenti'], ['rekor', '⚽ Gol ve rekor'], ['saglik', '🩹 Sakatlık'], ['ozet', '📋 Hafta özetleri']];
 export const haberPills = UI => HABER_KAT.map(([k, a]) => `<button class="sp ${(UI.haberFiltre || '') === k ? 'on' : ''}" data-act="haberFiltre" data-v="${k}">${a}</button>`).join('');
 export function haberler(S, UI) {
   const D = S.D, kar = S.kariyer, f = UI.haberFiltre || '', lg = UI.haberLig || '';
