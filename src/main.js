@@ -48,7 +48,7 @@ import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
 import { yatirimIste } from './core/tesis.js';
 import { soylentiCevap } from './core/soylenti.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
 import { otoDegTercihi } from './mac/tercih.js';
@@ -953,6 +953,7 @@ const EYLEM = {
   },
   zihniyet: v => taktikDegis(T => ({ ...T, zihniyet: v })),
   talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
+  rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
   mac: v => {
     const D = S.D; if (!S.kariyer) return;
@@ -973,7 +974,7 @@ const EYLEM = {
     kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
     if (S.kariyer.otoKadro && fikstur) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
-    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {} }; };
+    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };

@@ -16,6 +16,7 @@ const OZ = ['hiz', 'hzl', 'srm', 'pas', 'bit', 'uzs', 'kap', 'mrk', 'kaf', 'ref'
 /* 4-4-2 yerleri (göreli: rx kendi kalesinden uzaklık, ry 0 sağ – 68 sol) */
 const YER = [[4, 34], [17, 10], [15, 26], [15, 42], [17, 58], [32, 12], [30, 29], [30, 39], [32, 56], [45, 31], [46, 39]];
 const ROL442 = ['KL', 'SĞB', 'STP', 'STP', 'SLB', 'SĞO', 'MOS', 'MOS', 'SLO', 'SF', 'SF'];
+import { rolBul } from '../core/taktik.js';
 import { T as TR_EN, A as TA } from '../core/metin.js';
 import { DIZILIS, uyum, arkaSayisi } from '../core/taktik.js';
 import { macRiski } from '../core/saglik.js';
@@ -56,7 +57,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   rolleriAyir();
   const ZIH = { savunma: -1, dengeli: 0, hucum: 1 }, PRS = { dusuk: -1, orta: 0, yuksek: 1 };
   const zih = t => ZIH[T[t].zihniyet] ?? 0, prs = t => PRS[T[t].pres] ?? 0;
-  const tal = (p, k) => (p.o && T[p.team].talimat?.[p.o.id]?.[k]) || 0;      // bireysel talimat: -1 / 0 / 1
+  /* bireysel talimat (-1/0/1) önce; yoksa oyuncunun rolünün kalıbı (sahadaki mevkisine göre) */
+  const tal = (p, k) => { if (!p.o) return 0; const t = T[p.team].talimat?.[p.o.id]?.[k]; if (t) return t; const r = T[p.team].rol?.[p.o.id]; return (r && rolBul(p.o.mevki, r)?.[3]?.[k]) || 0; };
   const gorevli = (t, k) => { const id = T[t].gorev?.[k]; return id ? players.find(p => p.team === t && p.o?.id === id) : null; };
   const takim = t => players.filter(p => p.team === t);
   const ref = { team: 2, x: 50, y: 28, vx: 0, vy: 0, ph: 0, skin: '#d9a882', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1 };
@@ -251,6 +253,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         const kanat = r === 'SĞK' || r === 'SLK', uzakKanat = sag ? kanatSol : kanatSag;
         if (uzakKanat && c.bx > 72) { rx = Math.min(c.ol - 0.6, 96); ry = sag ? 29 : 39; }
         else { rx = Math.min(c.ml + (kanat ? 18 : 12) + z * 2, c.ol - 1); ry = sag ? 5 : 63; }
+        if (tal(p, 'ic') && !(uzakKanat && c.bx > 72)) { ry = 34 + (ry - 34) * 0.55; rx = Math.min(rx + 3, c.ol - 1); }   // içe kat eden kanat
       } else if (r === 'SF') {
         const tek = p.tekSF;
         if (c.bx > 74 && (kanatSag || kanatSol)) { rx = Math.min(c.ol - 0.5, p.kosucu ? 99 : 93); ry = p.kosucu ? 34 + (kanatSag ? -3.5 : 3.5) : 36; }
