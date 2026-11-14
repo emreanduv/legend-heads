@@ -10,7 +10,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
   kok.prepend(ifr);
   const oyuncular = [...M.players];                            // sabit sıra: dizideki yeri köprüdeki numarası
   const once = oyuncular.map(p => ({ o: p.o, gk: p.gk, kc: p.kc || 0, dalis: null, disari: false }));
-  let kutOnce = 0, kutGol = null, onceTop = null, agTop = null;
+  let kutOnce = 0, kutGol = null, onceTop = null, agTop = null, vurusOnce = 0;
   let hazir = false, kuruldu = false, kapali = false, kamera = 0, bekleme = 0, son = '';
   const bekleyen = [];
   const no = (p, i) => p.o?.no ?? (i % 11) + 1;
@@ -37,9 +37,10 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
       if (!sahada.has(p)) { k.push(-99, -99, 0, 0); if (!s.disari) { s.disari = true; bekleyen.push(['atildi', i]); } return; }
       k.push(+p.x.toFixed(2), +p.y.toFixed(2), +p.vx.toFixed(2), +p.vy.toFixed(2));
       if (p.o !== s.o || p.gk !== s.gk) { s.o = p.o; s.gk = p.gk; bekleyen.push(['degisiklik', i, no(p, i), p.skin || '#e2b48c', sac(p), p.gk ? 1 : 0]); }
-      const kc = p.kc || 0; if (kc > s.kc + 0.05 && M.son === p) bekleyen.push(['vurus', i, Math.min(1, Math.hypot(b.vx, b.vy) / 28)]); s.kc = kc;
       if (p.dalis && p.dalis !== s.dalis) { bekleyen.push(['uc', i, (p.dalis.y - p.y) * (p.team === 0 ? 1 : -1) >= 0 ? 1 : -1]); } s.dalis = p.dalis || null;
     });
+    /* vuruş: yalnız motor topa gerçekten vurduğunda (top alma / kontrol vuruş sayılmaz; eskiden topuk gibi görünüyordu) */
+    if ((M.vurusSay || 0) !== vurusOnce) { vurusOnce = M.vurusSay || 0; const i = oyuncular.indexOf(M.sonVuran); if (i >= 0 && sahada.has(M.sonVuran)) bekleyen.push(['vurus', i, Math.min(1, Math.hypot(b.vx, b.vy) / 28)]); }
     /* gol sevinci yalnız top çizgiyi geçtikten sonra ve VAR iptal etmediyse; tekrarda da top ağlara girince başlar */
     if (M.kutlama > kutOnce + 1) kutGol = M.goller[M.goller.length - 1] || null;
     kutOnce = M.kutlama;

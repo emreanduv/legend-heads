@@ -173,7 +173,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   function vur(p, tx, ty, v, vz, tip, to = null) {
     const dx = tx - ball.x, dy = ty - ball.y, d = hyp(dx, dy) || 1;
     ball.vx = dx / d * v; ball.vy = dy / d * v; ball.vz = vz; ball.z = Math.max(ball.z, 0.05);
-    M.poss = null; M.son = p; p.kc = 0.3;
+    M.poss = null; M.son = p; p.kc = 0.3; M.vurusSay = (M.vurusSay || 0) + 1; M.sonVuran = p;   // izleme görünümü için: gerçek vuruş sayacı
     M.ucus = { tip, from: p, to, t: 0, ofsayt: false };
     decT = 0;
   }
