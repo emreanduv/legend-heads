@@ -7,6 +7,7 @@ import { sezonSonu, yeniSezon, kisGerekli, kisDonemi } from '../src/core/kariyer
 import { rng } from '../src/core/rng.js';
 import { kupalariKur } from '../src/core/kupa.js';
 import { LIG_SIRASI } from '../src/data/ligler.js';
+import { sezonSonuHaberleri } from '../src/core/gunluk.js';
 const SEZONLAR = +(process.argv[2] || 25);
 const D = dunyaUret(5, T); altLigKur(D);
 const S = { D, kariyer: { kulup: 'tr-gs', menajer: 'Test', sezon: null, sd: { oncelik: 'oto', politika: 'dengeli', onay: false } } };
@@ -32,6 +33,8 @@ for (let s = 0; s < SEZONLAR; s++) {
     if (m.kupa && m.asama !== 'lig' && process.env.KUPA) console.log('  benim kupa maçı', m.kupa, m.asama, m.zaman.slice(0, 10), sk, m.uz ? JSON.stringify(m.uz) : '');
   }
   const oz = sezonSonu(S);
+  sezonSonuHaberleri(S, oz);
+  { const h = (S.kariyer.haberler || []).find(h => h.anahtar === `odul-tr-${oz.yil}`); if (!h) throw new Error('ödül haberi yok'); if (s === 0) console.log(h.baslik + '\n' + h.metin); }
   if (s < 3 || s % 5 === 4) console.log('   kupalar:', Object.entries(oz.kupalar).map(([k, id]) => `${k}=${D.kulupler[id]?.kisa}`).join(' '), '· benim maç sayısı', SZ.benimMaclar(sz).length);
   const yeni = oz.kovuldu ? oz.teklifler[0] : null;
   const t1 = Date.now();
@@ -40,5 +43,8 @@ for (let s = 0; s < SEZONLAR; s++) {
   if (s < 3 || s % 5 === 4 || s === SEZONLAR - 1) console.log(`${oz.yil}: ${D.kulupler[oz.ligler.tr.sampiyon].ad} şampiyon · biz ${oz.benim.sira}. (${D.kulupler[oz.benim.kulup].kisa}) ${oz.kovuldu ? 'KOVULDU→' + D.kulupler[S.kariyer.kulup].kisa : ''} · gol kralı ${oz.ligler.tr.golKrali?.ad} ${oz.ligler.tr.golKrali?.n} · emekli ${rapor.emekli.length} genç ${rapor.genc.length} · yaz transfer ${tl} · geçiş ${Date.now() - t1}ms\n   ${ozet()}`);
 }
 console.log('toplam', ((Date.now() - t0) / 1000).toFixed(1), 's', 'menajer itibar', S.kariyer.itibar, 'kupa', S.kariyer.kupalar?.length ?? 0, 'efsane', D.efsaneler?.length ?? 0);
+{ const t = D.tarihce[0], o = t.ligler.tr.odul, g = S.kariyer.gecmis[0];
+  if (!o?.oyuncu || o.onbir.length !== 11 || !g.karne || g.karne.g + g.karne.b + g.karne.m < 30) throw new Error('ödül/karne yazılmadı');
+  console.log('ödül', t.yil, o.oyuncu.ad, '/', o.genc?.ad, '/ menajer', o.menajer.kulup, o.menajer.ben ? '(BEN)' : '', '· karne', JSON.stringify(g.karne), '· menajer ödülü', S.kariyer.oduller?.length || 0); }
 console.log('tarihçe', D.tarihce.slice(0, 3).map(t => `${t.yil}: ${t.ligler.en.sampiyon} / ${t.ligler.tr.sampiyon}`).join(' | '));
 if (process.env.KD) { const X = Object.values(D.oyuncular).filter(o => o.kulup && o.kadroDisi); const c = {}; for (const o of X) { const k = D.kulupler[o.kulup].lig + (o.yas < 22 ? '<22' : ''); c[k] = (c[k] || 0) + 1; } console.log(c, X.slice(0, 5).map(o => `${o.uyruk} ${o.yas} ${D.kulupler[o.kulup].lig} altyapi:${!!o.altyapi}`)); }

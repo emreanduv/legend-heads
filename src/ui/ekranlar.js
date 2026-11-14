@@ -689,11 +689,29 @@ export function transferler(S, UI) {
 }
 
 /* ---------- Tarihçe ---------- */
+/* menajer kariyerinin toplamı: sezon, maç, galibiyet yüzdesi, kupalar, ödüller */
+function kariyerOzet(G, kar) {
+  const k = G.reduce((t, g) => g.karne ? { g: t.g + g.karne.g, b: t.b + g.karne.b, m: t.m + g.karne.m } : t, { g: 0, b: 0, m: 0 }), n = k.g + k.b + k.m;
+  const kulupler = new Set(G.map(g => g.kid)).size, kupa = kar.kupalar?.length || 0, odul = (kar.oduller || []).filter(x => x.tur === 'menajer').length;
+  return `<div class="bd"><div class="kv"><div><span>Sezon</span><b>${G.length}</b></div><div><span>Kulüp</span><b>${kulupler}</b></div>${n ? `<div><span>Maç (G-B-M)</span><b>${n} <span class="dim">${k.g}-${k.b}-${k.m}</span></b></div><div><span>Galibiyet yüzdesi</span><b>%${Math.round(k.g / n * 100)}</b></div>` : ''}<div><span>Şampiyonluk / kupa</span><b>${kupa}</b></div><div><span>Yılın menajeri</span><b>${odul}</b></div></div></div>`;
+}
+/* sezon ödülleri: menajerin ligi (yoksa birinci lig), son sezonlar + son sezonun 11'i */
+function odulPaneli(D, T, kar) {
+  const lk = kar ? D.kulupler[kar.kulup]?.lig || LIG_SIRASI[0] : LIG_SIRASI[0];
+  const S = T.filter(t => t.ligler?.[lk]?.odul).slice(0, 12); if (!S.length) return '';
+  const o = x => x ? `<b>${esc(x.ad)}</b> <span class="dim">${esc(x.kulup)}</span>` : '—';
+  const son = S[0].ligler[lk].odul;
+  return `<div class="pnl"><div class="cap">🏅 Sezon ödülleri <span>${esc(D.ligler[lk]?.ad || '')}</span></div><div class="tw"><table class="lt"><thead><tr><th>Sezon</th><th>Yılın oyuncusu</th><th>En iyi genç</th><th>Yılın menajeri</th><th class="gizle-tel">Gol kralı</th></tr></thead><tbody>
+    ${S.map(t => { const x = t.ligler[lk].odul, gk = t.ligler[lk].golKrali; return `<tr><td>${t.sezon}</td><td>${o(x.oyuncu)}</td><td>${o(x.genc)}</td><td>${x.menajer?.ben ? `<b>👔 ${esc(x.menajer.ad || 'Sen')}</b>` : ''} <span class="dim">${esc(x.menajer?.kulup || '')}</span></td><td class="gizle-tel">${gk ? `${esc(gk.ad)} <span class="dim">${gk.n}</span>` : ''}</td></tr>`; }).join('')}</tbody></table></div>
+    ${son.onbir?.length ? `<div class="bd"><small class="dim">Sezonun 11'i · ${S[0].sezon}</small><div class="od-11">${son.onbir.map(x => `<span>${mevkiEt(x.mevki)} ${esc(x.ad)} <i class="dim">${esc(x.kulup)}</i></span>`).join('')}</div></div>` : ''}</div>`;
+}
+
 export function tarihce(S) {
   const D = S.D, kar = S.kariyer, T = D.tarihce || [];
   const benim = kar?.gecmis || [];
   return `<div class="ph"><h2>📜 Tarihçe</h2><span class="r">${T.length} sezon</span></div>
-  ${benim.length ? `<div class="pnl"><div class="cap">👔 Menajerlik kariyerin <span>itibar ${kar.itibar ?? '-'} · ${kar.kupalar?.length || 0} şampiyonluk</span></div><div class="tw"><table><tbody>${benim.map(g => `<tr><td>${g.yil}-${String(g.yil + 1).slice(2)}</td><td><b>${esc(g.kulup)}</b></td><td>${esc(D.ligler[g.lig]?.ad || '')}</td><td class="c"><b>${g.sira}.</b> / ${g.n}</td><td class="c">${g.puan} p</td><td>${g.ayrilis === 'istifa' ? `🚪 istifa (${g.mac || 0}. maçta)` : g.ayrilis === 'kovuldu' ? `❌ sezon ortasında görevden alındı (${g.mac || 0}. maç)` : g.ayrilis === 'ayrildi' ? `↪ başka kulübe geçti (${g.mac || 0}. maç)` : g.ayrilis === 'emekli' ? '🏖️ emekliye ayrıldı' : g.sira === 1 ? '🏆' : g.kovuldu ? '❌ görevden alındı' : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+  ${benim.length ? `<div class="pnl"><div class="cap">👔 Menajerlik kariyerin <span>itibar ${kar.itibar ?? '-'} · ${kar.kupalar?.length || 0} şampiyonluk</span></div><div class="tw"><table><tbody>${benim.map(g => `<tr><td>${g.yil}-${String(g.yil + 1).slice(2)}</td><td><b>${esc(g.kulup)}</b></td><td>${esc(D.ligler[g.lig]?.ad || '')}</td><td class="c"><b>${g.sira}.</b> / ${g.n}</td><td class="c">${g.puan} p</td><td>${g.ayrilis === 'istifa' ? `🚪 istifa (${g.mac || 0}. maçta)` : g.ayrilis === 'kovuldu' ? `❌ sezon ortasında görevden alındı (${g.mac || 0}. maç)` : g.ayrilis === 'ayrildi' ? `↪ başka kulübe geçti (${g.mac || 0}. maç)` : g.ayrilis === 'emekli' ? '🏖️ emekliye ayrıldı' : g.sira === 1 ? '🏆' : g.kovuldu ? '❌ görevden alındı' : ''}${g.menajerOdul ? ' <span title="Yılın menajeri">👔🏅</span>' : ''}</td><td class="c dim gizle-tel">${g.karne ? `${g.karne.g}G ${g.karne.b}B ${g.karne.m}M` : ''}</td></tr>`).join('')}</tbody></table></div>${kariyerOzet(benim, kar)}</div>` : ''}
+  ${odulPaneli(D, T, kar)}
   <div class="pnl"><div class="cap">🏆 Şampiyonlar</div><div class="tw"><table class="lt"><thead><tr><th>Sezon</th>${LIG_SIRASI.map(l => `<th>${esc(D.ligler[l].ad)}</th>`).join('')}</tr></thead><tbody>
     ${T.map(t => `<tr><td>${t.sezon}</td>${LIG_SIRASI.map(l => `<td><b>${esc(t.ligler[l]?.sampiyon || '')}</b>${t.ligler[l]?.golKrali ? `<div class="dim kucuk-yazi">⚽ ${esc(t.ligler[l].golKrali.ad)} ${t.ligler[l].golKrali.n}</div>` : ''}${t.ligler[l]?.kupa ? `<div class="dim kucuk-yazi">🏅 ${esc(t.ligler[l].kupa)}</div>` : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="7" class="dim">İlk sezon bitince burada görünecek.</td></tr>`}</tbody></table></div></div>
   ${T.some(t => t.avrupa) ? `<div class="pnl"><div class="cap">🌍 Avrupa kupaları</div><div class="tw"><table class="lt"><thead><tr><th>Sezon</th><th>Şampiyonlar Ligi</th><th>Avrupa Ligi</th><th>Konferans Ligi</th></tr></thead><tbody>${T.filter(t => t.avrupa).map(t => `<tr><td>${t.sezon}</td><td><b>${esc(t.avrupa.ucl || '')}</b></td><td>${esc(t.avrupa.uel || '')}</td><td>${esc(t.avrupa.uecl || '')}</td></tr>`).join('')}</tbody></table></div></div>` : ''}

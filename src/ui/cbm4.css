@@ -496,3 +496,4 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 
 .tl{display:flex;flex-direction:column;gap:6px}.tl-s{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tl-s>span{font-weight:600;font-size:13px}.tl-b{display:flex;gap:4px;flex-wrap:wrap}.tl-b .sp{font-size:12px;padding:4px 8px}
 .ts{display:flex;flex-direction:column;gap:10px}.ts-s{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}.ts-s>.btn,.ts-s>.dim{grid-column:1/-1;justify-self:start}.ts-sv b{font-size:18px}
+.od-11{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}.od-11 span{white-space:nowrap}

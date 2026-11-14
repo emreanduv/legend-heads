@@ -286,6 +286,25 @@ export function sezonSonuHaberleri(S, oz) {
     haberEkle(kar, { gun: g, kat: 'lig', lig: lk, onem: 3, k: [l.sampiyon], anahtar: `sampiyon-${lk}-${oz.yil}`, baslik: T(`${tek(D.ligler[lk].ad, 'de')} şampiyon ${K(D, l.sampiyon)}!`, `${K(D, l.sampiyon)} are ${AD(D.ligler[lk].ad)} champions!`), metin: T(`${oz.sezon} sezonunda ${D.ligler[lk].ad} şampiyonu ${K(D, l.sampiyon)} oldu. ${K(D, l.ikinci)} ikinci sırada kaldı.${l.golKrali ? ` Gol kralı ${l.golKrali.ad} (${l.golKrali.n} gol).` : ''} Küme düşenler: ${l.dusen.map(id => K(D, id)).join(', ')}.`, `${K(D, l.sampiyon)} won the ${AD(D.ligler[lk].ad)} in ${oz.sezon}, with ${K(D, l.ikinci)} runners-up.${l.golKrali ? ` Top scorer: ${l.golKrali.ad} (${l.golKrali.n} goals).` : ''} Relegated: ${l.dusen.map(id => K(D, id)).join(', ')}.`) });
   }
   if (oz.benim.sira === 1) taraftarPaylas(kar, D, 'sampiyon', {}, g, 3);
+  // sezon ödülleri
+  const KA = id => K(D, id), OA = x => x ? `${x.ad} (${KA(x.kulup)})` : '—';
+  for (const [lk, l] of Object.entries(oz.ligler)) {
+    const O = l.odul; if (!O?.oyuncu) continue;
+    const ben = lk === oz.benim.lig;
+    if (!ben && !['tr', 'en', 'es', 'it', 'de', 'fr'].includes(lk)) continue;
+    haberEkle(kar, { gun: g, kat: 'lig', lig: lk, onem: ben ? 2 : 1, k: [O.oyuncu.kulup], anahtar: `odul-${lk}-${oz.yil}`, oyuncu: O.oyuncu.id,
+      baslik: T(`${AD(D.ligler[lk].ad)}: yılın oyuncusu ${O.oyuncu.ad}`, `${AD(D.ligler[lk].ad)} Player of the Season: ${O.oyuncu.ad}`),
+      metin: T(`Sezon ödülleri açıklandı.\n\n🏅 Yılın oyuncusu: ${OA(O.oyuncu)} · ${O.oyuncu.mac} maç, ${O.oyuncu.gol} gol, ${O.oyuncu.asist} asist\n🌱 En iyi genç: ${OA(O.genc)}\n👔 Yılın menajeri: ${O.menajer?.kulup === kar.kulup && kar.menajer && !oz.issiz ? `${kar.menajer} (${KA(kar.kulup)})` : `${KA(O.menajer?.kulup)} teknik direktörü`} (${O.menajer?.sira}. sıra, beklenti ${O.menajer?.beklenti}.)${l.golKrali ? `\n⚽ Gol kralı: ${l.golKrali.ad} (${l.golKrali.n})` : ''}\n\nSezonun 11'i: ${O.onbir.map(x => x.ad.split(' ').slice(-1)[0]).join(', ')}`,
+        `The season awards have been announced.\n\n🏅 Player of the Season: ${OA(O.oyuncu)} · ${O.oyuncu.mac} games, ${O.oyuncu.gol} goals, ${O.oyuncu.asist} assists\n🌱 Young Player: ${OA(O.genc)}\n👔 Manager of the Season: ${O.menajer?.kulup === kar.kulup && kar.menajer && !oz.issiz ? `${kar.menajer} (${KA(kar.kulup)})` : `the ${KA(O.menajer?.kulup)} manager`} (finished ${siraEn(O.menajer?.sira)}, target ${siraEn(O.menajer?.beklenti)})${l.golKrali ? `\n⚽ Golden Boot: ${l.golKrali.ad} (${l.golKrali.n})` : ''}\n\nTeam of the Season: ${O.onbir.map(x => x.ad.split(' ').slice(-1)[0]).join(', ')}`) });
+    if (!ben || oz.issiz) continue;
+    const bizden = O.onbir.filter(x => x.kulup === kar.kulup), benMenajer = O.menajer?.kulup === kar.kulup, bizOyuncu = O.oyuncu.kulup === kar.kulup;
+    if (!bizden.length && !benMenajer) continue;
+    if (kar.moral) for (const x of bizden) moralEkle(kar, x.id, 1);
+    postaEkle(kar, { gun: g, kat: 'yonetim', onem: benMenajer || bizOyuncu ? 2 : 1, anahtar: `odulben-${oz.yil}`, baslik: benMenajer ? T('🏆 Yılın menajeri seçildiniz!', '🏆 You are Manager of the Season!') : T('🏅 Sezon ödüllerinde bizden isimler', '🏅 Our players in the season awards'),
+      metin: T(`${benMenajer ? `Tebrikler ${kar.menajer}! Beklenti ${O.menajer.beklenti}. sıraydı, takımı ${O.menajer.sira}. sıraya taşıdınız; ligin yılın menajeri ödülü sizin.\n\n` : ''}${bizOyuncu ? `${O.oyuncu.ad} ligin yılın oyuncusu seçildi!\n` : ''}${O.genc?.kulup === kar.kulup ? `${O.genc.ad} en iyi genç oyuncu ödülünü aldı.\n` : ''}${bizden.length ? `Sezonun 11'inde ${bizden.length} oyuncumuz var: ${bizden.map(x => x.ad).join(', ')}.` : ''}`,
+        `${benMenajer ? `Congratulations ${kar.menajer}! The target was ${siraEn(O.menajer.beklenti)} and you took the team to ${siraEn(O.menajer.sira)}; the league's Manager of the Season award is yours.\n\n` : ''}${bizOyuncu ? `${O.oyuncu.ad} has been named the league's Player of the Season!\n` : ''}${O.genc?.kulup === kar.kulup ? `${O.genc.ad} won the Young Player award.\n` : ''}${bizden.length ? `${bizden.length} of our players made the Team of the Season: ${bizden.map(x => x.ad).join(', ')}.` : ''}`),
+      eylem: { act: 'nav', v: 'tarihce', etiket: T('📜 Tarihçe', '📜 History') } });
+  }
 }
 export function yeniSezonTakvim(S, oz, tr) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;

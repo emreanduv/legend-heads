@@ -1,5 +1,6 @@
 /* Menajerin iş hayatı (FM gibi): istifa, görevden alınma, işsizlik, iş başvurusu, teklif ve emeklilik.
    Yalnız Serbest Sezon'da. İşsizken kariyerin bağlı olduğu eski kulübün maçlarını yapay zekâ oynar, dünya akmaya devam eder. */
+import { menajerKarnesi } from './oduller.js';
 import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
@@ -17,7 +18,7 @@ function anlikDurum(D, kar) {
 }
 function gecmiseYaz(D, kar, ayrilis) {
   const d = anlikDurum(D, kar);
-  (kar.gecmis ||= []).unshift({ yil: kar.sezon.yil, kulup: ad(D, kar.kulup), kid: kar.kulup, lig: d.lig, sira: d.sira, n: d.n, puan: d.puan, mac: d.o, ayrilis, gun: kar.gun, kupalar: [] });
+  (kar.gecmis ||= []).unshift({ karne: menajerKarnesi(kar.sezon, kar.kulup), yil: kar.sezon.yil, kulup: ad(D, kar.kulup), kid: kar.kulup, lig: d.lig, sira: d.sira, n: d.n, puan: d.puan, mac: d.o, ayrilis, gun: kar.gun, kupalar: [] });
 }
 /* kulübün kalan maçları yapay zekâya (ya da yeni menajere) geçer */
 function maclariBirak(sz, kid) { for (const m of sz.maclar) if (!m.s && (m.ev === kid || m.dep === kid)) m.benim = false; sz.kulup = null; }   // yeni kupa eşleşmeleri de 'benim' sayılmasın

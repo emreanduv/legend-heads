@@ -1,6 +1,7 @@
 /* Serbest kariyer döngüsü: sezon sonu (tablolar, krallar, kupalar, düşme/çıkma, yönetim kararı, iş teklifleri)
    ve yeni sezona geçiş (dünya evrimi + yaz transfer dönemi + yeni fikstür ve kupalar). Sonsuza kadar döner. */
 import { T, A, sira as SR } from './metin.js';
+import { ligOdulleri, menajerKarnesi } from './oduller.js';
 import { rng, hash, clamp } from './rng.js';
 import { kulupGucu } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
@@ -32,6 +33,13 @@ export function menajerItibari(kar, D) {
 const yon = kar => ({ ...(kar.sd || YONERGE_VARSAYILAN), onay: false });   // transfer kararı tamamen sportif direktörde
 
 /* sezon sonu özeti (bir kez hesaplanır, kariyerde saklanır) */
+/* tarihçeye yazılacak kısa ödül kaydı (kulüp adlarıyla; oyuncu ileride başka kulübe gitse de o sezonun kulübü kalır) */
+function odulKisa(D, O, kar) {
+  const k = x => x && { id: x.id, ad: x.ad, kulup: D.kulupler[x.kulup]?.ad || '', mevki: x.mevki, gol: x.gol, asist: x.asist };
+  return { oyuncu: k(O.oyuncu), genc: k(O.genc), onbir: (O.onbir || []).map(k),
+    menajer: O.menajer && { kulup: D.kulupler[O.menajer.kulup]?.ad || '', sira: O.menajer.sira, ben: O.menajer.kulup === kar?.kulup && !kar?.issiz, ad: O.menajer.kulup === kar?.kulup && !kar?.issiz ? kar.menajer : null } };
+}
+
 export function sezonSonu(S) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   SZ.ilerle(sz, D);
@@ -46,6 +54,7 @@ export function sezonSonu(S) {
       sampiyon: t[0].id, ikinci: t[1].id, dusen: alt.length ? t.slice(-DEGISEN).map(x => x.id) : [], cikan: alt.slice(0, DEGISEN).map(x => x.id), altSira: alt.map(x => x.id), altSampiyon: alt[0]?.id || null,
       golKrali: gk ? { id: gk.id, ad: `${gk.o.ad} ${gk.o.soyad}`, kulup: gk.o.kulup, n: gk.x } : null,
       asistKrali: ak ? { id: ak.id, ad: `${ak.o.ad} ${ak.o.soyad}`, kulup: ak.o.kulup, n: ak.x } : null,
+      odul: ligOdulleri(sz, D, lk, t.map(x => x.id), sz.beklenti || {}),
     };
   }
   const L = ligler[sz.lig], n = L.sira.length, sira = L.sira.indexOf(kar.kulup) + 1, bek = sz.beklenti?.[kar.kulup] ?? Math.ceil(n / 2);
@@ -104,13 +113,14 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
   // tarihçe
   (D.tarihce ||= []).unshift({ yil: ozet.yil, sezon: ozet.sezon, ligler: Object.fromEntries(Object.entries(ozet.ligler).map(([lk, l]) => [lk, {
     kupa: ULUSAL[lk] && ozet.kupalar?.[ULUSAL[lk].kod] ? D.kulupler[ozet.kupalar[ULUSAL[lk].kod]]?.ad : null,
-    sampiyon: D.kulupler[l.sampiyon].ad, ikinci: D.kulupler[l.ikinci].ad, dusen: l.dusen.map(id => D.kulupler[id].ad), cikan: l.cikan.map(id => D.kulupler[id].ad), golKrali: l.golKrali && { ad: l.golKrali.ad, kulup: D.kulupler[l.golKrali.kulup]?.ad ?? '', n: l.golKrali.n } }])),
+    sampiyon: D.kulupler[l.sampiyon].ad, ikinci: D.kulupler[l.ikinci].ad, ...(l.odul ? { odul: odulKisa(D, l.odul, kar) } : {}), dusen: l.dusen.map(id => D.kulupler[id].ad), cikan: l.cikan.map(id => D.kulupler[id].ad), golKrali: l.golKrali && { ad: l.golKrali.ad, kulup: D.kulupler[l.golKrali.kulup]?.ad ?? '', n: l.golKrali.n } }])),
     avrupa: Object.fromEntries(Object.keys(AVRUPA).map(k => [k, ozet.kupalar?.[k] ? D.kulupler[ozet.kupalar[k]]?.ad : null])),
     ...(ozet.kupalar?.kik ? { kik: D.kulupler[ozet.kupalar.kik]?.ad } : {}),
     ...(Object.keys(KITA).some(k => ozet.kupalar?.[k]) ? { kita: Object.fromEntries(Object.keys(KITA).map(k => [k, ozet.kupalar?.[k] ? D.kulupler[ozet.kupalar[k]]?.ad : null])) } : {}) });
   if (D.tarihce.length > 250) D.tarihce.length = 250;
   D.sonSampiyon = Object.fromEntries(['ucl', 'lib', 'cnc', 'ipek', 'savana'].map(k => [k, ozet.kupalar?.[k] || null]));   // Kıtalar Arası Kupa'ya gidecekler
-  if (!ozet.issiz) (kar.gecmis ||= []).unshift({ yil: ozet.yil, kulup: D.kulupler[kar.kulup].ad, kid: kar.kulup, lig: ozet.benim.lig, sira: ozet.benim.sira, n: ozet.benim.n, puan: ozet.benim.puan, kovuldu: ozet.kovuldu, kupalar: ozet.benimKupa || [] });
+  if (!ozet.issiz) (kar.gecmis ||= []).unshift({ yil: ozet.yil, kulup: D.kulupler[kar.kulup].ad, kid: kar.kulup, lig: ozet.benim.lig, sira: ozet.benim.sira, n: ozet.benim.n, puan: ozet.benim.puan, kovuldu: ozet.kovuldu, kupalar: ozet.benimKupa || [], karne: menajerKarnesi(sz, kar.kulup), menajerOdul: ozet.ligler[ozet.benim.lig]?.odul?.menajer?.kulup === kar.kulup });
+  if (!ozet.issiz && ozet.ligler[ozet.benim.lig]?.odul?.menajer?.kulup === kar.kulup) (kar.oduller ||= []).push({ yil: ozet.yil, tur: 'menajer', lig: ozet.benim.lig, kulup: D.kulupler[kar.kulup].ad });
   if (ozet.benim.sira === 1 && !ozet.issiz) (kar.kupalar ||= []).push({ yil: ozet.yil, lig: ozet.benim.lig, kulup: D.kulupler[kar.kulup].ad });
   for (const k of ozet.issiz ? [] : ozet.benimKupa || []) (kar.kupalar ||= []).push({ yil: ozet.yil, kupa: k, kulup: D.kulupler[kar.kulup].ad });
   kar.itibar = ozet.itibar;
