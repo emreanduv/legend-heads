@@ -79,6 +79,11 @@ export function kadroGerekirse(D, K, r, kullanilan) {
   K.maasButcesi = yuvarla(K.oyuncular.reduce((s, id) => s + D.oyuncular[id].sozlesme.maas, 0) * 1.1);
 }
 
+/* menajer 2. ligde çalışacaksa ligin bütün kulüplerine kadro (fikstür motorla ve simle oynanacak) */
+export function altKadroHazirla(D, ak, r, kullanilan) {
+  for (const id of D.ligler[ak]?.kulupler || []) kadroGerekirse(D, D.kulupler[id], r, kullanilan);
+}
+
 /* düşme / çıkma: tablolar sıralı kulüp id listeleri */
 export function dusmeCikma(D, lk, ustSira, altSira, r, kullanilan) {
   if (!D.ligler[altKod(lk)]) return { dusen: [], cikan: [] };

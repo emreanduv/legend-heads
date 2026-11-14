@@ -6,7 +6,7 @@ import { rng, hash, clamp } from './rng.js';
 import { kulupGucu } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
-import { altLigKur, altKod, dusmeCikma, DEGISEN } from './altlig.js';
+import { altLigKur, altKod, altMi, altKadroHazirla, dusmeCikma, DEGISEN } from './altlig.js';
 import { yasla, kulupleriGuncelle, kullanilanIsimler, haber } from './evrim.js';
 import { transferDonemi, YONERGE_VARSAYILAN, cikisDegerlendir, tavsiyeDegerlendir } from './sd.js';
 import { ekipSezonSonu } from './ekip.js';
@@ -48,7 +48,7 @@ export function sezonSonu(S) {
   for (const lk of LIG_SIRASI) {
     const t = SZ.tablo(sz, false, lk);
     const gk = SZ.krallik(sz, D, 'gol', lk, 1)[0], ak = SZ.krallik(sz, D, 'asist', lk, 1)[0];
-    const alt = altLigSezonu(D, altKod(lk), r);
+    const alt = sz.ligler?.[altKod(lk)] ? SZ.tablo(sz, false, altKod(lk)).map(x => ({ id: x.id })) : altLigSezonu(D, altKod(lk), r);   // menajerin 2. ligi gerçekten oynandı
     ligler[lk] = {
       sira: t.map(x => x.id), puan: t.map(x => x.p),
       sampiyon: t[0].id, ikinci: t[1].id, dusen: alt.length ? t.slice(-DEGISEN).map(x => x.id) : [], cikan: alt.slice(0, DEGISEN).map(x => x.id), altSira: alt.map(x => x.id), altSampiyon: alt[0]?.id || null,
@@ -57,23 +57,32 @@ export function sezonSonu(S) {
       odul: ligOdulleri(sz, D, lk, t.map(x => x.id), sz.beklenti || {}),
     };
   }
+  if (!ligler[sz.lig] && sz.ligler?.[sz.lig]) {                     // menajer 2. ligde
+    const t = SZ.tablo(sz, false, sz.lig), gk = SZ.krallik(sz, D, 'gol', sz.lig, 1)[0], ak = SZ.krallik(sz, D, 'asist', sz.lig, 1)[0];
+    ligler[sz.lig] = { sira: t.map(x => x.id), puan: t.map(x => x.p), sampiyon: t[0].id, ikinci: t[1].id, dusen: [], cikan: [], altSira: [], alt2: true,
+      golKrali: gk ? { id: gk.id, ad: `${gk.o.ad} ${gk.o.soyad}`, kulup: gk.o.kulup, n: gk.x } : null, asistKrali: ak ? { id: ak.id, ad: `${ak.o.ad} ${ak.o.soyad}`, kulup: ak.o.kulup, n: ak.x } : null,
+      odul: ligOdulleri(sz, D, sz.lig, t.map(x => x.id), sz.beklenti || {}) };
+  }
   const L = ligler[sz.lig], n = L.sira.length, sira = L.sira.indexOf(kar.kulup) + 1, bek = sz.beklenti?.[kar.kulup] ?? Math.ceil(n / 2);
-  const fark = bek - sira, dustu = sira > n - DEGISEN;
+  const altta = altMi(sz.lig), fark = bek - sira, dustu = !altta && !!D.ligler[altKod(sz.lig)] && sira > n - DEGISEN, cikti = altta && sira <= DEGISEN;
   const ilkSezon = !(kar.gecmis || []).some(g => g.kid === kar.kulup);           // yönetim ilk sezonda daha sabırlı
   const kupalar = Object.fromEntries(Object.values(sz.kupalar || {}).map(k => [k.kod, k.sampiyon || null]));
   const benimKupa = Object.entries(kupalar).filter(([, id]) => id === kar.kulup).map(([k]) => k);
   const kotuLig = fark <= (ilkSezon ? -7 : -5);
   const guven = kar.iliski?.guven;                                                // gün gün kariyerde yönetim güveni de söz sahibi
   const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2;
-  const kovuldu = !!kar.issiz || dustu || (kotuLig && !benimKupa.length) || guvenBitti;
+  const dusus = dustu && (bek <= n - 6 || (guven ?? 50) < 30);                     // küme düşen menajer: beklenti zaten alttaysa yönetim devam eder
+  const kovuldu = !!kar.issiz || dusus || (kotuLig && !benimKupa.length) || guvenBitti;
   const mi = menajerItibari(kar, D);
   const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
-  const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? 8 : 0) + (sira <= 4 ? 2 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
+  const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? (altta ? 4 : 8) : 0) + (sira <= 4 ? 2 : 0) + (cikti ? 3 : 0) - (dustu ? 4 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
   const kupaYazi = T(benimKupa.map(k => kupaBilgi(k).ad).join(' ve '), benimKupa.map(k => A(kupaBilgi(k).ad)).join(T(' ve ', ' and ')));
   let karar = kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
-    : dustu ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
+    : dusus ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
     : guvenBitti && !kotuLig ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik ama yönetimin güveni tükendi. Yollarımızı ayırdık.`, `The target was ${SR(bek)}; we finished ${SR(sira)}, but the board has lost faith. We have parted ways.`)
     : kovuldu ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim yollarımızı ayırdı.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has parted ways with you.`)
+    : dustu ? T(`Takım küme düştü ama yönetim sana güveniyor: hedef hemen geri dönmek. Yeni sezonda yerimiz: ${D.ligler[altKod(sz.lig)].ad}.`, `The team was relegated, but the board still trusts you: the aim is an immediate return. Next season we play in the ${D.ligler[altKod(sz.lig)].ad}.`)
+    : cikti ? T(`Üst lige çıktık! ${sira === 1 ? 'Şampiyon olarak ' : ''}${D.ligler[sz.lig].ust ? D.ligler[D.ligler[sz.lig].ust].ad : 'üst lig'} bizi bekliyor; yönetim bütçeyi artırıyor.`, `Promoted! ${sira === 1 ? 'As champions, ' : ''}the ${D.ligler[sz.lig].ust ? D.ligler[D.ligler[sz.lig].ust].ad : 'top flight'} awaits; the board is raising the budget.`)
     : kotuLig ? T(`Ligde beklentinin (${bek}.) gerisinde kaldık ama ${kupaYazi} zaferi koltuğu kurtardı.`, `We fell short of the league target (${SR(bek)}), but winning the ${kupaYazi} saved your job.`)
     : sira === 1 ? T('Şampiyonluk! Yönetim çok mutlu, bütçe artıyor.', 'Champions! The board is delighted and the budget is going up.')
     : fark >= 3 ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim memnun.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board is pleased.`)
@@ -136,7 +145,8 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
   // kulüp değişikliği
   if (yeniKulup && yeniKulup !== kar.kulup) { kar.kulup = yeniKulup; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; }
   kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
-  if (D.kulupler[kar.kulup].lig.length !== 2) throw new Error('Kulüp oynanabilir bir ligde değil');
+  if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
+  if (altMi(D.kulupler[kar.kulup].lig)) altKadroHazirla(D, D.kulupler[kar.kulup].lig, r, kullanilan);   // menajer 2. ligde: rakiplere kadro
   // evrim
   D.sezon += 1;
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)

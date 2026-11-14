@@ -85,7 +85,7 @@ export function menu(S, UI) {
 
 /* ---------- Yeni kariyer ---------- */
 export function yeni(S, UI, ch = null) {
-  const D = S.D, lig = UI.yeniLig, sec = UI.yeniKulup;
+  const D = S.D, lig = ch || !D.ligler[UI.yeniLig] ? UI.yeniLig.slice(0, 2) : UI.yeniLig, sec = UI.yeniKulup;
   let sira = sirala(D, lig), tGercek = null;
   if (ch?.veri) {                                             // Challenge: gerçek puan durumu sırası
     const sz = { maclar: Object.values(ch.veri.maclar).map(m => ({ ev: SZ.eslestir(D, lig)[m.evk ?? hash(m.ev)], dep: SZ.eslestir(D, lig)[m.depk ?? hash(m.dep)], gs: m.s, s: m.s, zaman: m.zaman })).filter(m => m.ev && m.dep), kulupler: D.ligler[lig].kulupler };
@@ -101,9 +101,10 @@ export function yeni(S, UI, ch = null) {
   if (sec) {
     const k = D.kulupler[sec], b = beklenti(D, sec);
     const en = k.oyuncular.map(id => D.oyuncular[id]).sort((a, b) => b.ca - a.ca).slice(0, 3);
+    const altNot = D.ligler[k.lig]?.altLig ? `<p class="dim kucuk-yazi">⬇️ 2. lig kulübü: küçük bütçe, küçük kadro, büyük hayal. İlk 3'e girersen üst lige çıkarsın. Kadro göreve başladığında kurulur.</p>` : '';
     sag = `<div class="bd"><div class="row">${rozet(k, true)}<div><h3 class="kh">${esc(k.ad)}</h3><div class="dim">${esc(k.sehir)} · ${esc(k.stad.ad)}</div></div></div>
       <div class="kv"><div><span>Yönetimin beklentisi</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(k.maasButcesi)}</b></div><div><span>Stat kapasitesi</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div></div>
-      <div><small class="dim">Kadronun yıldızları</small>${en.map(o => `<div class="mini">${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b> ${mevkiEt(o.mevki)} <span class="dim">${o.yas} yaş</span></div>`).join('')}</div>
+      ${altNot}<div><small class="dim">${en.length ? 'Kadronun yıldızları' : ''}</small>${en.map(o => `<div class="mini">${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b> ${mevkiEt(o.mevki)} <span class="dim">${o.yas} yaş</span></div>`).join('')}</div>
       ${ch?.veri ? (() => { const g = SZ.challengeKur(D, lig, sec, ch.veri); return g ? `<div class="challenge-kutu"><b>🏆 Görev</b><span>${g.devralma}. haftadan devralıyorsun · takım şu an <b>${g.baslangic.sira}.</b> sırada, <b>${g.baslangic.puan}</b> puan (${g.baslangic.o} maç)</span><span class="dim">Gerçek kulübün kalan maçlarını sen oynarsın; sezon sonunda gerçekle karşılaştırılırsın.</span></div>` : '<div class="challenge-kutu">Bu kulübün gerçek sezonda oynanacak maçı kalmadı.</div>'; })() : ''}
       <label class="alan${UI.adUyari ? ' hata' : ''}"><span>Menajer adı</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd)}" placeholder="Adınız ve soyadınız" autocomplete="name">${UI.adUyari ? '<small class="ad-uyari">Göreve başlamadan önce adını yaz: yönetim, basın ve oyuncular seni bu adla tanıyacak.</small>' : ''}</label>
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
@@ -197,7 +198,7 @@ export function genel(S, UI, sez = null) {
     <div class="pnl"><div class="cap">✍️ Sözleşmesi bitiyor <span>${D.sezon + 1}'e kadar</span></div>${tb(biten.map(o => oyRow(o, o => `<span class="dim">${o.sozlesme.bitis}</span>`)).join('') || '<tr><td colspan="4" class="dim">Sözleşmesi biten yok.</td></tr>')}</div>
   </div>`;
 }
-const yerliKod = lig => LIG_UYRUK[lig].yerli;
+const yerliKod = lig => (LIG_UYRUK[lig] || LIG_UYRUK[String(lig).slice(0, 2)])?.yerli;
 
 /* ---------- Sezon: sıradaki maç, karne, mini puan durumu ---------- */
 const tarihSaat = z => { const d = new Date(z); return isNaN(d) ? '' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
@@ -434,11 +435,13 @@ function gecmisPaneli(S, o) {
 
 /* ---------- Kulüpler ve kulüp ---------- */
 /* lig seçimi: kıtalara göre gruplu, bayraklı (yalnız dünyada olan ligler; gercek: yalnız gerçek fikstürlü ligler) */
-export const ligPills = (D, secili, act, gercek = false) => {
+export const ligPills = (D, secili, act, gercek = false, altVar = () => true) => {
   const var_ = l => D?.ligler?.[l] && LIG_SIRASI.includes(l) && (!gercek || GERCEK_LIGLER.includes(l));
   const gruplar = KITALAR.map(k => [k, k.ligler.filter(var_)]).filter(([, L]) => L.length);
-  const btn = l => `<button class="sp ${secili === l ? 'on' : ''}" data-act="${act}" data-v="${l}">${LIG_BAYRAK[l] || ''} ${esc(D.ligler[l].ad)}</button>`;
-  return gruplar.length > 1 ? gruplar.map(([k, L]) => `<span class="kita-et">${k.simge} ${esc(k.ad)}</span>${L.map(btn).join('')}`).join('') : gruplar.flatMap(([, L]) => L.map(btn)).join('');
+  const ust = String(secili || '').slice(0, 2), ak = ust + '2';
+  const btn = l => `<button class="sp ${ust === l ? 'on' : ''}" data-act="${act}" data-v="${l}">${LIG_BAYRAK[l] || ''} ${esc(D.ligler[l].ad)}</button>`;
+  const kat = !gercek && D?.ligler?.[ak] && altVar(ak) ? `<span class="kat-sec"><button class="sp ${secili === ust ? 'on' : ''}" data-act="${act}" data-v="${ust}">🏆 1. lig</button><button class="sp ${secili === ak ? 'on' : ''}" data-act="${act}" data-v="${ak}">⬇️ ${esc(D.ligler[ak].ad)}</button></span>` : '';
+  return kat + (gruplar.length > 1 ? gruplar.map(([k, L]) => `<span class="kita-et">${k.simge} ${esc(k.ad)}</span>${L.map(btn).join('')}`).join('') : gruplar.flatMap(([, L]) => L.map(btn)).join(''));
 };
 export function kulupler(S, UI) {
   const D = S.D, lig = UI.kLig, sira = sirala(D, lig);

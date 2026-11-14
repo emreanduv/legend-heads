@@ -56,7 +56,8 @@ import { otoDegTercihi } from './mac/tercih.js';
 import * as SZ from './core/sezon.js';
 import { motorKur } from './mac/motor.js';
 import { depoOku, depoYaz, depoSil } from './core/depo.js';
-import { altLigKur } from './core/altlig.js';
+import { altLigKur, altMi, altKadroHazirla } from './core/altlig.js';
+import { kullanilanIsimler } from './core/evrim.js';
 import { sezonSonu, yeniSezon, kisGerekli, kisDonemi, menajerItibari } from './core/kariyer.js';
 import { YONERGE_VARSAYILAN, onayla, gercegiUygula, sahipsizleriSil, tavsiyeDegerlendir, kulupDizilisi, cikisDegerlendir } from './core/sd.js';
 import { TV } from './core/transferVeri.js';
@@ -375,7 +376,7 @@ function rastgeleRakip() {
 }
 function yeniMacGunu() { const sz = S.kariyer?.sezon; return sz ? SZ.siradaki(sz) : null; }
 const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
-function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); } }   // yeni kariyer: en güncel kadrolar
+function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
 
 /* ---------- Gezinme ---------- */
 function git(ekran, p = null, kayitla = true) {
@@ -435,7 +436,7 @@ function altSerit() {
   else if (UI.ekran === 'posta') p = PE.postaPills(UI);
   else if (UI.ekran === 'haberler') p = PE.haberPills(UI);
   else if (UI.ekran === 'lig' && S.kariyer?.sezon?.tur === 'challenge' && UI.kLig === S.kariyer.sezon.lig) p = E.ligPills(S.D, UI.kLig, 'kLig') + `<span class="sp ayrac">|</span><button class="sp ${UI.tabloGercek ? '' : 'on'}" data-act="tabloGercek" data-v="0">🏆 Challenge</button><button class="sp ${UI.tabloGercek ? 'on' : ''}" data-act="tabloGercek" data-v="1">🌍 Gerçek</button>`;
-  else if (UI.ekran === 'kulupler' || UI.ekran === 'lig') p = E.ligPills(S.D, UI.kLig, 'kLig');
+  else if (UI.ekran === 'kulupler' || UI.ekran === 'lig') p = E.ligPills(S.D, UI.kLig, 'kLig', false, ak => UI.ekran === 'kulupler' || !!S.kariyer?.sezon?.ligler?.[ak]);
   else if (UI.ekran === 'editor') p = E.ligPills(S.D, UI.edLig && S.D.ligler[UI.edLig] ? UI.edLig : (S.kariyer ? S.D.kulupler[S.kariyer.kulup].lig : 'tr'), 'edLig');
   else if (S.kariyer) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
   if (S.kariyer) meta = `${esc(S.D.kulupler[S.kariyer.kulup].ad)} · <b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)}</b>${S.kariyer.gun ? ` · ${gunYazi(S.kariyer.gun)}` : ''}`;
@@ -636,7 +637,8 @@ const EYLEM = {
     let challenge = null;
     const G = Object.fromEntries(GERCEK_LIGLER.map(l => [l, GM.oku(l)]));
     if (UI.yeniMod === 'challenge' && !(G[lig]?.maclar)) { alert('Bu lig için gerçek sezon verisi alınamadı. İnternet bağlantısını kontrol edin ya da Serbest Sezon ile başlayın.'); S.D = null; yeniDunya(); return; }
-    altLigKur(S.D); sezon = SZ.serbestKur(S.D, lig, UI.yeniKulup, S.D.tohum, G); kupalariKur(sezon, S.D, { avrupa: AV.oku(), r: rng((S.D.tohum ^ 0xc0) >>> 0) });
+    altLigKur(S.D); if (altMi(lig)) altKadroHazirla(S.D, lig, rng((S.D.tohum ^ 0xa17) >>> 0), kullanilanIsimler(S.D));   // 2. ligde başlıyor: rakiplere kadro
+    sezon = SZ.serbestKur(S.D, lig, UI.yeniKulup, S.D.tohum, G); kupalariKur(sezon, S.D, { avrupa: AV.oku(), r: rng((S.D.tohum ^ 0xc0) >>> 0) });
     if (UI.yeniMod === 'challenge') {                         // Challenge: gerçek sonuçlar işlenir, menajer bugünkü noktadan devralır; sonrası Serbest Sezon gibi
       if (!sezon.gercekFikstur.includes(lig)) { alert('Bu ligin gerçek fikstürü eşleştirilemedi. Serbest Sezon ile başlayabilirsiniz.'); S.D = null; yeniDunya(); return; }
       SZ.gercekSonuclariUygula(sezon, S.D, G);

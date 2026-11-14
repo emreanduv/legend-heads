@@ -152,8 +152,12 @@ export function serbestKur(D, lig, kid, tohum, gercek = null) {
     const gf = gercek && yil === SEZON ? gercekFikstur(D, lk, kid, gercek[lk]) : null;
     if (gf) { maclar.push(...gf); gercekLig.push(lk); } else maclar.push(...fiksturUret(r, ligler[lk], lk, kid, yil, lk === lig ? 's' : lk));
   }
+  if (!LIG_SIRASI.includes(lig) && D.ligler[lig]) {               // menajer 2. ligde: o ligin fikstürü de oynanır (diğer 2. ligler hızlı tablo)
+    ligler[lig] = D.ligler[lig].kulupler.slice();
+    maclar.push(...fiksturUret(r, ligler[lig], lig, kid, yil, 's'));
+  }
   const beklenti = {};
-  for (const lk of LIG_SIRASI) ligler[lk].map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]).forEach(([id], i) => { beklenti[id] = i + 1; });
+  for (const lk of Object.keys(ligler)) ligler[lk].map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]).forEach(([id], i) => { beklenti[id] = i + 1; });
   return { tur: 'serbest', v: 2, lig, kulup: kid, yil, sezon: `${yil}-${yil + 1}`, maclar, ligler, kulupler: ligler[lig], tohum: tohum >>> 0, gol: {}, asist: {}, beklenti, kis: false, gercekFikstur: gercekLig };
 }
 /* simüle maç için golcü ve asistçi: mevki ve özelliklere göre ağırlıklı */

@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.9.9';
+export const SURUM = '4.10.0';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -35,8 +35,8 @@ const IPUCU = {
     ['📨 Inbox', 'The board, your director of football, the medical team and players write to you here. Messages with a red dot need an answer; some days won\'t move on until you reply.']],
   fikstur: [['📅 Fikstür', 'Lig, kupa ve Avrupa maçların gerçek takvimle burada. Milli aralar ve yaz turnuvaları da işlenir.'],
     ['📅 Fixtures', 'League, cup and European games on the real calendar. International breaks and summer tournaments are marked too.']],
-  lig: [['🏆 Puan durumu', 'Sıralama, averaj ve form. Beklenti çizgisi, yönetimin senden ne beklediğini gösterir.'],
-    ['🏆 Table', 'Standings, goal difference and form. The expectation line shows what the board expects from you.']],
+  lig: [['🏆 Puan durumu', 'Sıralama, averaj ve form. Beklenti çizgisi, yönetimin senden ne beklediğini gösterir. Her ülkenin 2. ligi de var: son 3 düşer, 2. ligin ilk 3\'ü çıkar. Yeni kariyerde "⬇️ 2. lig" seçip küçük bir kulüple başlayabilirsin.'],
+    ['🏆 Table', 'Standings, goal difference and form. The expectation line shows what the board expects from you. Every country also has a second division: the bottom 3 go down and its top 3 come up. In a new career pick "⬇️" to start with a small club.']],
   maconu: [['⚽ Maç önü', 'Son kontrol: ilk 11, yedekler ve görevler (kaptan, penaltı, korner, serbest vuruş). Maçta da teknik alandan zihniyet, diziliş ve oyuncu değişikliği yapabilirsin.'],
     ['⚽ Pre-match', 'Final check: starting XI, bench and set-piece takers. During the match you can change mentality, formation and make substitutions from the touchline.']],
   isler: [['💼 İş merkezi', 'Boş kulüplere başvur, teklifleri gör. Teklif gelirse gelen kutundan ya da buradan imzala.'],

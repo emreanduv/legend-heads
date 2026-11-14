@@ -465,6 +465,7 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .rapor-not{table-layout:fixed;width:100%;min-width:0!important}.rapor-not td{white-space:normal!important;overflow-wrap:anywhere}.rapor-not td:first-child{width:54px}.rapor-not td:last-child{width:58px}
 @media(max-width:560px){.rapor-not td{padding:6px 4px;font-size:14px}.rapor-goller{font-size:14px}.rapor-skor .vs .scr{font-size:22px;min-width:70px}}
 
+.kat-sec{display:inline-flex;gap:4px;margin-right:8px;padding-right:8px;border-right:1px solid rgba(0,0,0,.15)}
 .kita-et{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim,#7a7f86);margin:0 2px 0 8px;white-space:nowrap}.kita-et:first-child{margin-left:0}
 /* transfer ve sözleşme görüşmesi */
 .mzk-satir { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
