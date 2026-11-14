@@ -317,6 +317,8 @@ tr.okunmamis td{font-weight:800}
 /* ---------- oyuncu görüşmesi ---------- */
 .gr-s{display:flex;flex-wrap:wrap;gap:6px}
 .gr-cevap{background:#f4ecdc;border-left:4px solid var(--navy);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
+.gr-talep{background:#fbe9e2;border-left:4px solid #c0533a;padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
+html[data-tema="koyu"] .gr-talep{background:#3a2622}
 #app{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
 
 /* ---------- MASAÜSTÜ DÜZENİ (Steam / geniş ekran) ---------- */
@@ -491,3 +493,5 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 
 .ed-hizli{vertical-align:middle;margin-left:6px;padding:2px 8px}
 .ed-lig{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.ed-lig label{flex:1;min-width:200px}
+
+.tl{display:flex;flex-direction:column;gap:6px}.tl-s{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.tl-s>span{font-weight:600;font-size:13px}.tl-b{display:flex;gap:4px;flex-wrap:wrap}.tl-b .sp{font-size:12px;padding:4px 8px}

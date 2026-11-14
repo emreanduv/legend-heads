@@ -102,10 +102,11 @@ export function postaPaneli(S) {
 export function gorusmePaneli(S, o, UI) {
   const kar = S.kariyer; if (!kar || o.kulup !== kar.kulup) return '';
   const v = moralAl(kar, o.id), bek = gorusmeBekle(kar, o.id, kar.gun || ''), soz = kar.soz?.[o.id];
-  const cevap = UI.gorusme?.pid === o.id ? UI.gorusme : null;
+  const cevap = UI.gorusme?.pid === o.id ? UI.gorusme : null, talep = kar.talep?.[o.id];
   return `<div class="pnl"><div class="cap">💬 Oyuncuyla görüş <span>Moral: <b class="mrl ${moralRenk(v)}">${moralYazi(v)}</b></span></div><div class="bd">
     ${cevap ? `<div class="gr-cevap">${esc(cevap.cevap || cevap.hata)}</div>` : ''}
+    ${talep ? `<div class="gr-talep">${talep.kabul ? '📤 Transfer talebini kabul ettin; sportif direktör satış için teklif arıyor.' : '⚠️ Bu oyuncu transfer talebinde bulundu. Kalması için ikna etmeyi deneyebilir ya da talebini kabul edebilirsin.'}${talep.kabul ? '' : ` <button class="btn sm" data-act="talepKabul" data-v="${o.id}">Talebi kabul et</button>`}</div>` : ''}
     ${soz ? `<div class="dim">Forma sözü verdin: önümüzdeki ${soz.kalan} maçta ilk 11'de görmek istiyor.</div>` : ''}
-    ${bek ? `<div class="dim">Bu oyuncuyla yakın zamanda görüştün. ${bek} gün sonra yeniden görüşebilirsin.</div>` : `<div class="gr-s">${Object.entries(GORUSME).map(([k, g]) => `<button class="btn" data-act="gorus" data-v="${o.id}:${k}" title="${esc(g.aciklama)}" ${k === 'soz' && soz ? 'disabled' : ''}>${esc(g.ad)}</button>`).join('')}</div>`}
+    ${bek ? `<div class="dim">Bu oyuncuyla yakın zamanda görüştün. ${bek} gün sonra yeniden görüşebilirsin.</div>` : `<div class="gr-s">${Object.entries(GORUSME).filter(([, g]) => !g.talep || (talep && !talep.kabul)).map(([k, g]) => `<button class="btn" data-act="gorus" data-v="${o.id}:${k}" title="${esc(g.aciklama)}" ${k === 'soz' && soz ? 'disabled' : ''}>${esc(g.ad)}</button>`).join('')}</div>`}
   </div></div>`;
 }

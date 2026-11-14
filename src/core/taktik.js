@@ -50,6 +50,21 @@ export const arkaSayisi = dz => (DIZILIS[dz] || []).filter(y => ['SĞB', 'SLB', 
 
 export const ZIHNIYET = [['savunma', '🛡️ Savunma'], ['dengeli', '⚖️ Dengeli'], ['hucum', '⚔️ Hücum']];
 export const PRES = [['dusuk', 'Düşük'], ['orta', 'Orta'], ['yuksek', 'Yüksek']];
+/* bireysel talimatlar (FM'deki gibi): her oyuncuya -1 / 0 / +1. Motor bunları kararlarında ve yerleşiminde kullanır.
+   kaleciye yalnız "pas" anlamlıdır (kısa oyna / uzun vur). */
+export const TALIMAT = [
+  ['sut', '🎯 Şut', ['Daha az şut', 'Normal', 'Daha çok şut']],
+  ['calim', '🌀 Top sürme', ['Az çalım', 'Normal', 'Daha çok çalım']],
+  ['pas', '🦶 Pas', ['Güvenli pas', 'Normal', 'Riskli pas']],
+  ['ileri', '↕️ Hücum katkısı', ['Geride kal', 'Normal', 'İleri çık']],
+];
+export const talimatSay = (T, id) => Object.values(T?.talimat?.[id] || {}).filter(Boolean).length;
+export function talimatAyarla(T, id, k, v) {
+  const t = { ...(T.talimat || {}) }, o = { ...(t[id] || {}) };
+  if (v) o[k] = v; else delete o[k];
+  if (Object.keys(o).length) t[id] = o; else delete t[id];
+  return { ...T, talimat: t };
+}
 
 /* yer uyumu: aynı mevki tam, yakın mevki iyi, aynı bölge orta */
 const YAKIN_YER = {

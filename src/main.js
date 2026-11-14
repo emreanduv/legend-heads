@@ -46,7 +46,7 @@ import { LIG_SIRASI } from './data/ligler.js';
 import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
 import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
 import { otoDegTercihi } from './mac/tercih.js';
@@ -795,6 +795,17 @@ const EYLEM = {
     if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
     kariyerYaz(kar); render();
   },
+  talepKabul: pid => {                                        // transfer talebi kabul: oyuncu SD'nin satış listesine girer, morali biraz düzelir
+    const kar = S.kariyer, o = S.D.oyuncular[pid]; if (!kar || !o || o.kulup !== kar.kulup || !kar.talep?.[pid]) return;
+    kar.talep[pid].kabul = true;
+    const x = cikisDegerlendir(S.D, S.D.kulupler[kar.kulup], o, 'sat');
+    kar.cikis = (kar.cikis || []).filter(y => y.pid !== pid); kar.cikis.push(x);
+    if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
+    moralEkle(kar, pid, 2);
+    cevapla(kar, p => p.ref?.oyuncu === pid);
+    tost(TT(`${o.ad} ${o.soyad} satış listesine kondu`, `${o.ad} ${o.soyad} has been transfer-listed`));
+    kariyerYaz(kar); render();
+  },
   cikisSil: pid => { S.kariyer.cikis = (S.kariyer.cikis || []).filter(y => y.pid !== pid); kariyerYaz(S.kariyer); render(); },
   tavsiyeSil: pid => { S.kariyer.liste = (S.kariyer.liste || []).filter(y => y.pid !== pid); kariyerYaz(S.kariyer); render(); },
   ara: () => { UI.arama = (app.querySelector('#oyuncuAra')?.value || '').trim(); render(); setTimeout(() => app.querySelector('#oyuncuAra')?.focus(), 0); },
@@ -920,6 +931,7 @@ const EYLEM = {
     kariyerYaz(S.kariyer); render();
   },
   zihniyet: v => taktikDegis(T => ({ ...T, zihniyet: v })),
+  talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
   mac: v => {
     const D = S.D; if (!S.kariyer) return;
@@ -940,7 +952,7 @@ const EYLEM = {
     kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
     if (S.kariyer.otoKadro && fikstur) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
-    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres }; };
+    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };

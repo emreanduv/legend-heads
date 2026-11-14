@@ -11,7 +11,7 @@ import { gecmisOzet } from './gecmis.js';
 /* transfer raporunda gelen her oyuncunun geçmişi: son kulübü, maç/gol, önceki kulüpler, A milli */
 const gelGecmis = (D, gel, en = false) => { const L = gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o, en); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join(''); return L ? (en ? '\n\nTheir background:' : '\n\nGelenlerin geçmişi:') + L : ''; };
 import { haberEkle, macHaberleri, sakatlikHaberleri, transferHaberleri, haberSuz, seri } from './haberUret.js';
-import { ANTRENMAN, antrenmanAl, iliskiHazirla, moralAl, moralEkle, moralYazi, takimMorali, seviyeYazi, haftalikIliski, macSonuIliski, sozTakip, taraftarPaylas, beklenen } from './iliski.js';
+import { ANTRENMAN, antrenmanAl, iliskiHazirla, moralAl, moralEkle, moralYazi, takimMorali, seviyeYazi, haftalikIliski, huzursuzlukHaftalik, macSonuIliski, sozTakip, taraftarPaylas, beklenen } from './iliski.js';
 import { ek, tek } from './dil.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
@@ -184,6 +184,12 @@ function rakipRaporu(S, sm, posta, ne = 'Yarınki') {
 function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
+  { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
+    const oran = pid => top >= 6 ? Math.min(1, (sz.mac?.[pid] || 0) / top) : 1;          // sezonun başında kimse huzursuz olmaz
+    for (const o of huzursuzlukHaftalik(kar, D, oran)) posta({ kat: 'oyuncu', onem: 1, baslik: T(`${OT(o)} transfer talebinde bulundu`, `${OT(o)} has handed in a transfer request`),
+      metin: T(`${OT(o)} menajeri aracılığıyla resmî transfer talebinde bulundu. ${(sz.mac?.[o.id] || 0) < top / 3 ? 'Yeteneğine göre yeterince forma şansı bulamadığını düşünüyor.' : 'Kulüpteki durumundan uzun süredir mutsuz.'}\n\nKendisiyle konuşup kalması için ikna etmeyi deneyebilir ya da talebini kabul edip sportif direktöre satış listesine koymasını söyleyebilirsiniz. Talep açık kaldıkça morali düşmeye devam edecek.`,
+        `${OT(o)} has handed in an official transfer request through his agent. ${(sz.mac?.[o.id] || 0) < top / 3 ? "He feels he isn't getting the playing time his ability deserves." : 'He has been unhappy at the club for a long time.'}\n\nYou can talk to him and try to persuade him to stay, or accept the request and have the sporting director put him on the sale list. His morale will keep dropping while the request stays open.`),
+      ref: { oyuncu: o.id }, eylem: { act: 'oyuncu', v: o.id, etiket: T('💬 Oyuncuyla görüş', '💬 Talk to player') }, eylem2: { act: 'talepKabul', v: o.id, etiket: T('✅ Talebi kabul et', '✅ Accept request') } }); }
   const O = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const kond = Math.round(O.filter(o => !o.sakat).reduce((s, o) => s + (o.kondisyon ?? 100), 0) / Math.max(1, O.filter(o => !o.sakat).length));
   const tm = takimMorali(kar, D), A = ANTRENMAN[antrenmanAl(kar)];

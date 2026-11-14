@@ -127,6 +127,7 @@ export const GORUSME = {
   elestiri: { ad: 'Daha fazlasını iste', aciklama: 'Performansından memnun olmadığını söyle.' },
   soz: { ad: 'Forma sözü ver', aciklama: 'Önümüzdeki maçlarda ilk 11 şansı vereceğini söyle.' },
   destek: { ad: 'Moral ver', aciklama: 'Zor dönemde arkasında olduğunu göster.' },
+  ikna: { ad: 'Kalması için ikna et', aciklama: 'Transfer talebinden vazgeçmesi için konuş.', talep: true },
 };
 export const gorusmeBekle = (kar, pid, gun) => { const g = kar.gorusme?.[pid]; return g ? Math.max(0, 7 - gunFark(g, gun)) : 0; };
 export function gorus(kar, D, pid, tur, gun, oynamaOrani) {
@@ -149,11 +150,48 @@ export function gorus(kar, D, pid, tur, gun, oynamaOrani) {
   } else if (tur === 'destek') {
     if (!o.sakat && v > 10) { d = 0.5; cevap = T(`${ad} gülümsedi: "Sağ olun hocam ama keyfim yerinde."`, `${ad} smiled: "Thanks, boss, but I'm in good spirits."`); }
     else { d = 2.5; cevap = o.sakat ? T(`${ad} duygulandı: "Bu dönemde yanımda olmanız çok önemli. Bir an önce döneceğim."`, `${ad} was moved: "Having you behind me right now means a lot. I'll be back as soon as I can."`) : T(`${ad} rahatladı: "Böyle bir konuşmaya ihtiyacım vardı hocam."`, `${ad} looked relieved: "I needed a talk like that, boss."`); }
+  } else if (tur === 'ikna') {
+    const t = kar.talep?.[pid]; if (!t || t.kabul) return { hata: T('Bu oyuncunun bekleyen bir transfer talebi yok.', 'This player has no pending transfer request.') };
+    // sadakat, moral ve verilmiş forma sözü ikna şansını artırır; hırslı ve az oynayan zor ikna olur
+    const p = clamp(0.3 + ((k.sad ?? 11) - 11) * 0.045 + (v - 8) * 0.03 + (kar.soz?.[pid] ? 0.2 : 0) - ((k.hir ?? 11) >= 15 && oynamaOrani < 0.4 ? 0.15 : 0), 0.05, 0.9);
+    if ((hash(pid + gun) % 1000) / 1000 < p) {
+      delete kar.talep[pid]; d = 3;
+      cevap = T(`${ad} biraz düşündü ve talebini geri çekti: "Peki hocam, size güveniyorum. Formayı hak etmek için çalışacağım."`, `${ad} thought it over and withdrew his request: "OK boss, I trust you. I'll work to earn my place."`);
+    } else {
+      d = -1; t.ikna = (t.ikna || 0) + 1;
+      cevap = T(`${ad} kararlı: "Hocam, saygım sonsuz ama burada istediğim kadar oynayamıyorum. Gitmek istiyorum."`, `${ad} is determined: "Boss, I have all the respect for you, but I'm not playing as much as I want here. I want to leave."`);
+    }
   } else return null;
   moralEkle(kar, pid, d);
   kar.gorusme[pid] = gun;
   return { d, cevap, yeni: moralAl(kar, pid) };
 }
+/* ---------- transfer talebi: uzun süre mutsuz ya da yeteneğine göre az oynayan oyuncu gitmek ister (FM'deki gibi) ----------
+   Haftalık bakılır: moral çok düşükse ya da ilk 11 kalitesindeyken çok az oynuyorsa huzursuzluk birikir; dört hafta sürerse
+   oyuncu transfer talebinde bulunur. Talep açıkken morali her hafta biraz düşer. Menajer ikna etmeye çalışır ya da talebi kabul edip
+   oyuncuyu sportif direktörün satış listesine koyar. Forma sözü verilmiş oyuncu talepte bulunmaz. */
+export function huzursuzlukHaftalik(kar, D, oynamaOrani) {
+  const K = D.kulupler[kar.kulup]; if (!K) return [];
+  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
+  const ilk = [...O].sort((a, b) => b.ca - a.ca).slice(0, 13), esik = ilk.length ? ilk[ilk.length - 1].ca : 0;
+  kar.huzur ||= {}; kar.talep ||= {};
+  const bizde = new Set(K.oyuncular);
+  for (const id of Object.keys(kar.talep)) if (!bizde.has(id)) delete kar.talep[id];      // satılan / ayrılan
+  for (const id of Object.keys(kar.huzur)) if (!bizde.has(id)) delete kar.huzur[id];
+  const yeni = [];
+  for (const o of O) {
+    const v = moralAl(kar, o.id), oran = oynamaOrani(o.id), k = o.kisilik || {};
+    if (kar.talep[o.id]) { if (!kar.talep[o.id].kabul) moralEkle(kar, o.id, -0.6); continue; }
+    const yetenekli = o.ca >= esik && o.yas >= 21 && o.yas <= 31 && !o.kiralik && !o.sakat;
+    const kotu = v <= 6 || (yetenekli && oran < 0.25 && (k.hir ?? 11) >= 10);
+    if (kotu && !kar.soz?.[o.id]) kar.huzur[o.id] = (kar.huzur[o.id] || 0) + 1;
+    else if (kar.huzur[o.id]) kar.huzur[o.id] = Math.max(0, kar.huzur[o.id] - 1) || undefined;
+    if ((kar.huzur[o.id] || 0) >= 4) { kar.talep[o.id] = { gun: kar.gun }; delete kar.huzur[o.id]; moralEkle(kar, o.id, -1.5); yeni.push(o); }
+  }
+  return yeni;
+}
+export const talepVar = (kar, pid) => !!kar?.talep?.[pid];
+
 /* forma sözü takibi: her resmî maçtan sonra */
 export function sozTakip(kar, D, ilk11) {
   const sonuc = [];

@@ -9,7 +9,7 @@ import { DILK } from '../core/metin.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
-import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt } from '../core/taktik.js';
+import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
@@ -38,6 +38,13 @@ export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 
 /* ---------- Ana menü ---------- */
+/* bireysel talimatlar: yalnız kendi oyuncumuz için */
+function talimatPaneli(S, o) {
+  const kar = S.kariyer; if (!kar || o.kulup !== kar.kulup) return '';
+  const t = kar.taktik?.talimat?.[o.id] || {}, kl = o.mevki === 'KL';
+  const satir = ([k, ad, sec]) => kl && k !== 'pas' ? '' : `<div class="tl-s"><span>${ad}</span><div class="tl-b">${sec.map((y, i) => `<button class="sp ${(t[k] || 0) === i - 1 ? 'on' : ''}" data-act="talimat" data-v="${o.id}:${k}:${i - 1}">${kl && k === 'pas' ? ['Kısa oyna', 'Normal', 'Uzun vur'][i] : y}</button>`).join('')}</div></div>`;
+  return `<div class="pnl"><div class="cap">🎯 Bireysel talimat <span>${Object.values(t).some(Boolean) ? 'maçta uygulanır' : 'takım taktiğine uyar'}</span></div><div class="bd tl">${TALIMAT.map(satir).join('')}</div></div>`;
+}
 export function menu(S, UI) {
   const k = S.kariyer && S.D.kulupler[S.kariyer.kulup];
   return `<div class="anamenu">
@@ -358,6 +365,7 @@ export function oyuncu(S, id, UI = {}) {
         <div class="pnl"><div class="cap">Sözleşme</div><div class="bd"><div class="kv">
           <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
         ${PE.gorusmePaneli(S, o, UI)}
+        ${talimatPaneli(S, o)}
         ${muzakerePaneli(S, o)}
         ${tavsiyePaneli(S, o)}
         ${gecmisPaneli(S, o)}
@@ -489,7 +497,7 @@ export function taktik(S, UI, T) {
     const o = D.oyuncular[id], yer = DZ[i][0], u = o ? uyum(o, yer) : 0;
     const x = Math.max(9, Math.min(91, 50 + (34 - DZ[i][2]) * 1.6)), y = 92 - (DZ[i][1] / 50) * 84;   // merkezdeki ikilileri biraz aç
     return `<button class="tk-yer ${sec === i || (tut && tut === id) ? 'on' : ''} ${tut && tut !== id ? 'hedef' : ''}" style="left:${x}%;top:${y}%" data-act="slot" data-v="${i}" type="button">
-      <i class="${uyumRenk(u)}">${yer}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} · ${T.kaptan === id ? '©' : ''}${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
+      <i class="${uyumRenk(u)}">${yer}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} · ${T.kaptan === id ? '©' : ''}${talimatSay(T, id) ? '🎯' : ''}${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
   };
   const sat = o => {
     const y = yerOf(o.id), ye = yedekMi(o.id), u = secYer ? uyum(o, secYer) : y >= 0 ? uyum(o, DZ[y][0]) : null;
