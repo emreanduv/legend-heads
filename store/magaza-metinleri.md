@@ -45,6 +45,12 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head ball,soccer,arcade
 
+**Sürüm 1.4.1 notları (emojisiz)**
+- iPhone'da yön okları ve klasik kumanda işaretleri artık her yerde düz çiziliyor.
+
+**Version 1.4.1 notes (English, no emoji)**
+- Direction arrows and classic controller symbols now always draw as plain text on iPhone.
+
 **Sürüm 1.4.0 notları (Google Play "Yenilikler" / App Store "Bu Sürümdeki Yenilikler", emojisiz)**
 Keloğlan yurduna dönüyor!
 • Üç yeni efsane: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul
