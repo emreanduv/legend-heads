@@ -13,6 +13,7 @@ const gelGecmis = (D, gel, en = false) => { const L = gel.map(x => D.oyuncular[x
 import { haberEkle, macHaberleri, sakatlikHaberleri, transferHaberleri, haberSuz, seri } from './haberUret.js';
 import { ANTRENMAN, antrenmanAl, iliskiHazirla, moralAl, moralEkle, moralYazi, takimMorali, seviyeYazi, haftalikIliski, huzursuzlukHaftalik, macSonuIliski, sozTakip, taraftarPaylas, beklenen } from './iliski.js';
 import { ek, tek } from './dil.js';
+import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
@@ -23,6 +24,7 @@ import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
 
 const K = (D, id) => AD(D.kulupler[id]?.ad) || '—';
 const OT = o => `${o.ad} ${o.soyad}`.trim();
+const MV = m => DILK.en ? ({ KL: 'GK', SĞB: 'RB', STP: 'CB', SLB: 'LB', DOS: 'DM', MOS: 'CM', OOS: 'AM', SĞO: 'RM', SLO: 'LM', SĞK: 'RW', SLK: 'LW', SF: 'ST' })[m] || m : m;
 
 /* ---------- başlangıç / eski kayıt uyumu ---------- */
 export function takvimHazirla(S, { yeniKariyer = false } = {}) {
@@ -110,6 +112,10 @@ export function gunGec(S, hook = {}) {
   // menajerin dönem dışında anlaştığı transferler: dönem açılınca kadroya katılır
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
+  { const t = tesisGunluk(kar, D, yarin); if (t) posta({ kat: 'yonetim', onem: 1, baslik: T(`${TESIS[t.tur].ikon} ${TESIS[t.tur].ad} yenilendi`, `${TESIS[t.tur].ikon} ${t.tur === 'antrenman' ? 'Training ground' : 'Youth academy'} upgraded`),
+    metin: T(`Yönetim: "Çalışmalar tamamlandı. ${TESIS[t.tur].ad} artık ${t.seviye}. seviyede (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Oyuncularımız daha iyi koşullarda gelişecek.' : 'Önümüzdeki yazlardan itibaren altyapıdan daha iyi gençler bekliyoruz.'}"`,
+      `The board: "The work is complete. The ${t.tur === 'antrenman' ? 'training ground' : 'youth academy'} is now level ${t.seviye} (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Our players will develop in better conditions.' : 'We expect better youngsters from the academy from next summer on.'}"`),
+    eylem: { act: 'nav', v: 'finans', etiket: T('🏟️ Tesisler', '🏟️ Facilities') } }); }
   { const u = sz.tur === 'serbest' && sozlesmeUyarisi(S, yarin); if (u) posta({ kat: 'sd', ...u }); }
   { const k = sz.tur === 'serbest' && kesifRaporu(S, yarin); if (k) posta({ kat: 'sd', ...k }); }
   // 2) sağlık: iyileşenler, antrenman sakatlıkları
@@ -292,11 +298,27 @@ export function yeniSezonTakvim(S, oz, tr) {
   for (const h of transferHaberleri(ctx, (D.haberler || []).filter(h => h.s === D.sezon && (h.tur === 'transfer' || h.tur === 'serbest')), `yaz${D.sezon}`)) haberEkle(kar, { gun: kar.gun, ...h });
   sezonOnizleme(S);
   hosgeldin(S);
+  altyapiGunu(S);
   if (tr) {
     const gel = tr.rapor.filter(x => x.tur === 'gelen'), git = tr.rapor.filter(x => x.tur === 'giden'), ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
     postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: tr.bekleyen.length ? 2 : 1, baslik: T('Yaz transfer dönemi raporu', 'Summer transfer window report'), metin: T(`Hocam, yaz transfer dönemi kapandı.\n\nGelenler: ${gel.map(ad).join(', ') || 'yok'}${gelGecmis(D, gel)}\nGidenler: ${git.map(ad).join(', ') || 'yok'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} büyük transfer onayınızı bekliyor.` : ''}`, `Boss, the summer transfer window has closed.\n\nIn: ${gel.map(ad).join(', ') || 'none'}${gelGecmis(D, gel, true)}\nOut: ${git.map(ad).join(', ') || 'none'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} major transfer(s) await your approval.` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktöre git', '🧑‍💼 Go to DoF') } });
     for (const x of gel.slice(0, 2)) taraftarPaylas(kar, D, 'gelen', { oyuncu: ad(x) }, kar.gun, 2);
   }
+}
+
+/* altyapı alım günü: yazın altyapıdan A takıma yükselen gençler, altyapı sorumlusunun değerlendirmesiyle */
+function altyapiGunu(S) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup];
+  const G = (kar.sdRapor?.genc || []).map(id => D.oyuncular[id]).filter(o => o && o.kulup === kar.kulup);
+  if (!G.length || kar.sdRapor.yil !== D.sezon) return;
+  const ilk = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((a, b) => b.ca - a.ca).slice(0, 11), ort = ilk.reduce((s, o) => s + o.ca, 0) / Math.max(1, ilk.length);
+  const pot = o => o.pa >= ort * 1.15 ? T('yıldız adayı', 'a future star') : o.pa >= ort * 0.98 ? T('A takımda forma şansı bulabilir', 'could break into the first team') : o.pa >= ort * 0.82 ? T('rotasyon oyuncusu olabilir', 'could become a squad player') : T('üst düzey için zor', 'unlikely to make the top level');
+  const en = [...G].sort((a, b) => b.pa - a.pa)[0];
+  const satir = o => `• ${OT(o)} (${o.yas}, ${MV(o.mevki)}): ${pot(o)}${o.cevher ? T(' · gizli cevher', ' · hidden gem') : ''}`;
+  postaEkle(kar, { gun: kar.gun, kat: 'antrenman', onem: 1, anahtar: `altyapi-${D.sezon}`, baslik: T(`🌱 Altyapı alım günü: ${G.length} genç A takımda`, `🌱 Youth intake day: ${G.length} youngster${G.length > 1 ? 's' : ''} promoted`),
+    metin: T(`Hocam, bu yılki altyapı grubumuz A takıma katıldı. Altyapı sorumlusunun değerlendirmesi:\n\n${G.map(satir).join('\n')}\n\nEn umut verici olan ${OT(en)}. Gençler oynadıkça gelişir; uygun gördüklerini kiralık da gönderebilirsin.`,
+      `Boss, this year's youth intake has joined the first team. The head of youth development's assessment:\n\n${G.map(satir).join('\n')}\n\nThe most promising is ${OT(en)}. Youngsters improve by playing; you can also send some out on loan.`),
+    ref: { oyuncu: en.id }, eylem: { act: 'oyuncu', v: en.id, etiket: T('🌱 En umut vereni gör', '🌱 See the best prospect') } });
 }
 
 /* günün durumu (şeritte gösterilir) */

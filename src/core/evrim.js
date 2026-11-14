@@ -6,6 +6,7 @@ import { AGIRLIK, TUM, KALECI_OZ } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { altMi } from './altlig.js';
 import { tumKurallar } from './kural.js';
+import { tesisSeviye } from './tesis.js';
 
 const FIZIK = ['hiz', 'hzl', 'day', 'cev', 'zip', 'den'];
 const ZIHIN = ['krr', 'ons', 'poz', 'sgk', 'lid', 'tko', 'viz'];
@@ -45,7 +46,7 @@ export function ozAyarla(o, hedef, r) {
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
 export function gelisim(o, K, duzenli, r, mac = null) {
   const a = o.yas + (o.mevki === 'KL' ? -2 : 0), bosluk = Math.max(0, o.pa - o.ca);
-  const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50, pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
+  const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (K ? (tesisSeviye(K, 'antrenman') - 10) / 120 : 0), pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
   /* forma süresi: geçen sezon oynadığı maç sayısı (yoksa kadrodaki yeri). Genç oynadıkça gelişir. */
   const of = mac != null && a <= 23 ? (mac >= 25 ? 1.15 : mac >= 12 ? 1 : mac >= 4 ? 0.8 : 0.6) : duzenli ? 1 : a <= 21 ? 0.7 : 0.5;
   let d;
@@ -80,16 +81,17 @@ export function numaraVer(D, K, o) {
 
 /* altyapı: her kulübe 2–4 genç; kalite kulüp itibarı ve scout/antrenörle */
 export function altyapi(D, K, r, kullanilan) {
-  const n = 1 + (r() < 0.65 ? 1 : 0) + (K.itibar > 70 && r() < 0.4 ? 1 : 0);
+  const ts = tesisSeviye(K, 'altyapi');                              // altyapı tesisi: gençlerin sayısı ve kalitesi
+  const n = 1 + (r() < 0.65 ? 1 : 0) + (K.itibar > 70 && r() < 0.4 ? 1 : 0) + (ts >= 15 && r() < 0.5 ? 1 : 0);
   const ligK = D.ligler[K.lig]?.kulupler || [K.id];
   const ligOrt = ligK.reduce((t, id) => t + kulupGucu(D, id), 0) / ligK.length;
   const seviye = kulupGucu(D, K.id) * 0.7 + ligOrt * 0.3;                   // büyük kulübün altyapısı daha iyi ama sınırsız değil
   const yeni = [];
   for (let i = 0; i < n; i++) {
     const mevki = r.weighted({ KL: 1, STP: 2, SĞB: 1, SLB: 1, DOS: 1, MOS: 2, OOS: 1.2, SĞK: 1, SLK: 1, SĞO: .6, SLO: .6, SF: 1.6 });
-    const o = oyuncuUret(r, { id: `o${D.sonId++}`, kulup: K.id, lig: K.lig, mevki, hedefCA: seviye * (0.8 + (K.ekip?.antrenor ?? 8) / 90), kullanilan, numara: 0, yasZorla: r.int(16, 18), sezon: D.sezon });
+    const o = oyuncuUret(r, { id: `o${D.sonId++}`, kulup: K.id, lig: K.lig, mevki, hedefCA: seviye * (0.8 + (K.ekip?.antrenor ?? 8) / 90) * (0.94 + ts / 170), kullanilan, numara: 0, yasZorla: r.int(16, 18), sezon: D.sezon });
     const cevher = r() < 0.04;                                       // altyapı cevheri: özellikleri sıradan, potansiyeli büyük
-    o.pa = clamp(Math.round(seviye * r.norm(1.03, 0.13) + ((K.ekip?.scout ?? 8) - 10) * 1.2 + (cevher ? 25 + r() * 15 : 0)), o.ca + 5, 200);
+    o.pa = clamp(Math.round(seviye * r.norm(1.03, 0.13) + ((K.ekip?.scout ?? 8) - 10) * 1.2 + (ts - 10) * 0.9 + (cevher ? 25 + r() * 15 : 0)), o.ca + 5, 200);
     if (cevher) o.cevher = true;
     o.sozlesme = { bitis: D.sezon + 3, maas: 0 };
     o.altyapi = true; o.muaf = true;                               // kulüpte yetişen: yerli yetişmiş sayılır (kural muafiyeti)

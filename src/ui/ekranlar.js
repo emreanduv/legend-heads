@@ -9,6 +9,7 @@ import { DILK } from '../core/metin.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
+import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli } from '../core/tesis.js';
 import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
@@ -38,6 +39,19 @@ export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 
 /* ---------- Ana menü ---------- */
+/* kulüp tesisleri ve yönetimden yatırım isteği */
+function tesisPaneli(S, K) {
+  const kar = S.kariyer, is_ = kar.tesisIs, sordu = kar.tesisSezon === S.D.sezon;
+  const satir = ([tur, X]) => { const s = tesisSeviye(K, tur), b = yatirimBedeli(K, tur);
+    return `<div class="ts-s"><div><b>${X.ikon} ${X.ad}</b><div class="dim kucuk-yazi">${X.etki}</div></div><div class="ts-sv"><b>${s}</b>/20 <span class="dim">${tesisYazi(s)}</span></div>
+      ${is_?.tur === tur ? `<div class="dim kucuk-yazi"><span>🏗️ Yenileniyor</span> · <span>${tarihKisa(is_.bitis)}</span></div>` : is_ || sordu || s >= 20 ? '' : `<button class="btn kucuk" data-act="tesisIste" data-v="${tur}" ${K.butce < b ? 'disabled' : ''}><span>🏗️ Yatırım iste</span> · <span>${para(b)}</span></button>`}</div>`; };
+  return `<div class="pnl"><div class="cap">🏟️ Tesisler <span>${is_ ? 'inşaat sürüyor' : sordu ? 'bu sezon konuşuldu' : 'yılda bir yatırım'}</span></div><div class="bd ts">
+    ${Object.entries(TESIS).map(satir).join('')}
+    ${UI_TESIS.metin && UI_TESIS.sezon === S.D.sezon && UI_TESIS.kulup === K.id ? `<div class="gr-cevap">${esc(UI_TESIS.metin)}</div>` : ''}
+    <p class="dim kucuk-yazi">Yatırım transfer bütçesinden ödenir ve yönetimin güvenine bağlıdır. Antrenman tesisi gelişimi, altyapı tesisi her yaz gelen gençleri iyileştirir.</p></div></div>`;
+}
+export const UI_TESIS = { metin: '' };
+
 /* bireysel talimatlar: yalnız kendi oyuncumuz için */
 function talimatPaneli(S, o) {
   const kar = S.kariyer; if (!kar || o.kulup !== kar.kulup) return '';
@@ -730,6 +744,7 @@ export function finans(S) {
         <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +%30</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −%25</button></div>`
         : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
     </div></div>
+    ${tesisPaneli(S, K)}
   </div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */

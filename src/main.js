@@ -46,6 +46,7 @@ import { LIG_SIRASI } from './data/ligler.js';
 import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
 import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
+import { yatirimIste } from './core/tesis.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
@@ -794,6 +795,13 @@ const EYLEM = {
     kar.cikis = (kar.cikis || []).filter(y => y.pid !== pid); kar.cikis.push(x);
     if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
     kariyerYaz(kar); render();
+  },
+  tesisIste: tur => {
+    const kar = S.kariyer; if (!kar) return;
+    const r = yatirimIste(kar, S.D, tur, kar.gun || new Date().toISOString().slice(0, 10));
+    Object.assign(E.UI_TESIS, { metin: r?.metin || '', sezon: S.D.sezon, kulup: kar.kulup });
+    if (r) postaEkle(kar, { kat: 'yonetim', onem: 0, baslik: r.tamam ? TT('Tesis yatırımı onaylandı', 'Facilities investment approved') : TT('Tesis yatırımı reddedildi', 'Facilities investment turned down'), metin: r.metin });
+    kariyerYaz(kar); dunyaKaydet(); render();
   },
   talepKabul: pid => {                                        // transfer talebi kabul: oyuncu SD'nin satış listesine girer, morali biraz düzelir
     const kar = S.kariyer, o = S.D.oyuncular[pid]; if (!kar || !o || o.kulup !== kar.kulup || !kar.talep?.[pid]) return;

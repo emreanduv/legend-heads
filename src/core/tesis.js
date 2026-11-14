@@ -1,0 +1,45 @@
+/* Kulüp tesisleri (FM'deki gibi): antrenman tesisi ve altyapı tesisi, 1–20.
+   Antrenman tesisi oyuncuların sezonluk gelişimini, altyapı tesisi her yaz altyapıdan gelen gençlerin kalitesini ve sayısını etkiler.
+   Kaydı olmayan kulübün seviyesi itibarından türetilir (bütün dünyada aynı kural; eski kayıtlar da çalışır).
+   Menajer yılda bir kez yönetimden yatırım isteyebilir: yönetimin güveni ve transfer bütçesi yeterliyse onaylanır,
+   bedel transfer bütçesinden düşer, inşaat birkaç ay sürer ve bitince seviye bir artar. */
+import { clamp, hash } from './rng.js';
+import { ligItibar, yuvarla } from './dunya.js';
+import { T } from './metin.js';
+
+export const TESIS = {
+  antrenman: { ad: 'Antrenman tesisi', ikon: '🏋️', gun: 90, etki: 'Oyuncuların sezonluk gelişimi' },
+  altyapi: { ad: 'Altyapı tesisi', ikon: '🌱', gun: 120, etki: 'Altyapıdan gelen gençlerin kalitesi ve sayısı' },
+};
+export const tesisSeviye = (K, tur) => K?.tesis?.[tur] ?? clamp(Math.round(3 + (K?.itibar ?? 50) / 7 + ((hash((K?.id || '') + tur) % 3) - 1)), 1, 18);
+export const tesisYazi = s => s >= 18 ? T('Dünya klası', 'World class') : s >= 15 ? T('Mükemmel', 'Excellent') : s >= 12 ? T('Çok iyi', 'Very good') : s >= 9 ? T('İyi', 'Good') : s >= 6 ? T('Orta', 'Average') : s >= 3 ? T('Zayıf', 'Poor') : T('Yetersiz', 'Inadequate');
+
+export function yatirimBedeli(K, tur) {
+  const s = tesisSeviye(K, tur), it = ligItibar(K.lig);
+  return yuvarla(Math.exp(0.62 * (K.guc ?? 4)) * 9e4 * it * it * (0.15 + s * 0.022));
+}
+
+/* yönetimden yatırım iste. Dönen: { tamam, metin } */
+export function yatirimIste(kar, D, tur, gun) {
+  const K = D.kulupler[kar.kulup], X = TESIS[tur]; if (!K || !X) return null;
+  const s = tesisSeviye(K, tur), bedel = yatirimBedeli(K, tur), guven = kar.iliski?.guven ?? 50;
+  if (kar.tesisIs) return { tamam: false, metin: T('Süren bir inşaat var; yönetim önce onun bitmesini bekliyor.', 'There is already a project under way; the board wants it finished first.') };
+  if (kar.tesisSezon === D.sezon) return { tamam: false, metin: T('Bu sezon yönetimden zaten bir tesis yatırımı istedin. Gelecek sezon yeniden konuşabilirsin.', 'You have already asked the board for a facilities investment this season. You can raise it again next season.') };
+  if (s >= 20) return { tamam: false, metin: T('Tesis zaten en üst seviyede.', 'The facility is already at the top level.') };
+  kar.tesisSezon = D.sezon;
+  if (guven < 45) return { tamam: false, metin: T('Yönetim: "Önce sahada sonuç görmek istiyoruz. Şu an böyle bir harcamayı onaylayamayız."', 'The board: "We want to see results on the pitch first. We cannot approve that kind of spending right now."') };
+  if (K.butce < bedel) return { tamam: false, metin: T(`Yönetim: "Fikir güzel ama transfer bütçemiz bu yatırımı (${Math.round(bedel / 1e5) / 10} milyon €) karşılamıyor."`, `The board: "A good idea, but our transfer budget cannot cover it (€${Math.round(bedel / 1e5) / 10}m)."`) };
+  K.butce -= bedel;
+  const bitis = new Date(Date.parse(gun + 'T12:00:00Z') + X.gun * 864e5).toISOString().slice(0, 10);
+  kar.tesisIs = { tur, bitis, bedel };
+  return { tamam: true, bedel, bitis, metin: T(`Yönetim onayladı. ${X.ad} için ${Math.round(bedel / 1e5) / 10} milyon € transfer bütçesinden ayrıldı; çalışmalar ${X.gun / 30} ay sürecek.`, `The board has approved it. €${Math.round(bedel / 1e5) / 10}m has been set aside from the transfer budget for the ${X.ad === 'Antrenman tesisi' ? 'training ground' : 'youth academy'}; the work will take ${X.gun / 30} months.`) };
+}
+
+/* her gün: süren inşaat bittiyse seviye artar. Dönen: biten iş ya da null */
+export function tesisGunluk(kar, D, gun) {
+  const I = kar.tesisIs; if (!I || gun < I.bitis) return null;
+  const K = D.kulupler[kar.kulup]; kar.tesisIs = null;
+  if (!K) return null;
+  K.tesis ||= {}; K.tesis[I.tur] = clamp(tesisSeviye(K, I.tur) + 1, 1, 20);
+  return { tur: I.tur, seviye: K.tesis[I.tur] };
+}
