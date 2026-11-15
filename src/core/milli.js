@@ -69,9 +69,10 @@ function ulkeler(D) {
 }
 const guc = L => L.slice(0, 11).reduce((s, o) => s + o.ca, 0) / Math.max(11, Math.min(11, L.length) || 11);
 /* çağrılanlar: ülkesinin havuzunda ilk 26 içinde ve yeterli seviyede (sakatlar hariç) */
-export function cagrilanlar(D, gun) {
+export function cagrilanlar(D, gun, sec = null) {
   const U = ulkeler(D), out = new Map();
   for (const [k, L] of Object.entries(U)) {
+    if (sec && k === sec.uy) { (sec.kadro || []).forEach((id, i) => { const o = D.oyuncular[id]; if (o && !(o.sakat && o.sakat.bitis > gun)) out.set(id, i); }); continue; }   // menajerin yönettiği milli takım: onun kadrosu
     const esik = Math.max(102, (L[22]?.ca ?? 0) * 0.98);
     L.filter(o => !(o.sakat && o.sakat.bitis > gun)).slice(0, 26).forEach((o, i) => { if (o.ca >= esik || i < 3 && o.ca >= 88) out.set(o.id, i); });
   }
@@ -79,10 +80,14 @@ export function cagrilanlar(D, gun) {
 }
 /* turnuvaya katılanlar: konfederasyon kotası kadar en güçlü ülkeler (eleme sonuçları bilinmediği için güce göre) */
 const KOTA = { hepsi: { UEFA: 16, CAF: 9, AFC: 8, CONMEBOL: 6, CONCACAF: 6, OFC: 1 } };
-export function katilanlar(D, t) {
+export function katilanlar(D, t, sec = null) {
   const U = ulkeler(D), siralı = Object.entries(U).map(([k, L]) => [k, guc(L), L.length]).filter(x => x[2] >= 3).sort((a, b) => b[1] - a[1]);
-  if (t.konf === 'hepsi') { const say = {}; return new Set(siralı.filter(([k]) => { const c = konf(k); say[c] = (say[c] || 0) + 1; return say[c] <= KOTA.hepsi[c]; }).map(x => x[0])); }
-  return new Set(siralı.filter(([k]) => konf(k) === t.konf).slice(0, t.takim).map(x => x[0]));
+  let S;
+  if (t.konf === 'hepsi') { const say = {}; S = new Set(siralı.filter(([k]) => { const c = konf(k); say[c] = (say[c] || 0) + 1; return say[c] <= KOTA.hepsi[c]; }).map(x => x[0])); }
+  else S = new Set(siralı.filter(([k]) => konf(k) === t.konf).slice(0, t.takim).map(x => x[0]));
+  const k = sec?.katilim?.[t.ad + '|' + t.bas];                  // yönetilen milli takım: eleme sonucuna göre
+  if (k === 'yok') S.delete(sec.uy); else if (k) S.add(sec.uy);
+  return S;
 }
 const ULKE_AD = { TR: 'Türkiye', EN: 'İngiltere', ES: 'İspanya', IT: 'İtalya', DE: 'Almanya', FR: 'Fransa', PT: 'Portekiz', BR: 'Brezilya', NL: 'Hollanda', BE: 'Belçika', AR: 'Arjantin', SC: 'İskoçya', WL: 'Galler', NI: 'Kuzey İrlanda', IE: 'İrlanda', US: 'ABD', CA: 'Kanada', MX: 'Meksika' };
 export const ulkeAdi = (uy, UY) => (typeof UY === 'function' ? UY(uy)?.ad : UY?.[uy]?.ad) || ULKE_AD[uy] || uy;
@@ -93,12 +98,12 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
   const M = D.milliDurum ||= { pencere: {}, turnuva: {} };
   const ben = kar.issiz ? null : D.kulupler[kar.kulup], benim = id => ben?.oyuncular.includes(id);
   const ad = o => `${o.ad} ${o.soyad}`.trim();
-  const y = +gun.slice(0, 4);
+  const y = +gun.slice(0, 4), sec = kar?.milli || null, bizimMilli = o => sec && o.uyruk === sec.uy;   // yönettiğimiz milli takımın maçları sahada oynanır
   /* milli aralar */
   for (const p of pencereler(y)) {
     const anahtar = p.bas;
     if (gun >= p.bas && gun <= p.son && !M.pencere[anahtar]) {
-      const c = cagrilanlar(D, gun), L = [];
+      const c = cagrilanlar(D, gun, sec), L = [];
       for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o) continue; o.milliAra = { bas: p.bas, son: p.son, sira, mac: p.mac }; if (benim(id)) L.push(o); }
       M.pencere[anahtar] = { bas: p.bas, son: p.son, sayi: c.size, bizim: L.map(o => o.id) };
       haber({ kat: 'milli', onem: 1, anahtar: 'ara-' + p.bas, baslik: T(`🌍 Milli ara başladı (${p.bas.slice(8)} ${ayAdi(p.bas)} – ${p.son.slice(8)} ${ayAdi(p.son)})`, `🌍 International break begins (${+p.bas.slice(8)} ${ayAdi(p.bas)} – ${+p.son.slice(8)} ${ayAdi(p.son)})`), metin: T(`FIFA takvimine göre milli takımlar ${p.mac} maç oynayacak; ligler ara verdi. ${LIG_SIRASI.length} ligimizden ${c.size} oyuncu milli takımına çağrıldı.${p.tahmini ? ' (Tarihler resmî takvimin düzenine göre tahmini.)' : ''}`, `National teams play ${p.mac} matches on the international calendar; the leagues are paused. ${c.size} players from our ${LIG_SIRASI.length} leagues have been called up.${p.tahmini ? ' (Dates estimated from the official calendar pattern.)' : ''}`) });
@@ -109,12 +114,14 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
       const r = rng((hash('ara' + p.bas) ^ (D.tohum || 1)) >>> 0), donen = [], sakat = [];
       for (const o of Object.values(D.oyuncular)) {
         if (o.milliAra?.bas !== p.bas) continue;
+        if (bizimMilli(o)) { if (benim(o.id)) donen.push([o, sec.oyn?.[o.id] || 0]); delete o.milliAra; continue; }   // maçlarını sahada oynadık: yorgunluk ve sakatlık orada işlendi
         const oyn = o.milliAra.sira < 11 ? p.mac : o.milliAra.sira < 18 ? Math.round(p.mac * 0.5 + r()) : (r() < 0.3 ? 1 : 0);
         if (oyn) { o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(60, (o.kondisyon ?? 100) - 4 * oyn - Math.round(r() * 4)); if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon; }
         if (oyn && r() < 0.012 * oyn) { sakatla(D, o, sakatlikUret(o, r, D.kulupler[o.kulup], p.son)); if (benim(o.id)) sakat.push(o); }
         if (benim(o.id)) donen.push([o, oyn]);
         delete o.milliAra;
       }
+      if (sec) sec.oyn = {};
       if (donen.length) posta({ kat: 'saglik', onem: sakat.length ? 2 : 1, baslik: T(`Milli aradan dönenler${sakat.length ? ` · ${sakat.length} sakat` : ''}`, `Back from international duty${sakat.length ? ` · ${sakat.length} injured` : ''}`), metin: T(`${donen.map(([o, n]) => `• ${ad(o)} (${ulkeAdi(o.uyruk, UY)}): ${n ? `${n} maçta forma giydi` : 'forma giymedi'}${o.sakat && sakat.includes(o) ? ` · 🩹 sakat döndü (${o.sakat.tur})` : ''}`).join('\n')}\n\nForma giyenlerin kondisyonu düştü; maç planlamasında dikkat.`, `${donen.map(([o, n]) => `• ${ad(o)} (${C(ulkeAdi(o.uyruk, UY))}): ${n ? `played ${n} match${n > 1 ? 'es' : ''}` : 'did not play'}${o.sakat && sakat.includes(o) ? ` · 🩹 returned injured (${C(o.sakat.tur)})` : ''}`).join('\n')}\n\nThose who played have lower fitness; plan accordingly.`) });
     }
   }
@@ -127,7 +134,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
       haber({ kat: 'milli', onem: 1, anahtar: 'tur-ilan-' + k, baslik: T(`🏆 ${t.ad} yaklaşıyor`, `🏆 ${C(t.ad)} on the horizon`), metin: T(`${t.ad} ${t.bas} – ${t.son} tarihleri arasında ${t.yer} ev sahipliğinde oynanacak (${t.takim} takım).${t.tahmini ? ' Tarihler düzenine göre tahmini.' : ''}`, `The ${C(t.ad)} will be played from ${gunAy(t.bas)} to ${gunAy(t.son)}, hosted by ${C(t.yer)} (${t.takim} teams).${t.tahmini ? ' Dates estimated from the usual pattern.' : ''}`) });
     }
     if (gun >= t.bas && gun <= t.son && !M.turnuva[k]?.basladi) {
-      const kat = katilanlar(D, t), c = cagrilanlar(D, gun), L = [];
+      const kat = katilanlar(D, t, sec), c = cagrilanlar(D, gun, sec), L = [];
       for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o || !kat.has(o.uyruk) || sira > 25) continue; o.milliTurnuva = { ad: t.ad, son: t.son, sira }; if (benim(id)) L.push(o); }
       M.turnuva[k] = { ...(M.turnuva[k] || {}), basladi: true, bizim: L.map(o => o.id) };
       haber({ kat: 'milli', onem: 2, anahtar: 'tur-bas-' + k, baslik: T(`🏆 ${t.ad} başladı`, `🏆 ${C(t.ad)} kicks off`), metin: T(`${t.yer} · ${t.bas} – ${t.son}. ${LIG_SIRASI.length} ligimizden ${[...c.keys()].filter(id => kat.has(D.oyuncular[id]?.uyruk)).length} oyuncu turnuvada.`, `${C(t.yer)} · ${gunAy(t.bas)} – ${gunAy(t.son)}. ${[...c.keys()].filter(id => kat.has(D.oyuncular[id]?.uyruk)).length} players from our ${LIG_SIRASI.length} leagues are at the tournament.`) });
@@ -138,6 +145,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
       const r = rng((hash('tur' + k) ^ (D.tohum || 1)) >>> 0), donen = [];
       for (const o of Object.values(D.oyuncular)) {
         if (o.milliTurnuva?.ad !== t.ad) continue;
+        if (bizimMilli(o)) { if (benim(o.id)) donen.push([o, sec.oyn?.[o.id] || 0]); delete o.milliTurnuva; continue; }
         const oyn = o.milliTurnuva.sira < 11 ? 3 + Math.floor(r() * 4) : o.milliTurnuva.sira < 18 ? 1 + Math.floor(r() * 3) : Math.floor(r() * 2);
         o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(55, (o.kondisyon ?? 100) - 3 * oyn);
         if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon;

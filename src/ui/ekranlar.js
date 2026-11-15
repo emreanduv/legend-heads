@@ -142,13 +142,13 @@ export function milliEkran(S, UI) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, yil = sz?.yil ?? D.sezon, K = D.kulupler[kar.kulup];
   const T = ML.milliTakvim(yil).pencereler, tur = [...ML.turnuvalar(yil + 1), ...ML.turnuvalar(yil + 2)].filter(t => t.son >= (kar.gun || ''));
   const gecmis = Object.values(D.milliDurum?.pencere || {}).sort((a, b) => b.bas.localeCompare(a.bas));
-  const O = (kar.issiz ? [] : K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean)), cag = ML.cagrilanlar(D, kar.gun || '');
+  const O = (kar.issiz ? [] : K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean)), cag = ML.cagrilanlar(D, kar.gun || '', kar.milli);
   const milliler = O.filter(o => cag.has(o.id) || o.milliMac).sort((a, b) => (cag.get(a.id) ?? 99) - (cag.get(b.id) ?? 99) || (b.milliMac || 0) - (a.milliMac || 0));
   const ay = g => new Date(g + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   return `<div class="ph"><h2>🌍 Milli aralar ve turnuvalar</h2><span class="r">FIFA takvimi · ${yil}-${String(yil + 1).slice(2)} sezonu</span></div>
   <div class="grid g2">
     <div class="pnl"><div class="cap">📅 Bu sezonun milli araları <span>ligler durur</span></div><div class="tw"><table><tbody>${T.map(p => `<tr class="${kar.gun >= p.bas && kar.gun <= p.son ? 'me' : ''}"><td><b>${esc(p.ad)}</b></td><td>${ay(p.bas)} – ${ay(p.son)}</td><td class="c">${p.mac} maç</td><td class="dim">${p.tahmini ? 'tahmini' : 'resmî'}</td></tr>`).join('')}</tbody></table></div>
-      <div class="bd dim kucuk-yazi">Milli aralarda lig maçı oynanmaz. Oyuncular uyruklarına göre milli takımlarına çağrılır; döndüklerinde kondisyonları düşük olabilir, bazen sakat dönerler. Milli takımları sen yönetmezsin.</div></div>
+      <div class="bd dim kucuk-yazi">Milli aralarda lig maçı oynanmaz. Oyuncular uyruklarına göre milli takımlarına çağrılır; döndüklerinde kondisyonları düşük olabilir, bazen sakat dönerler. Bir milli takımı yönetmek istersen Kulüp → 🌍 Milli takım.</div></div>
     <div class="pnl"><div class="cap">🏆 Yaklaşan turnuvalar</div><div class="tw"><table><tbody>${tur.map(t => `<tr><td><b>${esc(t.ad)}</b><div class="dim kucuk-yazi">${esc(t.yer)} · ${t.takim} takım</div></td><td>${ay(t.bas)} – ${ay(t.son)}</td><td class="dim">${t.tahmini ? 'tahmini' : 'resmî'}</td></tr>`).join('') || '<tr><td class="dim">Önümüzdeki iki yılda turnuva yok.</td></tr>'}</tbody></table></div>
       <div class="bd dim kucuk-yazi">Asya Kupası gibi sezon ortasındaki turnuvalarda oyuncu kulübünden ayrılır ve kadroya giremez. Yaz turnuvasına gidenler yeni sezona yorgun başlar.</div></div>
   </div>
@@ -161,7 +161,7 @@ export function issizGenel(S) {
   return `<div class="ph"><h2>👔 İşsiz menajer</h2><span class="r">${esc(kar.menajer || '')} · itibar ${kar.itibar ?? '-'}</span></div>
   <div class="pnl"><div class="bd"><p>${kar.issiz.neden === 'istifa' ? '🚪 İstifa ettin' : '❌ Görevden alındın'}: <b>${esc(D.kulupler[kar.issiz.eski]?.ad || '')}</b> (${esc(kar.issiz.gun || '')}).${kar.issiz.gerekce ? ` <span class="dim">${esc(kar.issiz.gerekce)}</span>` : ''}</p>
   <p>Devam ile günler ilerler; diğer maçlar oynanır, haberler gelir. Boş kulüplere başvur; teklif gelirse gelen kutundan ya da iş merkezinden imzala.</p>
-  <div class="row"><button class="btn pri" data-act="nav" data-v="isler">💼 İş merkezi</button><button class="btn" data-act="nav" data-v="posta">📨 Gelen kutusu</button><button class="btn" data-act="nav" data-v="lig">🏆 Puan durumu</button><button class="btn" data-act="emekli">🏖️ Emekli ol</button></div></div></div>`;
+  <div class="row"><button class="btn pri" data-act="nav" data-v="isler">💼 İş merkezi</button><button class="btn" data-act="nav" data-v="posta">📨 Gelen kutusu</button><button class="btn" data-act="nav" data-v="lig">🏆 Puan durumu</button><button class="btn" data-act="nav" data-v="millitakim">🌍 Milli takım</button><button class="btn" data-act="emekli">🏖️ Emekli ol</button></div></div></div>`;
 }
 export function genel(S, UI, sez = null) {
   if (S.kariyer?.issiz || S.kariyer?.emekli) return issizGenel(S);

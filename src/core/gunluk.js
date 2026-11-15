@@ -20,9 +20,10 @@ import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
 import { milliIlerle } from './milli.js';
+import * as MT from './millitakim.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
-import { uyrukBilgi } from '../data/names/havuz.js';
+import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
 
 const K = (D, id) => AD(D.kulupler[id]?.ad) || '—';
@@ -102,6 +103,8 @@ export function gunGec(S, hook = {}) {
   }
   for (const h of haberSuz(haberler)) haberEkle(kar, { gun: bugun, ...h });
   milliIlerle(S, bugun, posta, h => haberEkle(kar, { gun: bugun, ...h }), uyrukBilgi);   // milli aralar ve turnuvalar (gerçek takvim)
+  if (kar.milli) MT.gunluk(S, bugun, posta);                  // yönettiğimiz milli takım: plan, turnuva, kaçan maçlar
+  else { const lg = !kar.issiz && D.kulupler[kar.kulup]?.lig; MT.teklifPostasi(S, bugun, lg ? (LIG_UYRUK[lg] || LIG_UYRUK[String(lg).slice(0, 2)])?.yerli : null, posta); }
   kar.hd.raporGun = bugun;
   kar.gun = yarin;
   basvuruIsle(S, posta);                                       // iş başvurularına cevaplar

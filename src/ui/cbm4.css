@@ -512,3 +512,22 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .dn-uyum{display:flex;align-items:center;gap:10px}.dn-bar{flex:1;height:12px;border-radius:6px;background:#e9e3d2;overflow:hidden}.dn-bar i{display:block;height:100%;background:linear-gradient(90deg,#d9a33a,#3f9a4c)}
 .dn-gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.dn-g{padding:8px 10px;border:1px solid rgba(0,0,0,.08);border-radius:8px}.dn-gb{display:flex;justify-content:space-between;gap:6px;align-items:center}
 .dn-kat td{background:#efe7d4;font-weight:700;font-size:13px}
+/* milli takım */
+.mt-mac{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.mt-takim{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}
+.mt-takim .bayrak{font-size:38px;line-height:1}
+.mt-takim b{font-size:17px;overflow-wrap:anywhere}
+.mt-orta{flex:0 0 auto;text-align:center;max-width:42%}
+.mt-orta b{font-size:20px}
+.mt-guven.iyi i{background:#2f8f4e}.mt-guven.orta i{background:#d39b2a}.mt-guven.kotu i{background:#c9482f}
+.mt-kadro{max-height:520px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lt td.iyi{color:#2f8f4e;font-weight:800}.lt b.iyi{color:#2f8f4e}.lt b.kotu{color:#c9482f}
+.mt-tb{width:100%;table-layout:fixed}
+.mt-tb td{padding:6px 6px}
+.mt-tb td.ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-tb td.dar{width:34px;text-align:center}.mt-tb td.mv-h{width:52px}.mt-tb td.sayi{width:44px;text-align:center}.mt-tb td.dg{width:118px;text-align:right}
+@media (min-width:700px){.mt-tb td.kul{width:200px}.mt-tb td.kap{width:76px}}
+@media (max-width:699px){.mt-tb td.kul,.mt-tb td.kap{display:none}}
+.mt-tb .btn.kucuk{padding:5px 10px;font-size:14px}
+.mt-not{background:#f3faf3;border:1px solid #9cc9a4;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-weight:700}
+.mt-tb td.tarih{width:64px}
