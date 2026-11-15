@@ -658,6 +658,13 @@ const EYLEM = {
       sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
     menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
+    if (UI.yeniMilli && UI.yeniMod !== 'challenge' && S.kariyer.gun) {   // başlangıçta seçilen milli takım
+      const uy = UI.yeniMilli; UI.yeniMilli = '';
+      if (MT.teklifler(S.D, S.kariyer, S.kariyer.itibar ?? 50, evUlke()).find(x => x.uy === uy)?.acik) {
+        MT.goreveBasla(S, uy, S.kariyer.gun);
+        postaEkle(S.kariyer, { kat: 'milli', onem: 1, gun: S.kariyer.gun, baslik: TT(`🌍 ${MT.ulkeAd(uy)} milli takımının başındasın`, `🌍 You are the new ${MT.ulkeAd(uy)} manager`), metin: TT('Federasyon başkanı: "Hoş geldiniz hocam. Milli aralarda takımın başına geçeceksiniz; kadroyu ister siz seçin, ister yardımcınız seçsin. Kulüp görevinizle birlikte yürütmenizde sakınca yok."', 'The federation president: "Welcome, boss. You will take charge in every international break; you can pick the squad yourself or let your assistant do it. You are free to keep your club job."'), eylem: { act: 'nav', v: 'millitakim', etiket: TT('🌍 Milli takım', '🌍 National team') } });
+      }
+    }
     dunyaKaydet(); UI.kLig = lig; UI.gecmis = []; UI.ileri = [];
     git('genel', null, false);
   },
@@ -1108,7 +1115,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());

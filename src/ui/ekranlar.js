@@ -17,6 +17,7 @@ import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, fo
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
+import * as MT from '../core/millitakim.js';
 import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN } from '../core/sd.js';
 import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
@@ -107,6 +108,11 @@ export function yeni(S, UI, ch = null) {
       ${altNot}<div><small class="dim">${en.length ? 'Kadronun yıldızları' : ''}</small>${en.map(o => `<div class="mini">${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b> ${mevkiEt(o.mevki)} <span class="dim">${o.yas} yaş</span></div>`).join('')}</div>
       ${ch?.veri ? (() => { const g = SZ.challengeKur(D, lig, sec, ch.veri); return g ? `<div class="challenge-kutu"><b>🏆 Görev</b><span>${g.devralma}. haftadan devralıyorsun · takım şu an <b>${g.baslangic.sira}.</b> sırada, <b>${g.baslangic.puan}</b> puan (${g.baslangic.o} maç)</span><span class="dim">Gerçek kulübün kalan maçlarını sen oynarsın; sezon sonunda gerçekle karşılaştırılırsın.</span></div>` : '<div class="challenge-kutu">Bu kulübün gerçek sezonda oynanacak maçı kalmadı.</div>'; })() : ''}
       <label class="alan${UI.adUyari ? ' hata' : ''}"><span>Menajer adı</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd)}" placeholder="Adınız ve soyadınız" autocomplete="name">${UI.adUyari ? '<small class="ad-uyari">Göreve başlamadan önce adını yaz: yönetim, basın ve oyuncular seni bu adla tanıyacak.</small>' : ''}</label>
+      ${ch ? '' : (() => {                                     // isteğe bağlı: kulüple birlikte bir milli takım
+        const it = Math.max(10, Math.min(90, Math.round(30 + (k.itibar ?? 50) * 0.4))), ev = yerliKod(k.lig), L = MT.teklifListesi(D, null, it, ev).acik;
+        if (UI.yeniMilli && !L.some(x => x.uy === UI.yeniMilli)) UI.yeniMilli = '';
+        const en = DILK.en;
+        return `<label class="alan"><span>${en ? '🌍 Also manage a national team' : '🌍 Milli takım da yönet'} <small class="dim">(${en ? `optional · your reputation ${it}` : `isteğe bağlı · itibarın ${it}`})</small></span><select id="yeniMilli"><option value="">${en ? 'No, club only' : 'Yok, yalnız kulüp'}</option>${L.map(x => `<option value="${x.uy}" ${UI.yeniMilli === x.uy ? 'selected' : ''}>${MT.ulkeBayrak(x.uy)} ${esc(MT.ulkeAd(x.uy))} (${en ? 'rank' : 'güç sırası'} ${x.sira}.)</option>`).join('')}</select><small class="dim">${en ? 'Stronger nations make offers as your reputation grows. You can also pick one later under Club → 🌍 National team.' : 'Daha güçlü ülkeler itibarın yükseldikçe teklif eder. Sonradan Kulüp → 🌍 Milli takım ekranından da seçebilirsin.'}</small></label>`; })()}
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
   }
   return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
