@@ -10,6 +10,7 @@ import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim,
 import { basinKur, basinUygula } from '../src/core/basin.js';
 import { gunAl } from '../src/core/takvim.js';
 import { takimMorali, moralYazi } from '../src/core/iliski.js';
+import { trKayitlari } from '../src/core/arsiv.js';
 const SEZON = +(process.argv[2] || 2);
 const D = dunyaUret(11, T); altLigKur(D);
 const kid = D.ligler.tr.kulupler[3];
@@ -38,8 +39,8 @@ for (let s = 0; s < SEZON; s++) {
       continue;
     }
     const kisOnce = sz.kis;
-    const yeni = gunGec(S, { kis: () => kisDonemi(S, []) });
-    if (!kisOnce && sz.kis) { const n = kar.haberler.filter(h => h.kat === 'transfer' && String(h.anahtar).includes('kis')).length; console.log(`  kış dönemi ${kar.gun}: transfer haberi ${n}`); kontrol(n > 0, 'kış transfer haberi yok (' + sz.sezon + ')'); }
+    const yeni = gunGec(S, { kis: () => kisDonemi(S, [], { canli: true }) });
+    if (!kisOnce && sz.kis) { console.log(`  kış dönemi açıldı ${kar.gun}: pencere ${D.pencere?.bas}–${D.pencere?.son}`); kontrol(!!D.pencere, 'kış dönemi canlı açılmadı'); }
     gun++;
   }
   // sezon sonunda kalan günler
@@ -54,8 +55,12 @@ for (let s = 0; s < SEZON; s++) {
   for (const h of [...H, ...P]) { const t = (h.baslik || '') + ' ' + (h.metin || ''); kontrol(!/undefined|NaN|\[object|null/.test(t), 'bozuk metin: ' + t.slice(0, 160)); }
   if (s === 0) { console.log('  örnek haberler:'); for (const h of H.filter(h => h.onem >= 2).slice(0, 12)) console.log('   ·', h.gun, h.baslik, '—', h.metin.slice(0, 110)); console.log('  örnek posta:'); for (const p of P.slice(0, 8)) console.log('   ·', p.gun, `[${p.kat}/${p.onem}]`, p.baslik); }
   const oz = sezonSonu(S); sezonSonuHaberleri(S, oz);
-  const { tr } = yeniSezon(S, oz, { yeniKulup: oz.kovuldu ? oz.teklifler[0] : null });
+  // canlı dönemler: transferler pencere boyunca farklı günlere yayıldı mı
+  for (const p of ['yaz', 'kis']) { const L = trKayitlari(D).filter(x => x.s === D.sezon && x.p === p && !x.sb), g = new Set(L.map(x => x.g)); if (L.length) { console.log(`  ${p} dönemi: ${L.length} transfer, ${g.size} farklı gün, son gün ${L.filter(x => x.g === [...g].sort().at(-1)).length}`); kontrol(g.size >= (p === 'yaz' && s === 0 ? 1 : 5), `${p} transferleri günlere yayılmadı (${g.size} gün)`); } }
+  kontrol(!D.pencere, 'sezon sonunda dönem açık kaldı');
+  const { tr } = yeniSezon(S, oz, { yeniKulup: oz.kovuldu ? oz.teklifler[0] : null, canli: true });
   yeniSezonTakvim(S, oz, tr);
+  kontrol(!!D.pencere && S.kariyer.gun === D.pencere.bas, `yaz dönemi canlı açılmadı (gün ${S.kariyer.gun})`);
   console.log(`  sezon sonu: ${oz.benim.sira}. · ${oz.karar}`);
 }
 console.log('toplam', ((Date.now() - t0) / 1000).toFixed(1), 's');

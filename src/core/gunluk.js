@@ -21,6 +21,7 @@ import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
+import { pencereIsle } from './pencere.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
 import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
@@ -106,6 +107,7 @@ export function gunGec(S, hook = {}) {
   milliIlerle(S, bugun, posta, h => haberEkle(kar, { gun: bugun, ...h }), uyrukBilgi);   // milli aralar ve turnuvalar (gerçek takvim)
   if (kar.milli) MT.gunluk(S, bugun, posta);                  // yönettiğimiz milli takım: plan, turnuva, kaçan maçlar
   else { const lg = !kar.issiz && D.kulupler[kar.kulup]?.lig; MT.teklifPostasi(S, bugun, lg ? (LIG_UYRUK[lg] || LIG_UYRUK[String(lg).slice(0, 2)])?.yerli : null, posta); }
+  if (D.pencere) pencereIsle(S, bugun, yarin, posta);            // canlı transfer dönemi: o günün işleri, haberler, son gün
   kar.hd.raporGun = bugun;
   kar.gun = yarin;
   basvuruIsle(S, posta);                                       // iş başvurularına cevaplar
@@ -158,7 +160,8 @@ export function gunGec(S, hook = {}) {
   // 5) kış transfer dönemi (Serbest)
   if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= `${sz.yil + 1}-01-02` && hook.kis) {
     const tr = hook.kis();
-    if (tr) {
+    if (tr?.canli) posta({ kat: 'sd', onem: 1, baslik: T('❄️ Kış transfer dönemi açıldı', '❄️ The winter transfer window is open'), metin: T('Hocam, kış transfer dönemi bugün açıldı ve 1 Şubat gece yarısı kapanacak. Kulüpler ay boyunca iş yapacak; gelişmeleri her gün gelen kutunda ve haberlerde göreceksin. Takip listen ve satış listen sportif direktörde.', 'Boss, the winter window opened today and closes at midnight on 1 February. Clubs will do business all month; you will see the news every day in your inbox. Your shortlist and transfer list are with the director of football.'), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+    else if (tr) {
       const gel = tr.rapor.filter(x => x.tur === 'gelen'), git = tr.rapor.filter(x => x.tur === 'giden' || x.tur === 'kiralik');
       const ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
       posta({ kat: 'sd', onem: tr.bekleyen.length ? 2 : 1, baslik: T('Kış transfer dönemi raporu', 'Winter transfer window report'),
@@ -328,18 +331,22 @@ export function sezonSonuHaberleri(S, oz) {
 export function yeniSezonTakvim(S, oz, tr) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
-  kar.gun = gunEkle(gunAl(ilk), -8); kar.hd = { raporGun: kar.gun, uyari: null, istek: kar.hd?.istek || {} };
+  kar.gun = gunEkle(gunAl(ilk), -8);
+  if (tr?.canli && D.pencere && D.pencere.bas < kar.gun) kar.gun = D.pencere.bas;   // canlı yaz dönemi: sezon 1 Temmuz'da, hazırlık ve transferlerle başlar kar.hd = { raporGun: kar.gun, uyari: null, istek: kar.hd?.istek || {} };
   const I = iliskiHazirla(kar, D);
   I.guven = clamp(Math.round(45 + (oz.benim.beklenti - oz.benim.sira) * 3 + (oz.benimKupa?.length ? 8 : 0) + (oz.kovuldu ? 15 : 0)), 35, 85);
   I.taraftar = clamp(Math.round(I.taraftar * 0.5 + 30), 30, 80);
   kar.basinIddia = null; kar.soz = {};
   for (const id of D.kulupler[kar.kulup].oyuncular) { (kar.kond ||= {})[id] = 100; if (D.oyuncular[id]) D.oyuncular[id].kondisyon = 100; }
   const ctx = { D, sz, kar, gun: kar.gun };
-  for (const h of transferHaberleri(ctx, (D.haberler || []).filter(h => h.s === D.sezon && (h.tur === 'transfer' || h.tur === 'serbest')), `yaz${D.sezon}`)) haberEkle(kar, { gun: kar.gun, ...h });
+  if (!tr?.canli) for (const h of transferHaberleri(ctx, (D.haberler || []).filter(h => h.s === D.sezon && (h.tur === 'transfer' || h.tur === 'serbest')), `yaz${D.sezon}`)) haberEkle(kar, { gun: kar.gun, ...h });
   sezonOnizleme(S);
   hosgeldin(S);
   altyapiGunu(S);
-  if (tr) {
+  if (tr?.canli) {
+    const git = tr.rapor.filter(x => x.tur === 'giden'), yen = tr.rapor.filter(x => x.tur === 'yeniledi'), ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
+    postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: 1, baslik: T('☀️ Yaz transfer dönemi açıldı', '☀️ The summer transfer window is open'), metin: T(`Hocam, yaz transfer dönemi bugün açıldı ve 1 Eylül gece yarısı kapanacak. Kulüpler yaz boyunca iş yapacak; büyük işler genelde dönemin ortasına ve son güne kalır. Gelişmeleri her gün gelen kutunda göreceksin.${yen.length ? `\n\nSözleşmesi yenilenenler: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nSözleşmesi biten ve ayrılanlar: ${git.map(ad).join(', ')}` : ''}`, `Boss, the summer window opened today and closes at midnight on 1 September. Clubs will do business all summer; big deals usually come mid-window and on deadline day. You will see the news in your inbox every day.${yen.length ? `\n\nContracts renewed: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nOut of contract and leaving: ${git.map(ad).join(', ')}` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+  } else if (tr) {
     const gel = tr.rapor.filter(x => x.tur === 'gelen'), git = tr.rapor.filter(x => x.tur === 'giden'), ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
     postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: tr.bekleyen.length ? 2 : 1, baslik: T('Yaz transfer dönemi raporu', 'Summer transfer window report'), metin: T(`Hocam, yaz transfer dönemi kapandı.\n\nGelenler: ${gel.map(ad).join(', ') || 'yok'}${gelGecmis(D, gel)}\nGidenler: ${git.map(ad).join(', ') || 'yok'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} büyük transfer onayınızı bekliyor.` : ''}`, `Boss, the summer transfer window has closed.\n\nIn: ${gel.map(ad).join(', ') || 'none'}${gelGecmis(D, gel, true)}\nOut: ${git.map(ad).join(', ') || 'none'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} major transfer(s) await your approval.` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktöre git', '🧑‍💼 Go to DoF') } });
     for (const x of gel.slice(0, 2)) taraftarPaylas(kar, D, 'gelen', { oyuncu: ad(x) }, kar.gun, 2);

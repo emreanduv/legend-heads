@@ -536,11 +536,11 @@ app.addEventListener('scroll', menuKonum, { capture: true, passive: true });
 const oyuncuAdiKisa = pid => { const o = S.D.oyuncular[pid]; return o ? `${o.ad} ${o.soyad}`.trim() : ''; };
 function kisPenceresi(kaydet = true) {                       // 2 Ocak: kış transfer dönemi (gün gün takvimde gunGec çağırır)
   const tetik = TV.olaylar(S.D, S.kariyer.sonTetik || '');
-  const tr = kisDonemi(S, tetik);
+  const tr = kisDonemi(S, tetik, { canli: !!S.kariyer.gun });
   S.kariyer.sonTetik = TV.sonTarih() || S.kariyer.sonTetik;
   ekipDegerlendir(S, 'kis', { posta: m => postaEkle(S.kariyer, m) });   // devre arası: yönetim teknik ekibi gözden geçirir
   const gel = tr.rapor.filter(x => x.tur === 'gelen').length;
-  UI.bildirim = `Kış transfer dönemi kapandı: ${gel} oyuncu geldi${tr.bekleyen.length ? `, ${tr.bekleyen.length} transfer onayını bekliyor` : ''}. Ayrıntılar Sportif Direktör ekranında.`;
+  UI.bildirim = tr.canli ? TT('❄️ Kış transfer dönemi açıldı: 1 Şubat\'a kadar kulüpler her gün iş yapacak.', '❄️ The winter window is open: clubs will do business every day until 1 February.') : `Kış transfer dönemi kapandı: ${gel} oyuncu geldi${tr.bekleyen.length ? `, ${tr.bekleyen.length} transfer onayını bekliyor` : ''}. Ayrıntılar Sportif Direktör ekranında.`;
   if (kaydet) dunyaKaydet();
   return tr;
 }
@@ -882,7 +882,7 @@ const EYLEM = {
       try {
         MT.yazBitir(S, `${S.kariyer.sezon.yil + 1}-08-01`, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun }));   // oynanmamış yaz milli maçları: yardımcı yönetir
         const tetik = TV.olaylar(S.D, S.kariyer.sonTetik || '');
-        const { tr } = yeniSezon(S, oz, { yeniKulup: v || null, tetikler: tetik });
+        const { tr } = yeniSezon(S, oz, { yeniKulup: v || null, tetikler: tetik, canli: true });
         yeniSezonTakvim(S, oz, tr);
         if (milliYalniz) { maclariBirak(S.kariyer.sezon, S.kariyer.kulup); S.kariyer.issiz = { gun: S.kariyer.gun, neden: 'milli', eski: null }; }   // kulüpsüz: yalnız milli takım
         ekipDegerlendir(S, 'yaz', { posta: m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun }) });   // sezon arası: teknik ekip kararları

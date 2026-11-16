@@ -543,3 +543,8 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .ar-graf circle{fill:#2f8f4e}.ar-graf text{font-size:10px;fill:currentColor}
 .ar-tb b.iyi{color:#2f8f4e}.ar-tb b.kotu{color:#c9482f}
 @media (max-width:699px){.ar-tb td.kul{display:none}}
+/* puan durumu telefonda sığsın: kulüp adı kısalır, sütunlar daralır (yatay kaydırma yok) */
+@media (max-width:600px){
+  .lig-t th,.lig-t td{padding-left:4px;padding-right:4px}
+  .lig-t .tchip{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+}

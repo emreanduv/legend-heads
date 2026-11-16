@@ -390,50 +390,94 @@ function kiraliklarDoner(D, ctx) {
 }
 
 /* ---------- transfer dönemi ---------- */
-export function transferDonemi(D, { pencere = 'yaz', r, tetikler = [], kullanici = null }) {
-  const ctx = { pencere, kullanici, rapor: [], bekleyen: [], rezerve: new Set() };
-  if (kullanici) kullanici.butceBas = D.kulupler[kullanici.kulup]?.butce ?? 0;
-  if (pencere === 'yaz') { kiraliklarDoner(D, ctx); sozlesmeler(D, r, ctx); yurtDisiPazar(D, r); }
-  if (kullanici?.cikis?.length) eldenCikar(D, D.kulupler[kullanici.kulup], kullanici.cikis, r, ctx);
-  const oncelikli = {}, gercekCikis = {};
-  for (const t of tetikler) tetikIsle(D, t, r, ctx, oncelikli, gercekCikis);
-  const kulupler = kadroluKulupler(D);
-  const havuz = () => Object.values(D.oyuncular).filter(o => o.kulup ? !D.kulupler[o.kulup].hafif : true);
-  let H = havuz();
-  const tur = pencere === 'yaz' ? 3 : 1;
-  for (let p = 0; p < tur; p++) {
-    const sira = kulupler.map(K => [K, K.itibar + r() * 35]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    for (const K of sira) {
-      const yon = kullanici?.kulup === K.id ? kullanici.yon : YONERGE_VARSAYILAN;
-      if (p === 0 && oncelikli[K.id]) for (const pid of oncelikli[K.id]) dene(D, K, D.oyuncular[pid], r, ctx, { oncelik: true, gercek: true, ihtiyac: T('gerçek dünyadaki transfer', 'real-world transfer') });
-      if (p === 0 && kullanici?.kulup === K.id) for (const pid of kullanici.tavsiye || []) {               // teknik direktörün (senin) tavsiye listesi
-        const o = D.oyuncular[pid];
-        if (!o) { ctx.rapor.push({ tur: 'olmadi', pid, ad: '', neden: T('oyuncu artık futbol oynamıyor', 'player no longer plays football'), tavsiye: true }); continue; }
-        if (o.kulup === K.id) continue;
-        dene(D, K, o, r, ctx, { tavsiye: true, ihtiyac: T('teknik direktörün tavsiyesi', "manager's recommendation") });
-      }
-      if (altMi(K.lig) && p > 0) continue;
-      const ih = ihtiyaclar(D, K, yon, kulupDizilisi(D, K, kullanici));
-      if (!ih.length || K.butce < 0) continue;
-      for (const a of adaylar(D, K, ih[0], H, r, yon, ctx.rezerve)) if (dene(D, K, a.o, r, ctx, { ihtiyac: `${ih[0].m}: ${ih[0].neden.join(', ')}` })) break;
-    }
-    H = havuz();
+/* ---------- transfer dönemi: aç → gün gün kulüpler iş yapar → kapat ----------
+   Canlı dönemde (bas/son verilirse) kulüplerin "turları" pencerenin günlerine dağıtılır: büyük işler dönemin ortasına ve son güne yığılır.
+   Durum D.pencere'de (kayda girer). Anlık dönem (testler, eski kayıtlar) aynı adımları tek seferde yapar. */
+const havuzAl = D => Object.values(D.oyuncular).filter(o => o.kulup ? !D.kulupler[o.kulup].hafif : true);
+function kulupTuru(D, K, p, ctx, oncelikli, H, r) {
+  const kullanici = ctx.kullanici;
+  const yon = kullanici?.kulup === K.id ? kullanici.yon : YONERGE_VARSAYILAN;
+  if (p === 0 && oncelikli[K.id]) for (const pid of oncelikli[K.id]) dene(D, K, D.oyuncular[pid], r, ctx, { oncelik: true, gercek: true, ihtiyac: T('gerçek dünyadaki transfer', 'real-world transfer') });
+  if (p === 0 && kullanici?.kulup === K.id) for (const pid of kullanici.tavsiye || []) {               // teknik direktörün (senin) tavsiye listesi
+    const o = D.oyuncular[pid];
+    if (!o) { ctx.rapor.push({ tur: 'olmadi', pid, ad: '', neden: T('oyuncu artık futbol oynamıyor', 'player no longer plays football'), tavsiye: true }); continue; }
+    if (o.kulup === K.id) continue;
+    dene(D, K, o, r, ctx, { tavsiye: true, ihtiyac: T('teknik direktörün tavsiyesi', "manager's recommendation") });
   }
+  if (altMi(K.lig) && p > 0) return;
+  const ih = ihtiyaclar(D, K, yon, kulupDizilisi(D, K, kullanici));
+  if (!ih.length || K.butce < 0) return;
+  for (const a of adaylar(D, K, ih[0], H, r, yon, ctx.rezerve)) if (dene(D, K, a.o, r, ctx, { ihtiyac: `${ih[0].m}: ${ih[0].neden.join(', ')}` })) break;
+}
+function kapanis(D, ctx, gercekCikis, r) {
   /* gerçek dünyada ayrılan / kiralanan ama oyunda hâlâ kulübünde olanlar: SD ilk bunları gönderir */
   for (const [kid, L] of Object.entries(gercekCikis)) {
     const K = D.kulupler[kid]; if (!K || K.hafif) continue;
     const kalan = L.filter((x, i) => D.oyuncular[x.pid]?.kulup === kid && !ctx.rezerve.has(x.pid) && L.findIndex(y => y.pid === x.pid) === i);
     if (kalan.length) eldenCikar(D, K, kalan, r, ctx);
   }
+  const kullanici = ctx.kullanici;
   const gercekBekleyen = kullanici ? (gercekCikis[kullanici.kulup] || []).filter(x => D.oyuncular[x.pid]?.kulup === kullanici.kulup) : [];
   tumKurallar(D);
-  if (pencere === 'yaz') for (const K of kulupler) for (const o of kadro(D, K).filter(x => x.kadroDisi && x.yas >= 22 && !x.kiralik)) serbestBirak(D, K, o, ctx, T('lig kuralı nedeniyle listeye giremedi, yollar ayrıldı', 'could not be registered under league rules; released'));
+  const kulupler = kadroluKulupler(D);
+  if (ctx.pencere === 'yaz') for (const K of kulupler) for (const o of kadro(D, K).filter(x => x.kadroDisi && x.yas >= 22 && !x.kiralik)) serbestBirak(D, K, o, ctx, T('lig kuralı nedeniyle listeye giremedi, yollar ayrıldı', 'could not be registered under league rules; released'));
   for (const K of kulupler) { kadroTemizle(D, K, ctx); kadroTamamla(D, K, r, ctx); }
   D.serbestler = (D.serbestler || []).filter(id => D.oyuncular[id]).sort((a, b) => D.oyuncular[b].ca - D.oyuncular[a].ca).slice(0, 400);
   sahipsizleriSil(D, ctx.rezerve);
   tumKurallar(D);
+  return gercekBekleyen;
+}
+function pencereHazirla(D, { pencere, r, tetikler, kullanici }) {
+  const ctx = { pencere, kullanici, rapor: [], bekleyen: [], rezerve: new Set() };
+  if (kullanici) kullanici.butceBas = D.kulupler[kullanici.kulup]?.butce ?? 0;
+  if (pencere === 'yaz') { kiraliklarDoner(D, ctx); sozlesmeler(D, r, ctx); yurtDisiPazar(D, r); }
+  if (kullanici?.cikis?.length) eldenCikar(D, D.kulupler[kullanici.kulup], kullanici.cikis, r, ctx);
+  const oncelikli = {}, gercekCikis = {};
+  for (const t of tetikler) tetikIsle(D, t, r, ctx, oncelikli, gercekCikis);
+  const tur = pencere === 'yaz' ? 3 : 1, plan = [];
+  for (let p = 0; p < tur; p++) plan.push(...kadroluKulupler(D).map(K => [K, K.itibar + r() * 35]).sort((a, b) => b[1] - a[1]).map(x => [x[0].id, p]));
+  return { ctx, oncelikli, gercekCikis, plan };
+}
+/* anlık dönem (eski davranış) */
+export function transferDonemi(D, { pencere = 'yaz', r, tetikler = [], kullanici = null }) {
+  const { ctx, oncelikli, gercekCikis, plan } = pencereHazirla(D, { pencere, r, tetikler, kullanici });
+  let H = havuzAl(D), p0 = 0;
+  for (const [kid, p] of plan) { if (p !== p0) { H = havuzAl(D); p0 = p; } const K = D.kulupler[kid]; if (K) kulupTuru(D, K, p, ctx, oncelikli, H, r); }
+  const gercekBekleyen = kapanis(D, ctx, gercekCikis, r);
   return { rapor: ctx.rapor, bekleyen: ctx.bekleyen, gercekCikis: gercekBekleyen };
 }
+const gunEkleSD = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const gunFarkSD = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
+/* canlı dönem: aç. Dönen: açılıştaki rapor/bekleyen (sözleşmeler, elden çıkarılanlar) */
+export function pencereAc(D, { pencere = 'yaz', r, tetikler = [], kullanici = null, bas, son }) {
+  const { ctx, oncelikli, gercekCikis, plan } = pencereHazirla(D, { pencere, r, tetikler, kullanici });
+  const uz = Math.max(1, gunFarkSD(bas, son));
+  const gun = (a, b) => gunEkleSD(bas, Math.min(uz, Math.round(uz * (a + (b - a) * r()))));
+  const slot = plan.map(([kid, p]) => [kid, p, pencere === 'kis' ? (r() < 0.22 ? son : gun(0, 1)) : p === 0 ? gun(0, 0.6) : p === 1 ? gun(0.25, 0.9) : r() < 0.3 ? son : gun(0.5, 1)]);
+  D.pencere = { pencere, bas, son, kullanici, rezerve: [...ctx.rezerve], oncelikli, gercekCikis, slot };
+  return { rapor: ctx.rapor, bekleyen: ctx.bekleyen };
+}
+/* canlı dönem: bir gün (o güne kadarki bütün işler). Dönen: { rapor, bekleyen, kapandi, gercekCikis } */
+export function pencereGunu(D, gun) {
+  const P = D.pencere; if (!P) return null;
+  const r = rng(hash('pencere' + gun + D.sezon) >>> 0);
+  const ctx = { pencere: P.pencere, kullanici: P.kullanici, rapor: [], bekleyen: [], rezerve: new Set(P.rezerve) };
+  const bugun = P.slot.filter(x => x[2] <= gun);
+  if (bugun.length) {
+    const H = havuzAl(D);
+    for (const [kid, p] of bugun) { const K = D.kulupler[kid]; if (K) kulupTuru(D, K, p, ctx, P.oncelikli, H, r); }
+    P.slot = P.slot.filter(x => x[2] > gun);
+  }
+  let kapandi = false, gercekCikis = [];
+  if (gun >= P.son || !P.slot.length && gun >= P.son) {
+    gercekCikis = kapanis(D, ctx, P.gercekCikis, r);
+    kapandi = true; delete D.pencere;
+  } else P.rezerve = [...ctx.rezerve];
+  return { rapor: ctx.rapor, bekleyen: ctx.bekleyen, kapandi, gercekCikis, pencere: P.pencere };
+}
+/* açık dönemi hemen kapat (sezon sonu, eski kayıt) */
+export function pencereBitir(D) { if (!D.pencere) return null; return pencereGunu(D, D.pencere.son); }
+
 /* kulüpsüz ve hiçbir havuzda olmayan oyuncular futbolu bırakmış sayılır */
 export function sahipsizleriSil(D, koru = new Set()) {
   const havuz = new Set([...(D.serbestler || []), ...(D.yurtdisi || [])]);
