@@ -13,7 +13,7 @@ let sayac = 0;
 export function postaEkle(kar, m) {
   const p = kar.posta ||= [];
   const id = `p${Date.now().toString(36)}${(sayac++ % 1296).toString(36)}`;
-  const x = { id, gun: m.gun || kar.gun || '', kat: m.kat || 'haber', baslik: m.baslik, metin: m.metin || '', onem: m.onem ?? 1, okundu: false, ...(m.eylem ? { eylem: m.eylem } : {}), ...(m.ref ? { ref: m.ref } : {}), ...(m.anahtar ? { anahtar: m.anahtar } : {}), ...(m.zorunlu ? { zorunlu: true } : {}), ...(m.eylem2 ? { eylem2: m.eylem2 } : {}), ...(m.oyuncular ? { oyuncular: m.oyuncular } : {}) };
+  const x = { id, gun: m.gun || kar.gun || '', kat: m.kat || 'haber', baslik: m.baslik, metin: m.metin || '', onem: m.onem ?? 1, okundu: false, ...(m.eylem ? { eylem: m.eylem } : {}), ...(m.ref ? { ref: m.ref } : {}), ...(m.anahtar ? { anahtar: m.anahtar } : {}), ...(m.zorunlu ? { zorunlu: true } : {}), ...(m.eylem2 ? { eylem2: m.eylem2 } : {}), ...(m.eylem3 ? { eylem3: m.eylem3 } : {}), ...(m.teklif ? { teklif: m.teklif } : {}), ...(m.oyuncular ? { oyuncular: m.oyuncular } : {}) };
   if (m.anahtar && p.some(y => y.anahtar === m.anahtar)) return null;   // aynı olay iki kez yazılmaz
   p.unshift(x);
   if (p.length > SINIR) {                                                 // en eski okunmuşlardan başlayarak kırp

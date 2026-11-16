@@ -1,11 +1,12 @@
 /* Ekranlar: her biri HTML döndürür. Olaylar data-act / data-v ile main.js'te işlenir. */
+import { acikTeklifler } from '../core/teklif.js';
 import { esc, tchip, rozet, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
 import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.js';
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
-import { DILK } from '../core/metin.js';
+import { DILK, T as TT } from '../core/metin.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
@@ -707,6 +708,8 @@ export function sdEkran(S, UI) {
   </div>
   ${ekipPaneli(S)}
   ${tavsiyeListesi(S, UI)}
+  ${(() => { const L = acikTeklifler(kar); return L.length ? `<div class="pnl sd-bek"><div class="cap">📩 ${TT('Gelen teklifler', 'Incoming bids')} <span>${L.length}</span></div><div class="bd">${L.map(t => { const o = D.oyuncular[t.pid]; return o ? `<div class="bek"><div>${mevkiEt(o.mevki)} <b class="click" data-act="oyuncu" data-v="${o.id}">${esc(oyuncuAdi(o))}</b> → ${tchip(D.kulupler[t.kulup])}<div class="dim">${TT('teklif', 'bid')} <b>${para(t.ucret)}</b> · ${TT('değer', 'value')} ${para(t.deger)}${t.donemDisi ? ` · ${TT('dönem açılınca', 'when the window opens')}` : ''} · ${TT('son gün', 'deadline')} ${t.son.slice(5).split('-').reverse().join('.')}</div></div>
+      <div class="row"><button class="btn pri kucuk" data-act="teklif" data-v="${t.id}:kabul">✅ ${TT('Kabul', 'Accept')}</button><button class="btn kucuk" data-act="teklif" data-v="${t.id}:pazarlik">💬 ${TT('Pazarlık', 'Negotiate')}</button><button class="btn kucuk" data-act="teklif" data-v="${t.id}:red">❌ ${TT('Reddet', 'Reject')}</button></div></div>` : ''; }).join('')}</div></div>` : ''; })()}
   ${bek.length ? `<div class="pnl sd-bek"><div class="cap">⏳ Onayını bekleyen transferler <span>${bek.length}</span></div><div class="bd">${bek.map(bekSatir).join('')}</div></div>` : ''}
   <div class="pnl"><div class="cap">📋 Son dönem raporu <span>${rapor ? (rapor.pencere === 'kis' ? `Ocak ${rapor.yil + 1} kış dönemi` : `${rapor.yil} yaz dönemi`) : 'henüz transfer dönemi olmadı'}</span></div>${rapor?.liste?.length ? `<div class="tw"><table><tbody>${rapor.liste.map(x => trSatir(D, x)).join('')}</tbody></table></div>` : '<div class="bd dim">Bu dönemde kadronda değişiklik olmadı.</div>'}
     ${rapor?.genc?.length ? `<div class="bd"><small class="dim">Altyapıdan yükselenler</small> ${rapor.genc.map(id => D.oyuncular[id]).filter(Boolean).map(o => `<span class="click" data-act="oyuncu" data-v="${o.id}">${mevkiEt(o.mevki)} <b>${esc(o.soyad)}</b> ${yildizHtml(yildiz(o.pa, YREF), 'var(--green)')}</span>`).join(' · ')}</div>` : ''}</div>`;

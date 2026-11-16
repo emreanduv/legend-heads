@@ -2,6 +2,7 @@
    oyuncuyla görüşme ve taraftar köşesi. Hepsi kariyer kaydında durur (Challenge dünyası tohumdan kurulsa da kaybolmaz).
    Etkiler küçüktür ve görünürdür: moral ve antrenman maç motorunda özelliklere birkaç onda bir puan ekler/çıkarır. */
 import { uyumBonus } from './dinamik.js';
+import { derbiMi } from './derbi.js';
 import { T, DILK } from './metin.js';
 import { kulupGucu } from './dunya.js';
 import { clamp, hash } from './rng.js';
@@ -73,7 +74,8 @@ export function beklenen(D, evId, depId) {
   for (let i = 0; i <= 9; i++) for (let j = 0; j <= 9; j++) { const q = a[i] * b[j]; if (i > j) ev += q; else if (i === j) ber += q; }
   return { ev, ber, dep: 1 - ev - ber, evPuan: 3 * ev + ber, depPuan: 3 * (1 - ev - ber) + ber };
 }
-export const ayniSehir = (D, a, b) => D.kulupler[a]?.sehir && D.kulupler[a].sehir === D.kulupler[b]?.sehir;
+/* derbi mi? ülkeye göre (derbi.js): Türkiye'de dört büyük arası, başka ülkelerde aynı şehir ya da büyük maç */
+export const ayniSehir = (D, a, b) => !!derbiMi(D, a, b);
 
 /* performans hedefi: ligdeki yer (beklentiye göre) ve son 5 maçın formu. Güven ve taraftar bu hedefe doğru yürür;
    tek bir maç ya da basın cevabı yalnız küçük bir itki verir (birikip sonsuza büyümez). */
@@ -222,7 +224,7 @@ const TT = {
   beraberlik: ['Bir puan bir puandır ama bu maç kazanılırdı.', 'Ne kötü ne iyi, idare eder.', 'Son bölümde daha cesur olmalıydık.', 'Deplasmanda puan fena değil diyelim.', 'Bu kadroyla bu oyun yetmez, daha fazlası lazım.'],
   maglubiyet: ['Bugün hiç olmadı, kafamız sahada değildi 😤', 'Hocam bu dizilişle olmuyor!', 'Hemen toparlanmamız lazım, yoksa sezon kayar.', 'Moralleri bozmayalım, bir sonraki maça bakalım.', 'Orta saha yok gibiydi, rakip rahat oynadı.', 'Yönetim artık bir şeyler yapmalı.'],
   agir: ['Utanç verici bir gece. {skor} ne demek?! 😡', 'Bu skoru hak etmedik ama bu oyunla da bir yere varamayız.', 'Hoca istifa! (sinirle yazıyorum, sakinleşince silerim)', 'Taraftara özür borçlusunuz.'],
-  derbiG: ['DERBİ BİZİM! Şehrin sahibi belli oldu 🏆', 'Derbi galibiyeti başka tat veriyor, bütün hafta keyif!', 'Komşuya selam olsun 😄'],
+  derbiG: ['DERBİ BİZİM! Kimin büyük olduğu belli oldu 🏆', 'Derbi galibiyeti başka tat veriyor, bütün hafta keyif!', 'Komşuya selam olsun 😄'],
   derbiM: ['Derbi kaybedilmez, kaybedilmemeli…', 'Bir hafta sokağa çıkamam, iş yerinde rezil olacağım 😩', 'Derbi kaybetmek her şeyden kötü.'],
   gelen: ['{oyuncu} hoş geldin! Formayı ter içinde bırak 💪', '{oyuncu} transferi tam ihtiyacımız olandı.', 'Sportif direktöre teşekkürler, {oyuncu} iyi iş.'],
   giden: ['{oyuncu} gitti mi? Yerini kim dolduracak?', '{oyuncu} için teşekkürler, yolun açık olsun.', 'Bu satış hiç içime sinmedi…'],
@@ -236,7 +238,7 @@ const TT_EN = {
   beraberlik: ['A point is a point, but we should have won that.', 'Not bad, not great, it will do.', 'We needed to be braver at the end.', "A point away from home isn't bad, I suppose.", "This isn't enough with this squad, we need more."],
   maglubiyet: ["Nothing went right today, heads weren't in it 😤", "Boss, this formation isn't working!", 'We need to bounce back now or the season slips away.', "Let's not get down, on to the next one.", 'No midfield at all, they played as they liked.', 'The board has to do something now.'],
   agir: ['A night of shame. {skor}, seriously?! 😡', "We didn't deserve that score, but we won't get anywhere playing like this.", "Manager out! (angry typing, I'll delete it when I calm down)", 'You owe the fans an apology.'],
-  derbiG: ['THE DERBY IS OURS! We own this city 🏆', 'A derby win tastes different, smiling all week!', 'Greetings to the neighbours 😄'],
+  derbiG: ['THE DERBY IS OURS! Everyone knows who is boss 🏆', 'A derby win tastes different, smiling all week!', 'Greetings to the neighbours 😄'],
   derbiM: ["You don't lose a derby, you just don't…", "Can't leave the house for a week, I'll be mocked at work 😩", 'Losing a derby is the worst feeling.'],
   gelen: ['Welcome {oyuncu}! Leave your sweat on that shirt 💪', '{oyuncu} is exactly the signing we needed.', 'Thanks to the director of football, good work on {oyuncu}.'],
   giden: ["{oyuncu} is gone? Who's going to replace him?", 'Thanks for everything, {oyuncu}, all the best.', "I don't feel good about this sale at all…"],

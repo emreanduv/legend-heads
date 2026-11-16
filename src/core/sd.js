@@ -187,6 +187,9 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   if (oncelik && r() < 0.12) return sonuc(ctx, K, o, false, 'son anda bozuldu', secenek);
   const kul = ctx.kullanici;
   const satanKullanici = kul && o.kulup === kul.kulup;
+  if (satanKullanici && !secenek.gercek) {                              // bizim oyuncumuz: SD doğrudan satmaz, menajere resmî teklif gelir (teklif.js)
+    ctx.bekleyen.push({ tur: 'teklif', pid: o.id, alici: K.id, ucret, maas }); ctx.rezerve.add(o.id); return true;
+  }
   if (kul && kul.yon?.onay && (K.id === kul.kulup || satanKullanici)) {
     const buyuk = satanKullanici ? ilk11(D, D.kulupler[o.kulup]).has(o.id) : ucret > Math.max(kul.butceBas * 0.2, 2e6);
     if (buyuk) { ctx.bekleyen.push({ tur: satanKullanici ? 'satis' : 'alis', pid: o.id, alici: K.id, satan: o.kulup, ucret, maas, gercek: !!secenek.gercek, sezon: D.sezon, pencere: ctx.pencere }); ctx.rezerve.add(o.id); return true; }
@@ -207,6 +210,7 @@ export function sozlesmeler(D, r, ctx) {
     O.forEach((o, i) => {
       if (o.sozlesme.bitis > D.sezon || o.kiralik) return;
       if (ctx.kullanici?.kulup === K.id && ctx.kullanici.yon?.sozlesme === 'menajer') return serbestBirak(D, K, o, ctx, T('sözleşmesi yenilenmedi, bedelsiz ayrıldı', 'contract not renewed, left on a free'));
+      if (ctx.kullanici?.kulup === K.id && o.uzatma?.sezon === D.sezon - 1 && o.uzatma.karar !== 'tamam') return serbestBirak(D, K, o, ctx, o.uzatma.karar === 'red' ? T('sözleşmesini uzatmadı, bedelsiz ayrıldı', 'refused a new deal and left on a free') : T('sözleşmesi yenilenmedi', 'contract not renewed'));
       const ister = (i < 18 && o.yas <= 32) || (o.yas <= 23 && o.pa >= hedef * 0.95) || (o.mevki === 'KL' && i < 22 && o.yas <= 35);
       const yildizGider = o.ca > hedef * 1.12 && K.itibar < 70 && r() < 0.4;              // sözleşmesi biten yıldız daha büyük kulübe kaçar
       if (ister && !yildizGider) {
@@ -444,7 +448,7 @@ export function transferDonemi(D, { pencere = 'yaz', r, tetikler = [], kullanici
   let H = havuzAl(D), p0 = 0;
   for (const [kid, p] of plan) { if (p !== p0) { H = havuzAl(D); p0 = p; } const K = D.kulupler[kid]; if (K) kulupTuru(D, K, p, ctx, oncelikli, H, r); }
   const gercekBekleyen = kapanis(D, ctx, gercekCikis, r);
-  return { rapor: ctx.rapor, bekleyen: ctx.bekleyen, gercekCikis: gercekBekleyen };
+  return { rapor: ctx.rapor, bekleyen: ctx.bekleyen.filter(x => x.tur !== 'teklif'), gercekCikis: gercekBekleyen };
 }
 const gunEkleSD = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const gunFarkSD = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);

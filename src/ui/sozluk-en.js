@@ -2,7 +2,7 @@
 export const EN = {
   // gezinti
   'Kulüp': 'Club', 'Gerçek Dünya': 'Real World', 'Editör': 'Editor', 'Hakkında': 'About', 'İş merkezi': 'Job centre', 'Kulüpler': 'Clubs',
-  'Milli aralar': 'International breaks', 'Milli takım': 'National team', 'Arşiv': 'Archive', 'Transferler': 'Transfers', 'Haberler': 'News', 'Tarihçe': 'History', 'Kayıtlar': 'Saves', 'Taktik': 'Tactics',
+  'Milli aralar': 'International breaks', 'Milli takım': 'National team', 'Arşiv': 'Archive', 'Camia': 'The club', 'Transferler': 'Transfers', 'Haberler': 'News', 'Tarihçe': 'History', 'Kayıtlar': 'Saves', 'Taktik': 'Tactics',
   'Puan durumu': 'League table', 'Genel bakış': 'Overview', 'Fikstür': 'Fixtures', 'Lig': 'League', 'Dünya': 'World', 'Geri': 'Back', 'İleri': 'Forward',
   'Ana sayfa': 'Home', 'Klavye kısayolları': 'Keyboard shortcuts', 'Kadro': 'Squad', 'Sıra': 'Pos.', 'Kısayollar': 'Shortcuts', 'Sportif direktör': 'Director of football',
   'Devam': 'Continue', 'Antrenman': 'Training', 'Kupalar': 'Cups', 'Gelen kutusu': 'Inbox', 'Menajer': 'Manager', 'Müsabaka': 'Competition', 'Kariyer': 'Career',
@@ -204,7 +204,7 @@ export const EN = {
   "Disiplinli oynarsak puan çıkarabiliriz.": "If we play with discipline we can take something.",
   "Favori onlar; biz baskısız oynayacağız.": "They're the favourites; we'll play without pressure.",
   "Rakip kâğıt üstünde daha güçlü. Bu maçtan beklentiniz nedir?": "Your opponents are stronger on paper. What do you expect from this game?",
-  "Derbi haftası, şehirde nabız yüksek. Taraftara mesajınız nedir?": "It's derby week and the city is buzzing. What's your message to the fans?",
+  "Derbi haftası, nabız yüksek. Taraftara mesajınız nedir?": "It's derby week and everyone is buzzing. What's your message to the fans?",
   "Bu formanın onuru için sahada öleceğiz!": "We'll give everything for the honour of this shirt!",
   "Derbi de üç puan; sakin kalıp işimizi yapacağız.": "A derby is three points too; we'll stay calm and do our job.",
   "Önemli olan hakemin maça etki etmemesi.": "What matters is that the referee doesn't decide the game.",

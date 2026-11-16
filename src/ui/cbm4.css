@@ -548,3 +548,33 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
   .lig-t th,.lig-t td{padding-left:4px;padding-right:4px}
   .lig-t .tchip{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
 }
+/* 🏛️ Camia */
+.cm .bd{display:flex;flex-direction:column;gap:8px}
+.cm-kisi{display:flex;gap:12px;align-items:flex-start}
+.cm-av{font-size:30px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--pnl2,rgba(127,127,127,.12));flex:none}
+.cm-tarz{font-weight:600;color:var(--acc,#2d6cdf)}
+.cm-kv{grid-template-columns:1fr 1fr}
+.cm-sat{display:flex;justify-content:space-between;font-size:13px}
+.cm-bar{height:7px;border-radius:4px;background:rgba(127,127,127,.18);overflow:hidden;margin-top:-4px}
+.cm-bar i{display:block;height:100%;border-radius:4px}
+.cm-istek{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cm-istek .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;padding:8px 10px;min-height:64px}
+.cm-istek .btn small{font-weight:400;opacity:.8;font-size:11px;line-height:1.3;margin-top:2px}
+.cm-cevap{padding:10px;border-radius:8px;font-size:13px;line-height:1.45;border-left:3px solid}
+.cm-cevap.ok{background:rgba(46,157,91,.1);border-color:#2e9d5b}
+.cm-cevap.red{background:rgba(200,70,60,.1);border-color:#c8463c}
+.cm-liste{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.cm-tb{width:100%;table-layout:fixed}
+.cm-tb td.ad{overflow:hidden;text-overflow:ellipsis}
+.cm-tb td.r{text-align:right;white-space:nowrap;width:110px}
+.cm-pank{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.cm-pank>div{padding:6px 8px;border-radius:6px;background:rgba(127,127,127,.08);border-left:3px solid #2e9d5b}
+.cm-pank>div.red{border-color:#c8463c}
+@media (max-width:520px){.cm-istek{grid-template-columns:1fr}}
+.cm-sek{margin-bottom:8px}
+.cm-oneri{display:flex;flex-direction:column;gap:6px}
+.cm-oneri .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;white-space:normal;padding:8px 10px}
+.cm-oneri .btn small{font-weight:400;opacity:.8;font-size:11px;line-height:1.35;margin-top:2px}
+.cm-oy{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px}
+.cm-gt td{vertical-align:top;padding:8px 6px}
+.cm-gi{font-size:20px;width:34px;text-align:center}

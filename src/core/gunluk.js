@@ -22,6 +22,9 @@ import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from 
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
+import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
+import { yonetimSezonSonu } from './yonetim.js';
+import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
 import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
@@ -173,7 +176,8 @@ export function gunGec(S, hook = {}) {
   }
   // 6) haftalık (pazartesi) ve aylık
   if (haftaGunu(yarin) === 1) haftalik(S, posta);
-  if (ayBasi(yarin)) aylik(S, posta);
+  if (!kar.issiz) try { teklifGunluk(S, yarin, posta); } catch (e) { console.warn('teklif', e); }
+  if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); } }
   // 7) yarınki maç için rakip raporu
   const sm = SZ.siradaki(sz);
   if (sm && gunAl(sm.zaman) === gunEkle(yarin, 1)) rakipRaporu(S, sm, posta, T('Yarınki', 'Tomorrow'));
@@ -277,6 +281,7 @@ export function macSonrasi(S, m, sonuc, { ilk11 = [], oynayan = [], sakatlar = [
   const skorBen = evMi ? m.s : [m.s[1], m.s[0]];
   const x = macSonuIliski(kar, D, m, skorBen, oynayan, SZ);
   primOde(D, D.kulupler[ben], oynayan);
+  if (!kar.issiz && !m.milli) try { macSonrasiCamia(S, m, x, skorBen, msg => postaEkle(kar, msg)); } catch (e) { console.warn('camia', e); }
   for (const s of sozTakip(kar, D, ilk11)) {
     const o = D.oyuncular[s.pid]; if (!o) continue;
     postaEkle(kar, { kat: 'oyuncu', onem: s.tutuldu ? 0 : 1, baslik: s.tutuldu ? T(`${OT(o)} memnun`, `${OT(o)} is happy`) : T(`${OT(o)} sözünüzü tutmadığınızı düşünüyor`, `${OT(o)} feels you broke your promise`), metin: s.tutuldu ? T(`${OT(o)} verdiğiniz forma sözünü tuttuğunuz için teşekkür etti.`, `${OT(o)} thanked you for keeping your promise of playing time.`) : T(`${OT(o)} kendisine verilen forma sözünün tutulmadığını söylüyor ve hayal kırıklığı içinde. Morali ciddi biçimde düştü.`, `${OT(o)} says the promise of playing time was not kept and he is disappointed. His morale has dropped sharply.`), ref: { oyuncu: o.id } });
@@ -308,6 +313,7 @@ export function sezonSonuHaberleri(S, oz) {
     haberEkle(kar, { gun: g, kat: 'lig', lig: lk, onem: 3, k: [l.sampiyon], anahtar: `sampiyon-${lk}-${oz.yil}`, baslik: T(`${tek(D.ligler[lk].ad, 'de')} şampiyon ${K(D, l.sampiyon)}!`, `${K(D, l.sampiyon)} are ${AD(D.ligler[lk].ad)} champions!`), metin: T(`${oz.sezon} sezonunda ${D.ligler[lk].ad} şampiyonu ${K(D, l.sampiyon)} oldu. ${K(D, l.ikinci)} ikinci sırada kaldı.${l.golKrali ? ` Gol kralı ${l.golKrali.ad} (${l.golKrali.n} gol).` : ''} Küme düşenler: ${l.dusen.map(id => K(D, id)).join(', ')}.`, `${K(D, l.sampiyon)} won the ${AD(D.ligler[lk].ad)} in ${oz.sezon}, with ${K(D, l.ikinci)} runners-up.${l.golKrali ? ` Top scorer: ${l.golKrali.ad} (${l.golKrali.n} goals).` : ''} Relegated: ${l.dusen.map(id => K(D, id)).join(', ')}.`) });
   }
   if (oz.benim.sira === 1) taraftarPaylas(kar, D, 'sampiyon', {}, g, 3);
+  if (!oz.issiz && !oz.kovuldu && !kar.issiz) try { sezonSonuCamia(S, oz, msg => postaEkle(kar, { gun: g, ...msg })); yonetimSezonSonu(S, msg => postaEkle(kar, { gun: g, ...msg })); } catch (e) { console.warn('camia', e); }
   // sezon ödülleri
   const KA = id => K(D, id), OA = x => x ? `${x.ad} (${KA(x.kulup)})` : '—';
   for (const [lk, l] of Object.entries(oz.ligler)) {

@@ -2,6 +2,8 @@
    Hiçbir haber sitesinden metin alınmaz; adlar oyunun türetilmiş kulüp ve oyuncu adlarıdır.
    Serbest Sezon: oyun dünyasında oynanan maçlardan. Challenge: gerçek sonuçlardan (oyundaki adlarla).
    gercekHaberler(): Gerçek Dünya sekmesi için açık veriden (son hafta sonuçları, puan durumu, kadro değişimleri). */
+import { derbiMi } from './derbi.js';
+const buyukH = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
 import { gecmisOzet } from './gecmis.js';
 import * as SZ from './sezon.js';
 import { kulupGucu, kaynakAdi } from './dunya.js';
@@ -77,10 +79,12 @@ export function macHaberleri(ctx, oynanan) {
         baslik: T(kaz ? `Zirve yarışında kazanan ${K(D, kaz)}` : `Zirve maçında kazanan çıkmadı`, kaz ? `${K(D, kaz)} win the top-of-the-table clash` : `Honours even at the top`),
         metin: T(`${tek(ligAd(D, lk), 'in')} üst sıralarını ilgilendiren maçta ${K(D, m.ev)} ile ${K(D, m.dep)} ${skorYaz(m.s)} ayrıldı.${kaz ? ` ${K(D, kaz)} ${sira(sonra, kaz)}. sıraya ${sira(sonra, kaz) < sev[kaz === m.ev ? 0 : 1] ? 'yükseldi' : 'tutundu'}.` : ''}`,
           `In a big game near the top of the ${ligAd(D, lk)}, ${K(D, m.ev)} and ${K(D, m.dep)} finished ${skorYaz(m.s)}.${kaz ? ` ${K(D, kaz)} ${sira(sonra, kaz) < sev[kaz === m.ev ? 0 : 1] ? 'climb' : 'stay'} ${siraEn(sira(sonra, kaz))}.` : ''}`) });
-      if (D.kulupler[m.ev]?.sehir && D.kulupler[m.ev].sehir === D.kulupler[m.dep]?.sehir) cik.push({ onem: 2, kat: 'lig', lig: lk, k: [m.ev, m.dep], anahtar: `derbi-${m.id}`,
-        baslik: T(kaz ? `${D.kulupler[m.ev].sehir} derbisinde gülen ${K(D, kaz)}` : `${D.kulupler[m.ev].sehir} derbisinde puanlar paylaşıldı`, kaz ? `${K(D, kaz)} win the ${D.kulupler[m.ev].sehir} derby` : `${D.kulupler[m.ev].sehir} derby ends level`),
-        metin: T(kaz ? `${D.kulupler[m.ev].sehir} derbisinde ${K(D, kaz)}, ${ek(K(D, kay), 'i')} ${Math.max(a, y)}-${Math.min(a, y)} yendi. Şehrin bir yakası bayram yaptı.` : `${D.kulupler[m.ev].sehir} derbisinde ${K(D, m.ev)} ile ${K(D, m.dep)} ${skorYaz(m.s)} berabere kaldı.`,
-          kaz ? `${K(D, kaz)} beat ${K(D, kay)} ${Math.max(a, y)}-${Math.min(a, y)} in the ${D.kulupler[m.ev].sehir} derby. Half the city is celebrating.` : `${K(D, m.ev)} and ${K(D, m.dep)} drew ${skorYaz(m.s)} in the ${D.kulupler[m.ev].sehir} derby.`) });
+      const dr = derbiMi(D, m.ev, m.dep);
+      if (dr) { const ad = dr.ad === 'derbi' ? T('Dev derbi', 'The big derby') : dr.ad === 'klasik' ? T('Büyük maç', 'The big match') : T(`${dr.ad} derbisi`, `The ${dr.ad} derby`), adK = dr.ad === 'derbi' ? T('dev derbide', 'the big derby') : dr.ad === 'klasik' ? T('büyük maçta', 'the big match') : T(`${dr.ad} derbisinde`, `the ${dr.ad} derby`);
+        cik.push({ onem: 2, kat: 'lig', lig: lk, k: [m.ev, m.dep], anahtar: `derbi-${m.id}`,
+        baslik: T(kaz ? `${buyukH(adK)} gülen ${K(D, kaz)}` : `${buyukH(adK)} puanlar paylaşıldı`, kaz ? `${K(D, kaz)} win ${adK}` : `${ad} ends level`),
+        metin: T(kaz ? `${buyukH(adK)} ${K(D, kaz)}, ${ek(K(D, kay), 'i')} ${Math.max(a, y)}-${Math.min(a, y)} yendi. ${dr.tur === 'sehir' ? 'Şehrin bir yakası bayram yaptı.' : 'Bütün ülke bu maçı konuştu.'}` : `${buyukH(adK)} ${K(D, m.ev)} ile ${K(D, m.dep)} ${skorYaz(m.s)} berabere kaldı.`,
+          kaz ? `${K(D, kaz)} beat ${K(D, kay)} ${Math.max(a, y)}-${Math.min(a, y)} in ${adK}. ${dr.tur === 'sehir' ? 'Half the city is celebrating.' : 'The whole country is talking about it.'}` : `${K(D, m.ev)} and ${K(D, m.dep)} drew ${skorYaz(m.s)} in ${adK}.`) }); }
       // hat-trick
       const say = {};
       for (const g of m.goller || []) if (g.id) say[g.id] = (say[g.id] || 0) + 1;

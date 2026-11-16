@@ -1,6 +1,7 @@
 /* Canlı transfer dönemi, gün gün (CM/FM'deki gibi): kulüpler dönemin farklı günlerinde iş bitirir, büyük işler ortaya ve son güne yığılır.
    Her gün: kulübümüzün işleri (gelen/giden, onay bekleyen) gelen kutusuna, ligdeki ve dünyadaki transferler haberlere ve
    "Transfer gündemi" özetine düşer. Son günden bir gün önce uyarı, son gün kapanış raporu. Motor: sd.js pencereAc/pencereGunu. */
+import { teklifEkle } from './teklif.js';
 import { pencereGunu } from './sd.js';
 import { listeGuncelle, gercekGundem } from './kariyer.js';
 import { transferHaberleri, haberEkle } from './haberUret.js';
@@ -29,6 +30,8 @@ export function pencereIsle(S, bugun, yarin, posta) {
       metin: T(`Hocam, bugün${gel.length ? ` kadromuza katılanlar: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? ` Aramızdan ayrılanlar: ${git.map(ad).join(', ')}.` : ''}${gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join('')}`,
         `Boss, today${gel.length ? ` we signed: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? ` Leaving us: ${git.map(ad).join(', ')}.` : ''}`),
       eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+    for (const b of R.bekleyen.filter(x => x.tur === 'teklif')) teklifEkle(S, { pid: b.pid, kulup: b.alici, ucret: b.ucret, maas: b.maas }, posta);
+    R.bekleyen = R.bekleyen.filter(x => x.tur !== 'teklif');
     if (R.bekleyen.length) {
       (kar.bekleyen ||= []).push(...R.bekleyen);
       posta({ kat: 'sd', onem: 2, baslik: T(`⏳ ${R.bekleyen.length} transfer onayınızı bekliyor`, `⏳ ${R.bekleyen.length} transfer(s) await your approval`),
