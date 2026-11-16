@@ -1,7 +1,15 @@
 /* Yabancı / yerli kuralları: kim listeye girer (oynayabilir), kim kadro dışı kalır. Sonuç oyuncuda o.kadroDisi olarak durur. */
 import { KURAL, AB } from '../data/kurallar.js';
 
-export const kuralOf = K => KURAL[(K?.lig || '').slice(0, 2)] || null;
+/* federasyon genel kurulunun değiştirdiği sınırlar (duzen.js): ülke → yabancı sınırı farkı */
+let KANUN = {};
+export const kanunAyarla = o => { KANUN = o || {}; };
+export const kuralOf = K => {
+  const u = (K?.lig || '').slice(0, 2), b = KURAL[u]; if (!b) return null;
+  const ek = KANUN[u]; if (!ek) return b;
+  const d = b.tip === 'yabanci' ? ek : Math.round(ek / 2);
+  return { ...b, max: Math.max(1, b.max + d), ...(b.serbest != null ? { serbest: Math.max(1, b.serbest + d) } : {}), aciklama: `${b.aciklama} (Genel kurul kararıyla sınır ${b.max + d}.)` };
+};
 const yerliMi = (o, k, K) => o.muaf || k.yerli?.includes(o.uyruk) || (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id;
 const yabanciMi = (o, k) => !o.muaf && !k.yerli.includes(o.uyruk);
 const abDisi = o => !o.muaf && !AB.has(o.uyruk);

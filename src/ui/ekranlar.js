@@ -796,7 +796,7 @@ export function finans(S) {
       ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>${para(top(h.gelir))}</b></td></tr></tbody></table></div></div>
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
-      ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}
+      ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}${h.gider.ceza ? sat('Disiplin cezaları', h.gider.ceza, true) : ''}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
       <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : '#b83a2b'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
       <p class="dim kucuk-yazi">Transfer satışları ve kupa ödülleri transfer bütçesine eklenir; bilet ve yayın gelirleri maaşları karşılar. Yönetim gelecek sezonun bütçesini lig sırasına ve kalan bütçeye göre belirler.</p></div></div>

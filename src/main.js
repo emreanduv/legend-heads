@@ -73,6 +73,8 @@ import * as ML from './core/milli.js';
 import { uyrukBilgi, LIG_UYRUK } from './data/names/havuz.js';
 import * as CA from './core/camia.js';
 import * as YN from './core/yonetim.js';
+import * as DZ from './core/duzen.js';
+import { duzenEkran } from './ui/duzen.js';
 import { teklifCevap } from './core/teklif.js';
 import * as MT from './core/millitakim.js';
 import { milliTakimEkran, milliYeniEkran } from './ui/milliTakim.js';
@@ -413,7 +415,7 @@ function serit() {
 }
 const MENULER = {
   kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'millitakim', '🌍 Milli takım']]],
-  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
+  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'duzen', '⚖️ Federasyon ve medya'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
     ['anaMenu', '', '🏁 Ana menü'], ['nav', 'hakkinda', 'ℹ️ Hakkında'], ['cikis', '', '🚪 Oyundan çık']]],
@@ -492,6 +494,7 @@ function govde() {
     case 'tarihce': return E.tarihce(S);
     case 'isler': return kar ? E.isMerkezi(S, UI) : E.menu(S, UI);
     case 'milli': return kar ? E.milliEkran(S, UI) : E.menu(S, UI);
+    case 'duzen': return kar ? duzenEkran(S, UI) : E.menu(S, UI);
     case 'camia': return kar ? camiaEkran(S, UI) : E.menu(S, UI);
     case 'arsiv': return S.D ? arsivEkran(S, UI) : E.menu(S, UI);
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
@@ -766,6 +769,10 @@ const EYLEM = {
   otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
   teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); kariyerYaz(S.kariyer); render(); },
+  duzenSekme: v => { UI.duzenSekme = v; render(); },
+  duzenOy: v => { UI.bildirim = DZ.oyVer(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
+  duzenItiraz: v => { UI.bildirim = DZ.itirazEt(S, v); kariyerYaz(S.kariyer); render(); },
+  duzenTavir: v => { UI.bildirim = DZ.tavir(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
   camiaSekme: v => { UI.camiaSekme = v; render(); },
   kurulToplanti: v => { const r = YN.toplanti(S, v); if (r) { UI.toplantiSonuc = r; postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: r.kabul ? TT('🗳️ Kurul önerini kabul etti', '🗳️ The board approved your proposal') : TT('🗳️ Kurul önerini reddetti', '🗳️ The board rejected your proposal'), metin: r.metin }); kariyerYaz(S.kariyer); dunyaKaydet(); } render(); },
   camiaGorus: v => { const r = CA.gorus(S, v); if (r) { UI.camiaSonuc = r; kariyerYaz(S.kariyer); } render(); },
@@ -895,6 +902,7 @@ const EYLEM = {
         yeniSezonTakvim(S, oz, tr);
         if (milliYalniz) { maclariBirak(S.kariyer.sezon, S.kariyer.kulup); S.kariyer.issiz = { gun: S.kariyer.gun, neden: 'milli', eski: null }; }   // kulüpsüz: yalnız milli takım
         if (!S.kariyer.issiz) try { CA.yeniSezonCamia(S, oz, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('camia', e); }   // kongre, yeni vizyon
+        if (!S.kariyer.issiz) try { DZ.yeniSezonDuzen(S, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('duzen', e); }   // genel kurul kararı
         ekipDegerlendir(S, 'yaz', { posta: m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun }) });   // sezon arası: teknik ekip kararları
         { const y = S.kariyer.sezon.yil, yaz = ML.yazArasi(S, y, uyrukBilgi), ben = S.D.kulupler[S.kariyer.kulup];   // yaz turnuvaları ve Haziran milli arası
           for (const t of yaz) { const L = (S.D.milliDurum?.turnuva?.[t.ad + t.bas]?.bizim || []).map(id => S.D.oyuncular[id]).filter(o => o && ben.oyuncular.includes(o.id));

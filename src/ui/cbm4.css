@@ -578,3 +578,6 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .cm-oy{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12px}
 .cm-gt td{vertical-align:top;padding:8px 6px}
 .cm-gi{font-size:20px;width:34px;text-align:center}
+
+/* iPhone: kaydırılan içerik saatin/çentiğin altına girmesin (durum çubuğu zemini) */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--outer,#0b1514);z-index:9990;pointer-events:none}

@@ -3,6 +3,7 @@
      Satışlar ve ödüller transfer bütçesine işlenir (oyunun bütçe düzeniyle aynı); bilet ve yayın gelirleri maaşları karşılar.
    - Bütçe aktarımı: transfer bütçesinden maaş bütçesine (ya da tersi), yıllık karşılık 52 hafta.
    - Sezon öncesi yönetimle görüşme: hedefi yükselt (daha çok bütçe) ya da düşür (daha az bütçe); sezon başına bir kez, ilk lig maçına kadar. */
+import { kanun } from './duzen.js';
 import { LIG_ITIBAR, LIG_DEGER, yuvarla } from './dunya.js';
 import { clamp } from './rng.js';
 import { T } from './metin.js';
@@ -11,7 +12,7 @@ const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 const lk2 = lk => String(lk).slice(0, 2);
 
 /* sezon sayaçları (transfer ve ödül akışı) yeni sezonda sıfırlanır */
-export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; } }
+export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.cezaSezon; delete K.seyircisizSezon; delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; } }
 
 /* bu sezonun hesabı (bugüne kadar) */
 export function sezonHesap(S) {
@@ -19,18 +20,19 @@ export function sezonHesap(S) {
   const it = LIG_ITIBAR[lk2(K.lig)] ?? 0.6, dg = LIG_DEGER[lk2(K.lig)] ?? 0.5;
   const oynanan = (sz?.maclar || []).filter(m => m.s && (m.ev === K.id || m.dep === K.id));
   const ev = oynanan.filter(m => m.ev === K.id && !m.notr);
-  const doluluk = clamp(0.5 + K.itibar / 220, 0.45, 0.98);
+  const kn = kanun(D, K);
+  const doluluk = clamp(0.5 + K.itibar / 220 + kn.seyirciK, 0.45, 0.99);
   const fiyat = Math.round((10 + K.itibar * 0.45) * (0.5 + dg * 0.6));
-  const bilet = Math.round(ev.length * K.stad.kapasite * doluluk * fiyat);
+  const bilet = Math.round(Math.max(0, ev.length - (K.seyircisizSezon || 0)) * K.stad.kapasite * doluluk * fiyat);
   const ligMac = oynanan.filter(m => m.lig && !m.kupa).length;
   const ligToplam = Math.max(1, (sz?.maclar || []).filter(m => m.lig && !m.kupa && (m.ev === K.id || m.dep === K.id)).length);
-  const yayin = Math.round(70e6 * it ** 3 * (0.6 + K.itibar / 250) * ligMac / ligToplam);
+  const yayin = Math.round(kn.yayinK * 70e6 * it ** 3 * (0.6 + K.itibar / 250) * ligMac / ligToplam);
   const basla = sz ? `${sz.yil}-07-01` : null, gun = kar.gun || basla;
   const hafta = basla ? Math.max(0, Math.round((Date.parse(gun) - Date.parse(basla)) / 6048e5)) : 0;
   const haftalik = kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
   const maas = haftalik * Math.min(52, hafta);
   const gelir = { bilet, yayin, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
-  const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0 };
+  const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0, ceza: K.cezaSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
   return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta };
 }

@@ -24,6 +24,7 @@ import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
+import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
@@ -177,6 +178,7 @@ export function gunGec(S, hook = {}) {
   // 6) haftalık (pazartesi) ve aylık
   if (haftaGunu(yarin) === 1) haftalik(S, posta);
   if (!kar.issiz) try { teklifGunluk(S, yarin, posta); } catch (e) { console.warn('teklif', e); }
+  if (!kar.issiz) try { duzenGunluk(S, yarin, posta); } catch (e) { console.warn('duzen', e); }
   if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); } }
   // 7) yarınki maç için rakip raporu
   const sm = SZ.siradaki(sz);
@@ -282,6 +284,7 @@ export function macSonrasi(S, m, sonuc, { ilk11 = [], oynayan = [], sakatlar = [
   const x = macSonuIliski(kar, D, m, skorBen, oynayan, SZ);
   primOde(D, D.kulupler[ben], oynayan);
   if (!kar.issiz && !m.milli) try { macSonrasiCamia(S, m, x, skorBen, msg => postaEkle(kar, msg)); } catch (e) { console.warn('camia', e); }
+  if (!kar.issiz && !m.milli) try { duzenMacSonrasi(S, m, x, skorBen, sonuc, msg => postaEkle(kar, msg)); } catch (e) { console.warn('duzen', e); }
   for (const s of sozTakip(kar, D, ilk11)) {
     const o = D.oyuncular[s.pid]; if (!o) continue;
     postaEkle(kar, { kat: 'oyuncu', onem: s.tutuldu ? 0 : 1, baslik: s.tutuldu ? T(`${OT(o)} memnun`, `${OT(o)} is happy`) : T(`${OT(o)} sözünüzü tutmadığınızı düşünüyor`, `${OT(o)} feels you broke your promise`), metin: s.tutuldu ? T(`${OT(o)} verdiğiniz forma sözünü tuttuğunuz için teşekkür etti.`, `${OT(o)} thanked you for keeping your promise of playing time.`) : T(`${OT(o)} kendisine verilen forma sözünün tutulmadığını söylüyor ve hayal kırıklığı içinde. Morali ciddi biçimde düştü.`, `${OT(o)} says the promise of playing time was not kept and he is disappointed. His morale has dropped sharply.`), ref: { oyuncu: o.id } });
