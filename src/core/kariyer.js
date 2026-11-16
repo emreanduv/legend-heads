@@ -1,5 +1,6 @@
 /* Serbest kariyer döngüsü: sezon sonu (tablolar, krallar, kupalar, düşme/çıkma, yönetim kararı, iş teklifleri)
    ve yeni sezona geçiş (dünya evrimi + yaz transfer dönemi + yeni fikstür ve kupalar). Sonsuza kadar döner. */
+import { sezonArsivle } from './arsiv.js';
 import { T, A, sira as SR } from './metin.js';
 import { ligOdulleri, menajerKarnesi } from './oduller.js';
 import { rng, hash, clamp } from './rng.js';
@@ -77,7 +78,8 @@ export function sezonSonu(S) {
   const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
   const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? (altta ? 4 : 8) : 0) + (sira <= 4 ? 2 : 0) + (cikti ? 3 : 0) - (dustu ? 4 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
   const kupaYazi = T(benimKupa.map(k => kupaBilgi(k).ad).join(' ve '), benimKupa.map(k => A(kupaBilgi(k).ad)).join(T(' ve ', ' and ')));
-  let karar = kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
+  let karar = kar.issiz?.neden === 'milli' ? T('Sezonu kulüpsüz, milli takımla geçirdin. İstersen gelen kulüp tekliflerinden birini kabul et ya da yalnız milli takımla devam et.', 'You spent the season without a club, in charge of your national team. Accept one of the club offers or carry on with the national team only.')
+    : kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
     : dusus ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
     : guvenBitti && !kotuLig ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik ama yönetimin güveni tükendi. Yollarımızı ayırdık.`, `The target was ${SR(bek)}; we finished ${SR(sira)}, but the board has lost faith. We have parted ways.`)
     : kovuldu ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim yollarımızı ayırdı.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has parted ways with you.`)
@@ -90,7 +92,7 @@ export function sezonSonu(S) {
     : T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim gelecek sezon daha fazlasını bekliyor.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board expects more next season.`);
   if (benimKupa.length && !kotuLig) karar += T(` Üstelik ${kupaYazi} kazandık! 🏆`, ` And we won the ${kupaYazi}! 🏆`);
   const teklifler = teklifUret(D, kar, yeniItibar, kovuldu, r, ligler);
-  return { issiz: !!kar.issiz, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, karar, itibar: yeniItibar, teklifler };
+  return { issiz: !!kar.issiz, milliYalniz: kar.issiz?.neden === 'milli' && !!kar.milli, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, karar, itibar: yeniItibar, teklifler };
 }
 
 function teklifUret(D, kar, mi, kovuldu, r, ligler) {
@@ -113,12 +115,14 @@ function teklifUret(D, kar, mi, kovuldu, r, ligler) {
 export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const r = rng((sz.tohum ^ hash('yeni' + sz.yil)) >>> 0);
+  const milliYalniz = kar.issiz?.neden === 'milli' && !yeniKulup;   // kulüpsüz milli takım menajeri: yer tutan kulübün işleri SD'de kalır
   altLigKur(D);
   // oyuncuların sezon istatistiği kariyerlerine
   const ids = new Set([...Object.keys(sz.gol || {}), ...Object.keys(sz.asist || {}), ...Object.keys(sz.mac || {})]);
   for (const id of ids) { const o = D.oyuncular[id]; if (o) (o.kariyer ||= []).push({ s: sz.yil, k: o.kulup, m: sz.mac?.[id] || 0, g: sz.gol?.[id] || 0, a: sz.asist?.[id] || 0, sg: o.sakatGun || 0 }); }
   for (const o of Object.values(D.oyuncular)) if (o.sakatGun) { if (!ids.has(o.id)) (o.kariyer ||= []).push({ s: sz.yil, k: o.kulup, m: 0, g: 0, a: 0, sg: o.sakatGun }); o.sakatGun = 0; }
   for (const o of Object.values(D.oyuncular)) if (o.kariyer?.length > 15) o.kariyer = o.kariyer.slice(-15);
+  sezonArsivle(D, sz, ozet);                                  // kalıcı arşiv: tam tablolar, krallıklar, kulüp sezon özetleri
   // tarihçe
   (D.tarihce ||= []).unshift({ yil: ozet.yil, sezon: ozet.sezon, ligler: Object.fromEntries(Object.entries(ozet.ligler).map(([lk, l]) => [lk, {
     kupa: ULUSAL[lk] && ozet.kupalar?.[ULUSAL[lk].kod] ? D.kulupler[ozet.kupalar[ULUSAL[lk].kod]]?.ad : null,
@@ -155,7 +159,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [] } = {}) {
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
   sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
   // yaz transfer dönemi
-  const tr = transferDonemi(D, { pencere: 'yaz', r, tetikler, kullanici: { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) } });
+  const tr = transferDonemi(D, { pencere: 'yaz', r, tetikler, kullanici: milliYalniz ? null : { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) } });
   listeGuncelle(kar, tr.rapor); gercekGundem(D, kar, tr);
   kar.sdRapor = { yil: D.sezon, pencere: 'yaz', liste: tr.rapor, genc: rapor.genc.filter(o => o.kulup === kar.kulup).map(o => o.id) };
   kar.bekleyen = tr.bekleyen;

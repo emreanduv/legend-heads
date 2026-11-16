@@ -84,6 +84,7 @@ function hosgeldin(S) {
 /* ---------- bir gün ilerle ---------- */
 export function gunGec(S, hook = {}) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, bugun = kar.gun, yarin = gunEkle(bugun, 1);
+  D.bugun = bugun;                                              // arşiv kayıtlarına tarih
   const ben = kar.kulup, yeni = [];
   const posta = m => { const x = postaEkle(kar, { gun: yarin, ...m }); if (x) yeni.push(x); return x; };
   const ctx = { D, sz, kar, gun: bugun };

@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.11.1';
+export const SURUM = '4.12.0';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -51,6 +51,8 @@ const IPUCU = {
     ['🤝 Dressing room', 'Your team leaders, influential players and social groups live here. Leaders\' morale spreads through the squad; sell one and the dressing room is shaken. You can hold a team meeting every two weeks: players react according to recent results and their personalities. Team cohesion gives a small boost on the pitch.']],
   millitakim: [['🌍 Milli takım', 'Federasyonların teklifleri itibarına göre gelir; kulüp görevinle birlikte bir milli takımı yönetebilirsin. Kadroyu (26) o ülkenin bütün oyuncularından sen seç ya da yardımcına bırak. Milli aralarda eleme ve hazırlık maçları, yazın turnuvalar gerçek tarihlerinde oynanır; maç günü Devam seni buraya getirir. Federasyonun güveni düşerse görevden alınırsın.'],
     ['🌍 National team', 'Federations make offers based on your reputation; you can run a national team alongside your club job. Pick the 26-man squad from all of that country\'s players or leave it to your assistant. Qualifiers and friendlies are played in international breaks and tournaments in the summer, on their real dates; on match day Continue brings you here. If the federation loses faith in you, you are sacked.']],
+  arsiv: [['📚 Arşiv', 'Geçmiş sezonların tam puan tabloları, gol ve asist kralları; sezon sezon bütün transferler (en pahalılar, kulüp kulüp alım–satım–net harcama) ve kulübünün sezonlarını yan yana gösteren karşılaştırma burada. Arşiv oynadıkça dolar.'],
+    ['📚 Archive', 'Full league tables, top scorers and assisters of past seasons; every transfer season by season (record fees, spending by club) and a side-by-side comparison of your club\'s seasons. The archive fills up as you play.']],
   analist: [['🔎 Veri analisti', 'Bu sezonun verisiyle oyuncu ara: mevki, yaş ve bütçe filtresi, gol/maç ve asist/maça göre sıralama. Bilgi yüzdesi düşük oyuncuya scout gönder; rapor gelince özellikleri, artı ve eksileri ve "İmza at / İzlemeye devam / Unut" önerisi kartında görünür.'],
     ['🔎 Data analyst', 'Search players with this season\'s data: filter by position, age and budget, sort by goals or assists per game. Send a scout to players you know little about; his report shows their attributes, strengths and weaknesses and a "Sign him / Keep watching / Forget him" recommendation on the profile.']],
   istatistik: [['📊 İstatistikler', 'Lig sekmesinde gol, asist, maç ve kart listeleri, en golcü takım, en iyi savunma, iç saha ve deplasman tabloları, 🔬 gol beklentisi (xG) tablosu ve süren seriler var. Her maç raporunda şut haritası ve analistin yorumu bulunur. Kulübüm sekmesinde oyuncularının sezonu: başlığa dokunarak sırala.'],
@@ -66,7 +68,7 @@ const IPUCU = {
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
 };
-export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'dinamik', 'millitakim', 'analist', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'dinamik', 'millitakim', 'arsiv', 'analist', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
 
 export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
 function kaydet(d) { yaz(ANAHTAR, d); }

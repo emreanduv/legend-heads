@@ -531,3 +531,15 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .mt-tb .btn.kucuk{padding:5px 10px;font-size:14px}
 .mt-not{background:#f3faf3;border:1px solid #9cc9a4;border-radius:10px;padding:10px 12px;margin:0 0 10px;font-weight:700}
 .mt-tb td.tarih{width:64px}
+/* arşiv */
+.ar-tb{width:100%;table-layout:auto}
+.ar-tb td.ad{max-width:0;width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-tb td.kul{width:22%}
+.ar-lig{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.ar-lig .sp{flex:0 0 auto}
+.ar-kv{margin:4px 0 10px}
+.ar-ara{flex:0 0 12px}
+.ar-graf{width:100%;max-width:520px;height:auto;color:#2f8f4e}
+.ar-graf circle{fill:#2f8f4e}.ar-graf text{font-size:10px;fill:currentColor}
+.ar-tb b.iyi{color:#2f8f4e}.ar-tb b.kotu{color:#c9482f}
+@media (max-width:699px){.ar-tb td.kul{display:none}}

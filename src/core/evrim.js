@@ -1,5 +1,6 @@
 /* Dünyanın yıllık evrimi: yaşlanma, gelişim/düşüş, emeklilik, altyapıdan gençler, kulüp güç/itibar/bütçe.
    Sözleşmeler ve transferler sportif direktörde (sd.js). */
+import { trKaydet } from './arsiv.js';
 import { clamp, rng, hash } from './rng.js';
 import { oyuncuUret, yetenekHesapla, degerHesapla, maasHesapla, yasHesapla, kulupGucu, ligItibar, yuvarla } from './dunya.js';
 import { AGIRLIK, TUM, KALECI_OZ } from '../data/ozellikler.js';
@@ -13,7 +14,7 @@ const ZIHIN = ['krr', 'ons', 'poz', 'sgk', 'lid', 'tko', 'viz'];
 
 export const kadroluKulupler = D => Object.values(D.kulupler).filter(K => !K.hafif);
 export const kullanilanIsimler = D => new Set(Object.values(D.oyuncular).map(o => `${o.ad} ${o.soyad}`));
-export function haber(D, h) { (D.haberler ||= []).unshift({ s: D.sezon, ...h }); if (D.haberler.length > 500) D.haberler.length = 500; }
+export function haber(D, h) { (D.haberler ||= []).unshift({ s: D.sezon, ...h }); if (D.haberler.length > 500) D.haberler.length = 500; trKaydet(D, h); }
 
 /* özellikleri hedef yeteneğe doğru adım adım kaydır (gençler teknik/zihin, yaşlılar önce fizik kaybeder) */
 export function ozAyarla(o, hedef, r) {

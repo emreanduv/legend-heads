@@ -48,3 +48,9 @@ console.log('toplam', ((Date.now() - t0) / 1000).toFixed(1), 's', 'menajer itiba
   console.log('ödül', t.yil, o.oyuncu.ad, '/', o.genc?.ad, '/ menajer', o.menajer.kulup, o.menajer.ben ? '(BEN)' : '', '· karne', JSON.stringify(g.karne), '· menajer ödülü', S.kariyer.oduller?.length || 0); }
 console.log('tarihçe', D.tarihce.slice(0, 3).map(t => `${t.yil}: ${t.ligler.en.sampiyon} / ${t.ligler.tr.sampiyon}`).join(' | '));
 if (process.env.KD) { const X = Object.values(D.oyuncular).filter(o => o.kulup && o.kadroDisi); const c = {}; for (const o of X) { const k = D.kulupler[o.kulup].lig + (o.yas < 22 ? '<22' : ''); c[k] = (c[k] || 0) + 1; } console.log(c, X.slice(0, 5).map(o => `${o.uyruk} ${o.yas} ${D.kulupler[o.kulup].lig} altyapi:${!!o.altyapi}`)); }
+/* arşiv: tam tablolar, transfer kayıtları, kulüp sezon özetleri */
+{ const AR = await import('../src/core/arsiv.js'); const A = D.sezonArsiv || [], T = AR.trKayitlari(D), K = AR.kulupSezonlari(D, S.kariyer.kulup);
+  if (!A.length || !A[0].ligler.tr?.t?.length || !T.length || !K.length) throw new Error('arşiv yazılmadı');
+  const ts = [...new Set(T.map(x => x.s))];
+  console.log('arşiv', A.length, 'sezon ·', Object.keys(A[0].ligler).length, 'lig tablosu · transfer kaydı', T.length, '(sezonlar', ts.join(','), ') · kulübün sezonları', K.length, '· örnek', JSON.stringify(K[0]).slice(0, 160)); }
+console.log('arşiv boyutu MB: tr', (JSON.stringify(D.trArsiv || []).length / 1e6).toFixed(2), 'sezon', (JSON.stringify(D.sezonArsiv || []).length / 1e6).toFixed(2), 'kulüp', (JSON.stringify(D.kulupSezon || {}).length / 1e6).toFixed(2), 'haberler', (JSON.stringify(D.haberler || []).length / 1e6).toFixed(2));

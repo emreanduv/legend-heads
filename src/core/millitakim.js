@@ -97,6 +97,7 @@ export function gorevBirak(kar, gun, neden = 'istifa') {
   const m = kar.milli; if (!m) return;
   (kar.milliGecmis ||= []).push({ uy: m.uy, bas: m.bas, son: gun, neden, mac: m.maclar.filter(x => x.s).length, ozet: m.gecmis.slice() });
   kar.milli = null;
+  if (kar.issiz?.neden === 'milli') kar.issiz = { gun, neden: neden === 'kovuldu' ? 'kovuldu' : 'istifa', eski: null, milliden: m.uy };   // kulüpsüzdü: artık tamamen işsiz
 }
 
 /* ---------- takvim ---------- */

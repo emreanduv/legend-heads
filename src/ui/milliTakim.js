@@ -66,3 +66,20 @@ export function milliTakimEkran(S, UI, { evUlke = null, sezonBitti = false, bild
   </div>
   ${turnuva}${eleme}${sonuclar}${taktik}${kadro}`;
 }
+
+/* yeni kariyer: kulüpsüz, yalnız milli takım (FM'deki gibi). Bütün uygun ülkeler; zayıf ülkeyle başlamak itibarı düşük başlatır. */
+export function milliYeniEkran(D, UI) {
+  if (!D) return '';
+  const L = MT.teklifler(D, null, 0, null), sec = UI.yeniMilli;
+  const satir = x => `<tr class="click ${sec === x.uy ? 'me' : ''}" data-act="yeniUlke" data-v="${x.uy}"><td class="sayi">${x.sira}.</td><td class="ad">${U(x.uy)}</td><td class="dg dim kucuk-yazi">${T('güç', 'strength')} ${x.guc}</td></tr>`;
+  return `<div class="ph"><h2>🌍 ${T('Milli takım kariyeri', 'National team career')}</h2><span class="r">${L.length} ${T('ülke', 'nations')}</span></div>
+  <div class="pnl"><div class="bd"><p>${T('Kulüpsüz başlarsın: yalnız bir milli takımın teknik direktörüsün. Kadroyu o ülkenin dünyadaki bütün oyuncularından seçersin; milli aralarda eleme ve hazırlık maçlarına, yazın turnuvalara çıkarsın. Dünya akar: ligler oynanır, transferler olur. İstersen sonradan kulüplere başvurup ikisini birlikte yürütebilirsin.', 'You start without a club, as the manager of a national team only. Pick your squad from all of that country\'s players in the world and take charge in qualifiers, friendlies and summer tournaments. The world keeps turning: leagues are played, transfers happen. You can apply for club jobs later and do both.')}</p></div></div>
+  <div class="grid g2">
+    <div class="pnl"><div class="cap">🏳️ ${T('Ülkeni seç', 'Pick your nation')}</div><div class="tw mt-kadro"><table class="lt mt-tb"><tbody>${L.map(satir).join('')}</tbody></table></div></div>
+    <div class="pnl"><div class="cap">✍️ ${T('Göreve başla', 'Take the job')}</div><div class="bd">
+      ${sec ? `<p style="font-size:20px">${U(sec)}</p>` : `<p class="dim">${T('Soldan bir ülke seç.', 'Pick a nation from the list.')}</p>`}
+      <label class="alan${UI.adUyari ? ' hata' : ''}"><span>${T('Menajer adı', 'Manager name')}</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd || '')}" placeholder="${T('Adınız ve soyadınız', 'Your full name')}" autocomplete="name"></label>
+      <button class="btn pri buyuk" data-act="baslat" ${sec ? '' : 'disabled'}>✔ ${sec ? esc(T(`${MT.ulkeAd(sec)} ile göreve başla`, `Start with ${MT.ulkeAd(sec)}`)) : T('Göreve başla', 'Start')}</button>
+    </div></div>
+  </div>`;
+}

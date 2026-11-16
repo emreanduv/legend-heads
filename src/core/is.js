@@ -21,7 +21,7 @@ function gecmiseYaz(D, kar, ayrilis) {
   (kar.gecmis ||= []).unshift({ karne: menajerKarnesi(kar.sezon, kar.kulup), yil: kar.sezon.yil, kulup: ad(D, kar.kulup), kid: kar.kulup, lig: d.lig, sira: d.sira, n: d.n, puan: d.puan, mac: d.o, ayrilis, gun: kar.gun, kupalar: [] });
 }
 /* kulübün kalan maçları yapay zekâya (ya da yeni menajere) geçer */
-function maclariBirak(sz, kid) { for (const m of sz.maclar) if (!m.s && (m.ev === kid || m.dep === kid)) m.benim = false; sz.kulup = null; }   // yeni kupa eşleşmeleri de 'benim' sayılmasın
+export function maclariBirak(sz, kid) { for (const m of sz.maclar) if (!m.s && (m.ev === kid || m.dep === kid)) m.benim = false; sz.kulup = null; }   // yeni kupa eşleşmeleri de 'benim' sayılmasın
 function maclariAl(sz, kid) { for (const m of sz.maclar) m.benim = !m.s && (m.ev === kid || m.dep === kid) ? true : (m.s ? m.benim : false); }
 
 export function istifaEt(S) {
