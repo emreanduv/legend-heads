@@ -10,7 +10,7 @@ import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik, formOrt }
 import { altMi, ustKod } from './altlig.js';
 import { kadroluKulupler, kullanilanIsimler, haber, numaraVer, altyapi } from './evrim.js';
 import { egilim, sakatMi } from './saglik.js';
-import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu, kapsamOf, kontenjanBos } from './kural.js';
+import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu, kapsamOf, kontenjanBos, listeDegeri } from './kural.js';
 
 export const YONERGE_VARSAYILAN = { oncelik: 'oto', politika: 'dengeli', onay: false };   // transfer kararı tamamen SD'de
 export const ONCELIK = [['oto', 'Otomatik'], ['K', 'Kaleci'], ['D', 'Savunma'], ['O', 'Orta saha'], ['F', 'Hücum']];
@@ -236,18 +236,24 @@ function sonuc(ctx, K, o, ok, neden, secenek, ucret = 0) {
 /* ---------- sözleşmeler (yaz) ---------- */
 export function sozlesmeler(D, r, ctx) {
   for (const K of kadroluKulupler(D)) {
-    const O = kadro(D, K).sort((a, b) => b.ca - a.ca), hedef = kulupGucu(D, K.id);
+    const O = kadro(D, K).sort((a, b) => listeDegeri(b) - listeDegeri(a)), hedef = kulupGucu(D, K.id);
     O.forEach((o, i) => {
       if (o.sozlesme.bitis > D.sezon || o.kiralik) return;
       if (ctx.kullanici?.kulup === K.id && ctx.kullanici.yon?.sozlesme === 'menajer') return serbestBirak(D, K, o, ctx, T('sözleşmesi yenilenmedi, bedelsiz ayrıldı', 'contract not renewed, left on a free'));
       if (ctx.kullanici?.kulup === K.id && o.uzatma?.sezon === D.sezon - 1 && o.uzatma.karar !== 'tamam') return serbestBirak(D, K, o, ctx, o.uzatma.karar === 'red' ? T('sözleşmesini uzatmadı, bedelsiz ayrıldı', 'refused a new deal and left on a free') : T('sözleşmesi yenilenmedi', 'contract not renewed'));
-      const ister = (i < 18 && o.yas <= 32) || (o.yas <= 23 && o.pa >= hedef * 0.95) || (o.mevki === 'KL' && i < 22 && o.yas <= 35);
-      const yildizGider = o.ca > hedef * 1.12 && K.itibar < 70 && r() < 0.4;              // sözleşmesi biten yıldız daha büyük kulübe kaçar
+      // iyi ve yetenekli oyuncu (takım seviyesinde ya da üstü, ya da büyük potansiyelli genç) her durumda tutulmak istenir;
+      // kontenjana takılırsa kural uyumu (kuralaUy) daha az değerli oyuncuyu gönderir
+      const iyi = o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95);
+      const ister = iyi || (i < 18 && o.yas <= 32) || (o.mevki === 'KL' && i < 22 && o.yas <= 35);
+      const kacmak = o.ca > hedef * 1.12 && K.itibar < 70;              // sözleşmesi biten yıldız daha büyük kulübe gitmek ister
+      const ikna = kacmak && ister;                                     // kulüp ikna etmeye çalışır: daha iyi maaş, rol sözü
+      const yildizGider = kacmak && r() < (ikna ? 0.15 : 0.4);
       if (ister && !yildizGider) {
-        o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1), maas: Math.max(o.sozlesme.maas, maasHesapla(o, K)) };
-        if (ctx.kullanici?.kulup === K.id) ctx.rapor.push({ tur: 'yeniledi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki });
+        const zam = ikna ? 1.35 : 1;
+        o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1), maas: Math.round(Math.max(o.sozlesme.maas, maasHesapla(o, K)) * zam) };
+        if (ctx.kullanici?.kulup === K.id) ctx.rapor.push({ tur: 'yeniledi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, ...(ikna ? { neden: T('daha büyük kulüplere gitmek istiyordu; maaşını %35 artırıp ikna ettik', 'he wanted a bigger club; we persuaded him with a 35% raise') } : {}) });
       } else {
-        const neden = yildizGider ? T(`sözleşmesi bitti; daha büyük bir kulüpte oynamak istediği için uzatmadı, bedelsiz ayrıldı`, `contract expired; he wanted a bigger club and refused to extend, left on a free`)
+        const neden = yildizGider ? T(`sözleşmesi bitti; daha büyük bir kulüpte oynamak istedi, %35 zamla bile ikna edemedik, bedelsiz ayrıldı`, `contract expired; he wanted a bigger club and even a 35% raise could not keep him, left on a free`)
           : o.yas > 32 && i < 18 ? T(`sözleşmesi bitti; ${o.yas} yaşında olduğu için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; at ${o.yas} the DoF did not renew it, left on a free`)
           : T(`sözleşmesi bitti; kadronun ilk 18'inde yer bulamadığı için SD yenilemedi, bedelsiz ayrıldı (kadrodaki sırası ${i + 1}.)`, `contract expired; not in the top 18 of the squad (ranked ${i + 1}), so the DoF did not renew it; left on a free`);
         serbestBirak(D, K, o, ctx, neden);
@@ -372,11 +378,11 @@ export function cikisDegerlendir(D, K, o, tur) {
 function eldenCikar(D, sahip, liste, r, ctx) {
   const kulupler = kadroluKulupler(D).filter(K => K.id !== sahip.id && !K.hafif);
   const bizim = ctx.kullanici?.kulup === sahip.id;
-  for (const { pid, tur, hedef = null, gercek = false, kural = null } of liste) {
+  for (const { pid, tur, hedef = null, gercek = false, kural = null, yeni = false } of liste) {
     const o = D.oyuncular[pid];
     const rap = (ok, neden, x = {}) => { if (bizim) ctx.rapor.push({ tur: ok ? (tur === 'sat' ? 'giden' : 'kiralik') : 'olmadi', cikis: tur, pid, ad: o ? `${o.ad} ${o.soyad}` : '', mevki: o?.mevki, neden: gercek ? T(`gerçekte de ${tur === 'sat' ? 'ayrıldı' : 'kiralandı'} · ${neden}`, `${tur === 'sat' ? 'left' : 'loaned out'} in reality too · ${neden}`) : neden, ...(gercek ? { gercek: true } : {}), ...x }); if (bizim && kural) { const z = ctx.rapor[ctx.rapor.length - 1]; z.neden = `${kural} · ${z.neden}`; z.kural = true; } };
     if (!o || o.kulup !== sahip.id) { rap(false, T('oyuncu artık kadroda değil', 'player is no longer in the squad')); continue; }
-    if (ctx.rezerve.has(o.id)) continue;
+    if (ctx.rezerve.has(o.id) && !(yeni && tur === 'kiralik')) continue;   // bu dönem gelen yeniden satılmaz; kural için kiralanabilir
     if (tur === 'sat') {
       const fiyat = satisFiyati(D, o);
       const al = kulupler.map(K => {
@@ -417,11 +423,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
 /* federasyon kuralı (yabancı kontenjanı vb.) aşılırsa SD kadroyu kurala uydurur: listeye giremeyen fazlalığı önce satmaya,
    alıcı çıkmazsa sezon sonuna kadar kiralamaya çalışır. Başka kulüpten kiralık gelenler sahibine dokunulmadan kalır. */
 /* SD'nin "kim kalmalı" ölçüsü: bugünkü güç + gelişme payı (gençlerde) + son maç notları (form) + ilk 11'deki yeri − yaş */
-export function kalmaDegeri(D, K, o, ilk = ilk11(D, K)) {
-  const f = formOrt(o), acik = Math.max(0, (o.pa || o.ca) - o.ca);
-  const pot = o.yas <= 23 ? Math.min(25, acik) * 0.5 : o.yas <= 26 ? Math.min(15, acik) * 0.2 : 0;
-  return o.ca + pot + (f != null ? (f - 6.6) * 4 : 0) - Math.max(0, o.yas - 30) * 1.5 + (ilk.has(o.id) ? 3 : 0);
-}
+export function kalmaDegeri(D, K, o, ilk = ilk11(D, K)) { return listeDegeri(o) + (ilk.has(o.id) ? 3 : 0); }
 /* kontenjan aşılırsa: kapsamdaki oyuncular "kalma değeri"ne göre sıralanır, en düşüklerden kuralı gerçekten düzelten
    (genç/yaşlı ayrımı dahil) ve mevkisini boş bırakmayan oyuncular seçilir; önce satılır, alıcı yoksa kiralanır. */
 function kuralaUy(D, K, ctx, r) {
@@ -429,7 +431,7 @@ function kuralaUy(D, K, ctx, r) {
   const kd = kuralDurumu(D, K), k = kd?.k, kap = kapsamOf(D, K); if (!k || !kap) return;
   const kural = T(`${k.ad || 'Kadro kuralı'} ${kd.sayi}/${kd.sinir}: kurala uymak için`, `${k.ad || 'Squad rule'} ${kd.sayi}/${kd.sinir}: to comply with the rule`);
   const ilk = ilk11(D, K), O = kadro(D, K);
-  const aday = O.filter(o => kap(o) && !o.muaf && !o.kiralik && !ctx.rezerve.has(o.id)).sort((a, b) => kalmaDegeri(D, K, a, ilk) - kalmaDegeri(D, K, b, ilk));
+  const aday = O.filter(o => kap(o) && !o.muaf && !o.kiralik).sort((a, b) => kalmaDegeri(D, K, a, ilk) - kalmaDegeri(D, K, b, ilk));
   const L = [], asil = K.oyuncular.slice();
   for (const o of aday) {
     if (L.length >= dis.size) break;
@@ -442,8 +444,10 @@ function kuralaUy(D, K, ctx, r) {
   K.oyuncular = asil;
   if (!L.length) return;
   const once = ctx.rapor.length;
-  eldenCikar(D, K, L.map(o => ({ pid: o.id, tur: 'sat', kural })), r, ctx);
-  const kalan = L.filter(o => o.kulup === K.id);
+  const yeniler = L.filter(o => ctx.rezerve.has(o.id)), eskiler = L.filter(o => !ctx.rezerve.has(o.id));   // bu dönem gelen: satılmaz, kiralanır
+  eldenCikar(D, K, eskiler.map(o => ({ pid: o.id, tur: 'sat', kural })), r, ctx);
+  if (yeniler.length) eldenCikar(D, K, yeniler.map(o => ({ pid: o.id, tur: 'kiralik', kural, yeni: true })), r, ctx);
+  const kalan = eskiler.filter(o => o.kulup === K.id);
   if (kalan.length) {
     if (ctx.kullanici?.kulup === K.id) ctx.rapor.splice(once).filter(z => z.cikis !== 'sat' || z.tur !== 'olmadi').forEach(z => ctx.rapor.push(z));
     eldenCikar(D, K, kalan.map(o => ({ pid: o.id, tur: 'kiralik', kural })), r, ctx);
@@ -512,7 +516,13 @@ function kapanis(D, ctx, gercekCikis, r) {
   const gercekBekleyen = kullanici ? (gercekCikis[kullanici.kulup] || []).filter(x => D.oyuncular[x.pid]?.kulup === kullanici.kulup) : [];
   tumKurallar(D);
   const kulupler = kadroluKulupler(D);
-  if (ctx.pencere === 'yaz') for (const K of kulupler) for (const o of kadro(D, K).filter(x => x.kadroDisi && x.yas >= 22 && !x.kiralik)) serbestBirak(D, K, o, ctx, T('lig kuralı nedeniyle listeye giremedi, yollar ayrıldı', 'could not be registered under league rules; released'));
+  // dönem kapanırken hâlâ kontenjan dışında kalan: önce en az değerli olan satılır/kiralanır (kuralaUy); iyi oyuncu bedavaya salınmaz,
+  // ancak takım seviyesinin çok altında kalan ve listeye giremeyen yaşlı oyuncuyla yollar ayrılır
+  if (ctx.pencere === 'yaz') for (const K of kulupler) {
+    kuralaUy(D, K, ctx, r);
+    const hedef = kulupGucu(D, K.id);
+    for (const o of kadro(D, K).filter(x => x.kadroDisi && x.yas >= 22 && !x.kiralik && listeDegeri(x) < hedef * 0.85)) serbestBirak(D, K, o, ctx, T('lig kuralı nedeniyle listeye giremedi; takım seviyesinin altında kaldığı için yollar ayrıldı', 'could not be registered under league rules and was below the team level; released'));
+  }
   for (const K of kulupler) { kadroTemizle(D, K, ctx); kadroTamamla(D, K, r, ctx); }
   D.serbestler = (D.serbestler || []).filter(id => D.oyuncular[id]).sort((a, b) => D.oyuncular[b].ca - D.oyuncular[a].ca).slice(0, 400);
   sahipsizleriSil(D, ctx.rezerve);

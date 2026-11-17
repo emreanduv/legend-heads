@@ -14,12 +14,18 @@ const yerliMi = (o, k, K) => o.muaf || k.yerli?.includes(o.uyruk) || (o.altyapi 
 const yabanciMi = (o, k) => !o.muaf && !k.yerli.includes(o.uyruk);
 const abDisi = o => !o.muaf && !AB.has(o.uyruk);
 
+/* listeye kim girer: yalnız bugünkü güç değil; gençlerde gelişme payı ve son maç notları (form) da sayılır.
+   Böylece yetenekli genç ya da formdaki oyuncu kural yüzünden dışarıda kalmaz; dışarıda kalan, en az değerli olandır. */
+export function listeDegeri(o) {
+  const f = (o.form || []).slice(-4), fo = f.length ? f.reduce((a, b) => a + b, 0) / f.length : null, acik = Math.max(0, (o.pa || o.ca) - o.ca);
+  return o.ca + (o.yas <= 23 ? Math.min(25, acik) * 0.5 : o.yas <= 26 ? Math.min(15, acik) * 0.2 : 0) + (fo != null ? (fo - 6.6) * 4 : 0) - Math.max(0, o.yas - 30) * 1.5;
+}
 /* kurala göre listeye girmeyenleri bul */
 export function kadroDisilari(D, K) {
   const k = kuralOf(K); const O = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const disarida = new Set();
   if (!k) return disarida;
-  const ca = (a, b) => b.ca - a.ca;
+  const ca = (a, b) => listeDegeri(b) - listeDegeri(a);
   if (k.tip === 'yabanci') {                                     // 10 serbest + 4 genç (2003 ve sonrası) = en fazla 14
     const Y = O.filter(o => yabanciMi(o, k)).sort(ca);
     let n = 0, yasli = 0;
