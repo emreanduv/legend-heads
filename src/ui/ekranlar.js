@@ -1,5 +1,7 @@
 /* Ekranlar: her biri HTML döndürür. Olaylar data-act / data-v ile main.js'te işlenir. */
 import { acikTeklifler } from '../core/teklif.js';
+import * as CAM from '../core/camia.js';
+import { duzenDurum } from '../core/duzen.js';
 import { esc, tchip, rozet, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
 import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.js';
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
@@ -191,7 +193,7 @@ export function genel(S, UI, sez = null) {
   return `<div class="ph"><h2>${esc(k.ad)} · <g>Genel bakış</g></h2><span class="r"><span class="click" data-act="menajerAdi" title="Adını değiştir">Menajer: ${esc(S.kariyer.menajer)} ✏️</span> · ${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu</span></div>
   <div class="grid g3">
     ${sez ? sezonPaneli(S, UI, sez) : ''}
-    ${S.kariyer.gun ? PE.postaPaneli(S) + PE.iliskiPaneli(S) : ''}
+    ${S.kariyer.gun ? camiaKart(S) + PE.postaPaneli(S) + PE.iliskiPaneli(S) : ''}
     <div class="pnl"><div class="cap">🏛️ Yönetim <span>${esc(D.ligler[k.lig].ad)}</span></div><div class="bd"><div class="row">${rozet(k, true)}<div><div class="beklenti">${b[0]}</div><div class="dim">${b[1]}</div></div></div>
       <div class="kv"><div><span>Sezon öncesi güç sırası</span><b>${s}. / ${sira.length}</b></div><div><span>Kulüp itibarı</span><b>${yildizHtml(k.itibar / 18)}</b></div><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div></div></div></div>
     <div class="pnl"><div class="cap">💰 Finans <span>sezon başı</span></div><div class="bd">
@@ -209,6 +211,25 @@ export function genel(S, UI, sez = null) {
     ${S.kariyer.gun ? PE.taraftarPaneli(S) : ''}
     <div class="pnl"><div class="cap">✍️ Sözleşmesi bitiyor <span>${D.sezon + 1}'e kadar</span></div>${tb(biten.map(o => oyRow(o, o => `<span class="dim">${o.sozlesme.bitis}</span>`)).join('') || '<tr><td colspan="4" class="dim">Sözleşmesi biten yok.</td></tr>')}</div>
   </div>`;
+}
+/* genel bakışta camia ve transfer dönemi: başkan, güven, tribün, medya, açık teklifler, dönemin kalan günleri */
+function camiaKart(S) {
+  const D = S.D, kar = S.kariyer; let c; try { c = CAM.camiaKar(S); } catch { return ''; } if (!c) return '';
+  const K = D.kulupler[kar.kulup], B = CAM.baskan(S), Z = CAM.TARZ[B.tarz], g = Math.round(kar.iliski?.guven ?? 55);
+  const tr = Math.round(Object.values(c.tribun).reduce((a, v, _, A) => a + v / A.length, 0));
+  let medya = null; try { medya = duzenDurum(S).Q.medya.baski; } catch {}
+  const tek = acikTeklifler(kar), P = D.pencere, kalan = P ? Math.max(0, Math.round((Date.parse(P.son + 'T12:00:00Z') - Date.parse(kar.gun + 'T12:00:00Z')) / 864e5)) : null;
+  const acikSoz = c.sozler.filter(x => !x.sonuc).length;
+  const renk = v => v >= 62 ? 'var(--green)' : v >= 40 ? 'var(--orange)' : 'var(--red, #c8463c)';
+  const met = (ad, v) => `<div class="meter"><span>${ad}</span><span class="trk"><i style="width:${Math.max(3, v)}%;background:${renk(v)}"></i></span><b>${v}</b></div>`;
+  return `<div class="pnl camia-k"><div class="cap">🏛️ Camia <span><button class="btn kucuk" data-act="nav" data-v="camia">Aç</button></span></div><div class="bd">
+    <div class="row"><span style="font-size:22px">${Z.ikon}</span><div><b>Başkan ${esc(B.ad)}</b><div class="dim kucuk-yazi">${Z.ad} · kongre ${B.secim}</div></div></div>
+    ${met('Başkanın güveni', g)}${met('Tribünler', tr)}${medya != null ? `<div class="meter"><span>Medya baskısı</span><span class="trk"><i style="width:${Math.max(3, medya)}%;background:${medya >= 70 ? 'var(--red, #c8463c)' : medya >= 45 ? 'var(--orange)' : 'var(--green)'}"></i></span><b>${medya}</b></div>` : ''}
+    ${P ? `<div class="bildirim">☀️ ${P.pencere === 'kis' ? 'Kış' : 'Yaz'} transfer dönemi açık · <b>${kalan} gün</b> kaldı</div>` : ''}
+    ${tek.length ? `<div class="bildirim">📩 <b>${tek.length}</b> resmî teklif cevabını bekliyor <button class="btn kucuk" data-act="nav" data-v="sd">Gör</button></div>` : ''}
+    ${acikSoz ? `<div class="dim kucuk-yazi">📜 Başkana verilmiş ${acikSoz} açık söz var.</div>` : ''}
+    <div class="row"><button class="btn kucuk" data-act="nav" data-v="camia">🤝 Başkanla görüş</button><button class="btn kucuk" data-act="nav" data-v="duzen">⚖️ Federasyon ve medya</button></div>
+  </div></div>`;
 }
 const yerliKod = lig => (LIG_UYRUK[lig] || LIG_UYRUK[String(lig).slice(0, 2)])?.yerli;
 

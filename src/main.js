@@ -59,6 +59,7 @@ import { depoOku, depoYaz, depoSil } from './core/depo.js';
 import { altLigKur, altMi, altKadroHazirla } from './core/altlig.js';
 import { kullanilanIsimler } from './core/evrim.js';
 import { sezonSonu, yeniSezon, kisGerekli, kisDonemi, menajerItibari } from './core/kariyer.js';
+import * as KR from './core/kariyer.js';
 import { YONERGE_VARSAYILAN, onayla, gercegiUygula, sahipsizleriSil, tavsiyeDegerlendir, kulupDizilisi, cikisDegerlendir } from './core/sd.js';
 import { TV } from './core/transferVeri.js';
 import { iyilestir, sakatla, sakatlikUret, simMac, donusYazi } from './core/saglik.js';
@@ -673,6 +674,7 @@ const EYLEM = {
       sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
     menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
+    if (UI.yeniMod !== 'milli' && UI.yeniMod !== 'challenge' && KR.yazKampi(S)) try { CA.tanisma(S, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('camia', e); }   // yaz kampı: 1 Temmuz
     if (UI.yeniMilli && UI.yeniMod !== 'challenge' && S.kariyer.gun) {   // başlangıçta seçilen milli takım
       const uy = UI.yeniMilli, yalniz = UI.yeniMod === 'milli'; UI.yeniMilli = '';
       if (yalniz) {                                           // yalnız milli takım: kulüp yok; itibar ülkenin seviyesinden

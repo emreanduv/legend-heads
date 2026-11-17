@@ -249,3 +249,22 @@ export function yeniSezonCamia(S, oz, posta) {
   c.sozler = c.sozler.filter(s => !s.sonuc).slice(-5).concat(c.sozler.filter(s => s.sonuc).slice(-10));
 }
 export const TRIBUNLER = TRIBUN;
+
+/* ilk gün: başkanla tanışma, kulüp vizyonu, futbol şubesi sorumlusu, sportif direktörden yaz dönemi */
+export function tanisma(S, posta) {
+  const D = S.D, kar = S.kariyer, c = camiaKar(S); if (!c) return;
+  const K = D.kulupler[kar.kulup], C = camiaHazirla(D, K), B = C.baskan, Z = TARZ[B.tarz], sube = C.kurul.find(u => u.g === 'sube');
+  const V = vizyonDurum(S);
+  posta({ kat: 'yonetim', onem: 2, baslik: T(`🏛️ Başkan ${B.ad} seni makamında ağırladı`, `🏛️ Chairman ${B.ad} welcomed you to his office`),
+    metin: T(`${B.ad} (${B.yas}) seni stadyumdaki makamında karşıladı. ${Z.ikon} ${Z.ad} bir başkan: ${Z.aciklama.toLocaleLowerCase('tr')}\n\n"Hocam, bu camia senden şunları bekliyor:\n${V.map(v => `• ${v.yazi}`).join('\n')}\n\nKapım ayda bir açık. Bütçe, yıldız transfer ya da zaman istersen gel konuşalım; ama verdiğin sözü tutmanı beklerim. ${B.secim} yazında kongre var, o gün senin karnen benim de karnem olacak."`,
+      `${B.ad} (${B.yas}) received you in his office at the stadium. ${Z.ikon} ${Z.ad} chairman: ${Z.aciklama.toLowerCase()}\n\n"Boss, this club expects the following from you:\n${V.map(v => `• ${v.yazi}`).join('\n')}\n\nMy door is open once a month. Come and ask for budget, a marquee signing or time; but I expect you to keep your word. There are elections in summer ${B.secim}; that day your report card will be mine too."`),
+    eylem: { act: 'nav', v: 'camia', etiket: T('🏛️ Camia', '🏛️ The club') } });
+  posta({ kat: 'yonetim', onem: 1, kimden: sube?.ad, baslik: T(`⚽ Futbol şubesinden ${sube?.ad || ''}: hoş geldin hocam`, `⚽ ${sube?.ad || 'Head of football'}: welcome, boss`),
+    metin: T(`Hocam, futbol şubesi sorumlusu olarak seninle yönetim arasındaki köprü benim. Kurulda beş kişiyiz; her ayın başında sana yönetimin nabzını getireceğim. Stadyum, mağaza, kredi ya da tesis gibi bir önerin olursa kurul toplantısına birlikte götürürüz.\n\nKim neye karar verir, Camia ekranındaki "Kim ne yapar" sekmesinde yazıyor.`,
+      `Boss, as head of football I am the bridge between you and the board. There are five of us; at the start of every month I will bring you the board's pulse. If you have a proposal (stadium, stores, a loan or facilities) we take it to the board meeting together.\n\nWho decides what is on the "Who does what" tab of the club screen.`),
+    eylem: { act: 'nav', v: 'camia', etiket: T('🏛️ Camia', '🏛️ The club') } });
+  posta({ kat: 'sd', onem: 1, baslik: T('☀️ Yaz transfer dönemi açık: 1 Temmuz – 1 Eylül', '☀️ The summer window is open: 1 July – 1 September'),
+    metin: T(`Hocam, hoş geldin. Yaz transfer dönemi açık ve 1 Eylül gece yarısı kapanıyor. Bütçemiz ${paraYazi(K.butce)}. Dönem boyunca kulüpler gün gün iş yapacak; oyuncularımıza gelen her resmî teklif önce sana gelecek. Kabul, pazarlık ya da ret senin kararın.\n\nAlınmasını istediğin oyuncuları takip listesine ekle, satmak ya da kiralamak istediklerini çıkış listesine koy; pazarlığı ben yürütürüm. İlk resmî maça kadar hazırlık haftaları var: taktiği ve antrenmanı oturtmak için iyi zaman.`,
+      `Boss, welcome. The summer window is open and closes at midnight on 1 September. Our budget is ${paraYazi(K.butce)}. Clubs will do business day by day; every official bid for our players comes to you first. Accept, negotiate or reject is your call.\n\nAdd players you want to the shortlist and put those you want to sell or loan on the exit list; I handle the negotiations. There are pre-season weeks before the first competitive match: a good time to settle tactics and training.`),
+    eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+}

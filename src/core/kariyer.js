@@ -236,3 +236,20 @@ export function listeGuncelle(kar, rapor) {
   }
   for (const b of kar.bekleyen || []) { const l = (kar.liste || []).find(y => y.pid === b.pid && !y.sonuc); if (l) l.sonNeden = T('Büyük transfer: onayını bekliyor.', 'Major transfer: awaiting your approval.'); }
 }
+
+/* yeni kariyer yaz kampında başlar (CM/FM gibi 1 Temmuz): yaz transfer dönemi açık, başkanla tanışma, hazırlık haftaları.
+   Yalnız Serbest Sezon kulüp kariyerinde ve hiç maç oynanmamışken; Challenge sezon ortasında devralır. */
+export function yazKampi(S) {
+  const D = S.D, kar = S.kariyer, sz = kar?.sezon;
+  if (!sz || sz.tur !== 'serbest' || kar.issiz || D.pencere || SZ.benimMaclar(sz).some(m => m.s)) return false;
+  const bas = `${D.sezon}-07-01`; if (!kar.gun || kar.gun <= bas) return false;
+  const eski = kar.gun, r = rng((D.tohum ^ 0x7a3) >>> 0);
+  const kul = { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) };
+  const tr = pencereAc(D, { pencere: 'yaz', r, tetikler: [], kullanici: kul, bas, son: `${D.sezon}-09-01` });
+  listeGuncelle(kar, tr.rapor);
+  kar.sdRapor = { yil: D.sezon, pencere: 'yaz', liste: tr.rapor, genc: [] };
+  kar.gun = bas; if (kar.hd) kar.hd.raporGun = bas;
+  for (const p of kar.posta || []) if (p.gun === eski) p.gun = bas;
+  for (const h of kar.haberler || []) if (h.gun === eski) h.gun = bas;
+  return true;
+}
