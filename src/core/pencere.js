@@ -15,6 +15,14 @@ const gunEkle = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toI
 const gunAy = g => { const d = new Date(g + 'T12:00:00Z'); return d.toLocaleDateString(T('tr-TR', 'en-GB'), { day: 'numeric', month: 'long' }); };
 const K = (D, id) => D.kulupler[id] ? A(D.kulupler[id].ad) : T('yurt dışı', 'abroad');
 
+/* ayrılan oyuncunun satırı: kim, nereye, kaça, neden */
+function gidenSatir(D, x) {
+  const o = D.oyuncular[x.pid], nere = x.alici ? A(D.kulupler[x.alici]?.ad || '') : o?.kulup && D.kulupler[o.kulup] ? A(D.kulupler[o.kulup].ad) : o?.durum === 'yurtdisi' ? T('yurt dışı', 'abroad') : T('serbest oyuncu', 'free agent');
+  const ucret = x.tur === 'kiralik' ? T('kiralık', 'loan') : x.ucret ? T(`bonservis ${paraYazi(x.ucret)}`, `fee ${paraYazi(x.ucret)}`) : T('bedelsiz', 'free');
+  const kim = o ? `${OT(o)} (${o.mevki}, ${o.yas})` : x.ad;
+  return `• ${kim} → ${nere} · ${ucret}\n   ${T('Neden', 'Why')}: ${x.neden || T('belirtilmedi', 'not given')}`;
+}
+
 export function pencereIsle(S, bugun, yarin, posta) {
   const D = S.D, kar = S.kariyer, P = D.pencere; if (!P) return;
   const pencere = P.pencere, son = P.son, kis = pencere === 'kis';
@@ -28,8 +36,8 @@ export function pencereIsle(S, bugun, yarin, posta) {
     const ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
     const gel = R.rapor.filter(x => x.tur === 'gelen'), git = R.rapor.filter(x => x.tur === 'giden' || x.tur === 'kiralik');
     if (gel.length || git.length) posta({ kat: 'sd', onem: 2, baslik: gel.length ? T(`✅ Transfer tamam: ${gel.map(ad).join(', ')}`, `✅ Done deal: ${gel.map(ad).join(', ')}`) : T(`👋 Ayrılık: ${git.map(ad).join(', ')}`, `👋 Departure: ${git.map(ad).join(', ')}`),
-      metin: T(`Hocam, bugün${gel.length ? ` kadromuza katılanlar: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? ` Aramızdan ayrılanlar: ${git.map(ad).join(', ')}.` : ''}${gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join('')}`,
-        `Boss, today${gel.length ? ` we signed: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? ` Leaving us: ${git.map(ad).join(', ')}.` : ''}`),
+      metin: T(`Hocam, bugün${gel.length ? ` kadromuza katılanlar: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Aramızdan ayrılanlar:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}${gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join('')}`,
+        `Boss, today${gel.length ? ` we signed: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Leaving us:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}`),
       eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
     for (const b of R.bekleyen.filter(x => x.tur === 'teklif')) teklifEkle(S, { pid: b.pid, kulup: b.alici, ucret: b.ucret, maas: b.maas }, posta);
     R.bekleyen = R.bekleyen.filter(x => x.tur !== 'teklif');

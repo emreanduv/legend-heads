@@ -246,7 +246,12 @@ export function sozlesmeler(D, r, ctx) {
       if (ister && !yildizGider) {
         o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1), maas: Math.max(o.sozlesme.maas, maasHesapla(o, K)) };
         if (ctx.kullanici?.kulup === K.id) ctx.rapor.push({ tur: 'yeniledi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki });
-      } else serbestBirak(D, K, o, ctx, yildizGider ? T('sözleşmesini uzatmadı', 'did not extend his contract') : T('sözleşmesi yenilenmedi', 'contract not renewed'));
+      } else {
+        const neden = yildizGider ? T(`sözleşmesi bitti; daha büyük bir kulüpte oynamak istediği için uzatmadı, bedelsiz ayrıldı`, `contract expired; he wanted a bigger club and refused to extend, left on a free`)
+          : o.yas > 32 && i < 18 ? T(`sözleşmesi bitti; ${o.yas} yaşında olduğu için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; at ${o.yas} the DoF did not renew it, left on a free`)
+          : T(`sözleşmesi bitti; kadronun ilk 18'inde yer bulamadığı için SD yenilemedi, bedelsiz ayrıldı (kadrodaki sırası ${i + 1}.)`, `contract expired; not in the top 18 of the squad (ranked ${i + 1}), so the DoF did not renew it; left on a free`);
+        serbestBirak(D, K, o, ctx, neden);
+      }
     });
   }
 }
@@ -384,7 +389,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
       const x = al.find(a => oyuncuIster(D, o, a.K, r, true, false));
       if (!x) { rap(false, al.length ? T('ilgilenen kulüpler oyuncuyu ikna edemedi', 'interested clubs could not persuade the player') : T('bu fiyata alıcı çıkmadı', 'no buyer at this price')); continue; }
       transferEt(D, o, x.K, fiyat, x.maas, { pencere: ctx.pencere }); ctx.rezerve.add(o.id);
-      rap(true, T(`${x.K.ad} kulübüne satıldı`, `sold to ${A(x.K.ad)}`), { ucret: fiyat, alici: x.K.id });
+      rap(true, T(`${kural || gercek ? '' : 'satış listemizdeydi; '}${x.K.ad} istediğimiz ${para_(fiyat)} bedeli ödedi, oyuncu da gitmek istedi`, `${kural || gercek ? '' : 'he was on our transfer list; '}${A(x.K.ad)} paid our asking price of ${para_(fiyat)} and he wanted the move`), { ucret: fiyat, alici: x.K.id });
     } else {
       const al = kulupler.map(K => {
         const hedef = kulupGucu(D, K.id); if (o.ca < hedef * (o.yas <= 21 ? 0.5 : 0.7) || o.ca > hedef * 1.25 || !adayKurali(D, K, o).ok) return null;
@@ -405,7 +410,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
       x.K.oyuncular.push(o.id); o.kulup = x.K.id; o.kiralik = { sahip: sahip.id, numara: o.numara, donus: D.sezon + 1 };
       numaraVer(D, x.K, o); kurallariUygula(D, x.K); ctx.rezerve.add(o.id);
       haber(D, { tur: 'transfer', d: ctx.pencere, kiralik: true, o: { id: o.id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: sahip.id, to: x.K.id, ucret: 0 });
-      rap(true, T(`${x.K.ad} kulübüne sezon sonuna kadar kiralandı`, `loaned to ${A(x.K.ad)} until the end of the season`), { alici: x.K.id });
+      rap(true, T(`${kural || gercek ? '' : 'kiralık listemizdeydi; '}${x.K.ad} düzenli forma verecek, sezon sonunda döner`, `${kural || gercek ? '' : 'he was on our loan list; '}${A(x.K.ad)} will play him regularly, he returns at the end of the season`), { alici: x.K.id });
     }
   }
 }
