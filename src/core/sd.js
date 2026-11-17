@@ -8,7 +8,7 @@ import { KADRO_DUZENI, MEVKI } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik, formOrt } from './taktik.js';
 import { altMi, ustKod } from './altlig.js';
-import { defterKalan, defterYaz, ffpIzin } from './ffp.js';
+import { defterKalan, defterYaz, ffpIzin, amortisman } from './ffp.js';
 import { kadroluKulupler, kullanilanIsimler, haber, numaraVer, altyapi } from './evrim.js';
 import { egilim, sakatMi } from './saglik.js';
 import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu, kapsamOf, kontenjanBos, listeDegeri } from './kural.js';
@@ -444,6 +444,29 @@ function eldenCikar(D, sahip, liste, r, ctx) {
 export function kalmaDegeri(D, K, o, ilk = ilk11(D, K)) { return listeDegeri(o) + (ilk.has(o.id) ? 3 : 0); }
 /* kontenjan aşılırsa: kapsamdaki oyuncular "kalma değeri"ne göre sıralanır, en düşüklerden kuralı gerçekten düzelten
    (genç/yaşlı ayrımı dahil) ve mevkisini boş bırakmayan oyuncular seçilir; önce satılır, alıcı yoksa kiralanır. */
+/* UEFA kadro maliyeti: Avrupa'da oynayan kulübün haftalık maaş + amortismanı kuralın izin verdiği sınırı aşıyorsa SD yükü
+   kendisi indirir (yönetimin işi, teknik direktörün değil). İlk 14 ve iyi/yetenekli oyuncular dokunulmaz; ilk 14 dışından en
+   yüksek maaşlılar satılır, alıcı çıkmazsa kiralanır (kiralık oyuncunun maaşını alan kulüp öder). Bir günde en çok 2 oyuncu. */
+function maliUy(D, K, ctx, r) {
+  const F = K.ffp; if (!F?.limit) return;
+  const yuk = () => kadro(D, K).filter(o => !(o.kiralik && o.kulup !== K.id)).reduce((s, o) => s + o.sozlesme.maas, 0) + amortisman(D, K) / 52;
+  if (yuk() <= F.limit) return;
+  const ilk = ilk11(D, K), hedef = kulupGucu(D, K.id), O = kadro(D, K);
+  const sira = O.slice().sort((a, b) => kalmaDegeri(D, K, b, ilk) - kalmaDegeri(D, K, a, ilk)), ust = new Set(sira.slice(0, 14).map(o => o.id));
+  const aday = O.filter(o => !ust.has(o.id) && !o.kiralik && !o.muaf && !(o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95)))
+    .sort((a, b) => b.sozlesme.maas - a.sozlesme.maas);
+  const kural = T(`UEFA kadro maliyeti kuralı (maaş + amortisman sınırı aşılıyordu): yükü düşürmek için`, `UEFA squad cost rule (wages + amortisation over the limit): to cut the wage bill`);
+  let n = 0;
+  for (const o of aday) {
+    if (n >= 2 || yuk() <= F.limit) break;
+    if (O.filter(x => x.id !== o.id && x.kulup === K.id && enIyiUyum(x, o.mevki) >= 0.85).length < 2) continue;   // mevkii boş kalmasın
+    const yeni = ctx.rezerve.has(o.id);
+    eldenCikar(D, K, [{ pid: o.id, tur: yeni ? 'kiralik' : 'sat', kural, yeni }], r, ctx);
+    if (o.kulup === K.id && !yeni) eldenCikar(D, K, [{ pid: o.id, tur: 'kiralik', kural }], r, ctx);
+    if (o.kulup !== K.id) n++;
+  }
+}
+
 function kuralaUy(D, K, ctx, r) {
   const dis = kadroDisilari(D, K); if (!dis.size) return;
   const kd = kuralDurumu(D, K), k = kd?.k, kap = kapsamOf(D, K); if (!k || !kap) return;
@@ -590,7 +613,7 @@ export function pencereGunu(D, gun) {
   }
   let H0 = null;
   for (const K of Object.values(D.kulupler)) if (!K.hafif && K.oyuncular?.length) {
-    kuralaUy(D, K, ctx, r);
+    kuralaUy(D, K, ctx, r); maliUy(D, K, ctx, r);
     if (gun < P.son && K.id === ctx.kullanici?.kulup && kontenjanBos(D, K)) kontenjanDoldur(D, K, ctx, r, H0 ||= havuzAl(D));
   }
   let kapandi = false, gercekCikis = [];

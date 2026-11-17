@@ -29,13 +29,15 @@ export function sezonHesap(S, kid) {
   const yayin = Math.round(kn.yayinK * yayinSezon(D, K) * ligMac / ligToplam);
   const basla = sz ? `${sz.yil}-07-01` : null, gun = kar.gun || basla;
   const hafta = basla ? Math.max(0, Math.round((Date.parse(gun) - Date.parse(basla)) / 6048e5)) : 0;
-  const haftalik = kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
+  const haftalik = kadro(D, K).filter(o => !(o.kiralik && o.kulup !== K.id)).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);   // kiralık giden oyuncunun maaşını alan kulüp öder
   const maas = haftalik * Math.min(52, hafta);
   const ticari = Math.round(ticariSezon(D, K, bilet / Math.max(1, ev.length) * Math.max(1, Math.round(ligToplam / 2))) * ligMac / ligToplam);
   const gelir = { bilet, yayin, ticari, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
   const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0, ceza: K.cezaSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
-  return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta, ilerleme: ligMac / ligToplam };
+  const evTop = Math.max(1, Math.round(ligToplam / 2)), biletTam = Math.round(evTop * K.stad.kapasite * doluluk * fiyat);
+  const tam = biletTam + Math.round(kn.yayinK * yayinSezon(D, K)) + Math.round(ticariSezon(D, K, biletTam));   // sezonun tamamında beklenen (bilet + yayın + ticari)
+  return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta, ilerleme: ligMac / ligToplam, tam };
 }
 
 /* sezonluk yayın geliri: üst liglerde gerçek 2025-26 dağıtımına göre (ligin en çok ve en az alan kulübü arasında, kulübün

@@ -17,7 +17,7 @@ import { sezonHesap } from './finans.js';
 import { uefadaMi } from './uefa.js';
 import { T, paraYazi } from './metin.js';
 
-export const KADRO_SINIR = 0.70;
+export const KADRO_SINIR = 0.70, YURTICI_SINIR = 0.85;
 const IZGARA = [[0.10, [0.175, 0.375, 0.625, 0.875]], [0.20, [0.375, 0.625, 0.875, 1]], [0.30, [0.625, 0.875, 1, 1]], [Infinity, [0.875, 1, 1, 1]]];   // bant ortası
 const SAPMA_TABAN = 60e6, SAPMA_SAGLAM = 10e6, KADRO_TAVAN = 25e6;   // bugüne kadarki en yüksek sabit kadro maliyeti cezası: Strasbourg 25 m€ (2026)
 
@@ -39,8 +39,8 @@ export function amortisman(D, K, sezon = D.sezon) {
 
 /* kulübün sezon hesabı FFP gözüyle */
 export function ffpHesap(S, K) {
-  const h = sezonHesap(S, K.id), k = 1 / Math.max(0.15, h.ilerleme || 0);   // sezonun oynanan kısmından tüm sezona
-  const gelir = Math.round((h.gelir.bilet + h.gelir.yayin + (h.gelir.ticari || 0)) * k + h.gelir.odul);
+  const h = sezonHesap(S, K.id), il = Math.min(1, h.ilerleme || 0);
+  const gelir = Math.round(h.gelir.bilet + h.gelir.yayin + (h.gelir.ticari || 0) + (h.tam || 0) * (1 - il) + h.gelir.odul);   // gerçekleşen + sezonun kalanında beklenen
   const satisKar = Math.round(K.satisKarSezon ?? h.gelir.satis ?? 0);
   const maas = Math.round(h.haftalik * 52 + h.gider.prim), amort = amortisman(S.D, K);
   const kadroMaliyet = maas + amort, payda = Math.max(1, gelir + Math.max(0, satisKar));
@@ -58,7 +58,7 @@ export function ffpSezonSonu(S) {
     const F = K.ffp ||= { gecmis: [], ihlal: [] };
     let h; try { h = ffpHesap(S, K); } catch (e) { continue; }
     F.gecmis = [...F.gecmis.filter(x => x.yil !== sz.yil), { yil: sz.yil, sonuc: h.sonuc }].slice(-3);
-    if (!uefadaMi(sz, K.id)) { delete F.kisit; delete F.limit; delete F.tavan; continue; }
+    if (!uefadaMi(sz, K.id)) { delete F.kisit; delete F.tavan; F.limit = Math.round(YURTICI_SINIR * (h.gelir + Math.max(0, h.satisKar)) / 52); continue; }   // Avrupa dışı: Avrupa hedefiyle ve yerel kurallarla (PL kadro maliyeti %85, 2026-27) yük sınırda tutulur
     const k = { K, h, ceza: 0, kosullu: 0, kisit: false, neden: [] };
     // koşullu ceza: önceki karardaki şart tutmadıysa düşer
     if (F.kosullu && F.kosullu.sezon < sz.yil) { if (h.oran > KADRO_SINIR || F.uzlasma?.hedefTutmadi) { k.ceza += F.kosullu.tutar; k.neden.push('kosullu'); } delete F.kosullu; }
@@ -125,7 +125,7 @@ export function ffpPostalari(S) {
     out.push({ kat: 'yonetim', onem: temiz ? 1 : 3, anahtar: `ffp-${R.yil}`,
       baslik: temiz ? T('UEFA CFCB: finansal kurallara uyduk', 'UEFA CFCB: we complied with the financial rules') : T(`UEFA CFCB kararı: ${paraYazi(R.ceza)} ceza${R.kisit ? ' ve kayıt kısıtlaması' : ''}`, `UEFA CFCB decision: ${paraYazi(R.ceza)} fine${R.kisit ? ' and registration restriction' : ''}`),
       metin: T(`Hocam, UEFA Kulüp Finansal Kontrol Kurulu ${R.yil}-${String(R.yil + 1).slice(2)} sezonunu inceledi.\n\n`, `Boss, the UEFA Club Financial Control Body reviewed the ${R.yil}-${String(R.yil + 1).slice(2)} season.\n\n`) + sat.join('\n\n') +
-        (temiz ? '' : T('\n\nMaaş yükünü azaltmak ya da oyuncu satıp kâr yazmak oranı düşürür. Ceza transfer bütçesinden düştü; yönetim maaş bütçesini kuralın izin verdiği düzeye çekti.', '\n\nReducing the wage bill or selling players at a profit lowers the ratio. The fine came out of the transfer budget; the board has capped the wage budget at the level the rule allows.')),
+        (temiz ? '' : T('\n\nYönetim kurulunun kararı: ceza transfer bütçesinden ödendi, maaş bütçesi kuralın izin verdiği düzeye çekildi. Sportif direktör bu sınırın üstünde alım yapmayacak ve transfer döneminde ilk 14 dışından yüksek maaşlıları satacak ya da kiralayacak. Hocam, bu iş bizde; satılacaklara itirazın olursa SD\'ye yaz.', '\n\nBoard decision: the fine was paid from the transfer budget and the wage budget was capped at the level the rule allows. The director of football will not sign above that limit and will sell or loan high earners outside the top 14 in the transfer window. Boss, this is on us; if you object to anyone on the sale list, tell the DoF.')),
       eylem: { act: 'nav', v: 'finans', etiket: T('💰 Finans', '💰 Finances') } });
   }
   const dig = (L || []).filter(k => k.kulup !== kar.kulup && D.kulupler[k.kulup]);
@@ -138,7 +138,7 @@ export function ffpPostalari(S) {
 /* ihlalli/uzlaşmalı kulübün SD'si alırken kuralı gözetir: haftalık maaş + amortisman, kuralın izin verdiği sınırı geçmesin */
 export function ffpIzin(D, K, maas, ucret, yil = 4) {
   const F = K?.ffp; if (!F?.limit) return true;
-  const maasT = K.oyuncular.reduce((s, id) => s + (D.oyuncular[id]?.sozlesme?.maas || 0), 0);
+  const maasT = K.oyuncular.reduce((s, id) => { const o = D.oyuncular[id]; return s + (o && !(o.kiralik && o.kulup !== K.id) ? o.sozlesme?.maas || 0 : 0); }, 0);
   return maasT + maas + (amortisman(D, K) + (ucret || 0) / yil) / 52 <= F.limit;
 }
 
@@ -146,15 +146,25 @@ export function ffpIzin(D, K, maas, ucret, yil = 4) {
 export const kayitKisitli = (D, K) => K?.ffp?.kisit?.sezon === D.sezon;
 export const yeniTransfer = (D, o) => o?.defter?.bas === D.sezon || o?.geldi === D.sezon;
 
-/* ayda bir kullanıcıya gidişat (canlı oran) — 80'i geçince uyar */
+/* ayda bir: mali işler kadro maliyetini izler. Sorunun muhatabı başkan, yönetim kurulu, futbol şubesi ve SD'dir;
+   aşım varsa onlar harekete geçer (SD'ye maaş sınırı, dönemde ilk 14 dışından yüksek maaşlıların satışı/kiralanması,
+   sınırı aşan yeni alım yok). Teknik direktöre rapor gider; ondan bir iş beklenmez. */
 export function ffpAylik(S, yarin) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup]; if (!K) return null;
   const h = ffpHesap(S, K); kar.ffp = Math.round(h.oran * 100);
+  const uefa = uefadaMi(kar.sezon, K.id), limit = Math.round(KADRO_SINIR * (h.gelir + Math.max(0, h.satisKar)) / 52);
+  if (uefa) { K.ffp ||= { gecmis: [], ihlal: [] }; K.ffp.limit = limit; }   // SD alımda ve dönemde bu sınırı gözetir
   if (h.oran <= 0.75 || (kar.ffpUyari && yarin < kar.ffpUyari)) return null;
   kar.ffpUyari = new Date(Date.parse(yarin) + 90 * 864e5).toISOString().slice(0, 10);
-  const uefa = uefadaMi(kar.sezon, K.id);
+  const bas = K.yonetim?.bas, sd = K.yonetim?.sd;
+  const fazla = Math.max(0, Math.round((h.kadroMaliyet - KADRO_SINIR * (h.gelir + Math.max(0, h.satisKar)))));
+  const yap = uefa
+    ? T(`Yönetim kurulunun kararı${bas ? ` (Başkan ${bas})` : ''}:\n• Sportif direktör${sd ? ` ${sd}` : ''} yeni alımlarda haftalık ${paraYazi(limit)} toplam yük sınırına uyacak.\n• Transfer döneminde ilk 14'ümüz ve yetenekli oyuncularımız dışından en yüksek maaşlılar satılacak, alıcı çıkmazsa kiralanacak (yıllık yaklaşık ${paraYazi(fazla)} azaltılmalı).\n• Futbol şubesi yeni sözleşmelerde zam yapmayacak; ticari gelir için sponsorluk görüşmeleri hızlandırılıyor.\n\nHocam, bu iş bizde; senden bir şey beklemiyoruz. Satılacaklar listesine itirazın olursa SD'ye yaz.`,
+        `Board decision${bas ? ` (President ${bas})` : ''}:\n• The director of football${sd ? ` ${sd}` : ''} will keep new signings within a total weekly cost of ${paraYazi(limit)}.\n• In the transfer window, the highest earners outside our top 14 and our talented players will be sold, or loaned if no buyer comes (roughly ${paraYazi(fazla)} a year must go).\n• The football department will give no raises in new contracts; sponsorship talks are being accelerated.\n\nBoss, this is on us; nothing is expected from you. If you object to anyone on the sale list, tell the DoF.`)
+    : T(`Bu sezon Avrupa'da değiliz, CFCB incelemesi yok; ama Avrupa'ya çıkarsak bu oranla ceza alırız. Yönetim ve SD maaş yükünü gelecek sezona kadar sınırın altına indirmeyi hedefliyor; senden bir şey beklenmiyor.`,
+        `We are not in Europe this season, so there is no CFCB review; but if we qualify, this ratio would get us fined. The board and the DoF aim to bring the wage bill under the limit by next season; nothing is expected from you.`);
   return { kat: 'yonetim', onem: 2, baslik: T(`Mali işler: kadro maliyeti gelirin ${yuzde(h.oran)}'i`, `Finance: squad cost is ${yuzde(h.oran)} of revenue`),
-    metin: T(`Hocam, UEFA'nın kadro maliyeti kuralı maaş + bonservis amortismanının gelir ve satış kârının %70'ini geçmemesini istiyor; bu gidişle sezonu ${yuzde(h.oran)} ile kapatırız.\n\n• Maaş ve primler (yıllık): ${paraYazi(h.maas)}\n• Amortisman: ${paraYazi(h.amort)}\n• Gelir (yıllık tahmin): ${paraYazi(h.gelir)}\n• Satış kârı: ${paraYazi(h.satisKar)}\n\n${uefa ? 'Avrupa\'da oynadığımız için sezon sonunda CFCB bunu inceleyecek: aşım ne kadar büyükse ceza o kadar ağır, tekrarında kayıt kısıtlaması gelir.' : 'Bu sezon Avrupa\'da değiliz, CFCB incelemesi yok; ama Avrupa\'ya çıkarsak bu oranla ceza alırız.'} Yüksek maaşlı birini satmak ya da yeni sözleşmelerde frene basmak oranı düşürür.`,
-      `Boss, UEFA's squad cost rule requires wages plus transfer amortisation to stay under 70% of revenue and profit on sales; on this course we finish the season at ${yuzde(h.oran)}.\n\n• Wages and bonuses (annual): ${paraYazi(h.maas)}\n• Amortisation: ${paraYazi(h.amort)}\n• Revenue (annual estimate): ${paraYazi(h.gelir)}\n• Profit on sales: ${paraYazi(h.satisKar)}\n\n${uefa ? 'Because we play in Europe, the CFCB will review this at season end: the bigger the excess, the heavier the fine, and repeat breaches bring registration restrictions.' : 'We are not in Europe this season, so there is no CFCB review; but if we qualify, this ratio would get us fined.'} Selling a high earner or holding back on new contracts lowers the ratio.`),
+    metin: T(`Hocam, UEFA'nın kadro maliyeti kuralı maaş + bonservis amortismanının gelir ve satış kârının %70'ini geçmemesini istiyor; bu gidişle sezonu ${yuzde(h.oran)} ile kapatırız.\n\n• Maaş ve primler (yıllık): ${paraYazi(h.maas)}\n• Amortisman: ${paraYazi(h.amort)}\n• Gelir (sezon tahmini): ${paraYazi(h.gelir)}\n• Satış kârı: ${paraYazi(h.satisKar)}\n\n`,
+      `Boss, UEFA's squad cost rule requires wages plus transfer amortisation to stay under 70% of revenue and profit on sales; on this course we finish the season at ${yuzde(h.oran)}.\n\n• Wages and bonuses (annual): ${paraYazi(h.maas)}\n• Amortisation: ${paraYazi(h.amort)}\n• Revenue (season estimate): ${paraYazi(h.gelir)}\n• Profit on sales: ${paraYazi(h.satisKar)}\n\n`) + yap,
     eylem: { act: 'nav', v: 'finans', etiket: T('💰 Finans', '💰 Finances') } };
 }
