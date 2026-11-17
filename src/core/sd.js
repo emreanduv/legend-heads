@@ -10,7 +10,7 @@ import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik } from './
 import { altMi, ustKod } from './altlig.js';
 import { kadroluKulupler, kullanilanIsimler, haber, numaraVer, altyapi } from './evrim.js';
 import { egilim, sakatMi } from './saglik.js';
-import { adayKurali, kurallariUygula, tumKurallar } from './kural.js';
+import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu } from './kural.js';
 
 export const YONERGE_VARSAYILAN = { oncelik: 'oto', politika: 'dengeli', onay: false };   // transfer kararı tamamen SD'de
 export const ONCELIK = [['oto', 'Otomatik'], ['K', 'Kaleci'], ['D', 'Savunma'], ['O', 'Orta saha'], ['F', 'Hücum']];
@@ -367,9 +367,9 @@ export function cikisDegerlendir(D, K, o, tur) {
 function eldenCikar(D, sahip, liste, r, ctx) {
   const kulupler = kadroluKulupler(D).filter(K => K.id !== sahip.id && !K.hafif);
   const bizim = ctx.kullanici?.kulup === sahip.id;
-  for (const { pid, tur, hedef = null, gercek = false } of liste) {
+  for (const { pid, tur, hedef = null, gercek = false, kural = null } of liste) {
     const o = D.oyuncular[pid];
-    const rap = (ok, neden, x = {}) => { if (bizim) ctx.rapor.push({ tur: ok ? (tur === 'sat' ? 'giden' : 'kiralik') : 'olmadi', cikis: tur, pid, ad: o ? `${o.ad} ${o.soyad}` : '', mevki: o?.mevki, neden: gercek ? T(`gerçekte de ${tur === 'sat' ? 'ayrıldı' : 'kiralandı'} · ${neden}`, `${tur === 'sat' ? 'left' : 'loaned out'} in reality too · ${neden}`) : neden, ...(gercek ? { gercek: true } : {}), ...x }); };
+    const rap = (ok, neden, x = {}) => { if (bizim) ctx.rapor.push({ tur: ok ? (tur === 'sat' ? 'giden' : 'kiralik') : 'olmadi', cikis: tur, pid, ad: o ? `${o.ad} ${o.soyad}` : '', mevki: o?.mevki, neden: gercek ? T(`gerçekte de ${tur === 'sat' ? 'ayrıldı' : 'kiralandı'} · ${neden}`, `${tur === 'sat' ? 'left' : 'loaned out'} in reality too · ${neden}`) : neden, ...(gercek ? { gercek: true } : {}), ...x }); if (bizim && kural) { const z = ctx.rapor[ctx.rapor.length - 1]; z.neden = `${kural} · ${z.neden}`; z.kural = true; } };
     if (!o || o.kulup !== sahip.id) { rap(false, T('oyuncu artık kadroda değil', 'player is no longer in the squad')); continue; }
     if (ctx.rezerve.has(o.id)) continue;
     if (tur === 'sat') {
@@ -408,6 +408,23 @@ function eldenCikar(D, sahip, liste, r, ctx) {
       rap(true, T(`${x.K.ad} kulübüne sezon sonuna kadar kiralandı`, `loaned to ${A(x.K.ad)} until the end of the season`), { alici: x.K.id });
     }
   }
+}
+/* federasyon kuralı (yabancı kontenjanı vb.) aşılırsa SD kadroyu kurala uydurur: listeye giremeyen fazlalığı önce satmaya,
+   alıcı çıkmazsa sezon sonuna kadar kiralamaya çalışır. Başka kulüpten kiralık gelenler sahibine dokunulmadan kalır. */
+function kuralaUy(D, K, ctx, r) {
+  const dis = kadroDisilari(D, K); if (!dis.size) return;
+  const kd = kuralDurumu(D, K), k = kd?.k; if (!k) return;
+  const kural = T(`${k.ad || 'Kadro kuralı'} ${kd.sayi}/${kd.sinir}: kurala uymak için`, `${k.ad || 'Squad rule'} ${kd.sayi}/${kd.sinir}: to comply with the rule`);
+  const L = [...dis].map(id => D.oyuncular[id]).filter(o => o && !o.kiralik && !ctx.rezerve.has(o.id));
+  if (!L.length) return;
+  const once = ctx.rapor.length;
+  eldenCikar(D, K, L.map(o => ({ pid: o.id, tur: 'sat', kural })), r, ctx);
+  const kalan = L.filter(o => o.kulup === K.id);
+  if (kalan.length) {
+    if (ctx.kullanici?.kulup === K.id) ctx.rapor.splice(once).filter(z => z.cikis !== 'sat' || z.tur !== 'olmadi').forEach(z => ctx.rapor.push(z));   // satılamayan kiralamaya gider; "olmadı" satırı tekrar yazılmasın
+    eldenCikar(D, K, kalan.map(o => ({ pid: o.id, tur: 'kiralik', kural })), r, ctx);
+  }
+  kurallariUygula(D, K);
 }
 /* kiralıktaki oyuncular yaz döneminde kulübüne döner */
 function kiraliklarDoner(D, ctx) {
@@ -502,6 +519,7 @@ export function pencereGunu(D, gun) {
     for (const [kid, p] of bugun) { const K = D.kulupler[kid]; if (K) kulupTuru(D, K, p, ctx, P.oncelikli, H, r); }
     P.slot = P.slot.filter(x => x[2] > gun);
   }
+  for (const K of Object.values(D.kulupler)) if (!K.hafif && K.oyuncular?.length) kuralaUy(D, K, ctx, r);
   let kapandi = false, gercekCikis = [];
   if (gun >= P.son || !P.slot.length && gun >= P.son) {
     gercekCikis = kapanis(D, ctx, P.gercekCikis, r);
