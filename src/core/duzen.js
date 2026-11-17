@@ -107,7 +107,7 @@ function davaAc(S, { tur, metin, para = 0, mac = 0, seyircisiz = 0 }, posta) {
   B.butce -= tutar; B.cezaSezon = (B.cezaSezon || 0) + tutar; if (seyircisiz) B.seyircisizSezon = (B.seyircisizSezon || 0) + seyircisiz;
   if (mac) Z.kenar = (Z.kenar || 0) + mac;
   Z.davalar.unshift(d); Z.davalar.length = Math.min(Z.davalar.length, 20);
-  const cezaYazi = [tutar ? T(`${paraYazi(tutar)} para cezası`, `a ${paraYazi(tutar)} fine`) : '', mac ? T(`${mac} maç saha kenarından men`, `a ${mac}-match touchline ban`) : '', seyircisiz ? T(`${seyircisiz} maç seyircisiz oynama`, `${seyircisiz} match behind closed doors`) : ''].filter(Boolean).join(', ');
+  const cezaYazi = [tutar ? T(`${paraYazi(tutar)} para cezası`, `a ${paraYazi(tutar)} fine`) : '', mac ? T(`${mac} maç saha kenarından men`, `a ${mac}-match touchline ban`) : '', seyircisiz ? (seyircisiz < 1 ? T('1 maç bir tribünün kapatılması', 'one stand closed for 1 match') : T(`${seyircisiz} maç seyircisiz oynama`, `${seyircisiz} match behind closed doors`)) : ''].filter(Boolean).join(', ');
   posta({ kat: 'yonetim', onem: 2, anahtar: `dava-${d.id}`, dava: d.id, baslik: T(`⚖️ ${KURUM.pfdk}: ${cezaYazi}`, `⚖️ ${KURUM.pfdk}: ${cezaYazi}`),
     metin: T(`${KURUM.pfdk} kararını açıkladı. Sevk nedeni: ${d.metin}\n\nCeza: ${cezaYazi}.\n\n7 gün içinde ${KURUM.tahkim}'na itiraz edebiliriz. İtiraz edersek karar 5 gün içinde çıkar: ceza kalkabilir, yarıya inebilir ya da onanabilir.`,
       `The ${KURUM.pfdk} has announced its verdict. Charge: ${d.metin}\n\nSanction: ${cezaYazi}.\n\nWe can appeal to the ${KURUM.tahkim} within 7 days. The verdict comes within 5 days: the sanction may be lifted, halved or upheld.`),
@@ -161,9 +161,9 @@ export function duzenMacSonrasi(S, m, x, skorBen, sonuc, posta) {
   const olay = (x.derbi ? 0.16 : 0.02) + (tribunOrt < 30 ? 0.08 : 0) + kn.seyirciK;
   if (r() < olay) {
     Q.tribunCeza = (Q.tribunSezon === D.sezon ? Q.tribunCeza || 0 : 0) + 1; Q.tribunSezon = D.sezon;
-    davaAc(S, { tur: 'tribun', metin: T(`Maçta tribünden sahaya yabancı madde atılması ve meşale yakılması${Q.tribunCeza >= 3 ? ' (sezonun üçüncü olayı)' : ''}`, `Objects thrown and flares lit in the stands${Q.tribunCeza >= 3 ? ' (third incident this season)' : ''}`), para: 60e3 + Q.tribunCeza * 40e3, seyircisiz: Q.tribunCeza >= 3 ? 1 : 0 }, posta);
+    davaAc(S, { tur: 'tribun', metin: T(`Maçta tribünden sahaya yabancı madde atılması ve meşale yakılması${Q.tribunCeza >= 3 ? ' (sezonun üçüncü olayı)' : ''}`, `Objects thrown and flares lit in the stands${Q.tribunCeza >= 3 ? ' (third incident this season)' : ''}`), para: (4e3 + Q.tribunCeza * 4e3) * (x.derbi ? 5 : 1), seyircisiz: Q.tribunCeza >= 5 ? 1 : Q.tribunCeza >= 3 ? 0.25 : 0 }, posta);   // gerçek PFDK ölçüsü (2026): saha olayları ~220 bin TL, derbi faturası milyonlarca TL; tekrarında tribün kapatma
   }
-  if (Q.kirmizi >= 6 && !Q.fairplay) { Q.fairplay = D.sezon; davaAc(S, { tur: 'kart', metin: T(`Sezon içinde ${Q.kirmizi} kırmızı kart (sportmenlik dışı tutum)`, `${Q.kirmizi} red cards this season (unsporting conduct)`), para: 120e3 }, posta); }
+  if (Q.kirmizi >= 6 && !Q.fairplay) { Q.fairplay = D.sezon; davaAc(S, { tur: 'kart', metin: T(`Sezon içinde ${Q.kirmizi} kırmızı kart (sportmenlik dışı tutum)`, `${Q.kirmizi} red cards this season (unsporting conduct)`), para: 12e3 }, posta); }
   if (Q.fairplay && Q.fairplay !== D.sezon) Q.fairplay = null;
   // medya: sonuç baskıyı oynatır
   medyaEkle(S, clamp((y - a) * 3 + (x.derbi && a < y ? 5 : 0) - (a - y >= 3 ? 3 : 0), -8, 10));
@@ -177,7 +177,8 @@ export function tavir(S, v) {
   if (v === 'sert') {
     if (I) I.taraftar = clamp(I.taraftar + 3, 0, 100);
     for (const k in kar.camia?.tribun || {}) kar.camia.tribun[k] = clamp(kar.camia.tribun[k] + 3, 0, 100);
-    if (r() < 0.7) davaAc(S, { tur: 'hakem', metin: T(`Maç sonu açıklamada hakem ${b.hakem} hakkında sarf edilen sözler`, `Post-match remarks about referee ${b.hakem}`), para: 50e3 + r.int(0, 150) * 1e3, mac: r() < 0.4 ? r.int(1, 2) : 0 }, m => postaEkle(kar, m));
+    if (r() < 0.7) davaAc(S, { tur: 'hakem', metin: T(`Maç sonu açıklamada hakem ${b.hakem} hakkında sarf edilen sözler`, `Post-match remarks about referee ${b.hakem}`), para: r.int(10, 30) * 1e3, mac: r() < 0.3 ? r.int(1, 2) : 0 }, m => postaEkle(kar, m));   // gerçek PFDK ölçüsü (2026): açıklama cezası 500 bin – 1 milyon TL
+    else postaEkle(kar, { kat: 'yonetim', onem: 1, baslik: T(`⚖️ ${KURUM.pfdk}: ceza tayinine yer yok`, `⚖️ ${KURUM.pfdk}: no sanction`), metin: T(`${KURUM.pfdk} hakem ${b.hakem} hakkındaki sözlerini inceledi ve "ceza tayinine yer olmadığına" karar verdi.`, `The ${KURUM.pfdk} reviewed your remarks about referee ${b.hakem} and decided no sanction was warranted.`) });
     medyaEkle(S, 3);
     return T(`Basına "${b.poz} bu maçın kaderini değiştirdi; bu yönetimle olmaz!" dedin. Tribün arkanda; ${KURUM.pfdk} ise sözlerini inceliyor.`, `You told the press "${b.poz} decided this game; this cannot go on!" The fans are behind you; the ${KURUM.pfdk} is looking at your words.`);
   }

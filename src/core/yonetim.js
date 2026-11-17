@@ -34,7 +34,7 @@ const krediFaiz = K => 0.06 + Math.max(0, 0.04 - (K.itibar ?? 50) / 2500);
 
 export function oneriler(S) {
   const D = S.D, K = D.kulupler[S.kariyer.kulup], I = isler(K), it = ligItibar(K.lig);
-  const ek = Math.round(K.stad.kapasite * 0.2 / 500) * 500, stadBedel = yuvarla(ek * 2600 * it);
+  const ek = Math.round(K.stad.kapasite * 0.2 / 500) * 500, stadBedel = yuvarla(ek * 8000 * it);   // gerçek ölçü: Anfield Road tribünü ~£80 milyon / ~7.000 koltuk; genişletmede koltuk başı 5–12 bin €
   const magBedel = yuvarla((0.35e6 + (K.itibar ?? 50) * 8e3) * it);
   const kredi = yuvarla(Math.max(1.5e6, (K.itibar ?? 50) * 0.09e6 * it * it));
   return [

@@ -22,6 +22,7 @@ import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from 
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
+import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
 import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
@@ -89,7 +90,8 @@ function hosgeldin(S) {
 /* ---------- bir gün ilerle ---------- */
 export function gunGec(S, hook = {}) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, bugun = kar.gun, yarin = gunEkle(bugun, 1);
-  D.bugun = bugun;                                              // arşiv kayıtlarına tarih
+  D.bugun = bugun;
+  pencereUlke(String(D.kulupler[kar.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);   // transfer dönemi: menajerin ülkesinin takvimi                                              // arşiv kayıtlarına tarih
   const ben = kar.kulup, yeni = [];
   const posta = m => { const x = postaEkle(kar, { gun: yarin, ...m }); if (x) yeni.push(x); return x; };
   const ctx = { D, sz, kar, gun: bugun };
@@ -118,7 +120,7 @@ export function gunGec(S, hook = {}) {
   if (kar.issiz) {                                              // işsiz menajer: dünya akar, kulüp işleri yok
     kar.anlasmalar = [];
     iyilestir(D, yarin);
-    if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= `${sz.yil + 1}-01-02` && hook.kis) hook.kis();
+    if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= pencereTarih('kis', sz.yil).bas && hook.kis) hook.kis();
     if (ayBasi(yarin)) { const L = bosIsleriTazele(S, true); if (L.length) posta({ kat: 'yonetim', onem: 1, baslik: T('İş merkezi: boş teknik direktörlükler', 'Job centre: vacant manager posts'), metin: T(`Bu ay teknik direktör arayan kulüpler:\n\n${L.slice(0, 8).map(x => `• ${D.kulupler[x.kulup]?.ad} (${x.neden})`).join('\n')}\n\nİş merkezinden başvurabilirsin.`, `Clubs looking for a manager this month:\n\n${L.slice(0, 8).map(x => `• ${K(D, x.kulup)} (${C(x.neden)})`).join('\n')}\n\nYou can apply from the job centre.`), eylem: { act: 'nav', v: 'isler', etiket: T('💼 İş merkezi', '💼 Job centre') } }); }
     return yeni;
   }
@@ -162,9 +164,9 @@ export function gunGec(S, hook = {}) {
   const ilk18 = new Set(kadro().sort((a, b) => b.ca - a.ca).slice(0, 18).map(o => o.id));
   for (const o of kadro()) if (ilk18.has(o.id) && o.dogum && o.dogum.slice(5) === yarin.slice(5)) { const yas = +yarin.slice(0, 4) - +o.dogum.slice(0, 4); posta({ kat: 'oyuncu', onem: 0, baslik: T(`${OT(o)} bugün ${yas} yaşında`, `${OT(o)} turns ${yas} today`), metin: T(`${OT(o)} bugün ${yas}. yaşını kutluyor. Takım arkadaşları soyunma odasında küçük bir kutlama hazırladı. 🎂`, `${OT(o)} celebrates his ${siraEn(yas)} birthday today. His team-mates threw a small party in the dressing room. 🎂`), ref: { oyuncu: o.id } }); moralEkle(kar, o.id, 0.5); }
   // 5) kış transfer dönemi (Serbest)
-  if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= `${sz.yil + 1}-01-02` && hook.kis) {
+  if (sz.tur === 'serbest' && sz.v >= 2 && !sz.kis && yarin >= pencereTarih('kis', sz.yil).bas && hook.kis) {
     const tr = hook.kis();
-    if (tr?.canli) posta({ kat: 'sd', onem: 1, baslik: T('❄️ Kış transfer dönemi açıldı', '❄️ The winter transfer window is open'), metin: T('Hocam, kış transfer dönemi bugün açıldı ve 1 Şubat gece yarısı kapanacak. Kulüpler ay boyunca iş yapacak; gelişmeleri her gün gelen kutunda ve haberlerde göreceksin. Takip listen ve satış listen sportif direktörde.', 'Boss, the winter window opened today and closes at midnight on 1 February. Clubs will do business all month; you will see the news every day in your inbox. Your shortlist and transfer list are with the director of football.'), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+    if (tr?.canli) posta({ kat: 'sd', onem: 1, baslik: T('❄️ Kış transfer dönemi açıldı', '❄️ The winter transfer window is open'), metin: T(`Hocam, kış transfer dönemi bugün açıldı ve ${gunYazi(D.pencere?.son || '', true)} gece yarısı kapanacak. Kulüpler ay boyunca iş yapacak; gelişmeleri her gün gelen kutunda ve haberlerde göreceksin. Takip listen ve satış listen sportif direktörde.`, `Boss, the winter window opened today and closes at midnight on ${gunYazi(D.pencere?.son || '', true)}. Clubs will do business all month; you will see the news every day in your inbox. Your shortlist and transfer list are with the director of football.`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
     else if (tr) {
       const gel = tr.rapor.filter(x => x.tur === 'gelen'), git = tr.rapor.filter(x => x.tur === 'giden' || x.tur === 'kiralik');
       const ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
@@ -354,7 +356,7 @@ export function yeniSezonTakvim(S, oz, tr) {
   altyapiGunu(S);
   if (tr?.canli) {
     const git = tr.rapor.filter(x => x.tur === 'giden'), yen = tr.rapor.filter(x => x.tur === 'yeniledi'), ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
-    postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: 1, baslik: T('☀️ Yaz transfer dönemi açıldı', '☀️ The summer transfer window is open'), metin: T(`Hocam, yaz transfer dönemi bugün açıldı ve 1 Eylül gece yarısı kapanacak. Kulüpler yaz boyunca iş yapacak; büyük işler genelde dönemin ortasına ve son güne kalır. Gelişmeleri her gün gelen kutunda göreceksin.${yen.length ? `\n\nSözleşmesi yenilenenler: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nSözleşmesi biten ve ayrılanlar: ${git.map(ad).join(', ')}` : ''}`, `Boss, the summer window opened today and closes at midnight on 1 September. Clubs will do business all summer; big deals usually come mid-window and on deadline day. You will see the news in your inbox every day.${yen.length ? `\n\nContracts renewed: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nOut of contract and leaving: ${git.map(ad).join(', ')}` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
+    postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: 1, baslik: T('☀️ Yaz transfer dönemi açıldı', '☀️ The summer transfer window is open'), metin: T(`Hocam, yaz transfer dönemi bugün açıldı ve ${gunYazi(D.pencere?.son || `${D.sezon}-09-01`, true)} gece yarısı kapanacak. Kulüpler yaz boyunca iş yapacak; büyük işler genelde dönemin ortasına ve son güne kalır. Gelişmeleri her gün gelen kutunda göreceksin.${yen.length ? `\n\nSözleşmesi yenilenenler: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nSözleşmesi biten ve ayrılanlar: ${git.map(ad).join(', ')}` : ''}`, `Boss, the summer window opened today and closes at midnight on ${gunYazi(D.pencere?.son || `${D.sezon}-09-01`, true)}. Clubs will do business all summer; big deals usually come mid-window and on deadline day. You will see the news in your inbox every day.${yen.length ? `\n\nContracts renewed: ${yen.map(ad).join(', ')}` : ''}${git.length ? `\nOut of contract and leaving: ${git.map(ad).join(', ')}` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
   } else if (tr) {
     const gel = tr.rapor.filter(x => x.tur === 'gelen'), git = tr.rapor.filter(x => x.tur === 'giden'), ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
     postaEkle(kar, { gun: kar.gun, kat: 'sd', onem: tr.bekleyen.length ? 2 : 1, baslik: T('Yaz transfer dönemi raporu', 'Summer transfer window report'), metin: T(`Hocam, yaz transfer dönemi kapandı.\n\nGelenler: ${gel.map(ad).join(', ') || 'yok'}${gelGecmis(D, gel)}\nGidenler: ${git.map(ad).join(', ') || 'yok'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} büyük transfer onayınızı bekliyor.` : ''}`, `Boss, the summer transfer window has closed.\n\nIn: ${gel.map(ad).join(', ') || 'none'}${gelGecmis(D, gel, true)}\nOut: ${git.map(ad).join(', ') || 'none'}${tr.bekleyen.length ? `\n\n${tr.bekleyen.length} major transfer(s) await your approval.` : ''}`), eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktöre git', '🧑‍💼 Go to DoF') } });

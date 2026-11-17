@@ -11,6 +11,7 @@ import { isimUret } from './dunya.js';
 import { T, A, paraYazi } from './metin.js';
 import * as SZ from './sezon.js';
 import { derbiMi } from './derbi.js';
+import { gunYazi } from './takvim.js';
 const L = (tr, en) => ({ toString: () => T(tr, en), toLocaleLowerCase: l => T(tr, en).toLocaleLowerCase(l), toLowerCase: () => T(tr, en).toLowerCase() });   // dil sonradan değişse de doğru yazılır
 
 const UY = { tr: 'TR', en: 'EN', es: 'ES', it: 'IT', de: 'DE', fr: 'FR', br: 'BR', ar: 'AR', mx: 'MX', us: 'US', co: 'CO', jp: 'JP', kr: 'KR', sa: 'SA', qa: 'QA', cn: 'CN', eg: 'EG', ma: 'MA', za: 'ZA', dz: 'DZ', tn: 'TN', nl: 'NL', pt: 'PT', be: 'BE', sc: 'SC', at: 'AT', gr: 'GR', au: 'AU' };
@@ -263,8 +264,9 @@ export function tanisma(S, posta) {
     metin: T(`Hocam, futbol şubesi sorumlusu olarak seninle yönetim arasındaki köprü benim. Kurulda beş kişiyiz; her ayın başında sana yönetimin nabzını getireceğim. Stadyum, mağaza, kredi ya da tesis gibi bir önerin olursa kurul toplantısına birlikte götürürüz.\n\nKim neye karar verir, Camia ekranındaki "Kim ne yapar" sekmesinde yazıyor.`,
       `Boss, as head of football I am the bridge between you and the board. There are five of us; at the start of every month I will bring you the board's pulse. If you have a proposal (stadium, stores, a loan or facilities) we take it to the board meeting together.\n\nWho decides what is on the "Who does what" tab of the club screen.`),
     eylem: { act: 'nav', v: 'camia', etiket: T('🏛️ Camia', '🏛️ The club') } });
-  posta({ kat: 'sd', onem: 1, baslik: T('☀️ Yaz transfer dönemi açık: 1 Temmuz – 1 Eylül', '☀️ The summer window is open: 1 July – 1 September'),
-    metin: T(`Hocam, hoş geldin. Yaz transfer dönemi açık ve 1 Eylül gece yarısı kapanıyor. Bütçemiz ${paraYazi(K.butce)}. Dönem boyunca kulüpler gün gün iş yapacak; oyuncularımıza gelen her resmî teklif önce sana gelecek. Kabul, pazarlık ya da ret senin kararın.\n\nAlınmasını istediğin oyuncuları takip listesine ekle, satmak ya da kiralamak istediklerini çıkış listesine koy; pazarlığı ben yürütürüm. İlk resmî maça kadar hazırlık haftaları var: taktiği ve antrenmanı oturtmak için iyi zaman.`,
-      `Boss, welcome. The summer window is open and closes at midnight on 1 September. Our budget is ${paraYazi(K.butce)}. Clubs will do business day by day; every official bid for our players comes to you first. Accept, negotiate or reject is your call.\n\nAdd players you want to the shortlist and put those you want to sell or loan on the exit list; I handle the negotiations. There are pre-season weeks before the first competitive match: a good time to settle tactics and training.`),
+  const PB = D.pencere ? gunYazi(D.pencere.bas) : '', PS = D.pencere ? gunYazi(D.pencere.son, true) : '';
+  posta({ kat: 'sd', onem: 1, baslik: T(`☀️ Yaz transfer dönemi açık: ${PB} – ${PS}`, `☀️ The summer window is open: ${PB} – ${PS}`),
+    metin: T(`Hocam, hoş geldin. Yaz transfer dönemi açık ve ${PS} gece yarısı kapanıyor. Bütçemiz ${paraYazi(K.butce)}. Dönem boyunca kulüpler gün gün iş yapacak; oyuncularımıza gelen her resmî teklif önce sana gelecek. Kabul, pazarlık ya da ret senin kararın.\n\nAlınmasını istediğin oyuncuları takip listesine ekle, satmak ya da kiralamak istediklerini çıkış listesine koy; pazarlığı ben yürütürüm. İlk resmî maça kadar hazırlık haftaları var: taktiği ve antrenmanı oturtmak için iyi zaman.`,
+      `Boss, welcome. The summer window is open and closes at midnight on ${PS}. Our budget is ${paraYazi(K.butce)}. Clubs will do business day by day; every official bid for our players comes to you first. Accept, negotiate or reject is your call.\n\nAdd players you want to the shortlist and put those you want to sell or loan on the exit list; I handle the negotiations. There are pre-season weeks before the first competitive match: a good time to settle tactics and training.`),
     eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
 }

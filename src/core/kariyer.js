@@ -13,6 +13,8 @@ import { transferDonemi, pencereAc, pencereBitir, YONERGE_VARSAYILAN, cikisDeger
 import { ekipSezonSonu } from './ekip.js';
 import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
 import { sayacSifirla } from './finans.js';
+import { pencereTarih, pencereUlke } from '../data/pencereler.js';
+const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
 function altLigSezonu(D, ak, r) {
@@ -163,7 +165,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   const kul = milliYalniz ? null : { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) };
   pencereBitir(D);                                            // önceki dönem açık kaldıysa kapanır
   const tr = canli                                            // canlı: 1 Temmuz – 1 Eylül gün gün; değilse tek seferde (testler, eski akış)
-    ? { ...pencereAc(D, { pencere: 'yaz', r, tetikler, kullanici: kul, bas: `${D.sezon}-07-01`, son: `${D.sezon}-09-01` }), gercekCikis: [], canli: true }
+    ? { ...pencereAc(D, { pencere: 'yaz', r, tetikler, kullanici: kul, ...pencereTarih('yaz', D.sezon, ulke(D, kar)) }), gercekCikis: [], canli: true }
     : transferDonemi(D, { pencere: 'yaz', r, tetikler, kullanici: kul });
   listeGuncelle(kar, tr.rapor); gercekGundem(D, kar, tr);
   kar.sdRapor = { yil: D.sezon, pencere: 'yaz', liste: tr.rapor, genc: rapor.genc.filter(o => o.kulup === kar.kulup).map(o => o.id) };
@@ -190,7 +192,7 @@ export function kisDonemi(S, tetikler = [], { canli = false } = {}) {
   const kul = kar.issiz ? null : { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) };
   pencereBitir(D);
   const tr = canli                                            // canlı: 2 Ocak – 1 Şubat gün gün
-    ? { ...pencereAc(D, { pencere: 'kis', r, tetikler, kullanici: kul, bas: `${sz.yil + 1}-01-02`, son: `${sz.yil + 1}-02-01` }), gercekCikis: [], canli: true }
+    ? { ...pencereAc(D, { pencere: 'kis', r, tetikler, kullanici: kul, ...pencereTarih('kis', sz.yil, ulke(D, kar)) }), gercekCikis: [], canli: true }
     : transferDonemi(D, { pencere: 'kis', r, tetikler, kullanici: kul });
   listeGuncelle(kar, tr.rapor); gercekGundem(D, kar, tr);
   sz.kis = true;
@@ -242,10 +244,10 @@ export function listeGuncelle(kar, rapor) {
 export function yazKampi(S) {
   const D = S.D, kar = S.kariyer, sz = kar?.sezon;
   if (!sz || sz.tur !== 'serbest' || kar.issiz || D.pencere || SZ.benimMaclar(sz).some(m => m.s)) return false;
-  const bas = `${D.sezon}-07-01`; if (!kar.gun || kar.gun <= bas) return false;
+  const { bas, son } = pencereTarih('yaz', D.sezon, ulke(D, kar)); if (!kar.gun || kar.gun <= bas) return false;
   const eski = kar.gun, r = rng((D.tohum ^ 0x7a3) >>> 0);
   const kul = { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) };
-  const tr = pencereAc(D, { pencere: 'yaz', r, tetikler: [], kullanici: kul, bas, son: `${D.sezon}-09-01` });
+  const tr = pencereAc(D, { pencere: 'yaz', r, tetikler: [], kullanici: kul, bas, son });
   listeGuncelle(kar, tr.rapor);
   kar.sdRapor = { yil: D.sezon, pencere: 'yaz', liste: tr.rapor, genc: [] };
   kar.gun = bas; if (kar.hd) kar.hd.raporGun = bas;

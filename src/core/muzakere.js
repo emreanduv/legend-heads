@@ -1,9 +1,10 @@
 /* Menajerin kendi transfer görüşmeleri — klasik menajerlik düzeni:
    teklif → kulübün cevabı (kabul / karşı teklif / ret / satılık değil) → oyuncuyla sözleşme görüşmesi (maaş, süre, rol) → transfer.
-   Transfer dönemleri: yaz 1 Temmuz – 31 Ağustos, kış 1 – 31 Ocak. Dönem dışında anlaşılan transfer, dönem açıldığı gün tamamlanır.
+   Transfer dönemleri: menajerin ülkesinin gerçek takvimi (data/pencereler.js). Dönem dışında anlaşılan transfer, dönem açıldığı gün tamamlanır.
    Kendi oyuncuna sözleşme uzatma; sözleşmesinin son yılındaki oyuncu yenilemezse sezon sonunda bedelsiz ayrılır.
    Sonuçlar belirlenimcidir (aynı teklif aynı cevabı alır): kayıt yükleyip yeniden denemek işe yaramaz.
    Sportif direktör yerinde durur: menajer isterse transferleri ona bırakır (temsilci), isterse kendisi yürütür. */
+import { pencereTarih, pencereAcikMi } from '../data/pencereler.js';
 import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
 import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
 import { OZELLIK } from '../data/ozellikler.js';
@@ -19,11 +20,11 @@ const ilk11 = (D, K) => new Set(kadro(D, K).sort((a, b) => b.ca - a.ca).slice(0,
 const maasToplam = (D, K) => kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
 
 /* ---------- transfer dönemleri ---------- */
-export function pencereAcik(gun) { const md = String(gun).slice(5, 10); return (md >= '07-01' && md <= '08-31') || (md >= '01-01' && md <= '01-31'); }
+export function pencereAcik(gun) { return pencereAcikMi(gun); }   // menajerin ülkesinin gerçek takvimi (data/pencereler.js)
 export function sonrakiPencere(gun) {
   const y = +String(gun).slice(0, 4), md = String(gun).slice(5, 10);
   if (pencereAcik(gun)) return gun;
-  return md > '08-31' ? `${y + 1}-01-01` : `${y}-07-01`;
+  return [pencereTarih('kis', y - 1), pencereTarih('yaz', y), pencereTarih('kis', y)].find(p => p.bas > gun)?.bas || `${y + 1}-01-01`;
 }
 
 /* oyuncunun yeni kulüpte bekleyeceği rol (kadrodaki sırasına göre) */

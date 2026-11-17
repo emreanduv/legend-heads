@@ -4,7 +4,7 @@
    - Bütçe aktarımı: transfer bütçesinden maaş bütçesine (ya da tersi), yıllık karşılık 52 hafta.
    - Sezon öncesi yönetimle görüşme: hedefi yükselt (daha çok bütçe) ya da düşür (daha az bütçe); sezon başına bir kez, ilk lig maçına kadar. */
 import { kanun } from './duzen.js';
-import { LIG_ITIBAR, LIG_DEGER, yuvarla } from './dunya.js';
+import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar } from './dunya.js';
 import { clamp } from './rng.js';
 import { T } from './metin.js';
 
@@ -26,7 +26,7 @@ export function sezonHesap(S) {
   const bilet = Math.round(Math.max(0, ev.length - (K.seyircisizSezon || 0)) * K.stad.kapasite * doluluk * fiyat);
   const ligMac = oynanan.filter(m => m.lig && !m.kupa).length;
   const ligToplam = Math.max(1, (sz?.maclar || []).filter(m => m.lig && !m.kupa && (m.ev === K.id || m.dep === K.id)).length);
-  const yayin = Math.round(kn.yayinK * 70e6 * it ** 3 * (0.6 + K.itibar / 250) * ligMac / ligToplam);
+  const yayin = Math.round(kn.yayinK * yayinSezon(D, K) * ligMac / ligToplam);
   const basla = sz ? `${sz.yil}-07-01` : null, gun = kar.gun || basla;
   const hafta = basla ? Math.max(0, Math.round((Date.parse(gun) - Date.parse(basla)) / 6048e5)) : 0;
   const haftalik = kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
@@ -35,6 +35,21 @@ export function sezonHesap(S) {
   const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0, ceza: K.cezaSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
   return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta };
+}
+
+/* sezonluk yayın geliri: üst liglerde gerçek 2025-26 dağıtımına göre (ligin en çok ve en az alan kulübü arasında, kulübün
+   ligdeki itibar sırasıyla). Kaynaklar: TFF dağıtımı (CNBC-e, Mayıs 2026: şampiyon 885,6 milyon TL ≈ 16,6 milyon €, en düşük
+   228,8 milyon TL); Premier League (şampiyon £177,4 milyon, küme düşen ~160 milyon € TV + paraşüt), LaLiga (şampiyon ~155 milyon €),
+   Bundesliga (şampiyon ~83,4 milyon €), Serie A (şampiyon 80–100 milyon €), Ligue 1 (yeni dönemde şampiyon ~12–30 milyon €).
+   Alt sınırlar ve diğer ligler tahmindir; 2. ligler ve tabloda olmayan ligler eski formülle (lig itibarı). */
+const YAYIN = { en: [205e6, 130e6], es: [155e6, 45e6], it: [90e6, 28e6], de: [83e6, 30e6], fr: [30e6, 6e6], tr: [16.6e6, 4.3e6] };
+export function yayinSezon(D, K) {
+  const Y = YAYIN[K.lig];
+  if (!Y) return 70e6 * ligItibar(K.lig) ** 3 * (0.6 + K.itibar / 250);
+  const L = (D.ligler[K.lig]?.kulupler || []).map(id => D.kulupler[id]).filter(Boolean).sort((a, b) => (b.itibar ?? 0) - (a.itibar ?? 0));
+  const i = Math.max(0, L.findIndex(x => x.id === K.id)), n = Math.max(2, L.length);
+  const t = Math.pow(i / (n - 1), 0.7);                       // üstler arasında fark daha büyük
+  return Y[0] - (Y[0] - Y[1]) * t;
 }
 
 /* bütçe aktarımı: miktar (euro) transferden maaşa (+) ya da maaştan transfere (−) */
