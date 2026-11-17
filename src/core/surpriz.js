@@ -10,6 +10,14 @@ import { T } from './metin.js';
 import { kulupGucu, maasHesapla } from './dunya.js';
 import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
 import { paraYazi } from './metin.js';
+import { adayKurali, kuralDurumu } from './kural.js';
+import { AB } from '../data/kurallar.js';
+
+/* kontenjanda boş yer: yabancı / AB dışı sınırı için kaç kişilik yer var ve kim o kapsamda */
+function kontenjan(D, K) {
+  const kd = kuralDurumu(D, K); if (!kd || kd.alt || !['yabanci', 'abDisi'].includes(kd.k.tip)) return { bos: 0, kapsam: () => false };
+  return { bos: Math.max(0, kd.sinir - kd.sayi), kapsam: o => kd.k.tip === 'yabanci' ? !kd.k.yerli.includes(o.uyruk) : !AB.has(o.uyruk) };
+}
 
 const OT = o => `${o.ad} ${o.soyad}`.trim();
 const KADRO_SINIRI = 32;
@@ -18,17 +26,18 @@ const AGIRLIK = {   // başkanın tarzına göre: [yıldız, geleceğin yıldız
 };
 
 function adaylar(D, K, tur) {
-  const hedef = kulupGucu(D, K.id), mev = {};
+  const hedef = kulupGucu(D, K.id), mev = {}, kt = kontenjan(D, K);
   for (const id of K.oyuncular) { const o = D.oyuncular[id]; if (o) mev[o.mevki] = Math.max(mev[o.mevki] || 0, o.ca); }
   const L = [];
   for (const o of Object.values(D.oyuncular)) {
     if (o.kulup === K.id || o.emekli || o.sakat || (!o.kulup && o.durum !== 'serbest')) continue;
-    if (D.pencere?.rezerve?.includes(o.id)) continue;
+    if (D.pencere?.rezerve?.includes(o.id) || !adayKurali(D, K, o).ok) continue;   // kontenjan doluysa kuralı aşacak oyuncu alınmaz
     const biten = !o.kulup || o.sozlesme?.bitis <= D.sezon;
     if (tur === 'yildiz' && o.ca >= Math.max(hedef + 6, (mev[o.mevki] || 0) + 4) && o.yas >= 22 && o.yas <= 30) L.push([o, o.ca]);
     else if (tur === 'genc' && o.yas <= 20 && o.pa >= hedef + 12 && o.ca >= hedef - 25) L.push([o, o.pa]);
     else if (tur === 'firsat' && biten && o.yas <= 31 && o.ca >= (mev[o.mevki] || hedef) - 1) L.push([o, o.ca - o.yas * 0.3]);
   }
+  if (kt.bos) for (const x of L) if (kt.kapsam(x[0])) x[1] += 4;   // boş yabancı kontenjanı öncelikle doldurulur
   return L.sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
 }
 
@@ -37,10 +46,12 @@ export function surprizGunluk(S, gun, posta) {
   const D = S.D, kar = S.kariyer; if (!kar || kar.issiz || !D.pencere) return;
   const K = D.kulupler[kar.kulup]; if (!K || K.oyuncular.length >= KADRO_SINIRI) return;
   const anahtar = `${D.sezon}-${D.pencere.pencere || 'p'}`;
-  if ((kar.surpriz ||= {})[anahtar]) return;
+  const kt = kontenjan(D, K), once = (kar.surpriz ||= {})[anahtar], n = once ? (once.n || 1) : 0;
+  const sinir = 1 + ((once?.bos0 ?? kt.bos) >= 2 && kt.bos >= 1 ? 1 : 0);   // satışlarla kontenjan boşaldıysa dönemde iki sürpriz olabilir
+  if (n >= sinir) return;
   if (gun <= (D.pencere.bas || '') || kar.ayar?.surprizKapali) return;
   const r = rng(hash('surpriz' + K.id + gun) >>> 0);
-  if (r() > 0.02) return;                                       // dönem başına aşağı yukarı yarı yarıya bir sürpriz (uygun aday çıkarsa)
+  if (r() > Math.min(0.08, 0.02 * (1 + kt.bos))) return;                                       // dönem başına aşağı yukarı yarı yarıya bir sürpriz (uygun aday çıkarsa)
   const tarz = K.camia?.baskan?.tarz || 'vizyoner', w = AGIRLIK[tarz] || AGIRLIK.vizyoner;
   const turler = ['yildiz', 'genc', 'firsat'], top = w[0] + w[1] + w[2];
   const x = r() * top, ilk = turler[x < w[0] ? 0 : x < w[0] + w[1] ? 1 : 2];
@@ -60,7 +71,7 @@ export function surprizGunluk(S, gun, posta) {
       const taksit = tur === 'yildiz' && ucret > K.butce * 0.6 ? 3 : 1;
       transferEt(D, o, K, ucret, maas, { pencere: D.pencere.pencere, taksit });
       if (D.pencere) D.pencere.rezerve = [...new Set([...(D.pencere.rezerve || []), o.id])];
-      kar.surpriz[anahtar] = { pid: o.id, tur, gun };
+      kar.surpriz[anahtar] = { pid: o.id, tur, gun, n: n + 1, bos0: once?.bos0 ?? kt.bos };
       const kim = tur === 'yildiz' ? T(`Başkan ${K.camia?.baskan?.ad || ''}`.trim(), `Chairman ${K.camia?.baskan?.ad || ''}`.trim()) : T('Sportif direktör', 'The director of football');
       const neden = {
         yildiz: T(`Hocam, sürpriz! Başkan bu yıldızı sana hediye etmek istedi. ${katki ? `Bütçeye ${paraYazi(katki)} ek kaynak buldu` : 'Bütçeden karşılandı'}${taksit > 1 ? ', bonservis 3 taksitte ödenecek' : ''}.`, `Surprise, boss! The chairman wanted to give you a star. ${katki ? `He found an extra ${paraYazi(katki)}` : 'It came out of the budget'}${taksit > 1 ? ', and the fee is paid in 3 instalments' : ''}.`),
