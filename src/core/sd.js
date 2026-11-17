@@ -119,7 +119,7 @@ function adaylar(D, K, ih, havuz, r, yon, rezerve) {
     if (o.kulup === K.id || o.kiralik || rezerve.has(o.id) || !yasUygun(o, yon)) continue;
     if (!gorunur(K, o)) continue;
     let ucret = x.u.get(o); if (ucret === undefined) { ucret = istenenUcret(D, o); x.u.set(o, ucret); }   // tur içinde oyuncu başına bir kez
-    if (ucret > K.butce * 1.05) continue;
+    if (ucret > K.butce * (EKO === 2 ? 1.8 : 1.05) || ilkTaksit(ucret, taksitSecAI(D, K, ucret)) > K.butce * 1.05) continue;   // taksitle bütçeyi aşmadan
     const kr = adayKurali(D, K, o); if (!kr.ok) continue;
     const algi = o.ca * u + r.norm(0, sapma);
     let puan = ih.tip === 'derinlik' ? algi - hedef * 0.7 - ucret / Math.max(K.butce, 2e5) * 20 : algi - ih.enCa;
@@ -150,6 +150,31 @@ function kulupSatar(D, o, alici, oncelik) {
   if (yildiz && !oncelik && ustKod(satan.lig) === ustKod(alici.lig) && satan.itibar > alici.itibar * 1.1) return false;   // rakibe yıldız satılmaz
   return true;
 }
+/* ---------- taksitli bonservis (günümüz futbolunda olağan): peşinat + sonraki sezon başlarında taksitler; taksitli ödeme
+   satıcıya biraz daha fazla ödetir (taksit başına %2,5). Yapay zekâ kulüpleri büyük transferi bütçeyi aşmadan taksitle yapar. */
+export const TAKSIT = { 1: [1], 2: [0.5, 0.5], 3: [0.4, 0.3, 0.3], 4: [0.25, 0.25, 0.25, 0.25] };
+export const taksitPrim = n => 1 + 0.025 * ((n || 1) - 1);
+export const ilkTaksit = (ucret, n = 1) => Math.round(ucret * taksitPrim(n) * TAKSIT[n || 1][0]);
+export const taksitBorcu = (D, kid) => (D.taksitler || []).filter(t => t.alici === kid).reduce((s, t) => s + t.tutar, 0);
+export function taksitSecAI(D, K, ucret) {
+  if (EKO !== 2 || ucret <= K.butce * 0.55 || taksitBorcu(D, K.id) > Math.max(0, K.butce) * 1.5) return 1;
+  for (const n of [2, 3, 4]) if (ilkTaksit(ucret, n) <= K.butce * 0.6) return n;
+  return 4;
+}
+/* sezon başı: vadesi gelen taksitler → ödenen listesi */
+export function taksitOde(D) {
+  const ode = [], kal = [];
+  for (const t of D.taksitler || []) {
+    if (t.sezon > D.sezon) { kal.push(t); continue; }
+    const A = D.kulupler[t.alici], B = D.kulupler[t.satan];
+    if (A) { A.butce -= t.tutar; A.alimSezon = (A.alimSezon || 0) + t.tutar; }
+    if (B) { B.butce += t.tutar; B.satisSezon = (B.satisSezon || 0) + t.tutar; }
+    ode.push(t);
+  }
+  D.taksitler = kal;
+  return ode;
+}
+
 export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const satan = o.kulup ? D.kulupler[o.kulup] : null, kaynak = satan ? satan.id : o.durum || 'yurtdisi';
   /* sonraki satıştan pay: eski kulübü bedelin payını alır; genç oyuncu satılınca satan kulüp yeni bir pay koyar */
@@ -161,11 +186,14 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
     if (D.payOdeme.length > 40) D.payOdeme = D.payOdeme.slice(-40);
   }
   if (satan && ucret > 0 && o.yas <= 23) o.satisPay = { kulup: satan.id, oran: 0.15 };
-  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += ucret; satan.satisSezon = (satan.satisSezon || 0) + ucret; }
-  alici.alimSezon = (alici.alimSezon || 0) + ucret;
+  const n = satan && ucret > 0 ? (bilgi.taksit || taksitSecAI(D, alici, ucret)) : 1, plan = TAKSIT[n] || TAKSIT[1];
+  const toplam = Math.round(ucret * taksitPrim(n)), pesin = n > 1 ? Math.round(toplam * plan[0]) : ucret;
+  for (let i = 1; i < plan.length; i++) (D.taksitler ||= []).push({ alici: alici.id, satan: satan.id, pid: o.id, ad: `${o.ad} ${o.soyad}`.trim(), tutar: Math.round(toplam * plan[i]), sezon: D.sezon + i, kalan: plan.length - i });
+  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += pesin; satan.satisSezon = (satan.satisSezon || 0) + pesin; }
+  alici.alimSezon = (alici.alimSezon || 0) + pesin;
   D.serbestler = (D.serbestler || []).filter(x => x !== o.id);
   D.yurtdisi = (D.yurtdisi || []).filter(x => x !== o.id);
-  alici.butce -= ucret; alici.oyuncular.push(o.id);
+  alici.butce -= pesin; alici.oyuncular.push(o.id);
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
   o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 5 : o.yas <= 28 ? 4 : o.yas <= 31 ? 3 : 2), maas };
   o.deger = degerHesapla(o, alici.lig);
@@ -180,7 +208,7 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   const oncelik = !!secenek.oncelik;
   const ucret = istenenUcret(D, o);
   const butceSinir = K.butce * (oncelik ? 1.2 : 1);
-  if (ucret > butceSinir) return sonuc(ctx, K, o, false, T('bütçe yetmedi', 'budget too small'), secenek);
+  if (ilkTaksit(ucret, taksitSecAI(D, K, ucret)) > butceSinir || ucret > butceSinir * (EKO === 2 ? 1.8 : 1)) return sonuc(ctx, K, o, false, T('bütçe yetmedi', 'budget too small'), secenek);
   const maas = Math.max(maasHesapla(o, K), Math.round(o.sozlesme.maas * 1.1));
   if (maasToplam(D, K) + maas > K.maasButcesi * (oncelik ? 1.25 : 1.08)) return sonuc(ctx, K, o, false, T('maaş bütçesi yetmedi', 'wage budget too small'), secenek);
   if (!kulupSatar(D, o, K, oncelik)) return sonuc(ctx, K, o, false, T('kulübü satmadı', 'his club would not sell'), secenek);

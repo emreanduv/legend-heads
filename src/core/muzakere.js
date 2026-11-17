@@ -5,12 +5,13 @@
    Sonuçlar belirlenimcidir (aynı teklif aynı cevabı alır): kayıt yükleyip yeniden denemek işe yaramaz.
    Sportif direktör yerinde durur: menajer isterse transferleri ona bırakır (temsilci), isterse kendisi yürütür. */
 import { pencereTarih, pencereAcikMi } from '../data/pencereler.js';
-import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
+import { istenenUcret, gelmeIhtimali, transferEt, ilkTaksit } from './sd.js';
 import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
 import { OZELLIK } from '../data/ozellikler.js';
 import { kurallariUygula, adayKurali } from './kural.js';
 import { numaraVer, haber } from './evrim.js';
 import { hash, clamp } from './rng.js';
+import { raporYaz } from './scout.js';
 import { T, A, paraYazi } from './metin.js';
 
 export const ROLLER = [['yildiz', 'Takımın yıldızı'], ['ilk11', 'İlk 11 oyuncusu'], ['rotasyon', 'Rotasyon oyuncusu'], ['yedek', 'Yedek'], ['genc', 'Gelecek vaat eden genç']];
@@ -41,7 +42,7 @@ function kayit(kar, pid) { kar.muzakere ||= {}; return (kar.muzakere[pid] ||= { 
 export function gorusmeDurumu(kar, pid, gun) { const k = kar.muzakere?.[pid]; return k?.kapali && k.kapali > gun ? k.kapali : null; }
 
 /* ---------- 1) kulübe teklif ---------- */
-export function teklifYap(S, pid, ucret, { kiralik = false } = {}) {
+export function teklifYap(S, pid, ucret, { kiralik = false, taksit = 1 } = {}) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
   if (!o || o.kulup === K.id) return { tur: 'hata', metin: T('Bu oyuncu zaten senin.', 'This player is already yours.') };
   const k = kayit(kar, pid), kapali = gorusmeDurumu(kar, pid, kar.gun);
@@ -59,7 +60,7 @@ export function teklifYap(S, pid, ucret, { kiralik = false } = {}) {
     if (satan.oyuncular.length <= 20) return { tur: 'ret', metin: T(`${satan.ad} kadrosu dar olduğu için kiralık vermiyor.`, `${A(satan.ad)} has too small a squad to loan players out.`) };
     return { tur: 'kabul', ucret: 0, kiralik: true, metin: T(`${satan.ad} sezon sonuna kadar kiralamayı kabul etti; maaşını sen ödeyeceksin.`, `${A(satan.ad)} agreed to a season-long loan; you will pay his wages.`) };
   }
-  if (ucret > K.butce) return { tur: 'hata', metin: T('Transfer bütçen bu teklife yetmiyor.', 'Your transfer budget does not cover this bid.') };
+  if (ilkTaksit(ucret, taksit) > K.butce) return { tur: 'hata', metin: taksit > 1 ? T('Transfer bütçen bu teklifin peşinatına yetmiyor.', 'Your transfer budget does not cover the down payment.') : T('Transfer bütçen bu teklife yetmiyor; taksitli ödemeyi dene.', 'Your transfer budget does not cover this bid; try paying in instalments.') };
   const satan = o.kulup ? D.kulupler[o.kulup] : null;
   const cevap = (() => {
     if (satan) {
@@ -68,7 +69,7 @@ export function teklifYap(S, pid, ucret, { kiralik = false } = {}) {
         return { tur: 'ret', satilmaz: true, metin: T(`${satan.ad}: "Yıldızımızı ligdeki bir rakibe satmayız." Satılık değil.`, `${A(satan.ad)}: "We do not sell our star to a league rival." Not for sale.`) };
       if (satan.oyuncular.length <= 18) return { tur: 'ret', metin: T(`${satan.ad} kadrosu dar olduğu için oyuncu satmıyor.`, `${A(satan.ad)} will not sell with such a small squad.`) };
     }
-    if (ucret >= istenen) return { tur: 'kabul', ucret, metin: T(`${satan ? satan.ad : 'Kulübü'} ${para(ucret)} teklifini kabul etti. Şimdi oyuncuyla sözleşme görüş.`, `${satan ? A(satan.ad) : 'His club'} accepted your ${para(ucret)} bid. Now agree personal terms.`) };
+    if (ucret >= istenen) return { tur: 'kabul', ucret, taksit, metin: T(`${satan ? satan.ad : 'Kulübü'} ${para(ucret)} teklifini kabul etti. Şimdi oyuncuyla sözleşme görüş.`, `${satan ? A(satan.ad) : 'His club'} accepted your ${para(ucret)} bid. Now agree personal terms.`) };
     if (ucret >= istenen * 0.75) return { tur: 'karsi', ucret: istenen, metin: T(`${satan ? satan.ad : 'Kulübü'} teklifi yetersiz buldu; ${para(istenen)} istiyor.`, `${satan ? A(satan.ad) : 'His club'} turned the bid down and wants ${para(istenen)}.`) };
     return { tur: 'ret', metin: T(`${satan ? satan.ad : 'Kulübü'} teklifi görüşmeye bile değer bulmadı.`, `${satan ? A(satan.ad) : 'His club'} did not consider the bid worth discussing.`) };
   })();
@@ -91,7 +92,7 @@ export function maddeEtkisi(o, { imza = 0, sk = 0, prim = 0 }, maas) {
   return p;
 }
 const maddeler = (o, sk, prim) => ({ ...(sk ? { sk: yuvarla(o.deger * sk) } : {}), ...(prim ? { prim } : {}) });
-export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0 }) {
+export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0, taksit = 1 }) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
   const ister = istenenMaas(D, o, K), bekl = beklenenRol(D, o, K);
   if (!kiralik && maasToplam(D, K) + maas > K.maasButcesi * 1.1) return { tur: 'hata', metin: T('Maaş bütçen bu sözleşmeye yetmiyor.', 'Your wage budget does not cover this contract.') };
@@ -102,11 +103,11 @@ export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = fa
   p += rf > 0 ? 0.08 * rf : rf < 0 ? 0.15 * rf : 0;
   if (o.yas >= 30) p += (yil <= 2 ? 0.05 : -0.06 * (yil - 2)); else if (o.yas <= 23 && yil >= 4) p += 0.04;
   if (kiralik) p += 0.1; else p += maddeEtkisi(o, { imza, sk, prim }, maas);
-  if (!kiralik && imza && K.butce < ucret + imza) return { tur: 'hata', metin: T('Bütçen bonservis ve imza parasına yetmiyor.', 'Your budget does not cover the fee plus the signing-on fee.') };
+  if (!kiralik && imza && K.butce < ilkTaksit(ucret, taksit) + imza) return { tur: 'hata', metin: T('Bütçen bonservis ve imza parasına yetmiyor.', 'Your budget does not cover the fee plus the signing-on fee.') };
   const zar = (hash(`${pid}|${K.id}|${D.sezon}`) % 1000) / 1000 * 0.16 - 0.08;   // oyuncuya özgü sabit sapma
   p += zar;
   if (p >= 0.55) {
-    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, kiralik, ...(kiralik ? {} : { imza, ...maddeler(o, sk, prim) }) });
+    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, taksit, kiralik, ...(kiralik ? {} : { imza, ...maddeler(o, sk, prim) }) });
     return { tur: 'kabul', ...sonuc };
   }
   if (p >= 0.38) {
@@ -139,9 +140,10 @@ function uygula(S, a) {
     numaraVer(D, K, o); kurallariUygula(D, K);
     haber(D, { tur: 'transfer', d: pencereAdi(kar.gun), kiralik: true, o: { id: o.id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: sahip.id, to: K.id, ucret: 0 });
   } else {
-    if (K.butce < a.ucret) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
-    if (K.butce < a.ucret + (a.imza || 0)) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
-    transferEt(D, o, K, a.ucret, a.maas, { pencere: pencereAdi(kar.gun) });
+    const pes = ilkTaksit(a.ucret, a.taksit || 1);
+    if (K.butce < pes) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
+    if (K.butce < pes + (a.imza || 0)) return T('Bütçe artık yetmiyor; anlaşma bozuldu.', 'The budget no longer covers it; the deal collapsed.');
+    transferEt(D, o, K, a.ucret, a.maas, { pencere: pencereAdi(kar.gun), taksit: a.taksit || 1 });
     if (a.imza) { K.butce -= a.imza; K.alimSezon = (K.alimSezon || 0) + a.imza; }
     o.sozlesme = { bitis: D.sezon + a.yil, maas: a.maas, ...(a.sk ? { sk: a.sk } : {}), ...(a.prim ? { prim: a.prim } : {}) };
   }
@@ -248,6 +250,7 @@ export function gozlemleriIsle(S, gun) {
     const o = S.D.oyuncular[pid]; if (!o) continue;
     (kar.gozlem ||= {})[pid] = gun;
     const R = scoutRaporu(S, o);
+    try { raporYaz(S, o, 'istek'); } catch (e) { /* arşiv */ }
     cik.push({ onem: 1, baslik: T(`Scout raporu: ${adi(o)}${R ? ' · ' + ONERI[R.oneri][0] + ' ' + ONERI[R.oneri][1] : ''}`, `Scout report: ${adi(o)}${R ? ' · ' + ONERI[R.oneri][0] + ' ' + ONERI[R.oneri][2] : ''}`), metin: (R ? raporMetni(S, o, R) + '\n\n' : '') + T(`Oyuncunun bütün özellikleri artık kartında.`, `All his attributes are now on his profile.`), eylem: { act: 'oyuncu', v: pid, etiket: T('👤 Oyuncuya git', '👤 View player') } });
   }
   const anahtar = Object.keys(kar.gozlem || {});
@@ -281,12 +284,12 @@ export function kesifRaporu(S, gun) {
     .sort((a, b) => (b.pa + (b.cevher ? 8 : 0)) - (a.pa + (a.cevher ? 8 : 0)))
     .slice(0, sc >= 15 ? 3 : sc >= 10 ? 2 : 1);
   if (!aday.length) return null;
-  for (const o of aday) { kar.kesif.push(o.id); (kar.gozlem ||= {})[o.id] = gun; }
+  let sdye = 0; for (const o of aday) { kar.kesif.push(o.id); (kar.gozlem ||= {})[o.id] = gun; try { if (raporYaz(S, o, 'kesif')?.sdye) sdye++; } catch (e) { /* arşiv */ } }
   if (kar.kesif.length > 200) kar.kesif = kar.kesif.slice(-200);
   const satir = o => `• ${adi(o)} (${o.yas}, ${S.D.kulupler[o.kulup]?.ad || ''})`;
   return { onem: 1, baslik: T('Scout raporu: geleceğin yıldızı olabilir', 'Scout report: a future star?'),
-    metin: T(`Scout'larımız bu ay şu gençleri izledi; bugünkü özellikleri sıradan görünse de potansiyelleri çok yüksek:\n${aday.map(satir).join('\n')}\n\nOyuncunun kartında potansiyeli artık görünüyor. Gençler forma buldukça hızla gelişir.`,
-      `Our scouts watched these youngsters this month; their current attributes look ordinary, but their potential is very high:\n${aday.map(satir).join('\n')}\n\nTheir potential is now visible on their profiles. Young players improve quickly when they play.`),
+    metin: T(`Scout'larımız bu ay şu gençleri izledi; bugünkü özellikleri sıradan görünse de potansiyelleri çok yüksek:\n${aday.map(satir).join('\n')}\n\nOyuncunun kartında potansiyeli artık görünüyor. Gençler forma buldukça hızla gelişir.${sdye ? `\n\n🧑‍💼 ${sdye > 1 ? 'Bu oyuncular' : 'Bu oyuncu'} sportif direktörün takip listesine kendiliğinden eklendi.` : ''}`,
+      `Our scouts watched these youngsters this month; their current attributes look ordinary, but their potential is very high:\n${aday.map(satir).join('\n')}\n\nTheir potential is now visible on their profiles. Young players improve quickly when they play.${sdye ? '\n\n🧑‍💼 Added to the DoF shortlist automatically.' : ''}`),
     oyuncular: aday.map(o => [o.id, adi(o)]) };
 }
 

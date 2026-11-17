@@ -21,7 +21,7 @@ import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
-import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN } from '../core/sd.js';
+import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN, ilkTaksit, taksitPrim } from '../core/sd.js';
 import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
 import { donusYazi } from '../core/saglik.js';
@@ -792,7 +792,7 @@ const GERE_IKON = { '+': '✅', '-': '⚠️', '!': '🔍', '·': '•' };
 export function raporHtml(D, x, kisa = false) {
   const o = D.oyuncular[x.pid];
   const durum = x.sonuc === 'geldi' ? '<span class="tv-d geldi">✅ Kadroya katıldı</span>' : x.sonuc === 'olmadi' ? '<span class="tv-d red">✕ Olmadı</span>' : x.karar === 'liste' ? '<span class="tv-d liste">📋 Takip listesinde</span>' : '<span class="tv-d red">✕ Listeye alınmadı</span>';
-  return `<div class="tv">${kisa && o ? `<div class="tv-ust">${mevkiEt(o.mevki)} <b class="click" data-act="oyuncu" data-v="${o.id}">${esc(oyuncuAdi(o))}</b> <span class="dim">${o.yas} yaş</span> ${o.kulup ? tchip(D.kulupler[o.kulup], true) : ''} ${durum}${x.gercek ? ' <span class="gd-rozet">🌍 gerçek gündem</span>' : ''}</div>` : `<div class="tv-ust">${durum}${x.gercek ? ' <span class="gd-rozet">🌍 gerçek gündem</span>' : ''}</div>`}
+  return `<div class="tv">${kisa && o ? `<div class="tv-ust">${mevkiEt(o.mevki)} <b class="click" data-act="oyuncu" data-v="${o.id}">${esc(oyuncuAdi(o))}</b> <span class="dim">${o.yas} yaş</span> ${o.kulup ? tchip(D.kulupler[o.kulup], true) : ''} ${durum}${x.scout ? ' <span class="tv-d" title="Scout raporundan kendiliğinden geldi">🔭 Scout</span>' : ''}${x.gercek ? ' <span class="gd-rozet">🌍 gerçek gündem</span>' : ''}</div>` : `<div class="tv-ust">${durum}${x.gercek ? ' <span class="gd-rozet">🌍 gerçek gündem</span>' : ''}</div>`}
     <div class="tv-ozet">“${esc(x.sonucNeden || x.ozet)}”${x.sonNeden && !x.sonuc ? `<div class="dim">Son transfer döneminde: ${esc(x.sonNeden)}</div>` : ''}</div>
     ${kisa ? '' : `<div class="kv tv-kv"><div><span>Scout'un gördüğü</span><b>${yildizHtml(yildiz(x.algi, YREF))}</b></div><div><span>İstenen bonservis</span><b>${x.ucret ? para(x.ucret) : 'bedelsiz'}</b></div><div><span>Maaş beklentisi</span><b>${haftalik(x.maas)}</b></div><div><span>Gelme ihtimali</span><b>%${x.ihtimal}</b></div></div>
     <ul class="tv-g">${x.gerekce.map(g => `<li><span>${GERE_IKON[g.t] || '•'}</span>${esc(g.m)}</li>`).join('')}</ul>`}
@@ -830,8 +830,17 @@ export function finans(S) {
         <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +%30</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −%25</button></div>`
         : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
     </div></div>
-    ${tesisPaneli(S, K)}
+    ${taksitPaneli(S, K)}${tesisPaneli(S, K)}
   </div>`;
+}
+/* 💳 bonservis taksitleri: ödeyeceklerimiz ve alacaklarımız */
+function taksitPaneli(S, K) {
+  const D = S.D, L = (D.taksitler || []).filter(t => t.alici === K.id || t.satan === K.id); if (!L.length) return '';
+  const ver = L.filter(t => t.alici === K.id), al = L.filter(t => t.satan === K.id), top = a => a.reduce((s, t) => s + t.tutar, 0);
+  const sat = t => `<tr><td>${esc(t.ad)}</td><td>${tchip(D.kulupler[t.alici === K.id ? t.satan : t.alici])}</td><td class="c">${t.sezon}-${String(t.sezon + 1).slice(2)}</td><td class="r">${para(t.tutar)}</td></tr>`;
+  const tb = (b, a, eksi) => a.length ? `<tr class="toplam"><td colspan="3"><b>${b}</b></td><td class="r ${eksi ? 'kirmizi-y' : ''}"><b>${eksi ? '−' : ''}${para(top(a))}</b></td></tr>${a.sort((x, y) => x.sezon - y.sezon).map(sat).join('')}` : '';
+  return `<div class="pnl"><div class="cap">💳 Bonservis taksitleri <span>sezon başlarında ödenir</span></div><div class="tw"><table class="lt"><thead><tr><th>Oyuncu</th><th>Kulüp</th><th class="c">Vade</th><th class="r">Tutar</th></tr></thead><tbody>
+    ${tb('Ödeyeceklerimiz', ver, true)}${tb('Alacaklarımız', al)}</tbody></table></div></div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
 function scoutPaneli(S, o) {
@@ -881,10 +890,12 @@ export function muzakereHtml(S, m) {
   if (m.asama === 'teklif') {
     return `${ust}<div class="kv tv-kv"><div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div><div><span>Bütçen</span><b>${para(K.butce)}</b></div></div>
       ${adim('Bonservis teklifi', m.ucret, [['ucret:-10', '−10%'], ['ucret:-2', '−2%'], ['ucret:2', '+2%'], ['ucret:10', '+10%']], para)}
+      <div class="mzk-satir"><span>Ödeme</span><div class="mzk-rol">${[[1, 'Peşin'], [2, '2 taksit'], [3, '3 taksit'], [4, '4 taksit']].map(([k, ad]) => `<button class="sp ${(m.taksit || 1) === k ? 'on' : ''}" data-act="mzk" data-v="taksit:${k}">${ad}</button>`).join('')}</div></div>
+      ${(m.taksit || 1) > 1 ? `<p class="dim kucuk-yazi">💳 Şimdi ${para(ilkTaksit(m.ucret, m.taksit))}, sonraki ${m.taksit - 1} sezonun başında kalan ${para(Math.round(m.ucret * taksitPrim(m.taksit)) - ilkTaksit(m.ucret, m.taksit))}. Toplam ${para(Math.round(m.ucret * taksitPrim(m.taksit)))} (taksit başına %2,5 vade farkı).</p>` : ''}
       ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Teklifi gönder</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
   }
   const ister = m.asama === 'uzat' ? Math.max(o.sozlesme.maas, 0) : MZ.istenenMaas(D, o, K);
-  return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
+  return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)}${(m.taksit || 1) > 1 ? ` · ${m.taksit} taksit, peşinat ${para(ilkTaksit(m.ucret, m.taksit))}` : ''} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
     ${adim('Haftalık maaş', m.maas, [['maas:-10', '−10%'], ['maas:-2', '−2%'], ['maas:2', '+2%'], ['maas:10', '+10%']], v => para(v) + '/hf')}
     ${m.kiralik ? '' : adim('Süre', m.yil, [['yil:-1', '−'], ['yil:1', '+']], v => `${v} yıl`)}
     ${m.kiralik ? '' : `${adim('İmza parası', m.imza || 0, [['imza:-1', '−'], ['imza:1', '+']], v => v ? para(v) : 'Yok')}
@@ -923,7 +934,7 @@ export function tavsiyeListesi(S, UI) {
   const D = S.D, L = S.kariyer.liste || [];
   const sonuc = UI.arama ? Object.values(D.oyuncular).filter(o => o.kulup !== S.kariyer.kulup && `${o.ad} ${o.soyad}`.toLocaleLowerCase('tr').includes(UI.arama.toLocaleLowerCase('tr'))).sort((a, b) => b.ca - a.ca).slice(0, 12) : [];
   return `<div class="pnl"><div class="cap">📝 Tavsiye listen <span>${L.filter(x => x.karar === 'liste' && !x.sonuc).length} oyuncu takipte</span></div><div class="bd">
-    <p class="dim kucuk-yazi">Transferi sen yapmazsın: oyuncuyu önerirsin, sportif direktör değerlendirir. Takibe aldıklarıyla transfer döneminde önce o ilgilenir; olmazsa nedenini yazar.</p>
+    <p class="dim kucuk-yazi">Transferi sen yapmazsın: oyuncuyu önerirsin, sportif direktör değerlendirir. Takibe aldıklarıyla transfer döneminde önce o ilgilenir; olmazsa nedenini yazar. Scoutların imza önerdiği ve gelecek vaat eden gençler listeye kendiliğinden girer (🔭).</p>
     <div class="ara"><input id="oyuncuAra" type="search" placeholder="Oyuncu ara (ör. soyadı)" value="${esc(UI.arama || '')}" autocomplete="off"><button class="btn" data-act="ara">Ara</button></div>
     ${UI.arama ? `<div class="ara-sonuc">${sonuc.map(o => `<div class="click ara-s" data-act="oyuncu" data-v="${o.id}">${mevkiEt(o.mevki)} ${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b> <span class="dim">${o.yas}</span> ${o.kulup ? tchip(D.kulupler[o.kulup], true) : `<span class="dim">${o.durum === 'serbest' ? 'serbest' : 'yurt dışı'}</span>`}</div>`).join('') || '<div class="dim">Bulunamadı.</div>'}</div>` : ''}
     ${L.length ? L.slice().reverse().map(x => raporHtml(D, x, true)).join('') : '<div class="dim">Henüz kimseyi önermedin. Bir oyuncunun kartına girip "Sportif direktöre öner"e bas.</div>'}

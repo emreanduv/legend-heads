@@ -39,7 +39,7 @@ export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', d
   const sdSoz = oran >= 1.15 ? T('Bu, piyasa değerinin epey üstünde; kaçırılmayacak bir teklif.', 'This is well above his market value; hard to turn down.')
     : oran >= 0.95 ? T('Piyasa değerine yakın, makul bir teklif.', 'A fair offer, close to his market value.')
     : T('Piyasa değerinin altında; pazarlık payı var.', 'Below his market value; there is room to negotiate.');
-  posta({ kat: 'sd', onem: 2, ref: { oyuncu: pid }, anahtar: `teklif-${t.id}`, teklif: t.id,
+  posta({ kat: 'sd', onem: 2, ref: { oyuncu: pid }, anahtar: `teklif-${t.id}`, teklif: t.id, zorunlu: true,   // FM gibi: karar verilmeden oyun ilerlemez
     baslik: T(`📩 Resmî teklif: ${K(D, kulup)} → ${OT(o)} (${paraYazi(t.ucret)})`, `📩 Official bid: ${K(D, kulup)} for ${OT(o)} (${paraYazi(t.ucret)})`),
     metin: T(`Hocam, ${K(D, kulup)} ${OT(o)} için resmî teklif yaptı${kaynak === 'soylenti' ? ' (haftalardır konuşulan ilgi resmîleşti)' : ''}.\n\n• Bonservis: ${paraYazi(t.ucret)}\n• Piyasa değeri: ${paraYazi(deger)}\n• Oyuncuya önerilen maaş: ${paraYazi(t.maas)}/hafta\n${donemDisi ? '• Transfer, dönem açılınca tamamlanır.\n' : ''}\n${sdSoz} ${oyuncuSoz}${buyuk ? '' : ''}\n\n${SURE} gün içinde cevap vermezsen teklifi reddederim.`,
       `Boss, ${K(D, kulup)} have made an official bid for ${OT(o)}${kaynak === 'soylenti' ? ' (the interest we have been hearing about is now official)' : ''}.\n\n• Fee: ${paraYazi(t.ucret)}\n• Market value: ${paraYazi(deger)}\n• Wage offered to the player: ${paraYazi(t.maas)}/week\n${donemDisi ? '• The move would go through when the window opens.\n' : ''}\n${sdSoz} ${oyuncuSoz}\n\nIf you do not reply within ${SURE} days, I will turn it down.`),
@@ -64,7 +64,9 @@ function tamamla(S, t, posta) {
 
 /* menajerin cevabı → bildirim metni */
 export function teklifCevap(S, id, cevap, posta = m => postaEkle(S.kariyer, m)) {
-  const D = S.D, kar = S.kariyer, t = bulTeklif(kar, id); if (!t || t.durum !== 'bekliyor') return T('Bu teklif artık geçerli değil.', 'This offer is no longer valid.');
+  const D = S.D, kar = S.kariyer, t = bulTeklif(kar, id);
+  for (const p of kar.posta || []) if (p.teklif === id) { p.cevaplandi = true; p.okundu = true; }
+  if (!t || t.durum !== 'bekliyor') return T('Bu teklif artık geçerli değil.', 'This offer is no longer valid.');
   const o = D.oyuncular[t.pid], Kl = D.kulupler[t.kulup];
   if (!o || o.kulup !== kar.kulup) { t.durum = 'dustu'; return T('Oyuncu artık kadroda değil.', 'The player is no longer in the squad.'); }
   for (const p of kar.posta || []) if (p.teklif === id) { p.cevaplandi = true; p.okundu = true; }

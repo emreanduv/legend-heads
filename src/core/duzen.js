@@ -70,10 +70,11 @@ function gundemAc(S, u, bugun, posta) {
   posta({ kat: 'yonetim', onem: 2, anahtar: `gundem-${u}-${D.sezon}`, baslik: T(`🗳️ ${KURUM.kurul} gündemi: ${g.ad}`, `🗳️ ${KURUM.kurul} agenda: ${g.ad}`),
     metin: T(`Hocam, federasyon genel kurulu yaz başında toplanıyor. Gündemdeki madde: ${g.ad}.\n\n${g.ac}\n\nBaşkan kulübümüzün oyunu senin görüşüne göre kullanacak. Nasıl oy verelim?`,
       `Boss, the FA general assembly meets at the start of summer. On the agenda: ${g.ad}.\n\n${g.ac}\n\nThe chairman will cast our vote based on your view. How should we vote?`),
-    eylem: { act: 'duzenOy', v: 'evet', etiket: T('✅ Evet oyu ver', '✅ Vote yes') }, eylem2: { act: 'duzenOy', v: 'hayir', etiket: T('❌ Hayır oyu ver', '❌ Vote no') }, gundem: 1 });
+    eylem: { act: 'duzenOy', v: 'evet', etiket: T('✅ Evet oyu ver', '✅ Vote yes') }, eylem2: { act: 'duzenOy', v: 'hayir', etiket: T('❌ Hayır oyu ver', '❌ Vote no') }, gundem: 1, zorunlu: true });
 }
 export function oyVer(S, oy) {
   const D = S.D, u = ulkeKod(D.kulupler[S.kariyer.kulup]), Z = duzenHazirla(D, u);
+  for (const p of S.kariyer.posta || []) if (p.gundem) p.cevaplandi = true;
   if (!Z.gundem || Z.gundem.oy) return T('Bu gündem için oy zaten kullanıldı.', 'The vote has already been cast.');
   Z.gundem.oy = oy;
   for (const p of S.kariyer.posta || []) if (p.gundem) p.cevaplandi = true;
@@ -92,7 +93,7 @@ export function yeniSezonDuzen(S, posta) {
   if (kabul) g.uygula(Z.kanun);
   Z.gecmis.unshift({ yil: D.sezon, kod: g.kod, ad: String(g.ad), kabul, evet, bizim: G.oy });
   Z.gecmis.length = Math.min(Z.gecmis.length, 12);
-  Z.gundem = null; kanunUygula(D);
+  Z.gundem = null; kanunUygula(D); for (const q of kar.posta || []) if (q.gundem) q.cevaplandi = true;
   const k = kuralOf(B);
   posta({ kat: 'yonetim', onem: 2, baslik: T(`🗳️ Genel kurul ${kabul ? 'kabul etti' : 'reddetti'}: ${g.ad}`, `🗳️ The assembly ${kabul ? 'approved' : 'rejected'}: ${g.ad}`),
     metin: T(`Federasyon genel kurulunda "${g.ad}" maddesi %${evet} evet oyuyla ${kabul ? 'kabul edildi' : 'reddedildi'}. Kulübümüz ${G.oy === 'evet' ? 'evet' : G.oy === 'hayir' ? 'hayır' : 'çekimser'} oy verdi.${kabul ? `\n\n${g.ac}${k && (g.kod === 'yab+' || g.kod === 'yab-') ? ` Yeni sınır: ${k.max}.` : ''}` : ''}`,

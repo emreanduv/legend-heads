@@ -1,6 +1,7 @@
 /* Günlük akış (FM'deki gibi gün gün): her "Devam" bir gün ilerletir.
    O gün dünyada oynanan maçlar, iyileşmeler, kondisyon, antrenman, haftalık/aylık raporlar, transfer dönemi ve haberler burada işlenir.
    Kullanıcının kendi maçı olan günde ilerleme durur (maç önü ekranı). Dönen: o gün gelen kutusuna düşen mesajlar. */
+import { surprizGunluk } from './surpriz.js';
 import * as SZ from './sezon.js';
 import { kulupGucu, ekonomiAyarla, GELIR_ORAN } from './dunya.js';
 import { rng, hash, clamp } from './rng.js';
@@ -26,11 +27,12 @@ import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
 import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
+import { scoutHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
 import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
-import { T, A as AD, C, sira as siraEn, DILK } from './metin.js';
+import { T, A as AD, C, sira as siraEn, DILK, paraYazi } from './metin.js';
 
 const K = (D, id) => AD(D.kulupler[id]?.ad) || '—';
 const OT = o => `${o.ad} ${o.soyad}`.trim();
@@ -181,7 +183,9 @@ export function gunGec(S, hook = {}) {
   // 6) haftalık (pazartesi) ve aylık
   if (haftaGunu(yarin) === 1) haftalik(S, posta);
   if (!kar.issiz) try { teklifGunluk(S, yarin, posta); } catch (e) { console.warn('teklif', e); }
+  if (!kar.issiz) try { surprizGunluk(S, yarin, posta); } catch (e) { console.warn('surpriz', e); }
   if (!kar.issiz) try { duzenGunluk(S, yarin, posta); } catch (e) { console.warn('duzen', e); }
+  if (!kar.issiz) try { scoutHaftalik(S, yarin, posta); } catch (e) { console.warn('scout', e); }
   if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); } }
   // 7) yarınki maç için rakip raporu
   const sm = SZ.siradaki(sz);
@@ -341,6 +345,10 @@ export function sezonSonuHaberleri(S, oz) {
   }
 }
 export function yeniSezonTakvim(S, oz, tr) {
+  { const kar0 = S.kariyer, od = kar0?.taksitBildirim; if (od?.length) { delete kar0.taksitBildirim; const ben = kar0.kulup, F = x => paraYazi(x);
+    const ver = od.filter(t => t.alici === ben), al = od.filter(t => t.satan === ben);
+    postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'), metin: T(`Hocam, yeni sezonla birlikte vadesi gelen bonservis taksitleri işlendi.${ver.length ? `\n\nÖdediklerimiz:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}${t.kalan > 1 ? ` (${t.kalan - 1} taksit kaldı)` : ' (son taksit)'}`).join('\n')}` : ''}${al.length ? `\n\nAldıklarımız:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`,
+      `Boss, the transfer instalments due this season have been processed.${ver.length ? `\n\nWe paid:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}${al.length ? `\n\nWe received:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`) }); } }
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
   kar.gun = gunEkle(gunAl(ilk), -8);

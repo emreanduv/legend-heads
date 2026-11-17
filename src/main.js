@@ -83,6 +83,8 @@ import { arsivEkran } from './ui/arsiv.js';
 import { camiaEkran } from './ui/camia.js';
 import { milliDoldur } from './core/gecmis.js';
 import { araEkran, araSonuc, millilerEkran, milliGorEkran } from './ui/ara.js';
+import { scoutEkran } from './ui/scout.js';
+import * as SC from './core/scout.js';
 import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
@@ -398,7 +400,7 @@ function git(ekran, p = null, kayitla = true) {
   if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
   UI.ekran = ekran; UI.p = p; UI.menu = null; UI.slot = null; UI.tut = null;
   if (ekran === 'yeni') yeniDunya();
-  render(); window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 }); render();
 }
 
 /* ---------- Kabuk ---------- */
@@ -417,7 +419,7 @@ function serit() {
     ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : sz && S.kariyer.issiz && S.kariyer.milli && MT.siradaki(S.kariyer) && !MT.bekleyen(S, sezonBittiMi()) ? `<button class="macakadar" data-act="macaKadar" title="Milli maç gününe kadar devam">⏩<small>${TT('Milli maça', 'To match')}</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur ? '▶︎' : '⏸︎'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
 }
 const MENULER = {
-  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'millitakim', '🌍 Milli takım']]],
+  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'scout', '🔭 Scout merkezi'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'millitakim', '🌍 Milli takım']]],
   lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'ara', '🔎 Oyuncu ve kulüp ara'], ['nav', 'milliler', '🌍 Milli takımlar'], ['nav', 'duzen', '⚖️ Federasyon ve medya'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
@@ -498,6 +500,7 @@ function govde() {
     case 'isler': return kar ? E.isMerkezi(S, UI) : E.menu(S, UI);
     case 'milli': return kar ? E.milliEkran(S, UI) : E.menu(S, UI);
     case 'duzen': return kar ? duzenEkran(S, UI) : E.menu(S, UI);
+    case 'scout': return kar ? scoutEkran(S, UI) : E.menu(S, UI);
     case 'ara': return araEkran(S, UI);
     case 'milliler': return millilerEkran(S, UI);
     case 'milliGor': return milliGorEkran(S, UI, UI.p);
@@ -536,6 +539,9 @@ export function render() {
   { const sb = app.querySelector('.subbar'), on = sb?.querySelector('.sp.on');   // seçili lig/sekme şeritte görünür kalsın (11 lig telefona sığmaz)
     if (on && sb.scrollWidth > sb.clientWidth) { const x = on.offsetLeft - sb.offsetLeft, w = on.offsetWidth; if (x < sb.scrollLeft || x + w > sb.scrollLeft + sb.clientWidth) sb.scrollLeft = Math.max(0, x - (sb.clientWidth - w) / 2); } }
   const ai = app.querySelector('#kytAd'); if (ai && document.activeElement !== ai) { ai.focus(); ai.select(); }
+  if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
+    const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
+    if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start' }); }
 }
 function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
   const m = app.querySelector('.ddm'); if (!m) return;
@@ -609,14 +615,14 @@ function okunmamisSira(kar) {
 }
 function siradakiMesaj() {
   const kar = S.kariyer, p = okunmamisSira(kar)[0]; if (!p) return false;
-  UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar);
+  UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); UI.pstKaydir = true;
   if (UI.ekran !== 'posta') git('posta', null, UI.ekran !== 'posta'); else render();
   return true;
 }
 /* kulübün teklife cevabı → pencere: kabulse sözleşme görüşmesine geçilir */
 function mzkCevap(pid, c, kiralik) {
   const o = S.D.oyuncular[pid], K = S.D.kulupler[S.kariyer.kulup];
-  if (c.tur === 'kabul') UI.modal = { tip: 'muzakere', pid, asama: 'sozlesme', ucret: c.ucret || 0, kiralik: !!c.kiralik, maas: Math.round(MZ.istenenMaas(S.D, o, K) / 500) * 500, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : o.yas <= 23 ? 5 : 3, rol: MZ.beklenenRol(S.D, o, K), mesaj: c.metin, sonuc: 'kabul' };
+  if (c.tur === 'kabul') UI.modal = { tip: 'muzakere', pid, asama: 'sozlesme', ucret: c.ucret || 0, taksit: c.taksit || 1, kiralik: !!c.kiralik, maas: Math.round(MZ.istenenMaas(S.D, o, K) / 500) * 500, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : o.yas <= 23 ? 5 : 3, rol: MZ.beklenenRol(S.D, o, K), mesaj: c.metin, sonuc: 'kabul' };
   else { const m = UI.modal?.tip === 'muzakere' ? UI.modal : { tip: 'muzakere', pid, asama: 'teklif', ucret: Math.round(o.deger / 10000) * 10000, kiralik }; m.mesaj = c.metin; m.sonuc = c.tur; if (c.tur === 'karsi') m.ucret = c.ucret; if (kiralik || c.satilmaz) m.bitti = true; UI.modal = m; }
   render();
 }
@@ -780,6 +786,10 @@ const EYLEM = {
   duzenOy: v => { UI.bildirim = DZ.oyVer(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
   duzenItiraz: v => { UI.bildirim = DZ.itirazEt(S, v); kariyerYaz(S.kariyer); render(); },
   duzenTavir: v => { UI.bildirim = DZ.tavir(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
+  scSekme: v => { UI.scSekme = v; UI.scN = 60; render(); },
+  scDaha: () => { UI.scN = (UI.scN || 60) + 60; render(); },
+  scGorevVer: () => { const G = UI.scG || {}; UI.bildirim = SC.gorevVer(S, { tur: G.tur || 'genc', hedef: G.hedef || null, ay: +G.ay || 2 }); kariyerYaz(S.kariyer); render(); },
+  scGorevBitir: v => { SC.gorevBitir(S, v); kariyerYaz(S.kariyer); render(); },
   milliGor: v => { UI.milliGorKadro = 0; git('milliGor', v); },
   milliGorKadro: v => { UI.milliGorKadro = +v; render(); },
   ligGor: v => { UI.kLig = v; git('lig'); },
@@ -845,10 +855,11 @@ const EYLEM = {
     else if (alan === 'imza') { const adimI = Math.max(10000, Math.round(m.maas * 8 / 10000) * 10000); m.imza = Math.max(0, (m.imza || 0) + adimI * +d); }
     else if (alan === 'sk') m.sk = +d;
     else if (alan === 'prim') m.prim = +d;
+    else if (alan === 'taksit') m.taksit = Math.max(1, Math.min(4, +d));
     else if (alan === 'gonder') {
-      if (m.asama === 'teklif') { const c = MZ.teklifYap(S, m.pid, m.ucret); mzkCevap(m.pid, c, false); dunyaKaydet(); return; }
+      if (m.asama === 'teklif') { const c = MZ.teklifYap(S, m.pid, m.ucret, { taksit: m.taksit || 1 }); mzkCevap(m.pid, c, false); dunyaKaydet(); return; }
       const md = { imza: m.imza || 0, sk: m.sk || 0, prim: m.prim || 0 };
-      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil, ...md }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, kiralik: m.kiralik, ...md });
+      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil, ...md }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, taksit: m.taksit || 1, kiralik: m.kiralik, ...md });
       m.mesaj = c.metin; m.sonuc = c.tur;
       if (c.tur === 'karsi' && c.maas) m.maas = c.maas;
       if (c.tur === 'kabul') { m.bitti = true; postaEkle(S.kariyer, { kat: 'sd', onem: 2, baslik: m.asama === 'uzat' ? TT('Sözleşme imzalandı', 'Contract signed') : TT('Transfer anlaşması', 'Transfer agreed'), metin: c.metin }); }
@@ -1000,7 +1011,7 @@ const EYLEM = {
     m.secili = v; m.tepki = k.tepki; render();
   },
   macaKadar: () => ilerleGun('mac'),
-  postaAc: v => { const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
+  postaAc: v => { if (!v) return; const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; UI.pstKaydir = true; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
   postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
@@ -1156,6 +1167,10 @@ app.addEventListener('click', e => {
 let araZaman = null;
 app.addEventListener('input', e => {
   if (e.target.id === 'araKutu') { UI.araQ = e.target.value; clearTimeout(araZaman); araZaman = setTimeout(() => { const k = document.getElementById('araSonuc'); if (k && S.D) k.innerHTML = araSonuc(S, UI.araQ); }, 140); return; }
+});
+app.addEventListener('change', e => {
+  const f = e.target.dataset?.scf, g = e.target.dataset?.scg, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (f) { (UI.scF ||= {})[f] = v; UI.scN = 60; render(); } else if (g) { (UI.scG ||= {})[g] = v; if (g === 'tur') UI.scG.hedef = ''; render(); }
 });
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });

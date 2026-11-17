@@ -14,6 +14,7 @@ import { ekipSezonSonu } from './ekip.js';
 import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
 import { sayacSifirla } from './finans.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
+import { taksitOde } from './sd.js';
 const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
@@ -156,6 +157,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   if (altMi(D.kulupler[kar.kulup].lig)) altKadroHazirla(D, D.kulupler[kar.kulup].lig, r, kullanilan);   // menajer 2. ligde: rakiplere kadro
   // evrim
   D.sezon += 1;
+  try { const od = taksitOde(D).filter(t => t.alici === kar.kulup || t.satan === kar.kulup); if (od.length) kar.taksitBildirim = od; } catch (e) { console.warn('taksit', e); }
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)
   const rapor = yasla(D, r);
   kulupleriGuncelle(D, siralar, r);

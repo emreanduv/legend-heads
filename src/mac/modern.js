@@ -3,6 +3,8 @@
    3B hazır olana kadar ve açılamazsa (WebGL2 yok, dosya yok) klasik görünüm sürer. */
 const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '#c9a46a'];
 
+/* varsayılan açı Taktik (FM'deki gibi üstten); oyuncunun son seçtiği açı hatırlanır */
+function kamOku() { try { const v = parseInt(localStorage.getItem('cbm-kamera'), 10); return v >= 0 && v < 6 ? v : 5; } catch (e) { return 5; } }
 export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null, hiz = null }) {
   const ifr = document.createElement('iframe');
   ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
@@ -11,7 +13,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
   const oyuncular = [...M.players];                            // sabit sıra: dizideki yeri köprüdeki numarası
   const once = oyuncular.map(p => ({ o: p.o, gk: p.gk, kc: p.kc || 0, dalis: null, disari: false }));
   let kutOnce = 0, kutGol = null, onceTop = null, agTop = null, vurusOnce = 0;
-  let hazir = false, kuruldu = false, kapali = false, kamera = 5, bekleme = 0, son = '';
+  let hazir = false, kuruldu = false, kapali = false, kamera = kamOku(), bekleme = 0, son = '';
   const bekleyen = [];
   const no = (p, i) => p.o?.no ?? (i % 11) + 1;
   const sac = p => SAC[Math.abs([...String(p.o?.id ?? p.ad ?? '')].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)) % SAC.length];
@@ -73,7 +75,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     if (tur === 'gol') { const g = M.goller[M.goller.length - 1]; if (g) bekleyen.push(['gol', g.t]); }
     else if (tur === 'devre' || tur === 'bitti') bekleyen.push(['duduk', tur === 'bitti' ? 3 : 2]);
   }
-  function kameraDegistir() { kamera = (kamera + 1) % 6; return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik'][kamera]; }
+  function kameraDegistir() { kamera = (kamera + 1) % 6; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik'][kamera]; }
   function kapat() { kapali = true; kok.classList.remove('km3-hazir'); try { ifr.src = 'about:blank'; } catch (e) { /* */ } ifr.remove(); }
   return { yayinla, olay, kameraDegistir, kapat, get hazir() { return hazir && !kapali; } };
 }

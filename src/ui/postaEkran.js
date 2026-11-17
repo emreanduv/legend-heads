@@ -13,6 +13,15 @@ const seviyeRenk = v => v >= 68 ? 'var(--green)' : v >= 45 ? '#6f9fc7' : v >= 25
 /* ---------- Gelen kutusu ---------- */
 const postaListe = (kar, UI) => { const P = kar.posta || [], f = UI.postaFiltre || ''; return P.filter(p => !f || (f === 'okunmamis' ? !p.okundu || p.id === UI.postaSec : (p.kat === f || (f === 'mac' && p.kat === 'analiz') || (f === 'yonetim' && (p.kat === 'taraftar' || p.kat === 'kupa'))))); };
 export const postaSecili = (kar, UI) => { const L = postaListe(kar, UI); return L.find(p => p.id === UI.postaSec) || L[0] || null; };
+/* mesajın altında gezinti: önceki / sonraki mesaj ve Devam (yukarı kaydırıp Devam'a basma döngüsü biter) */
+function gezinti(L, sec, n) {
+  const i = L.findIndex(p => p.id === sec.id), on = i > 0 ? L[i - 1] : null, so = i >= 0 && i < L.length - 1 ? L[i + 1] : null;
+  const bekle = sec.zorunlu && !sec.cevaplandi;
+  return `<div class="pst-gez">
+    <button class="btn" data-act="postaAc" data-v="${on ? esc(on.id) : ''}" ${on ? '' : 'disabled'} title="Önceki mesaj">◀︎</button>
+    <button class="btn" data-act="postaAc" data-v="${so ? esc(so.id) : ''}" ${so ? '' : 'disabled'} title="Sonraki mesaj">▶︎</button>
+    <button class="btn pri pst-devam" data-act="devam" ${bekle ? 'disabled' : ''}>${bekle ? '❗ Önce yanıtla' : n ? `Sıradaki mesaj (${n}) ⏵︎` : 'Devam ⏵︎'}</button></div>`;
+}
 export function posta(S, UI) {
   const kar = S.kariyer, P = kar.posta || [];
   const L = postaListe(kar, UI), sec = postaSecili(kar, UI);
@@ -23,7 +32,7 @@ export function posta(S, UI) {
     <h3 class="pst-bas">${esc(sec.baslik)}</h3><div class="pst-metin">${metinHtml(sec.metin)}</div>
     ${sec.zorunlu ? (sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : '<div class="pst-cvp">❗ Bu mesaj yanıt bekliyor: devam etmeden önce bir seçim yap.</div>') : ''}
     ${sec.oyuncular?.length ? `<div class="row posta-oy">${sec.oyuncular.map(([id, ad]) => `<button class="btn ${id === sec.oyuncular[0][0] ? 'pri' : ''}" data-act="oyuncu" data-v="${esc(id)}">👤 ${esc(ad)}</button>`).join('')}</div>` : ''}
-    ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}</div></div>`; })() : '';
+    ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}${gezinti(L, sec, n)}</div></div>`; })() : '';
   return `<div class="ph"><h2>📨 Gelen Kutusu${P.length ? `: <g>${P.length}</g> mesaj · <b class="pst-sayi">${n}</b> okunmamış` : ''}</h2><span class="r">${n ? '<button class="btn kucuk" data-act="postaHepsi">Hepsini okundu say</button>' : ''}</span></div>
   ${P.length ? `<div class="pnl"><div class="tw pst-tw"><table class="lt pst-t"><thead><tr><th></th><th>Başlık</th><th class="gizle-tel">Gönderen</th><th class="r">Tarih</th></tr></thead><tbody>${L.map(satir).join('') || '<tr><td colspan="4" class="dim">Bu filtrede mesaj yok.</td></tr>'}</tbody></table></div></div>${oku}`
     : '<div class="pnl"><div class="bd dim">Gelen kutun boş. Devam ettikçe yönetimden, sportif direktörden, sağlık ekibinden ve oyunculardan mesajlar gelecek.</div></div>'}`;

@@ -272,6 +272,8 @@ details.havuz>summary{cursor:pointer;font-weight:800;padding:10px 12px;border-to
 .pst-oku .pst-bas{margin:0 0 10px;font-size:22px}
 .pst-metin{line-height:1.55;font-size:16px}
 .pst-oku .row{margin-top:14px}
+.pst-gez{display:flex;gap:8px;margin:16px -4px 0;padding:10px 4px calc(10px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:var(--paper);border-top:1px solid rgba(0,0,0,.08);z-index:2}
+.pst-oku{overflow:visible}.pst-gez .btn{min-height:44px}.pst-gez .btn:not(.pst-devam){min-width:52px}.pst-gez .pst-devam{flex:1;font-weight:700}
 tr.okunmamis td{font-weight:800}
 
 /* ---------- haber merkezi ---------- */
@@ -605,3 +607,10 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .mg-tb td,.mg-tb th{padding:7px 4px}
 .mg-tb td.ad{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mg-tb td.c,.mg-tb th.c{width:28px;text-align:center}
+
+/* 🔭 scout merkezi */
+.sc-y{color:#d9a21b;letter-spacing:-1px;white-space:nowrap;font-size:13px}
+.sc-y i{color:rgba(127,127,127,.35);font-style:normal}
+.sc-tb td{vertical-align:top;padding:7px 5px}
+.sc-tb td.ad{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.yesil{color:var(--green,#2e9d5b)}.kirmizi{color:var(--red,#c8463c)}
