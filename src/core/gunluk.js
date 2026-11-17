@@ -1,6 +1,7 @@
 /* Günlük akış (FM'deki gibi gün gün): her "Devam" bir gün ilerletir.
    O gün dünyada oynanan maçlar, iyileşmeler, kondisyon, antrenman, haftalık/aylık raporlar, transfer dönemi ve haberler burada işlenir.
    Kullanıcının kendi maçı olan günde ilerleme durur (maç önü ekranı). Dönen: o gün gelen kutusuna düşen mesajlar. */
+import { oynayamaz, yarismaGeri } from './kural.js';
 import { surprizGunluk } from './surpriz.js';
 import * as SZ from './sezon.js';
 import { kulupGucu, ekonomiAyarla, GELIR_ORAN } from './dunya.js';
@@ -91,6 +92,7 @@ function hosgeldin(S) {
 
 /* ---------- bir gün ilerle ---------- */
 export function gunGec(S, hook = {}) {
+  yarismaGeri(null);                                          // UEFA maçı yarıda bırakıldıysa lig kuralına dön
   const D = S.D, kar = S.kariyer, sz = kar.sezon, bugun = kar.gun, yarin = gunEkle(bugun, 1);
   D.bugun = bugun;
   ekonomiAyarla(D);   // eski kayıtlar eski para ölçeğinde
@@ -153,7 +155,7 @@ export function gunGec(S, hook = {}) {
   for (const o of sakatOnce) if (!o.sakat) posta({ kat: 'saglik', onem: 1, baslik: T(`${OT(o)} takıma döndü`, `${OT(o)} back in training`), metin: T(`${OT(o)} sakatlığını atlattı ve takımla çalışmalara başladı. Maç kadrosunda yer alabilir.`, `${OT(o)} has recovered from injury and is training with the squad. He is available for selection.`), ref: { oyuncu: o.id } });
   const A = ANTRENMAN[antrenmanAl(kar)], r = rng((hash(ben + yarin) ^ (sz.tohum || 7)) >>> 0);
   for (const o of kadro()) {
-    if (o.sakat || o.kadroDisi) continue;
+    if (o.sakat || oynayamaz(o)) continue;
     if (r() < 0.0008 * A.risk * riskCarpani(D.kulupler[ben]) * (macRiski(o, 1) / 0.022)) {
       const s = sakatlikUret(o, r, D.kulupler[ben], yarin); sakatla(D, o, s);
       posta({ kat: 'saglik', onem: 2, baslik: T(`Antrenmanda sakatlık: ${OT(o)}`, `Training injury: ${OT(o)}`), metin: T(`${OT(o)} antrenmanda sakatlandı (${s.tur}). Sağlık ekibinin tahmini: ${donusYazi(s)} sahalardan uzak kalacak.`, `${OT(o)} was injured in training (${C(s.tur)}). The medical team expects him to be out for ${donusYazi(s)}.`), ref: { oyuncu: o.id } });

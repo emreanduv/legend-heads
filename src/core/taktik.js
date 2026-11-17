@@ -1,5 +1,6 @@
 /* Dizilişler, asistanın ilk 11 seçimi ve takım görevleri.
    Yer koordinatları göreli: rx kendi kalesinden uzaklık (0–105), ry 0 sağ kanat – 68 sol kanat. */
+import { oynayamaz } from './kural.js';
 import { MEVKI } from '../data/ozellikler.js';
 
 export const DIZILIS = {
@@ -125,7 +126,7 @@ export function gunlukCarpan(o) {
   const mc = 1 + Math.max(-0.03, Math.min(0.03, ((o.moral ?? 13) - 13) * 0.006));
   return kc * fc * mc;
 }
-export function asistanKur(oyuncular, dizilis = '4-4-2', musait = o => !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva, sec = {}) {
+export function asistanKur(oyuncular, dizilis = '4-4-2', musait = o => !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva, sec = {}) {
   const D = DIZILIS[dizilis], havuz = oyuncular.filter(musait), secilen = new Set(), ilk11 = Array(11).fill(null);
   const yw = clamp01((sec.yardimci ?? 12) / 14);           // yardımcı antrenörün kalitesi: zayıf yardımcı form ve yorgunluğu yarım tartar
   const gc = sec.gunluk ? o => 1 + (gunlukCarpan(o) - 1) * yw : () => 1;
@@ -177,7 +178,7 @@ export function gorevSec(ilk11Oyuncular) {
 export function taktikHazirla(D, kid, eski) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);
   const dz = DIZILIS[eski?.dizilis] ? eski.dizilis : '4-4-2';
-  const var_ = new Set(O.filter(o => !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).map(o => o.id));
+  const var_ = new Set(O.filter(o => !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva).map(o => o.id));
   if (!eski || eski.ilk11?.length !== 11) {
     const t = asistanKur(O, dz);
     return { ...t, ...gorevSec(t.ilk11.map(id => D.oyuncular[id])), rol: rolleriSec(t.ilk11.map(id => D.oyuncular[id])), zihniyet: 'dengeli', pres: 'orta' };

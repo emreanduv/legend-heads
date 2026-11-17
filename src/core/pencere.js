@@ -8,6 +8,7 @@ import { transferHaberleri, haberEkle } from './haberUret.js';
 import { trKayitlari } from './arsiv.js';
 import { gecmisOzet } from './gecmis.js';
 import { T, A, paraYazi } from './metin.js';
+import { uefaBildir, uefadaMi, bildirimPostasi } from './uefa.js';
 
 const OT = o => `${o.ad} ${o.soyad}`.trim();
 const gunEkle = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -82,6 +83,8 @@ export function pencereIsle(S, bugun, yarin, posta) {
         metin: T(`Hocam, dönem kapandı.\n\nGelenler: ${gel.map(ad).join(', ') || 'yok'}\nGidenler: ${git.map(ad).join(', ') || 'yok'}\nHarcama: ${paraYazi(al)} · Satış geliri: ${paraYazi(sat)} · Net: ${sat - al >= 0 ? '+' : '−'}${paraYazi(Math.abs(sat - al))}${(kar.bekleyen || []).length ? `\n\n${kar.bekleyen.length} büyük transfer hâlâ onayınızı bekliyor.` : ''}\n\nBütün dönemin transferleri ve kulüp kulüp harcamalar arşivde.`,
           `Boss, the window is closed.\n\nIn: ${gel.map(ad).join(', ') || 'none'}\nOut: ${git.map(ad).join(', ') || 'none'}\nSpent: ${paraYazi(al)} · Received: ${paraYazi(sat)} · Net: ${sat - al >= 0 ? '+' : '−'}${paraYazi(Math.abs(sat - al))}${(kar.bekleyen || []).length ? `\n\n${kar.bekleyen.length} major transfer(s) still await your approval.` : ''}\n\nEvery deal of the window and spending by club are in the archive.`),
         eylem: { act: 'nav', v: 'arsiv', etiket: T('📚 Dönemin transferleri', '📚 Window transfers') } });
+      // federasyon ve UEFA'ya kadro bildirimi: lig kuralı (yabancı sınırı vb.) dönem içinde uyduruldu; Avrupa'da oynuyorsak A/B listesi
+      if (uefadaMi(kar.sezon, ben)) { const x = uefaBildir(D, D.kulupler[ben], { asama: kis ? 'kis' : 'lig' }); if (x?.A && x.B) posta(bildirimPostasi(D, D.kulupler[ben], x)); }
     }
   }
 }

@@ -8,6 +8,7 @@ const TUR = {
   uzun: ['Diz iç yan bağ zorlanması', 'Uyluk kası yırtığı', 'Ayakta stres kırığı', 'Omuz çıkığı'],
   cokUzun: [['Çapraz bağ kopması', 200, 260], ['Aşil tendonu yırtığı', 170, 220], ['Menisküs yırtığı', 80, 120], ['Kaval kemiği kırığı', 110, 160]],
 };
+import { oynayamaz } from './kural.js';
 import { clamp, hash } from './rng.js';
 const h01 = s => (hash(s) % 10000) / 10000;
 export function egilim(o) {                                                 // gizli sakatlık eğilimi (1–20, yüksek = sık sakatlanır)
@@ -53,7 +54,7 @@ const SAV = ['STP', 'SĞB', 'SLB'], ORTA = ['DOS', 'MOS', 'OOS', 'SĞO', 'SLO'],
 export function simMac(D, kid, zaman, r) {
   const K = D.kulupler[kid]; if (!K || K.hafif) return { oynayan: [], sakat: [] };
   const t = String(zaman).slice(0, 10);
-  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !sakatMi(o, t) && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca);
+  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !sakatMi(o, t) && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca);
   /* dengeli ilk 11: bir kaleci, dört savunmacı, üç orta saha, üç hücumcu (eksik kalan yer en iyi kalanla dolar); yedekler saha oyuncusu */
   const kl = O.find(o => o.mevki === 'KL'), saha = O.filter(o => o.mevki !== 'KL'), secil = new Set(kl ? [kl] : []);
   for (const [grup, n] of [[SAV, 4], [ORTA, 3], [HUC, 3]]) for (const o of saha.filter(o => grup.includes(o.mevki)).slice(0, n)) secil.add(o);

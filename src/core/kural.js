@@ -52,6 +52,15 @@ export function kuralDurumu(D, K) {
   if (k.tip === 'yerliSayi') return { k, sayi: O.filter(o => k.yerli.includes(o.uyruk)).length, sinir: k.min, alt: true, disarida: 0 };
   return null;
 }
+/* kuralın kapsadığı oyuncu (yabancı / AB dışı / yerli yetişmemiş) ve kontenjandaki boş yer */
+export function kapsamOf(D, K) {
+  const k = kuralOf(K); if (!k) return null;
+  if (k.tip === 'yabanci') return o => yabanciMi(o, k);
+  if (k.tip === 'abDisi') return abDisi;
+  if (k.tip === 'yerliYetismis') return o => !yerliMi(o, k, K) && o.yas >= k.muafYas;
+  return null;
+}
+export function kontenjanBos(D, K) { const d = kuralDurumu(D, K); return d && !d.alt ? Math.max(0, d.sinir - d.sayi) : 0; }
 /* SD için: aday kurala takılır mı? (kontenjan dolu ve aday mevcut listedekilerin en zayıfından iyi değilse) */
 export function adayKurali(D, K, o) {
   const k = kuralOf(K); if (!k) return { ok: true };
@@ -75,4 +84,17 @@ export function baslangicMuafiyeti(D) {
   }
   D.kuralSurum = 1;
   tumKurallar(D);
+}
+
+/* ---------- hangi yarışmanın kuralı geçerli: lig/kupa → federasyon (kadro dışı), UEFA → A/B listeleri (core/uefa.js) ---------- */
+export const UEFA_KUPA = new Set(['ucl', 'uel', 'uecl']);
+export const kulupteYetismis = (o, K) => (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id;
+export const bUygun = (D, K, o) => (o.dogum || '') >= `${D.sezon - 21}-01-01` && kulupteYetismis(o, K) && !o.kiralik;
+let AKTIF = null;
+export function yarismaAyarla(D, kod) { const o = AKTIF; AKTIF = UEFA_KUPA.has(kod) ? { D } : null; return o; }
+export function yarismaGeri(o) { AKTIF = o; }
+export function oynayamaz(o) {
+  if (!AKTIF) return !!o.kadroDisi;
+  const K = AKTIF.D.kulupler[o.kulup], L = K?.uefa; if (!L || L.sezon !== AKTIF.D.sezon) return false;
+  return !(L.A.includes(o.id) || bUygun(AKTIF.D, K, o));
 }

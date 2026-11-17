@@ -6,11 +6,11 @@ import { clamp, rng, hash } from './rng.js';
 import { oyuncuUret, isimUret, degerHesapla, maasHesapla, kulupGucu, yuvarla, yasHesapla , EKO } from './dunya.js';
 import { KADRO_DUZENI, MEVKI } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
-import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik } from './taktik.js';
+import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik, formOrt } from './taktik.js';
 import { altMi, ustKod } from './altlig.js';
 import { kadroluKulupler, kullanilanIsimler, haber, numaraVer, altyapi } from './evrim.js';
 import { egilim, sakatMi } from './saglik.js';
-import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu } from './kural.js';
+import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu, kapsamOf, kontenjanBos } from './kural.js';
 
 export const YONERGE_VARSAYILAN = { oncelik: 'oto', politika: 'dengeli', onay: false };   // transfer kararı tamamen SD'de
 export const ONCELIK = [['oto', 'Otomatik'], ['K', 'Kaleci'], ['D', 'Savunma'], ['O', 'Orta saha'], ['F', 'Hücum']];
@@ -411,20 +411,56 @@ function eldenCikar(D, sahip, liste, r, ctx) {
 }
 /* federasyon kuralı (yabancı kontenjanı vb.) aşılırsa SD kadroyu kurala uydurur: listeye giremeyen fazlalığı önce satmaya,
    alıcı çıkmazsa sezon sonuna kadar kiralamaya çalışır. Başka kulüpten kiralık gelenler sahibine dokunulmadan kalır. */
+/* SD'nin "kim kalmalı" ölçüsü: bugünkü güç + gelişme payı (gençlerde) + son maç notları (form) + ilk 11'deki yeri − yaş */
+export function kalmaDegeri(D, K, o, ilk = ilk11(D, K)) {
+  const f = formOrt(o), acik = Math.max(0, (o.pa || o.ca) - o.ca);
+  const pot = o.yas <= 23 ? Math.min(25, acik) * 0.5 : o.yas <= 26 ? Math.min(15, acik) * 0.2 : 0;
+  return o.ca + pot + (f != null ? (f - 6.6) * 4 : 0) - Math.max(0, o.yas - 30) * 1.5 + (ilk.has(o.id) ? 3 : 0);
+}
+/* kontenjan aşılırsa: kapsamdaki oyuncular "kalma değeri"ne göre sıralanır, en düşüklerden kuralı gerçekten düzelten
+   (genç/yaşlı ayrımı dahil) ve mevkisini boş bırakmayan oyuncular seçilir; önce satılır, alıcı yoksa kiralanır. */
 function kuralaUy(D, K, ctx, r) {
   const dis = kadroDisilari(D, K); if (!dis.size) return;
-  const kd = kuralDurumu(D, K), k = kd?.k; if (!k) return;
+  const kd = kuralDurumu(D, K), k = kd?.k, kap = kapsamOf(D, K); if (!k || !kap) return;
   const kural = T(`${k.ad || 'Kadro kuralı'} ${kd.sayi}/${kd.sinir}: kurala uymak için`, `${k.ad || 'Squad rule'} ${kd.sayi}/${kd.sinir}: to comply with the rule`);
-  const L = [...dis].map(id => D.oyuncular[id]).filter(o => o && !o.kiralik && !ctx.rezerve.has(o.id));
+  const ilk = ilk11(D, K), O = kadro(D, K);
+  const aday = O.filter(o => kap(o) && !o.muaf && !o.kiralik && !ctx.rezerve.has(o.id)).sort((a, b) => kalmaDegeri(D, K, a, ilk) - kalmaDegeri(D, K, b, ilk));
+  const L = [], asil = K.oyuncular.slice();
+  for (const o of aday) {
+    if (L.length >= dis.size) break;
+    if (O.filter(x => x.id !== o.id && !L.includes(x) && enIyiUyum(x, o.mevki) >= 0.85).length < 2) continue;   // mevkii boş kalmasın
+    const cik = new Set(L.map(x => x.id));
+    K.oyuncular = asil.filter(y => !cik.has(y)); const once = kadroDisilari(D, K).size;
+    K.oyuncular = K.oyuncular.filter(y => y !== o.id); const sonra = kadroDisilari(D, K).size;   // gerçekten düzeltiyor mu? (genç/yaşlı ayrımı)
+    if (sonra < once) L.push(o);
+  }
+  K.oyuncular = asil;
   if (!L.length) return;
   const once = ctx.rapor.length;
   eldenCikar(D, K, L.map(o => ({ pid: o.id, tur: 'sat', kural })), r, ctx);
   const kalan = L.filter(o => o.kulup === K.id);
   if (kalan.length) {
-    if (ctx.kullanici?.kulup === K.id) ctx.rapor.splice(once).filter(z => z.cikis !== 'sat' || z.tur !== 'olmadi').forEach(z => ctx.rapor.push(z));   // satılamayan kiralamaya gider; "olmadı" satırı tekrar yazılmasın
+    if (ctx.kullanici?.kulup === K.id) ctx.rapor.splice(once).filter(z => z.cikis !== 'sat' || z.tur !== 'olmadi').forEach(z => ctx.rapor.push(z));
     eldenCikar(D, K, kalan.map(o => ({ pid: o.id, tur: 'kiralik', kural })), r, ctx);
   }
   kurallariUygula(D, K);
+}
+/* kontenjan boşsa: SD ihtiyaç duyulan mevkide kadrodaki oyuncudan belirgin şekilde iyi bir kapsam oyuncusu (yabancı) arar.
+   Yalnız sayı doldurmak için değil, takımı güçlendirecek oyuncu alır; gelenin yerine kadro fazlası dönem sonunda gider. */
+function kontenjanDoldur(D, K, ctx, r, H) {
+  const bos = kontenjanBos(D, K), kap = kapsamOf(D, K); if (!bos || !kap || K.oyuncular.length >= MAX_KADRO + 2) return;
+  if (r() > 0.25) return;                                      // her gün değil: dönem boyunca birkaç kez bakar
+  const ilk = ilk11(D, K), O = kadro(D, K);
+  const yon = ctx.kullanici?.kulup === K.id ? ctx.kullanici.yon : YONERGE_VARSAYILAN;
+  const ih = ihtiyaclar(D, K, yon).map(x => ({ ...x }));
+  for (const m of [...new Set(O.map(o => o.mevki))]) if (!ih.some(x => x.m === m)) {
+    const ayni = O.filter(o => o.mevki === m).sort((a, b) => kalmaDegeri(D, K, b, ilk) - kalmaDegeri(D, K, a, ilk));
+    const zayif = ayni[Math.min(ayni.length - 1, 1)]; if (zayif) ih.push({ m, tip: 'derinlik', enCa: zayif.ca + 3, min: zayif.ca + 3 });
+  }
+  for (const x of ih) {
+    const A = adaylar(D, K, x, H, r, yon, ctx.rezerve).filter(a => kap(a.o) && a.o.ca >= (x.enCa ?? 0) - 1);
+    for (const a of A.slice(0, 3)) if (dene(D, K, a.o, r, ctx, { kural: true })) { kurallariUygula(D, K); return; }
+  }
 }
 /* kiralıktaki oyuncular yaz döneminde kulübüne döner */
 function kiraliklarDoner(D, ctx) {
@@ -519,7 +555,11 @@ export function pencereGunu(D, gun) {
     for (const [kid, p] of bugun) { const K = D.kulupler[kid]; if (K) kulupTuru(D, K, p, ctx, P.oncelikli, H, r); }
     P.slot = P.slot.filter(x => x[2] > gun);
   }
-  for (const K of Object.values(D.kulupler)) if (!K.hafif && K.oyuncular?.length) kuralaUy(D, K, ctx, r);
+  let H0 = null;
+  for (const K of Object.values(D.kulupler)) if (!K.hafif && K.oyuncular?.length) {
+    kuralaUy(D, K, ctx, r);
+    if (gun < P.son && K.id === ctx.kullanici?.kulup && kontenjanBos(D, K)) kontenjanDoldur(D, K, ctx, r, H0 ||= havuzAl(D));
+  }
   let kapandi = false, gercekCikis = [];
   if (gun >= P.son || !P.slot.length && gun >= P.son) {
     gercekCikis = kapanis(D, ctx, P.gercekCikis, r);

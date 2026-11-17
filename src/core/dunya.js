@@ -5,7 +5,7 @@ import { LIGLER, LIG_SIRASI } from '../data/ligler.js';
 import { TUM_LIGLER, LIG_EK, ligSirasiAyarla } from '../data/kitalar.js';
 import { DIL, UYRUK, LIG_UYRUK, YASAKLI } from '../data/names/havuz.js';
 import { OZELLIK, TUM, KALECI_OZ, AGIRLIK, KADRO_DUZENI, YAKIN, KISILIK, MEVKI } from '../data/ozellikler.js';
-import { baslangicMuafiyeti } from './kural.js';
+import { baslangicMuafiyeti, oynayamaz } from './kural.js';
 import { SEHIR as ALT_SEHIR } from './altlig.js';
 
 export const SEZON = 2026;
@@ -360,7 +360,7 @@ export const yildiz = (ca, ref = 150) => clamp(Math.round((ca / ref) * 10) / 2, 
 export function kulupGucu(D, kid, musait = false) {        // en iyi 11'in ortalama yeteneği (musait: sakatlar hariç)
   const K = D.kulupler[kid];
   if (K.hafif || K.oyuncular.length < 11) return K.seviye ?? 80;
-  if (musait) { const ca = K.oyuncular.map(id => D.oyuncular[id]).filter(o => !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).map(o => o.ca).sort((a, b) => b - a).slice(0, 11); if (ca.length >= 11) return Math.round(ca.reduce((s, x) => s + x, 0) / 11); }
+  if (musait) { const ca = K.oyuncular.map(id => D.oyuncular[id]).filter(o => !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva).map(o => o.ca).sort((a, b) => b - a).slice(0, 11); if (ca.length >= 11) return Math.round(ca.reduce((s, x) => s + x, 0) / 11); }
   const ca = K.oyuncular.map(id => D.oyuncular[id].ca).sort((a, b) => b - a).slice(0, 11);
   return Math.round(ca.reduce((s, x) => s + x, 0) / ca.length);
 }

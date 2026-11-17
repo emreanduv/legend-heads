@@ -1,4 +1,5 @@
 /* Ekranlar: her biri HTML döndürür. Olaylar data-act / data-v ile main.js'te işlenir. */
+import { oynayamaz } from '../core/kural.js';
 import { acikTeklifler } from '../core/teklif.js';
 import * as CAM from '../core/camia.js';
 import { duzenDurum } from '../core/duzen.js';
@@ -599,7 +600,7 @@ export function taktik(S, UI, T) {
     const ss = UI.secSira || 'uygun';
     const SIRA = { uygun: (a, b) => yer ? etkinlik(b, yer) - etkinlik(a, yer) : b.ca - a.ca, mevki: (a, b) => MEVKI_SIRA.indexOf(a.mevki) - MEVKI_SIRA.indexOf(b.mevki) || b.ca - a.ca,
       yetenek: (a, b) => b.ca - a.ca, uyum: (a, b) => (yer ? uyum(b, yer) - uyum(a, yer) : 0) || b.ca - a.ca, kond: (a, b) => (b.kondisyon ?? 100) - (a.kondisyon ?? 100) || b.ca - a.ca, yas: (a, b) => a.yas - b.yas || b.ca - a.ca };
-    const adaylar = O.filter(o => o.id !== mevcut && !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort(SIRA[ss] || SIRA.uygun);
+    const adaylar = O.filter(o => o.id !== mevcut && !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva).sort(SIRA[ss] || SIRA.uygun);
     const siraBtn = [['uygun', 'En uygun'], ['mevki', 'Mevki'], ['yetenek', 'Yetenek ★'], ...(yer ? [['uyum', 'Uyum']] : []), ['kond', 'Kondisyon'], ['yas', 'Yaş']].map(([k, a]) => `<button class="sp ${ss === k ? 'on' : ''}" data-act="secSira" data-v="${k}">${a}</button>`).join('');
     const mo = mevcut && D.oyuncular[mevcut];
     const satir = o => { const y = yerOf(o.id), ye = yedekMi(o.id), u = yer ? uyum(o, yer) : null;

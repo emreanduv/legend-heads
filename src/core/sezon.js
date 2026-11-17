@@ -1,6 +1,9 @@
 /* Sezon: 🏆 Challenge Modu (gerçek sezonun ortasından devral) ve 👔 Serbest Sezon (baştan, kendi hızında).
    Challenge: fikstür ve senin dışındaki bütün sonuçlar gerçek; senin maçlarını sen oynarsın.
    Serbest: çift devreli fikstür üretilir; senin dışındaki maçlar güç farkına göre simüle edilir. */
+import { oynayamaz, yarismaAyarla, yarismaGeri, UEFA_KUPA } from './kural.js';
+import { uefaBildir, uefaAsama } from './uefa.js';
+const gunOf = z => (z || '').slice(0, 10);
 import { aradaMi } from './milli.js';
 import { hash, rng, clamp } from './rng.js';
 import { kulupGucu, SEZON } from './dunya.js';
@@ -167,7 +170,7 @@ function sec(r, liste, f) { const w = liste.map(f), t = w.reduce((a, b) => a + b
 export function golleriDagit(D, kid, n, r, t, oynayan = null) {
   const K = D.kulupler[kid]; if (!K || K.hafif || !n) return [];
   const yedek = new Set((oynayan || []).slice(11));
-  const O = oynayan?.length ? oynayan : K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !o.kadroDisi && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca).slice(0, 15);
+  const O = oynayan?.length ? oynayan : K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva).sort((a, b) => b.ca - a.ca).slice(0, 15);
   const out = [];
   for (let i = 0; i < n; i++) {
     const sure = o => yedek.has(o) ? 0.35 : 1;                 // yedekler ~30 dakika oynar
@@ -221,6 +224,8 @@ function ilerleBir(sz, D, zaman) {
   const sira = sz.maclar.filter(m => !m.benim && !m.s && (m.zaman || '') <= zaman).sort((a, b) => (a.zaman || '').localeCompare(b.zaman || ''));
   for (const m of sira) {
     if (m.benim || m.s || (m.zaman || '') > zaman) continue;
+    if (UEFA_KUPA.has(m.kupa)) for (const kid of [m.ev, m.dep]) uefaBildir(D, D.kulupler[kid], { asama: uefaAsama(D, gunOf(m.zaman)) });   // UEFA maçı: listeler bildirilmiş olmalı
+    const yo = yarismaAyarla(D, m.kupa); try {
     const r = rng((sz.tohum ^ hash(m.id)) >>> 0);
     if (sz.v >= 2) iyilestir(D, m.zaman);
     m.s = hizliSkor(D, m.ev, m.dep, r);
@@ -240,6 +245,7 @@ function ilerleBir(sz, D, zaman) {
       m.rap = simRaporSik(m, oyn, kart);
       for (const o of cezali) { o.ceza--; if (!o.ceza) delete o.ceza; }   // cezalılar bu maçı çekti
     }
+    } finally { yarismaGeri(yo); }
   }
 }
 export function ilerle(sz, D, zaman = '9999') {
