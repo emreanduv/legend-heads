@@ -8,6 +8,7 @@ import { KADRO_DUZENI, MEVKI } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik, formOrt } from './taktik.js';
 import { altMi, ustKod } from './altlig.js';
+import { defterKalan, defterYaz, ffpIzin } from './ffp.js';
 import { kadroluKulupler, kullanilanIsimler, haber, numaraVer, altyapi } from './evrim.js';
 import { egilim, sakatMi } from './saglik.js';
 import { adayKurali, kurallariUygula, tumKurallar, kadroDisilari, kuralDurumu, kapsamOf, kontenjanBos, listeDegeri } from './kural.js';
@@ -196,7 +197,7 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const n = satan && ucret > 0 ? (bilgi.taksit || taksitSecAI(D, alici, ucret)) : 1, plan = TAKSIT[n] || TAKSIT[1];
   const r = vadeOrani(D, alici), pesin = n > 1 ? Math.round(ucret * plan[0]) : ucret;
   for (let i = 1; i < plan.length; i++) (D.taksitler ||= []).push({ alici: alici.id, satan: satan.id, pid: o.id, ad: `${o.ad} ${o.soyad}`.trim(), tutar: Math.round(ucret * plan[i] * Math.pow(1 + r, i)), sezon: D.sezon + i, kalan: plan.length - i, oran: Math.round(r * 1e4) / 1e4 });
-  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += pesin; satan.satisSezon = (satan.satisSezon || 0) + pesin; }
+  if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += pesin; satan.satisSezon = (satan.satisSezon || 0) + pesin; satan.satisKarSezon = (satan.satisKarSezon || 0) + ucret - defterKalan(o, D.sezon); }   // UEFA: satış kârı = bedel − kalan defter değeri
   // FIFA RSTP 2027 (1 Ocak 2027'den itibaren): yıllık 150 bin €'nun altında kazanan oyuncu, ülkeler arası kalıcı transferde
   // bonservisin en az %5'ini satan kulüpten alır
   if (satan && ucret > 0 && (D.bugun || '') >= '2027-01-01' && (satan.lig || '').slice(0, 2) !== (alici.lig || '').slice(0, 2) && (o.sozlesme?.maas || 0) * 52 < 150000) {
@@ -208,6 +209,7 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   alici.butce -= pesin; alici.oyuncular.push(o.id);
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
   o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 5 : o.yas <= 28 ? 4 : o.yas <= 31 ? 3 : 2), maas };
+  defterYaz(o, ucret, D.sezon, o.sozlesme.bitis); o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
   o.deger = degerHesapla(o, alici.lig);
   numaraVer(D, alici, o);
   kurallariUygula(D, alici); if (satan) kurallariUygula(D, satan);
@@ -223,6 +225,7 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   if (ilkTaksit(ucret, taksitSecAI(D, K, ucret)) > butceSinir || ucret > butceSinir * (EKO === 2 ? 1.8 : 1)) return sonuc(ctx, K, o, false, T('bütçe yetmedi', 'budget too small'), secenek);
   const maas = Math.max(maasHesapla(o, K), Math.round(o.sozlesme.maas * 1.1));
   if (maasToplam(D, K) + maas > K.maasButcesi * (oncelik ? 1.25 : 1.08)) return sonuc(ctx, K, o, false, T('maaş bütçesi yetmedi', 'wage budget too small'), secenek);
+  if (!oncelik && !ffpIzin(D, K, maas, ucret)) return sonuc(ctx, K, o, false, T('UEFA kadro maliyeti sınırı (uzlaşma şartı)', 'UEFA squad cost limit (settlement terms)'), secenek);
   if (!kulupSatar(D, o, K, oncelik)) return sonuc(ctx, K, o, false, T('kulübü satmadı', 'his club would not sell'), secenek);
   const kr = adayKurali(D, K, o); if (!kr.ok) return sonuc(ctx, K, o, false, kr.neden, secenek);
   if (!oyuncuIster(D, o, K, r, oncelik, secenek.tavsiye)) return sonuc(ctx, K, o, false, 'oyuncu gelmek istemedi', secenek);
@@ -256,16 +259,18 @@ export function sozlesmeler(D, r, ctx) {
       // iyi ve yetenekli oyuncu (takım seviyesinde ya da üstü, ya da büyük potansiyelli genç) her durumda tutulmak istenir;
       // kontenjana takılırsa kural uyumu (kuralaUy) daha az değerli oyuncuyu gönderir
       const iyi = o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95);
-      const ister = iyi || (i < 18 && o.yas <= 32) || (o.mevki === 'KL' && i < 22 && o.yas <= 35);
+      const sikis = K.ffp?.tavan != null && maasToplam(D, K) > K.ffp.tavan;   // UEFA uzlaşması/ihlali: maaş yükü düşürülmeli
+      const ister = iyi || (!sikis && ((i < 18 && o.yas <= 32) || (o.mevki === 'KL' && i < 22 && o.yas <= 35))) || (sikis && o.mevki === 'KL' && i < 20 && o.yas <= 35);
       const kacmak = o.ca > hedef * 1.12 && K.itibar < 70;              // sözleşmesi biten yıldız daha büyük kulübe gitmek ister
       const ikna = kacmak && ister;                                     // kulüp ikna etmeye çalışır: daha iyi maaş, rol sözü
       const yildizGider = kacmak && r() < (ikna ? 0.15 : 0.4);
       if (ister && !yildizGider) {
         const zam = ikna ? 1.35 : 1;
-        o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1), maas: Math.round(Math.max(o.sozlesme.maas, maasHesapla(o, K)) * zam) };
+        o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1), maas: Math.round((sikis && !ikna ? o.sozlesme.maas : Math.max(o.sozlesme.maas, maasHesapla(o, K))) * zam) };
         if (ctx.kullanici?.kulup === K.id) ctx.rapor.push({ tur: 'yeniledi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, ...(ikna ? { neden: T('daha büyük kulüplere gitmek istiyordu; maaşını %35 artırıp ikna ettik', 'he wanted a bigger club; we persuaded him with a 35% raise') } : {}) });
       } else {
         const neden = yildizGider ? T(`sözleşmesi bitti; daha büyük bir kulüpte oynamak istedi, %35 zamla bile ikna edemedik, bedelsiz ayrıldı`, `contract expired; he wanted a bigger club and even a 35% raise could not keep him, left on a free`)
+          : sikis ? T(`sözleşmesi bitti; UEFA finansal kuralları gereği maaş yükünü düşürmek zorunda olduğumuz için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; we must cut the wage bill under UEFA's financial rules, so the DoF did not renew it; left on a free`)
           : o.yas > 32 && i < 18 ? T(`sözleşmesi bitti; ${o.yas} yaşında olduğu için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; at ${o.yas} the DoF did not renew it, left on a free`)
           : T(`sözleşmesi bitti; kadronun ilk 18'inde yer bulamadığı için SD yenilemedi, bedelsiz ayrıldı (kadrodaki sırası ${i + 1}.)`, `contract expired; not in the top 18 of the squad (ranked ${i + 1}), so the DoF did not renew it; left on a free`);
         serbestBirak(D, K, o, ctx, neden);
@@ -400,7 +405,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
       const al = kulupler.map(K => {
         if (K.butce < fiyat || !adayKurali(D, K, o).ok) return null;
         const maas = Math.max(maasHesapla(o, K), Math.round(o.sozlesme.maas * 1.05));
-        if (maasToplam(D, K) + maas > K.maasButcesi * 1.1) return null;
+        if (maasToplam(D, K) + maas > K.maasButcesi * 1.1 || !ffpIzin(D, K, maas, fiyat)) return null;
         const hedef = kulupGucu(D, K.id); if (o.ca < hedef * 0.82 || o.ca > hedef * 1.3) return null;
         return { K, maas, p: K.itibar + r() * 30 - Math.abs(o.ca - hedef) };
       }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, 5);

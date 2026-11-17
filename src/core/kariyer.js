@@ -13,6 +13,7 @@ import { transferDonemi, pencereAc, pencereBitir, YONERGE_VARSAYILAN, cikisDeger
 import { ekipSezonSonu } from './ekip.js';
 import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
 import { sayacSifirla } from './finans.js';
+import { ffpSezonSonu, ffpTahsil } from './ffp.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { taksitOde } from './sd.js';
 const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
@@ -142,6 +143,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   for (const k of ozet.issiz ? [] : ozet.benimKupa || []) (kar.kupalar ||= []).push({ yil: ozet.yil, kupa: k, kulup: D.kulupler[kar.kulup].ad });
   kar.itibar = ozet.itibar;
   for (const [lk, l] of Object.entries(ozet.ligler)) haber(D, { tur: 'sampiyon', lig: lk, kulup: l.sampiyon, yil: ozet.yil });
+  try { ffpSezonSonu(S); } catch (e) { console.warn('ffp', e); }   // UEFA CFCB: kadro maliyeti ve futbol kazancı (kulüp değişmeden, eski sezonla)
   // düşme / çıkma
   const kullanilan = kullanilanIsimler(D);
   const siralar = {};
@@ -163,6 +165,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   kulupleriGuncelle(D, siralar, r);
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
   sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
+  try { ffpTahsil(D); } catch (e) { console.warn('ffp', e); }   // CFCB cezaları yeni bütçeden düşer, maaş bütçesi uzlaşma şartına çekilir
   // yaz transfer dönemi
   const kul = milliYalniz ? null : { kulup: kar.kulup, yon: yon(kar), dizilis: kar.taktik?.dizilis, tavsiye: takipListesi(kar), cikis: cikisListesi(kar) };
   pencereBitir(D);                                            // önceki dönem açık kaldıysa kapanır

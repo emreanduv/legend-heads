@@ -13,6 +13,7 @@ import { KURAL } from '../data/kurallar.js';
 import { kalmaDegeri } from './sd.js';
 import { kulupteYetismis, bUygun, UEFA_KUPA } from './kural.js';
 import { yetisme } from './gecmis.js';
+import { kayitKisitli, yeniTransfer } from './ffp.js';
 export { yarismaAyarla, yarismaGeri, oynayamaz, UEFA_KUPA, kulupteYetismis } from './kural.js';
 
 const A_MAX = 25, YEREL = 8, FED_MAX = 4, KIS_EK = 3;   // UEFA ŞL yönetmeliği 2025/26 Madde 31
@@ -25,7 +26,8 @@ const kaleci = o => o.mevki === 'KL';
 
 /* A listesini en güçlü şekilde kur. sabit: kış ekinde korunan eski liste; ek: en çok kaç yeni oyuncu girebilir */
 function aKur(D, K, { sabit = null, ek = Infinity } = {}) {
-  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !(o.kiralik && o.kiralik.sahip === K.id && o.kulup !== K.id));
+  const kisit = kayitKisitli(D, K);   // CFCB sportif tedbiri: bu sezonun yeni transferleri A listesine yazılamaz
+  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !(o.kiralik && o.kiralik.sahip === K.id && o.kulup !== K.id) && !(kisit && yeniTransfer(D, o) && !bUygun(D, K, o)));
   const deger = new Map(O.map(o => [o.id, kalmaDegeri(D, K, o)]));
   const B = O.filter(o => bUygun(D, K, o));
   const bKaleci = B.filter(kaleci).length;

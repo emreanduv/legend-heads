@@ -12,11 +12,11 @@ const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 const lk2 = lk => String(lk).slice(0, 2);
 
 /* sezon sayaçları (transfer ve ödül akışı) yeni sezonda sıfırlanır */
-export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.cezaSezon; delete K.seyircisizSezon; delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; } }
+export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.cezaSezon; delete K.seyircisizSezon; delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; delete K.satisKarSezon; } }
 
 /* bu sezonun hesabı (bugüne kadar) */
-export function sezonHesap(S) {
-  const D = S.D, kar = S.kariyer, sz = kar.sezon, K = D.kulupler[kar.kulup];
+export function sezonHesap(S, kid) {
+  const D = S.D, kar = S.kariyer, sz = kar.sezon, K = D.kulupler[kid ?? kar.kulup];
   const it = LIG_ITIBAR[lk2(K.lig)] ?? 0.6, dg = LIG_DEGER[lk2(K.lig)] ?? 0.5;
   const oynanan = (sz?.maclar || []).filter(m => m.s && (m.ev === K.id || m.dep === K.id));
   const ev = oynanan.filter(m => m.ev === K.id && !m.notr);
@@ -35,7 +35,7 @@ export function sezonHesap(S) {
   const gelir = { bilet, yayin, ticari, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
   const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0, ceza: K.cezaSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
-  return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta };
+  return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta, ilerleme: ligMac / ligToplam };
 }
 
 /* sezonluk yayın geliri: üst liglerde gerçek 2025-26 dağıtımına göre (ligin en çok ve en az alan kulübü arasında, kulübün

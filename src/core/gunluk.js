@@ -34,6 +34,7 @@ import { scoutHaftalik, agHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
+import { ffpAylik, ffpPostalari } from './ffp.js';
 import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK, paraYazi } from './metin.js';
 
@@ -135,14 +136,8 @@ export function gunGec(S, hook = {}) {
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of payOdemeleri(S)) posta(m);
-  if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: maaş / gelir oranı (FFP benzeri basit kural)
-    try { const h = sezonHesap(S), hf = Math.max(4, h.hafta), gelir = (h.gelir.bilet + h.gelir.yayin + (h.gelir.ticari || 0) + h.gelir.odul) / hf * 52, maasY = h.haftalik * 52, oran = gelir > 0 ? maasY / gelir : 0;
-      kar.ffp = Math.round(oran * 100);
-      if (oran > 0.8 && (!kar.ffpUyari || yarin >= kar.ffpUyari)) { kar.ffpUyari = new Date(Date.parse(yarin) + 90 * 864e5).toISOString().slice(0, 10);
-        posta({ kat: 'yonetim', onem: 2, baslik: T(`Yönetim: maaşlar gelirin %${kar.ffp}'ine ulaştı`, `Board: wages have reached ${kar.ffp}% of income`),
-          metin: T(`UEFA'nın kadro maliyeti kuralı gereği maaş giderimizin yıllık gelirimizin %70'ini geçmemesi bekleniyor; şu an %${kar.ffp}. Yeni sözleşmelerde dikkatli olun ya da yüksek maaşlı oyuncuları satmayı düşünün. Durum düzelmezse yönetimin güveni sarsılabilir.`,
-            `Financial rules expect wages to stay below 70% of annual income; we are at ${kar.ffp}%. Be careful with new contracts or consider selling high earners. The board's confidence may suffer if this continues.`) });
-        if (kar.iliski && oran > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // gerçek: UEFA kadro maliyeti kuralı %70; ligin olağan oranının epey üstündeysek yönetim kızar
+  if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: UEFA kadro maliyeti oranı (maaş + amortisman / gelir + satış kârı)
+    try { const m = ffpAylik(S, yarin); if (m) { posta(m); if (kar.iliski && kar.ffp / 100 > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // ligin olağan oranının epey üstündeysek yönetim kızar
   }
   { const t = tesisGunluk(kar, D, yarin); if (t) posta({ kat: 'yonetim', onem: 1, baslik: T(`${TESIS[t.tur].ikon} ${TESIS[t.tur].ad} yenilendi`, `${TESIS[t.tur].ikon} ${t.tur === 'antrenman' ? 'Training ground' : 'Youth academy'} upgraded`),
     metin: T(`Yönetim: "Çalışmalar tamamlandı. ${TESIS[t.tur].ad} artık ${t.seviye}. seviyede (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Oyuncularımız daha iyi koşullarda gelişecek.' : 'Önümüzdeki yazlardan itibaren altyapıdan daha iyi gençler bekliyoruz.'}"`,
@@ -358,6 +353,7 @@ export function yeniSezonTakvim(S, oz, tr) {
     const ver = od.filter(t => t.alici === ben), al = od.filter(t => t.satan === ben);
     postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'), metin: T(`Hocam, yeni sezonla birlikte vadesi gelen bonservis taksitleri işlendi.${ver.length ? `\n\nÖdediklerimiz:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}${t.kalan > 1 ? ` (${t.kalan - 1} taksit kaldı)` : ' (son taksit)'}`).join('\n')}` : ''}${al.length ? `\n\nAldıklarımız:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`,
       `Boss, the transfer instalments due this season have been processed.${ver.length ? `\n\nWe paid:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}${al.length ? `\n\nWe received:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`) }); } }
+  try { for (const m of ffpPostalari(S)) postaEkle(S.kariyer, m); } catch (e) { console.warn('ffp', e); }
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
   kar.gun = gunEkle(gunAl(ilk), -8);
