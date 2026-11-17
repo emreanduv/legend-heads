@@ -113,6 +113,7 @@ export function teklifGunluk(S, bugun, posta) {
   const D = S.D, kar = S.kariyer; if (!kar || kar.issiz) return;
   for (const t of acikTeklifler(kar)) if (t.son <= bugun && !(kar.posta || []).some(p => p.teklif === t.id)) { t.son = gunEkle(bugun, SURE); teklifPostasi(S, t, posta); }   // eski kayıtlarda maili yazılmamış teklif: önce sorulur
   for (const t of acikTeklifler(kar)) if (t.son <= bugun) {
+    if ((kar.posta || []).some(p => p.teklif === t.id && p.zorunlu && !p.cevaplandi)) { t.son = gunEkle(bugun, 1); continue; }   // yanıt bekleyen teklif kendiliğinden düşmez: karar menajerin
     t.durum = 'sure';
     for (const p of kar.posta || []) if (p.teklif === t.id) p.cevaplandi = true;
     const o = D.oyuncular[t.pid];

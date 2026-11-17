@@ -575,6 +575,7 @@ let ilerliyor = false;
 function ilerleGun(hedef) {
   const kar = S.kariyer, sz = kar?.sezon; if (!sz || kar.emekli) { git('genel'); return; }
   if (TAM.ucretsizBitti(kar)) { tamAc(sz.tur === 'challenge' ? 'challenge' : 'sezon'); return; }   // ücretsiz bölüm bitti: Tam Sürüm
+  if (zorunluBekleyen(kar).length) { EYLEM.devam(); return; }   // yanıt bekleyen karar varken ne Devam ne Maça kadar günü ilerletir (FM gibi)
   if (ilerliyor) return; ilerliyor = true;
   try {
     takvimHazirla(S);
@@ -589,6 +590,7 @@ function ilerleGun(hedef) {
       if (n === sinir) break;
       const yeni = gunGec(S, { kis: () => kisPenceresi(false) });
       n++; yeniler.push(...yeni);
+      if (zorunluBekleyen(kar).length) { dur = 'posta'; break; }   // yeni karar geldi: o gün durulur
       if (yeni.some(p => p.onem >= 2) || (hedef === 'olay' && yeni.some(p => p.onem >= 1))) { dur = 'posta'; break; }
       if (hedef === 'gun') break;
     }
@@ -598,7 +600,7 @@ function ilerleGun(hedef) {
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
     if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
     if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = null; if ((kar.ayar?.basin || 'yardimci') === 'ben' && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
-    if (dur === 'posta') { const p = (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
+    if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
     render();
   } finally { ilerliyor = false; }
 }
