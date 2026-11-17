@@ -133,13 +133,13 @@ export function asistanKur(oyuncular, dizilis = '4-4-2', musait = o => !o.sakat 
   const sira = D.map((d, i) => [i, havuz.filter(o => uyum(o, d[0]) >= 0.82).length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   for (const i of sira) {
     let en = null, es = -1;
-    for (const o of havuz) { if (secilen.has(o.id)) continue; const u = uyum(o, D[i][0]); const s = etkinlik(o, D[i][0]) * u * u * gc(o); if (s > es) { es = s; en = o; } }   // asistan doğal mevkiyi kollar
+    for (const o of havuz) { if (secilen.has(o.id)) continue; const u = uyum(o, D[i][0]); const s = etkinlik(o, D[i][0]) * u * gc(o); if (s > es) { es = s; en = o; } }   // asistan doğal mevkiyi kollar
     if (en) { secilen.add(en.id); ilk11[i] = en.id; }
   }
   /* iyileştirme: iki yerin oyuncularını takas et ya da dışarıdakini al; toplam uyum artıyorsa uygula
      (açgözlü seçim bir stoperi sol beke koyup gerçek sol beki dışarıda bırakmasın) */
   const byId = Object.fromEntries(havuz.map(o => [o.id, o]));
-  const puan = (o, i) => o ? etkinlik(o, D[i][0]) * uyum(o, D[i][0]) ** 2 * gc(o) : 0;   // asistan oyuncuyu doğal mevkiinde oynatmayı belirgin biçimde yeğler
+  const puan = (o, i) => o ? etkinlik(o, D[i][0]) * uyum(o, D[i][0]) * gc(o) : 0;   // etkinlik mevki cezasını zaten taşır; bir kez daha uyum: doğal mevki yeğlenir ama 113'lük orta saha 84'lük ön liberonun gerisinde kalmaz
   for (let tur = 0, degisti = true; degisti && tur < 8; tur++) {
     degisti = false;
     for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) {

@@ -369,7 +369,7 @@ function taktikAl() {
 }
 function taktikDegis(f) {
   const T = f(structuredClone(taktikAl()));
-  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, T); kariyerYaz(S.kariyer); render();
+  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, T); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
 }
 /* seçili yere (ilk 11 ya da yedek) oyuncuyu koy; oradaki oyuncuyla yer değiştirir */
 function oyuncuYerlestir(T, id) {
@@ -596,6 +596,7 @@ function ilerleGun(hedef) {
     }
     if (hedef === 'gun' && !dur) { const d2 = gunDurumu(S); if (d2.tip === 'mac') dur = SZ.oynanabilir(sz, d2.sm) ? 'mac' : 'bekle'; }
     if (n) dunyaKaydet();
+    if (n && kar.otoKadro) { EYLEM.asistanSessiz(); kar.taktikElle = false; }   // gün geçti: yardımcı kadroyu güncel form, sakatlık ve yeni gelenlere göre yeniden kurar (maç önünde gördüğün onun kadrosu)
     if (dur === 'milli') { const x = MT.bekleyen(S, sezonBittiMi()); UI.bildirim = TT(`🌍 Milli maç günü: ${MT.ulkeAd(kar.milli.uy)} – ${MT.ulkeAd(x.rak)}. Takımın başına geç!`, `🌍 International match day: ${MT.ulkeAd(kar.milli.uy)} v ${MT.ulkeAd(x.rak)}. Take charge!`); git('millitakim'); return; }
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
     if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
@@ -1111,7 +1112,7 @@ const EYLEM = {
       yarismaAyarla(D, fikstur.kupa);
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 UEFA listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
-    if (S.kariyer.otoKadro && fikstur) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
+    if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
