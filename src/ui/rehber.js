@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.16.1';
+export const SURUM = '4.17.0';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -57,6 +57,8 @@ const IPUCU = {
     ['🏛️ The club', 'The club is more than you. The chairman has a name and a style; meet him monthly to ask for budget, a marquee signing or time, and he will want a promise in return. Take stadium, store, loan or facility proposals to the board meeting; five members vote one by one. The stands speak with banners, and every three years the members elect the chairman. The "Who does what" tab shows who decides what.']],
   duzen: [['⚖️ Federasyon ve medya', 'Futbolun yasaması, yürütmesi, yargısı ve basını. Her 1 Nisan\'da federasyon genel kurulunun gündemi açıklanır: kulübün oyunu sen belirlersin, karar yazın kuralları (yabancı sınırı, yayın geliri, cezalar) değiştirir. Büyük maçların hakemi bir gün önce açıklanır; kıl payı kaybedilen maçta VAR tartışması çıkarsa tavrını seçersin. Disiplin kurulunun cezasına 7 gün içinde tahkimde itiraz edebilirsin. Medya baskısı yükselirse başkanın sabrı azalır.'],
     ['⚖️ FA and media', 'Football\'s parliament, government, courts and press. Every 1 April the FA assembly publishes its agenda: you decide the club\'s vote, and the result changes the rules in summer (foreign limit, TV money, fines). Big-game referees are named the day before; after a narrow defeat a VAR row may erupt and you choose your reaction. Appeal disciplinary sanctions within 7 days. High media pressure wears down the chairman\'s patience.']],
+  ara: [['🔎 Ara', 'Üstteki 🔎 düğmesi her ekrandan açılır. Yazdıkça oyuncu, kulüp, lig ve milli takım bulur; Türkçe harfler fark etmez. Ayrıntılı aramada mevki, yaş, uyruk, lig, değer, sözleşmesi biten ya da serbest oyuncu seçip sıralayabilirsin. "Milli takımlar"da her ülkenin çağırdığı kadrolar, tarihleri, oyuncuların milli maç ve golleri var.'],
+    ['🔎 Search', 'The 🔎 button at the top opens from every screen. As you type it finds players, clubs, leagues and national teams. Advanced search filters by position, age, nationality, league, value, expiring contracts or free agents. "National teams" shows every nation\'s squads, dates, caps and goals.']],
   analist: [['🔎 Veri analisti', 'Bu sezonun verisiyle oyuncu ara: mevki, yaş ve bütçe filtresi, gol/maç ve asist/maça göre sıralama. Bilgi yüzdesi düşük oyuncuya scout gönder; rapor gelince özellikleri, artı ve eksileri ve "İmza at / İzlemeye devam / Unut" önerisi kartında görünür.'],
     ['🔎 Data analyst', 'Search players with this season\'s data: filter by position, age and budget, sort by goals or assists per game. Send a scout to players you know little about; his report shows their attributes, strengths and weaknesses and a "Sign him / Keep watching / Forget him" recommendation on the profile.']],
   istatistik: [['📊 İstatistikler', 'Lig sekmesinde gol, asist, maç ve kart listeleri, en golcü takım, en iyi savunma, iç saha ve deplasman tabloları, 🔬 gol beklentisi (xG) tablosu ve süren seriler var. Her maç raporunda şut haritası ve analistin yorumu bulunur. Kulübüm sekmesinde oyuncularının sezonu: başlığa dokunarak sırala.'],
@@ -72,7 +74,7 @@ const IPUCU = {
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
 };
-export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'dinamik', 'camia', 'duzen', 'millitakim', 'arsiv', 'analist', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
+export const ONCELIKLI = ['genel', 'maconu', 'taktik', 'posta', 'kadro', 'antrenman', 'transferler', 'sd', 'fikstur', 'lig', 'kupalar', 'oyuncu', 'finans', 'haberler', 'dinamik', 'camia', 'duzen', 'ara', 'millitakim', 'arsiv', 'analist', 'istatistik', 'tarihce', 'isler', 'gercek', 'kayitlar', 'editor'];
 
 export const durum = () => oku(ANAHTAR, { gor: {}, kapali: false });
 function kaydet(d) { yaz(ANAHTAR, d); }

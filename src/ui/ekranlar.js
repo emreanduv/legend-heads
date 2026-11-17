@@ -427,7 +427,7 @@ export function oyuncu(S, id, UI = {}) {
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
   return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">
       <div class="no">${o.no}</div>
-      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
+      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(uyrukBilgi(o.uyruk).ad)}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} milli maç${o.milliGol ? `, ${o.milliGol} gol` : ''}${o.milliSon ? ` · son çağrı ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">

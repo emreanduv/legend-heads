@@ -81,6 +81,7 @@ import * as MT from './core/millitakim.js';
 import { milliTakimEkran, milliYeniEkran } from './ui/milliTakim.js';
 import { arsivEkran } from './ui/arsiv.js';
 import { camiaEkran } from './ui/camia.js';
+import { araEkran, araSonuc, millilerEkran, milliGorEkran } from './ui/ara.js';
 import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
@@ -416,7 +417,7 @@ function serit() {
 }
 const MENULER = {
   kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'millitakim', '🌍 Milli takım']]],
-  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'duzen', '⚖️ Federasyon ve medya'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
+  lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'ara', '🔎 Oyuncu ve kulüp ara'], ['nav', 'milliler', '🌍 Milli takımlar'], ['nav', 'duzen', '⚖️ Federasyon ve medya'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
     ['anaMenu', '', '🏁 Ana menü'], ['nav', 'hakkinda', 'ℹ️ Hakkında'], ['cikis', '', '🚪 Oyundan çık']]],
@@ -424,7 +425,7 @@ const MENULER = {
 function arac() {
   const kar = !!S.kariyer;
   const dd = (k, cls = '') => { const m = MENULER[k]; const acik = k === 'oyun' || kar; return `<div class="dd ${k === 'oyun' ? 'r' : ''}"><button class="tb ${cls}" data-act="menu" data-v="${k}" ${acik ? '' : 'disabled'}>${m[0]} ▾</button>${UI.menu === k ? `<div class="ddm">${m[1].filter(i => kar || !i[3]).map(i => `<button data-act="${i[0]}" data-v="${i[1]}">${i[2]}</button>`).join('')}</div>` : ''}</div>`; };
-  return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>
+  return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
     ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${dd('oyun', 'or')}</div>`;
 }
 function baslik() {
@@ -496,6 +497,9 @@ function govde() {
     case 'isler': return kar ? E.isMerkezi(S, UI) : E.menu(S, UI);
     case 'milli': return kar ? E.milliEkran(S, UI) : E.menu(S, UI);
     case 'duzen': return kar ? duzenEkran(S, UI) : E.menu(S, UI);
+    case 'ara': return araEkran(S, UI);
+    case 'milliler': return millilerEkran(S, UI);
+    case 'milliGor': return milliGorEkran(S, UI, UI.p);
     case 'camia': return kar ? camiaEkran(S, UI) : E.menu(S, UI);
     case 'arsiv': return S.D ? arsivEkran(S, UI) : E.menu(S, UI);
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
@@ -775,6 +779,11 @@ const EYLEM = {
   duzenOy: v => { UI.bildirim = DZ.oyVer(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
   duzenItiraz: v => { UI.bildirim = DZ.itirazEt(S, v); kariyerYaz(S.kariyer); render(); },
   duzenTavir: v => { UI.bildirim = DZ.tavir(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
+  milliGor: v => { UI.milliGorKadro = 0; git('milliGor', v); },
+  milliGorKadro: v => { UI.milliGorKadro = +v; render(); },
+  ligGor: v => { UI.kLig = v; git('lig'); },
+  araAyrinti: () => { UI.araAyrinti = true; render(); },
+  araTemizle: () => { UI.araAyrinti = false; UI.araF = {}; render(); },
   camiaSekme: v => { UI.camiaSekme = v; render(); },
   kurulToplanti: v => { const r = YN.toplanti(S, v); if (r) { UI.toplantiSonuc = r; postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: r.kabul ? TT('🗳️ Kurul önerini kabul etti', '🗳️ The board approved your proposal') : TT('🗳️ Kurul önerini reddetti', '🗳️ The board rejected your proposal'), metin: r.metin }); kariyerYaz(S.kariyer); dunyaKaydet(); } render(); },
   camiaGorus: v => { const r = CA.gorus(S, v); if (r) { UI.camiaSonuc = r; kariyerYaz(S.kariyer); } render(); },
@@ -1143,6 +1152,11 @@ app.addEventListener('click', e => {
   if (act === 'mac' && UI.modal?.tip === 'macsec') UI.modal = null;
   EYLEM[act]?.(v);
 });
+let araZaman = null;
+app.addEventListener('input', e => {
+  if (e.target.id === 'araKutu') { UI.araQ = e.target.value; clearTimeout(araZaman); araZaman = setTimeout(() => { const k = document.getElementById('araSonuc'); if (k && S.D) k.innerHTML = araSonuc(S, UI.araQ); }, 140); return; }
+});
+app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
 app.addEventListener('change', async e => {
   if (e.target.id !== 'paketDosya' || !e.target.files?.[0]) return;

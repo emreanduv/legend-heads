@@ -61,13 +61,13 @@ export function turnuvalar(y) {                                 // takvim yılı
 
 /* ---------- kadro çağrısı ---------- */
 /* ülke gücü: havuzdaki en iyi 11'in ortalaması (turnuvaya katılımı ve çağrı eşiğini belirler) */
-function ulkeler(D) {
+export function ulkeler(D) {
   const U = {};
   for (const o of Object.values(D.oyuncular)) if (o.uyruk && (o.kulup || o.durum === 'yurtdisi')) (U[o.uyruk] ||= []).push(o);
   for (const k in U) U[k].sort((a, b) => b.ca - a.ca);
   return U;
 }
-const guc = L => L.slice(0, 11).reduce((s, o) => s + o.ca, 0) / Math.max(11, Math.min(11, L.length) || 11);
+export const guc = L => L.slice(0, 11).reduce((s, o) => s + o.ca, 0) / Math.max(11, Math.min(11, L.length) || 11);
 /* çağrılanlar: ülkesinin havuzunda ilk 26 içinde ve yeterli seviyede (sakatlar hariç) */
 export function cagrilanlar(D, gun, sec = null) {
   const U = ulkeler(D), out = new Map();
@@ -92,6 +92,18 @@ export function katilanlar(D, t, sec = null) {
 const ULKE_AD = { TR: 'Türkiye', EN: 'İngiltere', ES: 'İspanya', IT: 'İtalya', DE: 'Almanya', FR: 'Fransa', PT: 'Portekiz', BR: 'Brezilya', NL: 'Hollanda', BE: 'Belçika', AR: 'Arjantin', SC: 'İskoçya', WL: 'Galler', NI: 'Kuzey İrlanda', IE: 'İrlanda', US: 'ABD', CA: 'Kanada', MX: 'Meksika' };
 export const ulkeAdi = (uy, UY) => (typeof UY === 'function' ? UY(uy)?.ad : UY?.[uy]?.ad) || ULKE_AD[uy] || uy;
 
+/* kadro geçmişi: her çağrıda ülke ülke kim seçildi (son 8 çağrı) ve oyuncunun çağrı sayısı, son çağrı tarihi */
+function kadroKaydet(D, c, { gun, son, tur, ad = null }) {
+  const H = D.milliKadro ||= {}, byU = {};
+  for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o) continue; (byU[o.uyruk] ||= []).push([id, sira]); o.milliCagri = (o.milliCagri || 0) + 1; o.milliSon = gun; }
+  for (const [uy, L] of Object.entries(byU)) {
+    const A = H[uy] ||= [];
+    if (A[0]?.gun === gun) continue;
+    A.unshift({ gun, son, tur, ...(ad ? { ad } : {}), ids: L.sort((a, b) => a[1] - b[1]).map(x => x[0]) });
+    A.length = Math.min(A.length, 8);
+  }
+}
+
 /* ---------- gün geçtikçe ---------- */
 export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = null) {
   const D = S.D, kar = S.kariyer, sz = kar?.sezon; if (!sz) return;
@@ -105,6 +117,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
     if (gun >= p.bas && gun <= p.son && !M.pencere[anahtar]) {
       const c = cagrilanlar(D, gun, sec), L = [];
       for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o) continue; o.milliAra = { bas: p.bas, son: p.son, sira, mac: p.mac }; if (benim(id)) L.push(o); }
+      kadroKaydet(D, c, { gun: p.bas, son: p.son, tur: 'ara' });
       M.pencere[anahtar] = { bas: p.bas, son: p.son, sayi: c.size, bizim: L.map(o => o.id) };
       haber({ kat: 'milli', onem: 1, anahtar: 'ara-' + p.bas, baslik: T(`🌍 Milli ara başladı (${p.bas.slice(8)} ${ayAdi(p.bas)} – ${p.son.slice(8)} ${ayAdi(p.son)})`, `🌍 International break begins (${+p.bas.slice(8)} ${ayAdi(p.bas)} – ${+p.son.slice(8)} ${ayAdi(p.son)})`), metin: T(`FIFA takvimine göre milli takımlar ${p.mac} maç oynayacak; ligler ara verdi. ${LIG_SIRASI.length} ligimizden ${c.size} oyuncu milli takımına çağrıldı.${p.tahmini ? ' (Tarihler resmî takvimin düzenine göre tahmini.)' : ''}`, `National teams play ${p.mac} matches on the international calendar; the leagues are paused. ${c.size} players from our ${LIG_SIRASI.length} leagues have been called up.${p.tahmini ? ' (Dates estimated from the official calendar pattern.)' : ''}`) });
       if (L.length) posta({ kat: 'oyuncu', onem: 1, baslik: T(`Milli takımlara çağrılanlar (${L.length})`, `International call-ups (${L.length})`), metin: T(`${p.bas} – ${p.son} milli arası için kadromuzdan çağrılan oyuncular:\n\n${L.map(o => `• ${ad(o)} · ${ulkeAdi(o.uyruk, UY)}`).join('\n')}\n\nAradan sonra yorgun dönebilirler; sakatlık riski de var.`, `Players called up from our squad for the ${gunAy(p.bas)} – ${gunAy(p.son)} break:\n\n${L.map(o => `• ${ad(o)} · ${C(ulkeAdi(o.uyruk, UY))}`).join('\n')}\n\nThey may come back tired, and there is an injury risk.`) });
@@ -136,6 +149,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
     if (gun >= t.bas && gun <= t.son && !M.turnuva[k]?.basladi) {
       const kat = katilanlar(D, t, sec), c = cagrilanlar(D, gun, sec), L = [];
       for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o || !kat.has(o.uyruk) || sira > 25) continue; o.milliTurnuva = { ad: t.ad, son: t.son, sira }; if (benim(id)) L.push(o); }
+      kadroKaydet(D, new Map([...c].filter(([id, sira]) => D.oyuncular[id] && kat.has(D.oyuncular[id].uyruk) && sira <= 25)), { gun: t.bas, son: t.son, tur: 'turnuva', ad: t.ad });
       M.turnuva[k] = { ...(M.turnuva[k] || {}), basladi: true, bizim: L.map(o => o.id) };
       haber({ kat: 'milli', onem: 2, anahtar: 'tur-bas-' + k, baslik: T(`🏆 ${t.ad} başladı`, `🏆 ${C(t.ad)} kicks off`), metin: T(`${t.yer} · ${t.bas} – ${t.son}. ${LIG_SIRASI.length} ligimizden ${[...c.keys()].filter(id => kat.has(D.oyuncular[id]?.uyruk)).length} oyuncu turnuvada.`, `${C(t.yer)} · ${gunAy(t.bas)} – ${gunAy(t.son)}. ${[...c.keys()].filter(id => kat.has(D.oyuncular[id]?.uyruk)).length} players from our ${LIG_SIRASI.length} leagues are at the tournament.`) });
       if (L.length) posta({ kat: 'oyuncu', onem: 2, baslik: T(`${t.ad}: kadromuzdan ${L.length} oyuncu turnuvada`, `${C(t.ad)}: ${L.length} of our players at the tournament`), metin: T(`${L.map(o => `• ${ad(o)} · ${ulkeAdi(o.uyruk, UY)}`).join('\n')}\n\n${t.son} tarihine kadar takımda olmayacaklar${t.son > `${y}-06-01` ? '; yeni sezona yorgun başlayabilirler' : '; bu sürede kadroya giremezler'}.`, `${L.map(o => `• ${ad(o)} · ${C(ulkeAdi(o.uyruk, UY))}`).join('\n')}\n\nThey will be away until ${gunAy(t.son)}${t.son > `${y}-06-01` ? '; they may start the new season tired' : "; they can't be selected in that time"}.`) });
