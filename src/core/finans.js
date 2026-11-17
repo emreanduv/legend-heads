@@ -22,7 +22,7 @@ export function sezonHesap(S) {
   const ev = oynanan.filter(m => m.ev === K.id && !m.notr);
   const kn = kanun(D, K);
   const doluluk = clamp(0.5 + K.itibar / 220 + kn.seyirciK, 0.45, 0.99);
-  const fiyat = Math.round((10 + K.itibar * 0.45) * (0.5 + dg * 0.6));
+  const fiyat = Math.round((10 + K.itibar * 0.45) * (0.5 + dg * 0.6) * (EKO === 2 ? 1 + Math.max(0, K.itibar - 80) / 40 : 1));   // ekonomi 2: büyük kulüpte loca ve kombine primi (gerçek: Galatasaray maç başı ~2,3 milyon €, Arsenal ~5 milyon €)
   const bilet = Math.round(Math.max(0, ev.length - (K.seyircisizSezon || 0)) * K.stad.kapasite * doluluk * fiyat);
   const ligMac = oynanan.filter(m => m.lig && !m.kupa).length;
   const ligToplam = Math.max(1, (sz?.maclar || []).filter(m => m.lig && !m.kupa && (m.ev === K.id || m.dep === K.id)).length);
