@@ -21,9 +21,12 @@ export const UYE = {
   antrenor: { ad: () => T('Antrenör', 'Coach'), ikon: '📋', bas: 'antrenor', alan: 'antrenor' },
 };
 const EK_SINIR = { scout: 4, kondisyoner: 2, fizyo: 2, antrenor: 2 };   // teknik direktörün asgarinin üstüne isteyebileceği
+/* asgari ekip. Kaynak: Liverpool'un "küçük" sayılan ağı ~12–15 tam zamanlı scout, Manchester United'ınki ~80
+   (The Athletic, Kasım 2020). Orta ve küçük kulüpler, kondisyoner/fizyo/antrenör sayıları için açık veri bulamadım: tahmin. */
 export function asgari(K) {
   const it = K.itibar ?? 50;
-  return { scout: it >= 75 ? 6 : it >= 60 ? 4 : it >= 45 ? 3 : 2, kondisyoner: it >= 70 ? 2 : it >= 50 ? 1 : 0, fizyo: it >= 70 ? 2 : it >= 50 ? 1 : 0, antrenor: it >= 70 ? 3 : it >= 50 ? 2 : 1 };
+  return it >= 75 ? { scout: 12, kondisyoner: 3, fizyo: 4, antrenor: 4 } : it >= 60 ? { scout: 8, kondisyoner: 2, fizyo: 3, antrenor: 3 }
+    : it >= 45 ? { scout: 4, kondisyoner: 1, fizyo: 2, antrenor: 2 } : { scout: 2, kondisyoner: 1, fizyo: 1, antrenor: 1 };
 }
 export const uyeler = K => (K.uyeler ||= []);
 
@@ -43,6 +46,11 @@ function varsayilanOdaklar(D, K) {
   if (D.ligler.br) L.push({ tur: 'genc', hedef: 'br' });
   for (const b of buyuk.slice(2)) L.push({ tur: 'lig', hedef: b });
   if (D.ligler.ar) L.push({ tur: 'genc', hedef: 'ar' });
+  L.push({ tur: 'genc', hedef: ust });
+  for (const b of ['be', 'at', 'sc', 'gr'].filter(x => x !== ust && D.ligler[x])) L.push({ tur: 'lig', hedef: b });
+  const ULKE = { NG: T('Nijerya', 'Nigeria'), SN: T('Senegal', 'Senegal'), CI: T('Fildişi Sahili', 'Ivory Coast'), RS: T('Sırbistan', 'Serbia'), HR: T('Hırvatistan', 'Croatia'), GH: T('Gana', 'Ghana') };
+  const say = {}; for (const o of Object.values(D.oyuncular)) if (ULKE[o.uyruk]) say[o.uyruk] = (say[o.uyruk] || 0) + 1;
+  for (const u of Object.keys(ULKE).filter(u => (say[u] || 0) >= 20)) L.push({ tur: 'ulke', hedef: u, ad: ULKE[u] });
   return L;
 }
 

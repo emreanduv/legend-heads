@@ -190,6 +190,11 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const toplam = Math.round(ucret * taksitPrim(n)), pesin = n > 1 ? Math.round(toplam * plan[0]) : ucret;
   for (let i = 1; i < plan.length; i++) (D.taksitler ||= []).push({ alici: alici.id, satan: satan.id, pid: o.id, ad: `${o.ad} ${o.soyad}`.trim(), tutar: Math.round(toplam * plan[i]), sezon: D.sezon + i, kalan: plan.length - i });
   if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += pesin; satan.satisSezon = (satan.satisSezon || 0) + pesin; }
+  // FIFA RSTP 2027 (1 Ocak 2027'den itibaren): yıllık 150 bin €'nun altında kazanan oyuncu, ülkeler arası kalıcı transferde
+  // bonservisin en az %5'ini satan kulüpten alır
+  if (satan && ucret > 0 && (D.bugun || '') >= '2027-01-01' && (satan.lig || '').slice(0, 2) !== (alici.lig || '').slice(0, 2) && (o.sozlesme?.maas || 0) * 52 < 150000) {
+    const pay = Math.round(ucret * 0.05); satan.butce -= pay; satan.satisSezon = (satan.satisSezon || 0) - pay; bilgi.oyuncuPayi = pay;
+  }
   alici.alimSezon = (alici.alimSezon || 0) + pesin;
   D.serbestler = (D.serbestler || []).filter(x => x !== o.id);
   D.yurtdisi = (D.yurtdisi || []).filter(x => x !== o.id);

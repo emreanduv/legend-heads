@@ -45,6 +45,19 @@ export function gecmis(D, o) {
   return { satir, milli: x?.mi || null };
 }
 
+/* UEFA "yerel yetişmiş" tanımı (2025/26 ŞL yönetmeliği Md. 31): 15 yaşından 21 yaşını doldurduğu sezonun sonuna kadar
+   en az 3 sezon aynı kulüpte (kulüpte yetişmiş) ya da aynı federasyonun kulüplerinde (federasyonda yetişmiş) kayıtlı olmak.
+   Gerçek kariyer verisinden (Vikipedi bilgi kutusu: yıllar ve kulüpler) hesaplanır. Bilgi kutusu çoğu zaman yalnız profesyonel
+   kariyeri verir, altyapı yılları eksik kalabilir; veri yoksa null döner (çağıran tahmine düşer). */
+const kulupUlke = ref => typeof ref === 'string' ? ref.slice(0, 2) : (DIS[ref]?.ulke || '').toLowerCase();
+export function yetisme(o, K) {
+  const x = o.anahtar != null ? indeks().get(o.anahtar) : null; if (!x?.g?.length || !K) return null;
+  const dy = +String(o.dogum || '').slice(0, 4); if (!dy) return null;
+  const w1 = dy + 15, w2 = dy + 22, ulke = (K.lig || '').slice(0, 2);
+  const sure = f => x.g.filter(f).reduce((s, [yb, ys]) => s + Math.max(0, Math.min(ys || w2, w2) - Math.max(yb, w1)), 0);
+  return { kulup: sure(([, , ref]) => ref === K.id) >= 3, fed: sure(([, , ref]) => kulupUlke(ref) === ulke) >= 3 };
+}
+
 /* kısa özet: transfer haberleri ve sportif direktör önerileri için ("Son: Londra Mavi 31 maç 12 gol · önceki kulüpler: …") */
 export function gecmisOzet(D, o, en = false) {
   const { satir, milli } = gecmis(D, o); if (!satir.length) return '';

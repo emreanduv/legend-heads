@@ -53,12 +53,13 @@ export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', d
 function tamamla(S, t, posta) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[t.pid], Kl = D.kulupler[t.kulup];
   if (!o || !Kl || o.kulup !== kar.kulup) { t.durum = 'dustu'; return false; }
-  transferEt(D, o, Kl, t.ucret, t.maas, { pencere: D.pencere?.pencere });
+  const bilgi = { pencere: D.pencere?.pencere };
+  transferEt(D, o, Kl, t.ucret, t.maas, bilgi);
   if (D.pencere) D.pencere.rezerve = [...new Set([...(D.pencere.rezerve || []), o.id])];
   t.durum = 'tamam';
   if (kar.soylenti) delete kar.soylenti[o.id];
   posta({ kat: 'sd', onem: 2, ref: { oyuncu: o.id }, baslik: T(`✍️ ${OT(o)} ${K(D, t.kulup)} yolcusu`, `✍️ ${OT(o)} joins ${K(D, t.kulup)}`),
-    metin: T(`${OT(o)} ${paraYazi(t.ucret)} bonservisle ${K(D, t.kulup)} kulübüne transfer oldu. Bedel transfer bütçemize eklendi.`, `${OT(o)} has joined ${K(D, t.kulup)} for ${paraYazi(t.ucret)}. The fee has been added to our transfer budget.`) });
+    metin: T(`${OT(o)} ${paraYazi(t.ucret)} bonservisle ${K(D, t.kulup)} kulübüne transfer oldu. Bedel transfer bütçemize eklendi.${bilgi.oyuncuPayi ? ` FIFA'nın 2027 kuralı gereği bonservisin %5'i (${paraYazi(bilgi.oyuncuPayi)}) oyuncuya ödendi.` : ''}`, `${OT(o)} has joined ${K(D, t.kulup)} for ${paraYazi(t.ucret)}. The fee has been added to our transfer budget.${bilgi.oyuncuPayi ? ` Under FIFA's 2027 rules 5% of the fee (${paraYazi(bilgi.oyuncuPayi)}) went to the player.` : ''}`) });
   return true;
 }
 

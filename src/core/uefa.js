@@ -12,12 +12,15 @@ import { T } from './metin.js';
 import { KURAL } from '../data/kurallar.js';
 import { kalmaDegeri } from './sd.js';
 import { kulupteYetismis, bUygun, UEFA_KUPA } from './kural.js';
+import { yetisme } from './gecmis.js';
 export { yarismaAyarla, yarismaGeri, oynayamaz, UEFA_KUPA, kulupteYetismis } from './kural.js';
 
 const A_MAX = 25, YEREL = 8, FED_MAX = 4, KIS_EK = 3;   // UEFA ŞL yönetmeliği 2025/26 Madde 31
 
 const ulkeUyruk = K => { const u = (K.lig || '').slice(0, 2); return KURAL[u]?.yerli?.[0] || u.toUpperCase(); };
-export const fedYetismis = (o, K) => !kulupteYetismis(o, K) && o.uyruk === ulkeUyruk(K);
+/* federasyonda yetişmiş: gerçek kariyer verisi varsa ondan (3 sezon, 15–21 yaş); yoksa tahmin: kulübün ülkesinin vatandaşı */
+export const fedYetismis = (o, K) => { if (kulupteYetismis(o, K)) return false; const y = yetisme(o, K); return y ? y.fed : o.uyruk === ulkeUyruk(K); };
+export const yetismeKaynak = (o, K) => yetisme(o, K) ? 'veri' : 'tahmin';
 const kaleci = o => o.mevki === 'KL';
 
 /* A listesini en güçlü şekilde kur. sabit: kış ekinde korunan eski liste; ek: en çok kaç yeni oyuncu girebilir */

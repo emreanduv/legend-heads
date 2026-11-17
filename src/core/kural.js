@@ -1,5 +1,6 @@
 /* Yabancı / yerli kuralları: kim listeye girer (oynayabilir), kim kadro dışı kalır. Sonuç oyuncuda o.kadroDisi olarak durur. */
 import { KURAL, AB } from '../data/kurallar.js';
+import { yetisme } from './gecmis.js';
 
 /* federasyon genel kurulunun değiştirdiği sınırlar (duzen.js): ülke → yabancı sınırı farkı */
 let KANUN = {};
@@ -10,7 +11,7 @@ export const kuralOf = K => {
   const d = b.tip === 'yabanci' ? ek : Math.round(ek / 2);
   return { ...b, max: Math.max(1, b.max + d), ...(b.serbest != null ? { serbest: Math.max(1, b.serbest + d) } : {}), aciklama: `${b.aciklama} (Genel kurul kararıyla sınır ${b.max + d}.)` };
 };
-const yerliMi = (o, k, K) => o.muaf || k.yerli?.includes(o.uyruk) || (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id;
+const yerliMi = (o, k, K) => o.muaf || (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id || (k.tip === 'yerliYetismis' ? (yetisme(o, K)?.fed ?? k.yerli?.includes(o.uyruk)) : k.yerli?.includes(o.uyruk));   // İngiltere/İtalya: yerli yetişmiş gerçek kariyer verisinden (21 yaşından önce 3 sezon), veri yoksa uyruk
 const yabanciMi = (o, k) => !o.muaf && !k.yerli.includes(o.uyruk);
 const abDisi = o => !o.muaf && !AB.has(o.uyruk);
 
@@ -94,7 +95,7 @@ export function baslangicMuafiyeti(D) {
 
 /* ---------- hangi yarışmanın kuralı geçerli: lig/kupa → federasyon (kadro dışı), UEFA → A/B listeleri (core/uefa.js) ---------- */
 export const UEFA_KUPA = new Set(['ucl', 'uel', 'uecl']);
-export const kulupteYetismis = (o, K) => (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id;
+export const kulupteYetismis = (o, K) => (o.altyapi && o.kulup === K.id) || o.yerliYetisme === K.id || !!yetisme(o, K)?.kulup;   // gerçek kariyer verisi (gecmis.js)
 export const bUygun = (D, K, o) => (o.dogum || '') >= `${D.sezon - 21}-01-01` && kulupteYetismis(o, K) && !o.kiralik;
 let AKTIF = null;
 export function yarismaAyarla(D, kod) { const o = AKTIF; AKTIF = UEFA_KUPA.has(kod) ? { D } : null; return o; }
