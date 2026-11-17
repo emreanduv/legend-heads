@@ -307,6 +307,7 @@ export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
         oyuncular: [],
         ekip: ekipUret(rng((hash(id) ^ tohum) >>> 0), c.guc * 10 * it),   // ayrı tohum: eski kayıtların dünyası değişmesin
       };
+      if (c.kaynak?.yonetim) K.yonetim = c.kaynak.yonetim;   // gerçek başkan / teknik direktör / sportif direktör, türetilmiş adla (Lukaku → Lakaka gibi)
       if (c.kaynak) {
         if (c.kaynak.kapasite > 3000) K.stad.kapasite = Math.round(c.kaynak.kapasite / 500) * 500;
         kaynakKadro(r, c, lk, K, hedef, kullanilan, () => `o${oid++}`, D);

@@ -32,6 +32,8 @@ export function personelHazirla(D, K) {
   for (const [rol, R] of Object.entries(ROLLER)) {
     if (P[rol] && P[rol].puan === K.ekip[R.alan]) continue;
     P[rol] = { ...kisiUret(D, K, rol, K.ekip[R.alan], hash(K.id + rol + (P[rol]?.ad || ''))), bas: P[rol]?.bas ?? D.sezon };
+    { const g = K.gercekAtandi ||= {}, ad = rol === 'sd' ? K.yonetim?.sd : K.yonetim?.ekip?.[rol]?.[0];   // kulübün gerçek ekibi (Vikipedi), türetilmiş adla; ilk atamada
+      if (ad && !g[rol]) { P[rol].ad = ad; P[rol].gercek = 1; g[rol] = 1; } }
   }
   return P;
 }

@@ -38,7 +38,9 @@ function baskanUret(D, K, tohum, tarz = null) {
 export function camiaHazirla(D, K) {
   if (K.camia) return K.camia;
   const r = rng(hash(K.id + 'kurul') >>> 0);
-  K.camia = { baskan: baskanUret(D, K, 0), kurul: KURUL_GOREV.map(([g]) => ({ g, ad: isim(K, r), egilim: r.int(-12, 12) })) };
+  const B = baskanUret(D, K, 0);
+  if (K.yonetim?.bas) { B.ad = K.yonetim.bas; B.gercek = 1; }   // gerçek başkan (Vikipedi bilgi kutusu), türetilmiş adla
+  K.camia = { baskan: B, kurul: KURUL_GOREV.map(([g]) => ({ g, ad: isim(K, r), egilim: r.int(-12, 12) })) };
   return K.camia;
 }
 /* vizyon: başkanın tarzına göre üç madde */

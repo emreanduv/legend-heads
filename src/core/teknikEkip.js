@@ -83,6 +83,8 @@ export function ekipKur(S) {
     while (n < A[rol] && i++ < 12) {
       const p = clamp(Math.round(taban(rol) - 2 + (hash(K.id + rol + n + D.sezon) % 5)), 1, 20);
       const x = { ...kisi(D, K, rol, p, hash(K.id + rol + n + D.sezon)), kim: 'kulup' };
+      const gercek = (K.yonetim?.ekip?.[rol] || []).slice(1).find(a => !U.some(u => u.ad === a));   // kulübün gerçek ekibinden (Vikipedi), türetilmiş adla
+      if (gercek && !(K.gercekUye ||= []).includes(gercek)) { x.ad = gercek; x.gercek = 1; K.gercekUye.push(gercek); }
       if (rol === 'scout') x.odak = od.find(o => !U.some(u => u.rol === 'scout' && u.odak?.tur === o.tur && u.odak?.hedef === o.hedef)) || od[n % od.length];
       U.push(x); yeni.push(x); n++;
     }
