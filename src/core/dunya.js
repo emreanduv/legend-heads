@@ -82,8 +82,38 @@ export function isimUret(r, uyruk, kullanilan) {
 
 /* ---------- Para ---------- */
 export const yuvarla = v => { if (v >= 1e7) return Math.round(v / 5e5) * 5e5; if (v >= 1e6) return Math.round(v / 1e5) * 1e5; if (v >= 1e5) return Math.round(v / 2.5e4) * 2.5e4; return Math.round(v / 5e3) * 5e3; };
+/* ---------- Ekonomi 2 (gerçek ölçekte para; yalnız yeni dünyalar, eski kayıtlar eski ölçekte kalır) ----------
+   Kaynaklar: Planet Football / Capology 2026-27 maaş bütçeleri (Real Madrid 295, Man City 252, Bayern 236, PSG 189, Juventus 148
+   milyon €; ligin en düşükleri 3–18 milyon €), UEFA Avrupa Kulüp Finansı raporu (2023: Süper Lig maaşları 405 milyon €, maaş/gelir
+   %88; Hollanda 292/%71, Portekiz 319/%75, Belçika 391/%86, İskoçya 121/%63; İtalya %66, Almanya %60 altı), Transfermarkt ölçeğinde
+   piyasa değerleri (en değerli oyuncular ~180–200 milyon €). Ligin en düşük maaş bütçeleri yükselen kulüpler hariç tahmindir. */
+export let EKO = 1;
+export const ekonomiAyarla = D => { EKO = D?.ekonomi === 2 ? 2 : 1; return EKO; };
+export const DEGER_K = 2.3;
+export const MAAS_HEDEF = { en: [252e6, 60e6], es: [295e6, 15e6], it: [148e6, 12e6], de: [236e6, 12e6], fr: [189e6, 8e6], tr: [110e6, 6e6], nl: [60e6, 5e6], pt: [80e6, 4e6], be: [55e6, 6e6], sc: [55e6, 3e6] };
+export const GELIR_ORAN = { en: .68, es: .65, it: .66, de: .55, fr: .70, tr: .88, nl: .71, pt: .75, be: .86, sc: .63 };
+const MAAS_US = { en: .6, it: .45, de: .4, es: .35, fr: .35, tr: .3 };   // eğri: küçük üs = birkaç dev, geri kalanı çok geride (gerçek dağılım)
+const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6 };
+export const butceK = lk => EKO === 2 ? DEGER_K * (BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
+const MAAS_K_VARSAYILAN = 2.5;
+/* üst liglerde her kulübün maaş katsayısı: kulüpler maaş sırasına göre gerçek eğriye oturur */
+function maasKalibre(D) {
+  for (const [lk, [ust, alt]] of Object.entries(MAAS_HEDEF)) {
+    const L = (D.ligler[lk]?.kulupler || []).map(id => D.kulupler[id]); if (L.length < 2) continue;
+    const W = K => K.oyuncular.reduce((s, id) => s + D.oyuncular[id].sozlesme.maas, 0) * 52;
+    const sir = L.map(K => [K, W(K)]).sort((a, b) => b[1] - a[1]);
+    sir.forEach(([K, w], i) => { const hedef = ust - (ust - alt) * Math.pow(i / (sir.length - 1), MAAS_US[lk] ?? 0.5); K.maasK = Math.round(MAAS_K_VARSAYILAN * hedef / Math.max(1, w) * 1000) / 1000; K.maas0 = Math.round(hedef); });
+  }
+  for (const K of Object.values(D.kulupler)) {
+    let top = 0;
+    for (const pid of K.oyuncular) { const o = D.oyuncular[pid]; o.sozlesme.maas = maasHesapla(o, K); top += o.sozlesme.maas; }
+    K.maasButcesi = yuvarla(top * 1.08);
+    if (!K.maas0) K.maas0 = top * 52;
+  }
+}
+
 export function degerHesapla(o, lig) {
-  let v = 80e6 * Math.exp(-0.045 * (170 - o.ca));
+  let v = 80e6 * Math.exp(-0.045 * (170 - o.ca)) * (EKO === 2 ? DEGER_K : 1);
   const y = o.yas;
   v *= y <= 21 ? 1 + Math.max(0, o.pa - o.ca) / 55 : y <= 27 ? 1 : y <= 30 ? .75 : y <= 32 ? .45 : .2;
   v *= LIG_DEGER[lig] ?? (lig ? (LIG_DEGER[lig.slice(0, 2)] ?? 1) * .6 : 1);
@@ -257,7 +287,8 @@ export function mevkiDuzelt(D, kaynak) {
 export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
   const r = rng(tohum >>> 0);
   DIS_KULUP = kaynak?.disKulup || [];
-  const D = { surum: 1, tohum: tohum >>> 0, sezon: SEZON, ligler: {}, kulupler: {}, oyuncular: {}, turetilmis: !!kaynak, veriSeti: VERI.kurgu ? 'kurgu' : 'turetilmis' };
+  const D = { surum: 1, tohum: tohum >>> 0, sezon: SEZON, ligler: {}, kulupler: {}, oyuncular: {}, turetilmis: !!kaynak, veriSeti: VERI.kurgu ? 'kurgu' : 'turetilmis', ekonomi: 2 };
+  ekonomiAyarla(D);
   const kullanilan = new Set();
   let oid = 1;
   /* Avrupa ligleri her zaman (kurmaca yedekleri var); diğer kıtalar yalnız türetilmiş veride varsa */
@@ -267,7 +298,7 @@ export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
     for (const c of kaynakL ? kaynakKulupleri(kaynakL, lk, r) : L.kulupler) {
       const id = `${lk}-${c.id}`;
       const hedef = (60 + c.guc * 12) * it;                          // ilk 11'in ortalama yeteneği
-      const butce = yuvarla(Math.exp(0.62 * c.guc) * 9e4 * it * it);   // transfer bütçesi
+      const butce = yuvarla(Math.exp(0.62 * c.guc) * 9e4 * it * it * butceK(lk));   // transfer bütçesi
       const K = {
         id, lig: lk, ad: c.ad, kisa: c.kisa, renk1: c.renk1, renk2: c.renk2, sehir: c.sehir, guc: c.guc, tsdb: c.kaynak?.tsdb,
         itibar: Math.round(c.guc * 10 * it), butce, maasButcesi: 0,
@@ -287,6 +318,7 @@ export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
     }
   }
   D.sonId = oid;
+  maasKalibre(D);
   ligSirasiAyarla(D);
   if (kaynak) baslangicMuafiyeti(D);
   D.anahtar = {};
@@ -309,7 +341,11 @@ export function kadroUret(r, D, K, hedef, kullanilan, yeniId, sezon = SEZON) {
     D.oyuncular[o.id] = o; K.oyuncular.push(o.id);
   }
 }
-export const maasHesapla = (o, K) => Math.max(1500, yuvarla(o.deger * 0.0011 * (0.75 + (K?.guc ?? 4) * 0.06)));
+export function maasHesapla(o, K) {
+  const taban = o.deger * 0.0011 * (0.75 + (K?.guc ?? 4) * 0.06);
+  if (EKO !== 2) return Math.max(1500, yuvarla(taban));
+  return Math.min(615000, Math.max(1500, yuvarla(taban * (K?.maasK ?? MAAS_K_VARSAYILAN) / DEGER_K)));   // en yüksek ~32 milyon €/yıl (gerçek tavan)
+}
 /* teknik ekip (1–20): scout ağı, antrenörler, sportif direktör — kulüp itibarıyla gelir */
 export function ekipUret(r, itibar) {
   const t = 4 + itibar / 7;

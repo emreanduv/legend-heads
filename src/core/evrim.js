@@ -2,7 +2,7 @@
    Sözleşmeler ve transferler sportif direktörde (sd.js). */
 import { trKaydet } from './arsiv.js';
 import { clamp, rng, hash } from './rng.js';
-import { oyuncuUret, yetenekHesapla, degerHesapla, maasHesapla, yasHesapla, kulupGucu, ligItibar, yuvarla } from './dunya.js';
+import { oyuncuUret, yetenekHesapla, degerHesapla, maasHesapla, yasHesapla, kulupGucu, ligItibar, yuvarla, butceK } from './dunya.js';
 import { AGIRLIK, TUM, KALECI_OZ } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { altMi } from './altlig.js';
@@ -115,7 +115,7 @@ export function kulupleriGuncelle(D, siralar, r) {
       const hedefItibar = K.guc * 10 * it + (sira >= 0 ? (n / 2 - sira) * 0.8 : 0);
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
-      const taban = yuvarla(Math.exp(0.62 * K.guc) * 9e4 * it * it * (0.75 + odul * 0.5));
+      const taban = yuvarla(Math.exp(0.62 * K.guc) * 9e4 * it * it * (0.75 + odul * 0.5) * butceK(K.lig));
       K.butce = yuvarla(taban + Math.max(0, K.butce) * 0.35);
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);

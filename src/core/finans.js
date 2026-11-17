@@ -4,7 +4,7 @@
    - Bütçe aktarımı: transfer bütçesinden maaş bütçesine (ya da tersi), yıllık karşılık 52 hafta.
    - Sezon öncesi yönetimle görüşme: hedefi yükselt (daha çok bütçe) ya da düşür (daha az bütçe); sezon başına bir kez, ilk lig maçına kadar. */
 import { kanun } from './duzen.js';
-import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar } from './dunya.js';
+import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar, EKO, GELIR_ORAN } from './dunya.js';
 import { clamp } from './rng.js';
 import { T } from './metin.js';
 
@@ -31,7 +31,8 @@ export function sezonHesap(S) {
   const hafta = basla ? Math.max(0, Math.round((Date.parse(gun) - Date.parse(basla)) / 6048e5)) : 0;
   const haftalik = kadro(D, K).reduce((s, o) => s + (o.sozlesme?.maas || 0), 0);
   const maas = haftalik * Math.min(52, hafta);
-  const gelir = { bilet, yayin, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
+  const ticari = Math.round(ticariSezon(D, K, bilet / Math.max(1, ev.length) * Math.max(1, Math.round(ligToplam / 2))) * ligMac / ligToplam);
+  const gelir = { bilet, yayin, ticari, odul: K.odulSezon || 0, satis: K.satisSezon || 0 };
   const gider = { maas, prim: K.primSezon || 0, alim: K.alimSezon || 0, ceza: K.cezaSezon || 0 };
   const top = o => Object.values(o).reduce((a, b) => a + b, 0);
   return { gelir, gider, net: top(gelir) - top(gider), ev: ev.length, doluluk, fiyat, haftalik, hafta };
@@ -50,6 +51,14 @@ export function yayinSezon(D, K) {
   const i = Math.max(0, L.findIndex(x => x.id === K.id)), n = Math.max(2, L.length);
   const t = Math.pow(i / (n - 1), 0.7);                       // üstler arasında fark daha büyük
   return Y[0] - (Y[0] - Y[1]) * t;
+}
+
+/* ticari gelir (sponsorluk, forma, ürün): ekonomi 2'de kulübün gerçek maaş/gelir oranından türer (UEFA: Süper Lig %88, Premier League
+   ~%68, Bundesliga %55…). Kulübün sezon başı maaş hedefi K.maas0 / oran = toplam gelir; bilet ve yayın dışındaki kısım ticari. */
+export function ticariSezon(D, K, biletSezon = 0) {
+  if (EKO !== 2 || !K.maas0) return 0;
+  const oran = GELIR_ORAN[String(K.lig).slice(0, 2)] ?? 0.7;
+  return Math.max(K.maas0 * 0.05, K.maas0 / oran - yayinSezon(D, K) - biletSezon);
 }
 
 /* bütçe aktarımı: miktar (euro) transferden maaşa (+) ya da maaştan transfere (−) */

@@ -814,7 +814,7 @@ export function finans(S) {
   return `<div class="ph"><h2>📊 ${esc(K.ad)} · <g>Finans</g></h2><span class="r">${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu · bugüne kadar</span></div>
   <div class="grid g3">
     <div class="pnl"><div class="cap">Gelirler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
-      ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
+      ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${h.gelir.ticari ? sat('Sponsorluk ve ticari gelir', h.gelir.ticari) : ''}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>${para(top(h.gelir))}</b></td></tr></tbody></table></div></div>
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
       ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}${h.gider.ceza ? sat('Disiplin cezaları', h.gider.ceza, true) : ''}

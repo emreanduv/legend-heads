@@ -3,7 +3,7 @@
    Gerçek dünyadan gelen transferler ilgili kulübün SD'sine "öncelikli hedef" olarak düşer; sonuç garanti değildir. */
 import { T, A, C } from './metin.js';
 import { clamp, rng, hash } from './rng.js';
-import { oyuncuUret, isimUret, degerHesapla, maasHesapla, kulupGucu, yuvarla, yasHesapla } from './dunya.js';
+import { oyuncuUret, isimUret, degerHesapla, maasHesapla, kulupGucu, yuvarla, yasHesapla , EKO } from './dunya.js';
 import { KADRO_DUZENI, MEVKI } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { uyum, asistanKur, etkinlik, DIZILIS, DIZILIS_SIRA, yayginlik } from './taktik.js';
@@ -35,10 +35,12 @@ function maasToplam(D, K) { return kadro(D, K).reduce((s, o) => s + o.sozlesme.m
 export function istenenUcret(D, o) {
   if (!o.kulup) return o.durum === 'serbest' ? 0 : yuvarla(o.deger * 0.9);
   const K = D.kulupler[o.kulup], yil = o.sozlesme.bitis - D.sezon;
-  let prim = ilk11(D, K).has(o.id) ? 1.55 : 1.15;
+  let prim = ilk11(D, K).has(o.id) ? (EKO === 2 ? 1.25 : 1.55) : (EKO === 2 ? 1.0 : 1.15);   // ekonomi 2: değerler piyasa değeri ölçeğinde, prim daha küçük
   if (yil <= 0) prim *= 0.5; else if (yil === 1) prim *= 0.8;
   if (o.altyapi && o.yas <= 21) prim *= 1.2;
-  return Math.max(0, yuvarla(o.deger * prim));
+  let u = o.deger * prim;
+  if (EKO === 2 && u > 120e6) u = 120e6 + (u - 120e6) * 0.45;   // gerçek tavan: rekor bonservis ~222 milyon €; 100+ milyonluk transferler nadir
+  return Math.max(0, yuvarla(u));
 }
 const gorunur = (K, o) => {                                         // scout ağı: zayıf ağ her yeri görmez
   if (!o.kulup) return (hash(o.id + K.id) % 20) < 8 + (K.ekip?.scout ?? 8);

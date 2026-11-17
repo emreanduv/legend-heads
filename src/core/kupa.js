@@ -6,7 +6,7 @@
 import { milliTakvim } from './milli.js';
 import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
-import { kulupGucu, ekipUret, yuvarla } from './dunya.js';
+import { kulupGucu, ekipUret, yuvarla, butceK } from './dunya.js';
 import { altKod } from './altlig.js';
 import { haber, kullanilanIsimler } from './evrim.js';
 import { kadroUret, isimUret, maasHesapla } from './dunya.js';
@@ -117,7 +117,7 @@ export function yabanciKulup(D, { tsdb = null, sehir, ulke, renk = [], renkAd = 
   let kisa = (s.slice(0, 2) + r1[0][0]).toLocaleUpperCase('tr');
   for (let i = 0; kisalar.has(kisa); i++) kisa = i < 40 ? kisa.slice(0, 2) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : i < 400 ? kisa.slice(0, 1) + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] + 'ABCDEFGHKLMNPRSTUVYZ'[r.int(0, 19)] : kisa.slice(0, 2) + (i % 100);   // çok kulüpte üç harf tükenebilir
   const K = { id, lig: 'yd', ulke, ad, kisa, renk1: r1[1], renk2: r2?.[1] || '#F2F2F2', sehir: s, hafif: true, seviye: Math.round(seviye), guc: clamp(Math.round((seviye - 60) / 12), 2, 9), itibar: Math.round(seviye * 0.55), tsdb,
-    butce: yuvarla(Math.exp(0.05 * seviye) * 4e4), maasButcesi: 0, stad: { ad: `${s} Stadı`, kapasite: Math.round((15000 + seviye * 200) / 500) * 500 }, oyuncular: [], ekip: ekipUret(r, seviye * 0.5) };
+    butce: yuvarla(Math.exp(0.05 * seviye) * 4e4 * butceK('')), maasButcesi: 0, stad: { ad: `${s} Stadı`, kapasite: Math.round((15000 + seviye * 200) / 500) * 500 }, oyuncular: [], ekip: ekipUret(r, seviye * 0.5) };
   D.kulupler[id] = K; L.kulupler.push(id);
   return K;
 }

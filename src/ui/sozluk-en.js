@@ -2,7 +2,7 @@
 export const EN = {
   // gezinti
   'Kulüp': 'Club', 'Gerçek Dünya': 'Real World', 'Editör': 'Editor', 'Hakkında': 'About', 'İş merkezi': 'Job centre', 'Kulüpler': 'Clubs',
-  'Milli aralar': 'International breaks', 'Milli takım': 'National team', 'Arşiv': 'Archive', 'Camia': 'The club', 'Başkanın güveni': "Chairman's trust", 'Tribünler': 'The stands', 'Medya baskısı': 'Media pressure', '🤝 Başkanla görüş': '🤝 Meet the chairman', '⚖️ Federasyon ve medya': '⚖️ FA and media', 'Disiplin cezaları': 'Disciplinary fines', 'Federasyon ve medya': 'FA and media', 'Transferler': 'Transfers', 'Haberler': 'News', 'Tarihçe': 'History', 'Kayıtlar': 'Saves', 'Taktik': 'Tactics',
+  'Milli aralar': 'International breaks', 'Milli takım': 'National team', 'Arşiv': 'Archive', 'Camia': 'The club', 'Başkanın güveni': "Chairman's trust", 'Tribünler': 'The stands', 'Medya baskısı': 'Media pressure', '🤝 Başkanla görüş': '🤝 Meet the chairman', '⚖️ Federasyon ve medya': '⚖️ FA and media', 'Disiplin cezaları': 'Disciplinary fines', 'Sponsorluk ve ticari gelir': 'Sponsorship and commercial', 'Federasyon ve medya': 'FA and media', 'Transferler': 'Transfers', 'Haberler': 'News', 'Tarihçe': 'History', 'Kayıtlar': 'Saves', 'Taktik': 'Tactics',
   'Puan durumu': 'League table', 'Genel bakış': 'Overview', 'Fikstür': 'Fixtures', 'Lig': 'League', 'Dünya': 'World', 'Geri': 'Back', 'İleri': 'Forward',
   'Ana sayfa': 'Home', 'Klavye kısayolları': 'Keyboard shortcuts', 'Kadro': 'Squad', 'Sıra': 'Pos.', 'Kısayollar': 'Shortcuts', 'Sportif direktör': 'Director of football',
   'Devam': 'Continue', 'Antrenman': 'Training', 'Kupalar': 'Cups', 'Gelen kutusu': 'Inbox', 'Menajer': 'Manager', 'Müsabaka': 'Competition', 'Kariyer': 'Career',

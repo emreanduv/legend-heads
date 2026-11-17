@@ -18,7 +18,7 @@ import './ui/cbm4.css';
 import './ui/koyu.css';
 import './mac/mac.css';
 
-import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla } from './core/dunya.js';
+import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla } from './core/dunya.js';
 /* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
@@ -110,7 +110,7 @@ async function kariyerAc() {
   veriSetiAyarla(kayit.veriSeti || D.veriSeti || 'turetilmis'); PK.uygula(D);
   kayit.otoKadro ??= true;                                   // varsayılan: asistan kadroyu kursun
   ligSirasiAyarla(D);
-  S.kariyer = kayit; S.D = D; UI.kLig = D.kulupler[kayit.kulup].lig.slice(0, 2);
+  ekonomiAyarla(D); S.kariyer = kayit; S.D = D; UI.kLig = D.kulupler[kayit.kulup].lig.slice(0, 2);
   const sz = kayit.sezon;
   if (sz?.tur === 'serbest' && !(sz.v >= 2)) serbestGoc();
   if (sz?.tur === 'challenge') { challengeTransfer(); for (const [id, x] of Object.entries(kayit.sakat || {})) if (D.oyuncular[id]) sakatla(D, D.oyuncular[id], x); }

@@ -2,7 +2,7 @@
    Hiç üst ligde oynamamış kulüpler "hafif" tutulur (kadrosuz, yalnız güç düzeyi); çıktıklarında kadroları üretilir. */
 import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
-import { kadroUret, ekipUret, ligItibar, yuvarla } from './dunya.js';
+import { kadroUret, ekipUret, ligItibar, yuvarla, butceK } from './dunya.js';
 
 export const SEHIR = {
   tr: ['Bursa', 'Ankara', 'Adana', 'Mersin', 'Denizli', 'Manisa', 'Erzurum', 'Malatya', 'Diyarbakır', 'Kocaeli', 'Sakarya', 'Bolu', 'Çorum', 'Şanlıurfa', 'Bandırma', 'Ümraniye', 'Pendik', 'Tuzla', 'Iğdır', 'Amasya', 'Isparta', 'Van', 'Elazığ', 'Tekirdağ'],
@@ -62,7 +62,7 @@ export function altLigKur(D) {
       D.kulupler[id] = {
         id, lig: ak, ad: `${sehir} ${r1[0]}-${r2[0]}`, kisa, renk1: r1[1], renk2: r2[1], sehir, guc, hafif: true,
         seviye: Math.round(ligHedef(ak, guc)), itibar: Math.round(guc * 10 * ligItibar(ak)),
-        butce: yuvarla(Math.exp(0.62 * guc) * 6e4), maasButcesi: 0,
+        butce: yuvarla(Math.exp(0.62 * guc) * 6e4 * butceK(ak)), maasButcesi: 0,
         stad: { ad: `${sehir} Şehir Stadı`, kapasite: Math.round((6000 + guc * guc * 500 + r() * 5000) / 500) * 500 },
         oyuncular: [], ekip: ekipUret(r, guc * 8),
       };

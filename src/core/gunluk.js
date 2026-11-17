@@ -2,7 +2,7 @@
    O gün dünyada oynanan maçlar, iyileşmeler, kondisyon, antrenman, haftalık/aylık raporlar, transfer dönemi ve haberler burada işlenir.
    Kullanıcının kendi maçı olan günde ilerleme durur (maç önü ekranı). Dönen: o gün gelen kutusuna düşen mesajlar. */
 import * as SZ from './sezon.js';
-import { kulupGucu } from './dunya.js';
+import { kulupGucu, ekonomiAyarla, GELIR_ORAN } from './dunya.js';
 import { rng, hash, clamp } from './rng.js';
 import { iyilestir, sakatla, sakatlikUret, macRiski, donusYazi } from './saglik.js';
 import { gunAl, gunEkle, gunFark, haftaGunu, ayBasi, gunYazi } from './takvim.js';
@@ -91,6 +91,7 @@ function hosgeldin(S) {
 export function gunGec(S, hook = {}) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, bugun = kar.gun, yarin = gunEkle(bugun, 1);
   D.bugun = bugun;
+  ekonomiAyarla(D);   // eski kayıtlar eski para ölçeğinde
   pencereUlke(String(D.kulupler[kar.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);   // transfer dönemi: menajerin ülkesinin takvimi                                              // arşiv kayıtlarına tarih
   const ben = kar.kulup, yeni = [];
   const posta = m => { const x = postaEkle(kar, { gun: yarin, ...m }); if (x) yeni.push(x); return x; };
@@ -129,13 +130,13 @@ export function gunGec(S, hook = {}) {
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of payOdemeleri(S)) posta(m);
   if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: maaş / gelir oranı (FFP benzeri basit kural)
-    try { const h = sezonHesap(S), hf = Math.max(4, h.hafta), gelir = (h.gelir.bilet + h.gelir.yayin + h.gelir.odul) / hf * 52, maasY = h.haftalik * 52, oran = gelir > 0 ? maasY / gelir : 0;
+    try { const h = sezonHesap(S), hf = Math.max(4, h.hafta), gelir = (h.gelir.bilet + h.gelir.yayin + (h.gelir.ticari || 0) + h.gelir.odul) / hf * 52, maasY = h.haftalik * 52, oran = gelir > 0 ? maasY / gelir : 0;
       kar.ffp = Math.round(oran * 100);
       if (oran > 0.8 && (!kar.ffpUyari || yarin >= kar.ffpUyari)) { kar.ffpUyari = new Date(Date.parse(yarin) + 90 * 864e5).toISOString().slice(0, 10);
         posta({ kat: 'yonetim', onem: 2, baslik: T(`Yönetim: maaşlar gelirin %${kar.ffp}'ine ulaştı`, `Board: wages have reached ${kar.ffp}% of income`),
-          metin: T(`Mali kurallar gereği maaş giderimizin yıllık gelirimizin %70'ini geçmemesi bekleniyor; şu an %${kar.ffp}. Yeni sözleşmelerde dikkatli olun ya da yüksek maaşlı oyuncuları satmayı düşünün. Durum düzelmezse yönetimin güveni sarsılabilir.`,
+          metin: T(`UEFA'nın kadro maliyeti kuralı gereği maaş giderimizin yıllık gelirimizin %70'ini geçmemesi bekleniyor; şu an %${kar.ffp}. Yeni sözleşmelerde dikkatli olun ya da yüksek maaşlı oyuncuları satmayı düşünün. Durum düzelmezse yönetimin güveni sarsılabilir.`,
             `Financial rules expect wages to stay below 70% of annual income; we are at ${kar.ffp}%. Be careful with new contracts or consider selling high earners. The board's confidence may suffer if this continues.`) });
-        if (kar.iliski) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }
+        if (kar.iliski && oran > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // gerçek: UEFA kadro maliyeti kuralı %70; ligin olağan oranının epey üstündeysek yönetim kızar
   }
   { const t = tesisGunluk(kar, D, yarin); if (t) posta({ kat: 'yonetim', onem: 1, baslik: T(`${TESIS[t.tur].ikon} ${TESIS[t.tur].ad} yenilendi`, `${TESIS[t.tur].ikon} ${t.tur === 'antrenman' ? 'Training ground' : 'Youth academy'} upgraded`),
     metin: T(`Yönetim: "Çalışmalar tamamlandı. ${TESIS[t.tur].ad} artık ${t.seviye}. seviyede (${tesisYazi(t.seviye)}). ${t.tur === 'antrenman' ? 'Oyuncularımız daha iyi koşullarda gelişecek.' : 'Önümüzdeki yazlardan itibaren altyapıdan daha iyi gençler bekliyoruz.'}"`,
