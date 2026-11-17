@@ -8,6 +8,8 @@ import { transferHaberleri, haberEkle } from './haberUret.js';
 import { trKayitlari } from './arsiv.js';
 import { gecmisOzet } from './gecmis.js';
 import { T, A, paraYazi } from './metin.js';
+import { uyrukBilgi } from '../data/names/havuz.js';
+import { yildiz } from './dunya.js';
 import { uefaBildir, uefadaMi, bildirimPostasi } from './uefa.js';
 
 const OT = o => `${o.ad} ${o.soyad}`.trim();
@@ -23,6 +25,18 @@ function gidenSatir(D, x) {
   return `• ${kim} → ${nere} · ${ucret}\n   ${T('Neden', 'Why')}: ${x.neden || T('belirtilmedi', 'not given')}`;
 }
 
+/* gelen oyuncu satırı: kim, nereden, kaça, hangi ülkeden, hangi mevki, maaş ve sözleşme, neden */
+export function gelenSatir(D, x) {
+  const o = D.oyuncular[x.pid]; if (!o) return `• ${x.ad}`;
+  const u = uyrukBilgi(o.uyruk), f = x.from || o.onceki?.kulup || o.onceki?.durum;
+  const nere = f && D.kulupler[f] ? A(D.kulupler[f].ad) : f === 'yurtdisi' ? T('yurt dışı', 'abroad') : T('serbest oyuncu', 'free agent');
+  const ucret = x.tur === 'kiralik' ? T('kiralık', 'loan') : x.ucret ? T(`bonservis ${paraYazi(x.ucret)}`, `fee ${paraYazi(x.ucret)}`) : T('bedelsiz', 'free');
+  const sz = o.sozlesme ? T(` · haftalık ${paraYazi(o.sozlesme.maas)} · ${o.sozlesme.bitis} yazına kadar`, ` · ${paraYazi(o.sozlesme.maas)}/week · until summer ${o.sozlesme.bitis}`) : '';
+  const yz = yildiz(o.ca), pz = yildiz(o.pa ?? o.ca);
+  const neden = x.ihtiyac || x.neden || (x.tavsiye ? T('teknik direktörün tavsiyesi', "manager's recommendation") : null);
+  return `• ${OT(o)} — ${o.mevki}, ${o.yas} ${T('yaş', 'yrs')}, ${u.b} ${u.ad}\n   ← ${nere} · ${ucret}${sz}\n   ${T('Yetenek', 'Ability')} ${yz}★ · ${T('potansiyel', 'potential')} ${pz}★${neden ? `\n   ${T('Neden', 'Why')}: ${neden}` : ''}`;
+}
+
 export function pencereIsle(S, bugun, yarin, posta) {
   const D = S.D, kar = S.kariyer, P = D.pencere; if (!P) return;
   const pencere = P.pencere, son = P.son, kis = pencere === 'kis';
@@ -36,8 +50,9 @@ export function pencereIsle(S, bugun, yarin, posta) {
     const ad = x => D.oyuncular[x.pid] ? OT(D.oyuncular[x.pid]) : x.ad;
     const gel = R.rapor.filter(x => x.tur === 'gelen'), git = R.rapor.filter(x => x.tur === 'giden' || x.tur === 'kiralik');
     if (gel.length || git.length) posta({ kat: 'sd', onem: 2, baslik: gel.length ? T(`✅ Transfer tamam: ${gel.map(ad).join(', ')}`, `✅ Done deal: ${gel.map(ad).join(', ')}`) : T(`👋 Ayrılık: ${git.map(ad).join(', ')}`, `👋 Departure: ${git.map(ad).join(', ')}`),
-      metin: T(`Hocam, bugün${gel.length ? ` kadromuza katılanlar: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Aramızdan ayrılanlar:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}${gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join('')}`,
-        `Boss, today${gel.length ? ` we signed: ${gel.map(x => `${ad(x)}${x.ucret ? ` (${paraYazi(x.ucret)})` : ''}`).join(', ')}.` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Leaving us:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}`),
+      metin: T(`Hocam, bugün${gel.length ? ` kadromuza katılanlar:\n${gel.map(x => gelenSatir(D, x)).join('\n')}` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Aramızdan ayrılanlar:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}${gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join('')}`,
+        `Boss, today${gel.length ? ` we signed:\n${gel.map(x => gelenSatir(D, x)).join('\n')}` : ''}${git.length ? `${gel.length ? '\n\n' : ' '}Leaving us:\n${git.map(x => gidenSatir(D, x)).join('\n')}` : ''}`),
+      ...(gel.length === 1 && D.oyuncular[gel[0].pid] ? { ref: { oyuncu: gel[0].pid } } : {}),
       eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
     for (const b of R.bekleyen.filter(x => x.tur === 'teklif')) teklifEkle(S, { pid: b.pid, kulup: b.alici, ucret: b.ucret, maas: b.maas }, posta);
     R.bekleyen = R.bekleyen.filter(x => x.tur !== 'teklif');

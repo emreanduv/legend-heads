@@ -207,6 +207,7 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   D.serbestler = (D.serbestler || []).filter(x => x !== o.id);
   D.yurtdisi = (D.yurtdisi || []).filter(x => x !== o.id);
   alici.butce -= pesin; alici.oyuncular.push(o.id);
+  o.onceki = { kulup: satan?.id || null, durum: satan ? null : (o.durum || 'serbest'), sezon: D.sezon };   // nereden geldi (posta ve kariyer geçmişi için)
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
   o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 5 : o.yas <= 28 ? 4 : o.yas <= 31 ? 3 : 2), maas };
   defterYaz(o, ucret, D.sezon, o.sozlesme.bitis); o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
@@ -244,7 +245,7 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   return sonuc(ctx, K, o, true, null, secenek, ucret);
 }
 function sonuc(ctx, K, o, ok, neden, secenek, ucret = 0) {
-  if (ctx.kullanici && (K.id === ctx.kullanici.kulup) && (secenek.oncelik || secenek.tavsiye || ok)) ctx.rapor.push({ tur: ok ? 'gelen' : 'olmadi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, ucret, neden, gercek: !!secenek.gercek, tavsiye: !!secenek.tavsiye, ihtiyac: secenek.ihtiyac });
+  if (ctx.kullanici && (K.id === ctx.kullanici.kulup) && (secenek.oncelik || secenek.tavsiye || ok)) ctx.rapor.push({ tur: ok ? 'gelen' : 'olmadi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, ucret, neden, ...(ok ? { from: o.onceki?.kulup || o.onceki?.durum || null } : {}), gercek: !!secenek.gercek, tavsiye: !!secenek.tavsiye, ihtiyac: secenek.ihtiyac });
   return ok;
 }
 
