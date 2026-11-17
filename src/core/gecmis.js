@@ -55,3 +55,15 @@ export function gecmisOzet(D, o, en = false) {
   if (milli?.[0]) p.push(en ? `${milli[0]} cap${milli[0] === 1 ? '' : 's'}, ${milli[1]} goal${milli[1] === 1 ? '' : 's'} for his country` : `A milli takımda ${milli[0]} maç, ${milli[1]} gol`);
   return p.join(' · ');
 }
+
+/* eski kayıtlar: gerçek A milli maç ve golü (kaynaktaki mi) bir kez oyuncuya ekler; yeni dünyalarda dunyaUret zaten yazar */
+export function milliDoldur(D) {
+  if (!D || D.milliDoldu) return;
+  const I = indeks();
+  for (const o of Object.values(D.oyuncular)) {
+    if (o.anahtar == null) continue;
+    const mi = I.get(o.anahtar)?.mi;
+    if (mi?.[0] > 0) { o.milliMac = (o.milliMac || 0) + mi[0]; o.milliGol = (o.milliGol || 0) + Math.max(0, mi[1] || 0); }
+  }
+  D.milliDoldu = true;
+}

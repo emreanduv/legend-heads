@@ -160,6 +160,7 @@ export function oyuncuUret(r, { id, kulup, lig, mevki, hedefCA, kullanilan, numa
     oz, ca: caGercek, pa, kisilik, moral: 13, kondisyon: 100, form: [], zirve: caGercek,
   };
   if (sabit?.k) o.anahtar = sabit.k;
+  if (sabit?.mi?.[0] > 0) { o.milliMac = sabit.mi[0]; o.milliGol = Math.max(0, sabit.mi[1] || 0); }   // gerçek A milli maç ve gol (Vikipedi bilgi kutusu, türetilmiş veri)
   o.deger = degerHesapla(o, lig);
   o.sozlesme = { bitis: sezon + clamp(Math.round(r.norm(yas <= 23 ? 3.6 : yas <= 29 ? 2.8 : 1.6, 1.1)), 1, 5), maas: 0 };
   return o;
@@ -252,7 +253,7 @@ function kaynakKadro(r, c, lk, K, hedef, kullanilan, yeniId, D) {
     const ca = hedef * (1.12 - 0.36 * rk) + (PF.get(o).v - vOrt) * 40;
     const yas = yasHesapla(o.dogum);
     const p = oyuncuUret(r, { id: yeniId(), kulup: K.id, lig: lk, mevki: m, hedefCA: ca, kullanilan, numara: noVer(o, m),
-      sabit: { k: o.k, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: o.dogum || undefined } });
+      sabit: { k: o.k, mi: o.mi || undefined, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: o.dogum || undefined } });
     D.oyuncular[p.id] = p; K.oyuncular.push(p.id);
   });
   // eksik mevkiler: altyapıdan kurmaca gençler
@@ -287,7 +288,7 @@ export function mevkiDuzelt(D, kaynak) {
 export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
   const r = rng(tohum >>> 0);
   DIS_KULUP = kaynak?.disKulup || [];
-  const D = { surum: 1, tohum: tohum >>> 0, sezon: SEZON, ligler: {}, kulupler: {}, oyuncular: {}, turetilmis: !!kaynak, veriSeti: VERI.kurgu ? 'kurgu' : 'turetilmis', ekonomi: 2 };
+  const D = { surum: 1, tohum: tohum >>> 0, sezon: SEZON, ligler: {}, kulupler: {}, oyuncular: {}, turetilmis: !!kaynak, veriSeti: VERI.kurgu ? 'kurgu' : 'turetilmis', ekonomi: 2, milliDoldu: true };
   ekonomiAyarla(D);
   const kullanilan = new Set();
   let oid = 1;
