@@ -65,7 +65,7 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .tekrar[hidden],.mac .devre[hidden],.mac .tekrar-r[hidden]{display:none!important}
 .mac .tekrar-r{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:6;font:900 clamp(64px,10vw,110px)/.9 "Barlow Condensed",Arial,sans-serif;color:#ff1e14;background:rgba(8,10,12,.72);border:3px solid #ff1e14;border-radius:14px;padding:6px 18px 10px;text-shadow:0 2px 0 #7a0a06;box-shadow:0 0 18px rgba(255,30,20,.55);pointer-events:none;animation:tkrR .8s infinite alternate}
 @keyframes tkrR{from{transform:scale(1)}to{transform:scale(1.07)}}
-.mac .tekrar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 62px);max-width:calc(100% - 24px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 8px 6px 12px;z-index:6;max-width:calc(100% - 24px)}
+.mac .tekrar{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);max-width:calc(100% - 24px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(10,12,14,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:6px 8px 6px 12px;z-index:6;max-width:calc(100% - 24px)}
 .mac .tekrar span{font:700 13px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.18em;color:#0e1013;background:var(--gold,#e9b949);padding:4px 7px;border-radius:4px;animation:tkr 1s infinite alternate}
 .mac .tekrar b{font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes tkr{from{opacity:1}to{opacity:.55}}
