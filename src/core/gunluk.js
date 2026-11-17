@@ -3,6 +3,7 @@
    Kullanıcının kendi maçı olan günde ilerleme durur (maç önü ekranı). Dönen: o gün gelen kutusuna düşen mesajlar. */
 import { oynayamaz, yarismaGeri } from './kural.js';
 import { surprizGunluk } from './surpriz.js';
+import { kulupRaporu, sakatlikBildir } from './kulupRaporu.js';
 import * as SZ from './sezon.js';
 import { kulupGucu, ekonomiAyarla, GELIR_ORAN } from './dunya.js';
 import { rng, hash, clamp } from './rng.js';
@@ -188,7 +189,8 @@ export function gunGec(S, hook = {}) {
   if (!kar.issiz) try { surprizGunluk(S, yarin, posta); } catch (e) { console.warn('surpriz', e); }
   if (!kar.issiz) try { duzenGunluk(S, yarin, posta); } catch (e) { console.warn('duzen', e); }
   if (!kar.issiz) try { scoutHaftalik(S, yarin, posta); } catch (e) { console.warn('scout', e); }
-  if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); } }
+  if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); try { kulupRaporu(S, yarin, posta); } catch (e) { console.warn('kulupRaporu', e); } } }
+  if (!kar.issiz) try { sakatlikBildir(S, yarin, posta); } catch (e) { console.warn('sakatlik', e); }
   // 7) yarınki maç için rakip raporu
   const sm = SZ.siradaki(sz);
   if (sm && gunAl(sm.zaman) === gunEkle(yarin, 1)) rakipRaporu(S, sm, posta, T('Yarınki', 'Tomorrow'));
