@@ -11,6 +11,7 @@ import { gorevler, raporlar } from './scout.js';
 import { taksitBorcu } from './sd.js';
 import { uefadaMi, uefaAsama } from './uefa.js';
 import { zorunluBekleyen } from './posta.js';
+import { uyeler } from './teknikEkip.js';
 
 const OT = o => `${o.ad} ${o.soyad}`.trim();
 const ayAdi = g => new Date(g + 'T12:00:00Z').toLocaleDateString(T('tr-TR', 'en-GB'), { month: 'long', year: 'numeric' });
@@ -45,13 +46,13 @@ export function kulupRaporu(S, gun, posta) {
   const bas = baskan(S), guven = Math.round(kar.iliski?.guven ?? 55), viz = vizyonDurum(S), is = isler(K);
   bolum(`🏛️ YÖNETİM\n• Başkan ${bas?.ad || ''} (${TARZ[bas?.tarz]?.ikon || ''} ${String(TARZ[bas?.tarz]?.ad || '')}) · yönetimin güveni ${guven}/100\n• Vizyon: ${viz.filter(v => v.tamam).length}/${viz.length} hedef şu an tutuyor${viz.filter(v => !v.tamam).length ? ` (eksik: ${viz.filter(v => !v.tamam).map(v => String(v.yazi)).join('; ')})` : ''}\n• Yatırımlar: ${is.magaza} mağaza${is.kredi?.length ? ` · ${is.kredi.length} kredi` : ''}${is.stadIs ? ' · stadyum işi sürüyor' : ''}`,
     `🏛️ BOARD\n• Chairman ${bas?.ad || ''} · board confidence ${guven}/100\n• Vision: ${viz.filter(v => v.tamam).length}/${viz.length} targets on track\n• Investments: ${is.magaza} stores${is.kredi?.length ? ` · ${is.kredi.length} loans` : ''}${is.stadIs ? ' · stadium works ongoing' : ''}`);
-  if (guven < 35) { beklenen.push('Yönetimin güveni düşük: başkanla görüşmek ya da sonuçları düzeltmek gerek.'); beklenenEn.push('Board confidence is low: meet the chairman or improve results.'); }
+  if (guven < 35) bolum('• Yönetimin güveni düşük; sonuçlar düzelmezse başkan görüşme isteyecek.', '• Board confidence is low; the chairman will ask for a meeting if results do not improve.');
 
   // 💶 finans
   const maas = O.reduce((s, o) => s + (o.sozlesme?.maas || 0), 0), borc = taksitBorcu(D, K.id);
   bolum(`💶 FİNANS\n• Transfer bütçesi ${paraYazi(K.butce)} · haftalık maaş ${paraYazi(maas)} / ${paraYazi(K.maasButcesi)} (${Math.round(maas / Math.max(1, K.maasButcesi) * 100)}%)${borc ? `\n• Ödenecek bonservis taksitleri ${paraYazi(borc)}` : ''}`,
     `💶 FINANCE\n• Transfer budget ${paraYazi(K.butce)} · weekly wages ${paraYazi(maas)} / ${paraYazi(K.maasButcesi)}${borc ? `\n• Outstanding fee instalments ${paraYazi(borc)}` : ''}`);
-  if (maas > K.maasButcesi * 1.05) { beklenen.push('Maaşlar bütçeyi aşıyor: satış listesine bakmak gerekebilir.'); beklenenEn.push('Wages are over budget: consider the transfer list.'); }
+  if (maas > K.maasButcesi * 1.05) bolum('• Maaşlar bütçenin üstünde; yönetim ve SD bunu izliyor.', '• Wages are over budget; the board and DoF are monitoring it.');
 
   // 🧑‍💼 sportif direktör
   const kd = kuralDurumu(D, K), P = D.pencere, liste = kar.liste || [];
@@ -61,10 +62,9 @@ export function kulupRaporu(S, gun, posta) {
   if (kar.sd?.sozlesme === 'menajer' && biten.length) { beklenen.push(`${biten.length} oyuncunun sözleşme kararı sende (Sportif direktör → Sözleşmeler).`); beklenenEn.push(`${biten.length} contract decisions are yours.`); }
 
   // 🔭 scout
-  const R = raporlar(kar).filter(r => (r.gun || '').startsWith(ayOnce)), G = gorevler(kar);
-  bolum(`🔭 SCOUT\n• Geçen ay ${R.length} rapor, ${R.filter(r => r.oneri === 'imza').length} imza önerisi · ${G.length} görev sürüyor${R.filter(r => r.oneri === 'imza').length ? `\n• Öne çıkan: ${R.filter(r => r.oneri === 'imza').sort((a, b) => b.ps - a.ps).slice(0, 3).map(r => `${r.ad} (${r.yas}, ${r.mevki}, ${r.kad || 'serbest'})`).join(', ')}` : ''}`,
-    `🔭 SCOUTING\n• Last month ${R.length} reports, ${R.filter(r => r.oneri === 'imza').length} signing recommendations · ${G.length} assignments running`);
-  if (!G.length) { beklenen.push('Scoutların görevi yok: Scout merkezinden bir ülke, lig ya da mevki için görev ver.'); beklenenEn.push('Scouts have no assignment: give one in the scouting centre.'); }
+  const R = raporlar(kar).filter(r => (r.gun || '').startsWith(ayOnce)), G = gorevler(kar), AG = uyeler(K).filter(u => u.rol === 'scout');
+  bolum(`🔭 SCOUT\n• Geçen ay ${R.length} rapor, ${R.filter(r => r.oneri === 'imza').length} imza önerisi · scout ağı ${AG.length} kişi, ${new Set(AG.map(u => u.odak?.hedef)).size} pazar${G.length ? ` · senin verdiğin ${G.length} görev sürüyor` : ''}${R.filter(r => r.oneri === 'imza').length ? `\n• Öne çıkan: ${R.filter(r => r.oneri === 'imza').sort((a, b) => b.ps - a.ps).slice(0, 3).map(r => `${r.ad} (${r.yas}, ${r.mevki}, ${r.kad || 'serbest'})`).join(', ')}` : ''}`,
+    `🔭 SCOUTING\n• Last month ${R.length} reports, ${R.filter(r => r.oneri === 'imza').length} signing recommendations · network of ${AG.length} scouts${G.length ? ` · ${G.length} of your assignments running` : ''}`);
 
   // 🌱 altyapı
   const genc = O.filter(o => o.yas <= 19).sort((a, b) => (b.pa - b.ca) + b.ca * 0.3 - ((a.pa - a.ca) + a.ca * 0.3)), Bl = O.filter(o => bUygun(D, K, o));
@@ -86,8 +86,8 @@ export function kulupRaporu(S, gun, posta) {
   // 📌 senden beklenenler
   const z = zorunluBekleyen(kar).length;
   if (z) { beklenen.unshift(`Yanıt bekleyen ${z} karar var (gelen kutusunda ❗).`); beklenenEn.unshift(`${z} decisions are waiting for your answer.`); }
-  const metin = T(`Hocam, ${ayAdi(gun)} kulüp raporu. Her birim kendi işini özetledi.\n\n${B.join('\n\n')}\n\n📌 SENDEN BEKLENENLER\n${beklenen.length ? beklenen.map(x => `• ${x}`).join('\n') : '• Şu an bekleyen bir şey yok; işler yolunda.'}`,
-    `Boss, the club report for ${ayAdi(gun)}. Every department has summed up its work.\n\n${Ben.join('\n\n')}\n\n📌 WAITING FOR YOU\n${beklenenEn.length ? beklenenEn.map(x => `• ${x}`).join('\n') : '• Nothing pending; all in order.'}`);
+  const metin = T(`Hocam, ${ayAdi(gun)} kulüp raporu. Her birim kendi işini özetledi.\n\n${B.join('\n\n')}\n\n📌 SENDEN BEKLENEN KARARLAR\n${beklenen.length ? beklenen.map(x => `• ${x}`).join('\n') : '• Bekleyen kararın yok; asgari işler atanmış ve yürüyor. İnce ayar istersen Teknik ekip, Sportif direktör ve Scout merkezi ekranlarından yaparsın.'}`,
+    `Boss, the club report for ${ayAdi(gun)}. Every department has summed up its work.\n\n${Ben.join('\n\n')}\n\n📌 DECISIONS WAITING FOR YOU\n${beklenenEn.length ? beklenenEn.map(x => `• ${x}`).join('\n') : '• No decisions pending; the basics are assigned and running. Fine-tune on the Backroom staff, Director of football and Scouting centre screens.'}`);
   posta({ kat: 'yonetim', onem: beklenen.length ? 2 : 1, anahtar: `kulupraporu-${gun.slice(0, 7)}`, baslik: T(`📊 Kulüp raporu · ${ayAdi(gun)}`, `📊 Club report · ${ayAdi(gun)}`), metin,
     eylem: { act: 'nav', v: 'camia', etiket: T('🏛️ Camia', '🏛️ Club') } });
 }
