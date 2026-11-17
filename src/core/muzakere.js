@@ -4,6 +4,7 @@
    Kendi oyuncuna sözleşme uzatma; sözleşmesinin son yılındaki oyuncu yenilemezse sezon sonunda bedelsiz ayrılır.
    Sonuçlar belirlenimcidir (aynı teklif aynı cevabı alır): kayıt yükleyip yeniden denemek işe yaramaz.
    Sportif direktör yerinde durur: menajer isterse transferleri ona bırakır (temsilci), isterse kendisi yürütür. */
+import { uyum } from './taktik.js';
 import { pencereTarih, pencereAcikMi } from '../data/pencereler.js';
 import { istenenUcret, gelmeIhtimali, transferEt, ilkTaksit } from './sd.js';
 import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
@@ -216,8 +217,8 @@ export function scoutRaporu(S, o) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar?.kulup]; if (!K || !o || o.kulup === kar.kulup) return null;
   const kl = o.mevki === 'KL', gr = kl ? ['kaleci', 'zihinsel', 'fiziksel'] : ['teknik', 'zihinsel', 'fiziksel'];
   const L = gr.flatMap(g => OZELLIK[g]).map(([k, ad]) => [ad, o.oz[k] ?? 10]).sort((a, b) => b[1] - a[1]);
-  const ayni = K.oyuncular.map(id => D.oyuncular[id]).filter(x => x && x.mevki === o.mevki).sort((a, b) => b.ca - a.ca);
-  const ilk = ayni[0]?.ca ?? 0, ikinci = ayni[1]?.ca ?? 0;
+  const ayni = K.oyuncular.map(id => D.oyuncular[id]).filter(x => x && (x.mevki === o.mevki || uyum(x, o.mevki) >= 0.85)).map(x => x.ca * (x.mevki === o.mevki ? 1 : uyum(x, o.mevki))).sort((a, b) => b - a);   // o mevkide oynayabilenler
+  const ilk = ayni[0] ?? 0, ikinci = ayni[1] ?? 0;
   const yer = o.ca >= ilk + 3 ? 'ilk' : o.ca >= ikinci ? 'rotasyon' : 'yedek', umut = o.yas <= 21 && o.pa >= ilk + 6;
   const pahali = o.deger > K.butce * 1.15, oneri = (yer === 'ilk' || umut) && !pahali ? 'imza' : yer === 'yedek' && !umut ? 'unut' : 'izle';
   return { oneri, yer, umut, pahali, arti: L.slice(0, 3), eksi: L.slice(-2).reverse(), deger: o.deger };

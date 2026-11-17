@@ -4,6 +4,7 @@
 import { oynayamaz, yarismaGeri } from './kural.js';
 import { surprizGunluk } from './surpriz.js';
 import { kulupRaporu, sakatlikBildir } from './kulupRaporu.js';
+import { ekipKur, ekipKurPostasi } from './teknikEkip.js';
 import * as SZ from './sezon.js';
 import { kulupGucu, ekonomiAyarla, GELIR_ORAN } from './dunya.js';
 import { rng, hash, clamp } from './rng.js';
@@ -29,7 +30,7 @@ import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
 import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
-import { scoutHaftalik } from './scout.js';
+import { scoutHaftalik, agHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap } from './finans.js';
@@ -189,6 +190,10 @@ export function gunGec(S, hook = {}) {
   if (!kar.issiz) try { surprizGunluk(S, yarin, posta); } catch (e) { console.warn('surpriz', e); }
   if (!kar.issiz) try { duzenGunluk(S, yarin, posta); } catch (e) { console.warn('duzen', e); }
   if (!kar.issiz) try { scoutHaftalik(S, yarin, posta); } catch (e) { console.warn('scout', e); }
+  if (!kar.issiz) try {                                       // teknik ekip: asgari kadro her sezon tamamlanır (yeni kariyer, eski kayıt, sezon başı)
+    if (kar.ekipSezon !== D.sezon) { kar.ekipSezon = D.sezon; const y = ekipKur(S); if (y.length) posta(ekipKurPostasi(S, y)); }
+    agHaftalik(S, yarin, posta);
+  } catch (e) { console.warn('ekip', e); }
   if (ayBasi(yarin)) { aylik(S, posta); if (SZ.siradaki(sz) && !kar.issiz) { aylikCamia(S, posta); sdSozlesmeAylik(S, yarin, posta); try { kulupRaporu(S, yarin, posta); } catch (e) { console.warn('kulupRaporu', e); } } }
   if (!kar.issiz) try { sakatlikBildir(S, yarin, posta); } catch (e) { console.warn('sakatlik', e); }
   // 7) yarınki maç için rakip raporu

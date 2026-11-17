@@ -9,13 +9,15 @@ import { hash, clamp } from './rng.js';
 import { T } from './metin.js';
 import { kulupGucu, ligItibar } from './dunya.js';
 import { scoutRaporu, ONERI } from './muzakere.js';
+import { kadroHazirla } from './kupa.js';
+import { uyeler, odakAdi } from './teknikEkip.js';
 import { tavsiyeDegerlendir, kulupDizilisi, YONERGE_VARSAYILAN } from './sd.js';
 
 const h01 = s => (hash(s) >>> 0) / 4294967295;
 const gunEkle = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const gunFark = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5);
 const ONERI_KOD = { imza: 2, izle: 1, unut: 0 }, KOD_ONERI = ['unut', 'izle', 'imza'];
-const KAYNAK = ['istek', 'kesif', 'gorev'];
+const KAYNAK = ['istek', 'kesif', 'gorev', 'ag'];
 export const GOREV_TUR = {
   ulke: [T('Ülke', 'Country'), '🌍'], lig: [T('Lig', 'League'), '🏆'], mevki: [T('Mevki', 'Position'), '🎯'],
   genc: [T('Genç yetenekler', 'Young talents'), '🌱'], biten: [T('Sözleşmesi bitenler', 'Expiring contracts'), '📝'],
@@ -47,7 +49,7 @@ export function raporYaz(S, o, kaynak = 'istek', gorev = null) {
    menajerin ayrıca "Sportif direktöre öner" demesi gerekmez. Menajerin kendi önerdiği kayıtlara dokunulmaz. */
 function sdyeGonder(S, o, r) {
   const kar = S.kariyer, K = S.D.kulupler[kar.kulup];
-  if (!(r.oneri === 'imza' || (r.yas <= 21 && r.ps >= 4 && r.oneri !== 'unut'))) return false;
+  if (!((r.oneri === 'imza' && r.ps >= 3) || (r.yas <= 21 && r.ps >= 4 && r.oneri !== 'unut'))) return false;   // zayıf oyuncu "imza" önerisiyle de listeye girmez
   const L = kar.liste ||= []; if (L.some(y => y.pid === o.id)) return false;
   try {
     const x = tavsiyeDegerlendir(S.D, K, o, kar.sd || YONERGE_VARSAYILAN, kar.taktik?.dizilis || kulupDizilisi(S.D, K));
@@ -81,7 +83,10 @@ function adaylar(S, g) {
   if (g.tur === 'ulke') L = L.filter(o => o.uyruk === g.hedef);
   if (g.tur === 'lig') L = L.filter(o => D.kulupler[o.kulup]?.lig === g.hedef);
   if (g.tur === 'mevki') L = L.filter(o => o.mevki === g.hedef);
-  if (g.tur === 'genc') L = L.filter(o => o.yas <= 21 && o.pa >= hedef * 0.92);
+  if (g.tur === 'genc' && g.hedef) {                          // bir ligin gençleri (ör. ikinci lig): kadrolar gerekirse oluşturulur
+    for (const kid of D.ligler[g.hedef]?.kulupler || []) if (D.kulupler[kid]?.hafif) kadroHazirla(D, D.kulupler[kid]);
+    L = Object.values(D.oyuncular).filter(o => o.kulup && o.kulup !== K.id && !yakin.has(o.id) && D.kulupler[o.kulup]?.lig === g.hedef && o.yas <= 21 && o.pa >= hedef * 0.9);
+  } else if (g.tur === 'genc') L = L.filter(o => o.yas <= 21 && o.pa >= hedef * 0.92);
   if (g.tur === 'biten') L = L.filter(o => !o.kulup || o.sozlesme?.bitis <= D.sezon + 1);
   const puan = o => g.tur === 'genc' ? o.pa + (o.cevher ? 6 : 0) : -Math.abs(o.ca - (hedef + 4)) + (o.yas <= 24 ? 4 : 0) - (o.deger > K.butce * 1.5 ? 6 : 0);
   return L.map(o => [o, puan(o) + h01(o.id + kar.gun) * 6]).sort((a, b) => b[1] - a[1]).map(x => x[0]);
@@ -100,6 +105,26 @@ export function scoutHaftalik(S, gun, posta) {
       metin: T(`Bu haftanın raporları (mevcut / potansiyel yıldız, kadromuza göre):\n\n${yeni.map(satir).join('\n')}${yeni.some(r => r.sdye) ? '\n\n🧑‍💼 işaretliler (imza önerilenler ve gelecek vaat eden gençler) sportif direktörün takip listesine kendiliğinden girdi.' : ''}\n\nOyuncuların bütün özellikleri artık kartlarında görünüyor.`, `This week's reports (current / potential stars, relative to our squad):\n\n${yeni.map(satir).join('\n')}${yeni.some(r => r.sdye) ? '\n\n🧑‍💼 Marked players (signing recommendations and promising youngsters) were added to the DoF shortlist automatically.' : ''}\n\nTheir full attributes are now visible on their profiles.`),
       eylem: { act: 'nav', v: 'scout', etiket: T('🔭 Scout merkezi', '🔭 Scouting centre') }, oyuncular: yeni.map(r => [r.pid, r.ad]) });
   }
+}
+
+/* scout ağı: her scout her pazartesi kendi pazarından rapor yazar (puanı 14 ve üstüyse iki); hepsi tek mailde */
+export function agHaftalik(S, gun, posta) {
+  const kar = S.kariyer; if (!kar || kar.issiz || new Date(gun + 'T12:00:00Z').getUTCDay() !== 1) return;
+  const D = S.D, K = D.kulupler[kar.kulup], U = uyeler(K).filter(u => u.rol === 'scout' && u.odak?.hedef);
+  if (!U.length) return;
+  const R = [];
+  for (const u of U) {
+    const n = u.puan >= 14 ? 2 : 1;
+    const yeni = adaylar(S, { tur: u.odak.tur, hedef: u.odak.hedef }).slice(0, n).map(o => { (kar.gozlem ||= {})[o.id] = gun; const r = raporYaz(S, o, 'ag', u.id); return r && { ...r, scout: u }; }).filter(Boolean);
+    u.rapor = (u.rapor || 0) + yeni.length; R.push(...yeni);
+  }
+  if (!R.length) return;
+  const yz = v => `${'★'.repeat(Math.floor(v))}${v % 1 ? '½' : ''}`;
+  const satir = r => `${r.sdye ? '🧑‍💼' : '•'} ${r.ad} (${r.yas}, ${r.mevki}, ${r.kad || T('serbest', 'free agent')}) · ${yz(r.ys)} / ${yz(r.ps)} · ${ONERI[r.oneri][0]} — ${r.scout.ad}, ${odakAdi(D, r.scout.odak)}`;
+  posta({ kat: 'sd', onem: R.some(r => r.oneri === 'imza') ? 2 : 1, baslik: T(`🔭 Scout ağı: haftanın ${R.length} raporu`, `🔭 Scouting network: ${R.length} reports this week`),
+    metin: T(`Hocam, scoutlarımızın bu haftaki raporları (mevcut / potansiyel yıldız, kadromuza göre):\n\n${R.map(satir).join('\n')}${R.some(r => r.sdye) ? '\n\n🧑‍💼 işaretliler sportif direktörün takip listesine girdi.' : ''}`,
+      `Boss, this week's reports from our scouts (current / potential stars, relative to our squad):\n\n${R.map(satir).join('\n')}`),
+    eylem: { act: 'nav', v: 'scout', etiket: T('🔭 Scout merkezi', '🔭 Scouting centre') }, oyuncular: R.map(r => [r.pid, r.ad]) });
 }
 
 /* sezon sezon özet (ve toplam) */

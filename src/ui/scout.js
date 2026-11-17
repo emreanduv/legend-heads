@@ -48,7 +48,7 @@ function raporSekme(S, UI, L) {
       <label>${T('Sezon', 'Season')}${sec('sezon', F.sezon, [['', T('Tüm sezonlar (toplam)', 'All seasons (total)')], ...sezonlar.map(s => [s, sezonAd(s)])])}</label>
       <label>${T('Öneri', 'Recommendation')}${sec('oneri', F.oneri, [['', T('Hepsi', 'All')], ['imza', `✅ ${ONERI.imza[1]}`], ['izle', `👀 ${ONERI.izle[1]}`], ['unut', `✖️ ${ONERI.unut[1]}`]])}</label>
       <label>${T('Mevki', 'Position')}${sec('mv', F.mv, [['', T('Hepsi', 'All')], ['K', T('Kaleci', 'Goalkeeper')], ['D', T('Savunma', 'Defence')], ['O', T('Orta saha', 'Midfield')], ['F', T('Hücum', 'Attack')]])}</label>
-      <label>${T('Kaynak', 'Source')}${sec('kaynak', F.kaynak, [['', T('Hepsi', 'All')], ['gorev', T('Görevler', 'Assignments')], ['istek', T('İstediğim gözlemler', 'My requests')], ['kesif', T('Genç keşfi', 'Youth discovery')]])}</label>
+      <label>${T('Kaynak', 'Source')}${sec('kaynak', F.kaynak, [['', T('Hepsi', 'All')], ['gorev', T('Görevler', 'Assignments')], ['ag', T('Scout ağı', 'Scouting network')], ['istek', T('İstediğim gözlemler', 'My requests')], ['kesif', T('Genç keşfi', 'Youth discovery')]])}</label>
       <label>${T('Sırala', 'Sort by')}${sec('sira', F.sira, [['tarih', T('Tarih', 'Date')], ['pot', T('Potansiyel', 'Potential')], ['mevcut', T('Mevcut', 'Current')], ['deger', T('Değer', 'Value')]])}</label>
     </div>
     <label class="ara-c"><input type="checkbox" data-scf="genc" ${F.genc ? 'checked' : ''}> ${T('Yalnız 21 yaş ve altı', 'Under-21s only')}</label>
