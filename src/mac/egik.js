@@ -48,6 +48,8 @@ function formalar(ev, dep) {
 }
 
 
+/* maç hızı: son izlenen maçta seçilen hız sonraki maçlarda da geçerli (x1 / x2 / x4) */
+function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
 export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr' }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
@@ -61,7 +63,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="skor" aria-label="Skor"><div class="clk">0'</div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div>
-      <div class="ctrls">${oyna ? '' : '<button class="mbtn" data-m="hiz" type="button">Hız x1</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>'}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
+      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
       <div class="strip">Maç başlamak üzere</div></div>
@@ -140,7 +142,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
 
   /* ---------- motor ---------- */
   const evEl = $('.strip');
-  let hizli = false, running = false, paused = false, speed = 1, bitisGosterildi = false;
+  let hizli = false, running = false, paused = false, speed = hizOku(), bitisGosterildi = false;
   const SES = tribunSesi();
   /* tribün hali (Kaptan Mecit 3'teki gibi): her tribün kendi takımı için — golde atanın taraftarı zıplar, öbürü yıkılır; hücumda hücum edenin taraftarı kıpırdanır */
   const TH = { hucum: 0, ger: 0 };
@@ -415,7 +417,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'dur') durdur();
     else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
     else if (m === 'ses') { SES.ac(!SES.acik); if (SES.acik && running && !paused && !hizli) SES.baslat(); sesDugme(); }
-    else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; }
+    else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; try { localStorage.setItem('cbm-hiz', String(speed)); } catch (er) { /* tarayıcı belleği yok */ } }
     else if (m === 'sonuc') sonucaGit();
     else if (m === 'bitir') { kapat(); bitince?.(sonuc()); }
     else if (m === 'cik') { kapat(); cikis?.(); }

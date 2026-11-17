@@ -78,8 +78,12 @@ export function tribunSesi() {
     try { eski?.close?.(); } catch (e) { /* */ }
     if (kur()) { try { ctx.resume?.(); } catch (e) { /* */ } ana.gain.value = acik ? 0.9 : 0; if (buf.ugultu) ugultuBaslat(); }
   };
-  const dokunus = () => { if (!gerekli() || ctx.state === 'running') return; canlandir(); setTimeout(() => { if (gerekli() && ctx.state !== 'running') yenidenKur(); }, 300); };
-  const gorunurluk = () => { if (!ctx) return; if (document.hidden) { try { ctx.suspend?.(); } catch (e) { /* */ } } else { canlandir(); setTimeout(canlandir, 400); setTimeout(canlandir, 1200); } };
+  const dokunus = () => { tamir(); if (!gerekli() || ctx.state === 'running') return; canlandir(); setTimeout(() => { if (gerekli() && ctx.state !== 'running') yenidenKur(); }, 300); };
+  /* Arka plandan dönünce yalnız resume yetmiyor: iOS motoru "running" gösterip sessiz bırakabiliyor (Emre, 17 Kas 2026).
+     Gizlenen motor dönüşte baştan kurulur; o an kurulamazsa (ses kapalı, mola) ilk fırsatta kurulur. */
+  let bozuk = false;
+  const tamir = () => { if (!bozuk || !ctx || kapali || !calisiyor || !acik || document.hidden) return; bozuk = false; yenidenKur(); };
+  const gorunurluk = () => { if (!ctx) return; if (document.hidden) { bozuk = true; try { ctx.suspend?.(); } catch (e) { /* */ } } else { tamir(); canlandir(); setTimeout(canlandir, 400); setTimeout(canlandir, 1200); } };
   const hazir = () => !kapali && acik && calisiyor && kur() && ctx.state !== 'closed';
   /* tek seferlik gürültü dalgası: süre, en yüksek ses, filtre, atak, pan (−1 sol … 1 sağ), frekans kayması */
   function dalga(d, v, f, tip = 'bandpass', atak = 0.15, q = 0.8, pan = 0, f2 = null, gecikme = 0) {
@@ -113,9 +117,10 @@ export function tribunSesi() {
   const davul = (gecikme = 0) => { ton(78, 0.32, 0.22, 'sine', gecikme, 48); dalga(0.05, 0.05, 500, 'lowpass', 0.003, 0.7, 0, null, gecikme); };
   return {
     get acik() { return acik; },
-    baslat() { calisiyor = true; if (!acik) return; if (kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4); } },
+    baslat() { calisiyor = true; if (!acik) return; tamir(); if (kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4); } },
     ac(v) {
       acik = v; sesTercihiYaz(v);
+      if (v) tamir();
       if (v && calisiyor && kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25); }
       else if (ctx && ana) ana.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
     },
