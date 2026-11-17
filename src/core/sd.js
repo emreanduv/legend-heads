@@ -150,11 +150,18 @@ function kulupSatar(D, o, alici, oncelik) {
   if (yildiz && !oncelik && ustKod(satan.lig) === ustKod(alici.lig) && satan.itibar > alici.itibar * 1.1) return false;   // rakibe yıldız satılmaz
   return true;
 }
-/* ---------- taksitli bonservis (günümüz futbolunda olağan): peşinat + sonraki sezon başlarında taksitler; taksitli ödeme
-   satıcıya biraz daha fazla ödetir (taksit başına %2,5). Yapay zekâ kulüpleri büyük transferi bütçeyi aşmadan taksitle yapar. */
+/* ---------- taksitli bonservis (günümüz futbolunda olağan): peşinat + sonraki sezon başlarında taksitler.
+   Vade farkı gerçek piyasa faiziyle: 12 aylık Euribor (aylık ortalama, global-rates.com) + kredi marjı. Marj: elit kulüplerde
+   %1,5 (Off The Pitch, Ekim 2025: kulüpler arası taksit alacaklarına verilen kredilerde marj "%2'nin üstünden %1,5'e" indi);
+   diğer kulüplerde %2,5 (tahmin: "%2'nin üstü" ortalamasından). Her taksit, ödendiği yıl kadar bu oranla büyür; peşinat faizsizdir.
+   Yapay zekâ kulüpleri büyük transferi bütçeyi aşmadan taksitle yapar. */
 export const TAKSIT = { 1: [1], 2: [0.5, 0.5], 3: [0.4, 0.3, 0.3], 4: [0.25, 0.25, 0.25, 0.25] };
-export const taksitPrim = n => 1 + 0.025 * ((n || 1) - 1);
-export const ilkTaksit = (ucret, n = 1) => Math.round(ucret * taksitPrim(n) * TAKSIT[n || 1][0]);
+export const EURIBOR12 = { '2025-11': 2.217, '2026-01': 2.245, '2026-02': 2.221, '2026-03': 2.565, '2026-04': 2.747, '2026-05': 2.804, '2026-06': 2.798, '2026-07': 2.855, '2026-08': 2.954, '2026-09': 3.247, '2026-10': 3.239, '2026-11': 3.279 };   // veri bitince son değer kalır
+export function euribor(gun) { const ay = String(gun || '').slice(0, 7), K = Object.keys(EURIBOR12).sort(); let v = EURIBOR12[K[0]]; for (const k of K) if (k <= ay) v = EURIBOR12[k]; return v / 100; }
+export const vadeMarji = K => (K?.itibar ?? 50) >= 75 ? 0.015 : 0.025;
+export const vadeOrani = (D, K) => euribor(D?.bugun) + vadeMarji(K);
+export const taksitPrim = (n, r = 0.05) => (TAKSIT[n || 1] || TAKSIT[1]).reduce((s, p, i) => s + p * Math.pow(1 + r, i), 0);
+export const ilkTaksit = (ucret, n = 1) => Math.round(ucret * (TAKSIT[n || 1] || TAKSIT[1])[0]);
 export const taksitBorcu = (D, kid) => (D.taksitler || []).filter(t => t.alici === kid).reduce((s, t) => s + t.tutar, 0);
 export function taksitSecAI(D, K, ucret) {
   if (EKO !== 2 || ucret <= K.butce * 0.55 || taksitBorcu(D, K.id) > Math.max(0, K.butce) * 1.5) return 1;
@@ -187,8 +194,8 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   }
   if (satan && ucret > 0 && o.yas <= 23) o.satisPay = { kulup: satan.id, oran: 0.15 };
   const n = satan && ucret > 0 ? (bilgi.taksit || taksitSecAI(D, alici, ucret)) : 1, plan = TAKSIT[n] || TAKSIT[1];
-  const toplam = Math.round(ucret * taksitPrim(n)), pesin = n > 1 ? Math.round(toplam * plan[0]) : ucret;
-  for (let i = 1; i < plan.length; i++) (D.taksitler ||= []).push({ alici: alici.id, satan: satan.id, pid: o.id, ad: `${o.ad} ${o.soyad}`.trim(), tutar: Math.round(toplam * plan[i]), sezon: D.sezon + i, kalan: plan.length - i });
+  const r = vadeOrani(D, alici), pesin = n > 1 ? Math.round(ucret * plan[0]) : ucret;
+  for (let i = 1; i < plan.length; i++) (D.taksitler ||= []).push({ alici: alici.id, satan: satan.id, pid: o.id, ad: `${o.ad} ${o.soyad}`.trim(), tutar: Math.round(ucret * plan[i] * Math.pow(1 + r, i)), sezon: D.sezon + i, kalan: plan.length - i, oran: Math.round(r * 1e4) / 1e4 });
   if (satan) { satan.oyuncular = satan.oyuncular.filter(x => x !== o.id); satan.butce += pesin; satan.satisSezon = (satan.satisSezon || 0) + pesin; }
   // FIFA RSTP 2027 (1 Ocak 2027'den itibaren): yıllık 150 bin €'nun altında kazanan oyuncu, ülkeler arası kalıcı transferde
   // bonservisin en az %5'ini satan kulüpten alır

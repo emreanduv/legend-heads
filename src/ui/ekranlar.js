@@ -22,7 +22,7 @@ import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
-import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN, ilkTaksit, taksitPrim } from '../core/sd.js';
+import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN, ilkTaksit, taksitPrim, vadeOrani } from '../core/sd.js';
 import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
 import { donusYazi } from '../core/saglik.js';
@@ -892,7 +892,7 @@ export function muzakereHtml(S, m) {
     return `${ust}<div class="kv tv-kv"><div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div><div><span>Bütçen</span><b>${para(K.butce)}</b></div></div>
       ${adim('Bonservis teklifi', m.ucret, [['ucret:-10', '−10%'], ['ucret:-2', '−2%'], ['ucret:2', '+2%'], ['ucret:10', '+10%']], para)}
       <div class="mzk-satir"><span>Ödeme</span><div class="mzk-rol">${[[1, 'Peşin'], [2, '2 taksit'], [3, '3 taksit'], [4, '4 taksit']].map(([k, ad]) => `<button class="sp ${(m.taksit || 1) === k ? 'on' : ''}" data-act="mzk" data-v="taksit:${k}">${ad}</button>`).join('')}</div></div>
-      ${(m.taksit || 1) > 1 ? `<p class="dim kucuk-yazi">💳 Şimdi ${para(ilkTaksit(m.ucret, m.taksit))}, sonraki ${m.taksit - 1} sezonun başında kalan ${para(Math.round(m.ucret * taksitPrim(m.taksit)) - ilkTaksit(m.ucret, m.taksit))}. Toplam ${para(Math.round(m.ucret * taksitPrim(m.taksit)))} (taksit başına %2,5 vade farkı).</p>` : ''}
+      ${(m.taksit || 1) > 1 ? (() => { const r = vadeOrani(S.D, S.D.kulupler[S.kariyer.kulup]), top = Math.round(m.ucret * taksitPrim(m.taksit, r)); return `<p class="dim kucuk-yazi">💳 Şimdi ${para(ilkTaksit(m.ucret, m.taksit))}, kalan ${m.taksit - 1} taksit sonraki sezonların başında. Toplam ${para(top)}: vade farkı yıllık %${(r * 100).toFixed(2).replace('.', ',')} (12 aylık Euribor + kulübümüzün kredi marjı).</p>`; })() : ''}
       ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Teklifi gönder</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
   }
   const ister = m.asama === 'uzat' ? Math.max(o.sozlesme.maas, 0) : MZ.istenenMaas(D, o, K);
