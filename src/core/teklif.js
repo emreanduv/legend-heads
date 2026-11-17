@@ -3,7 +3,7 @@
    - Söylentisi çıkan oyuncuya söylentideki kulüp dönem içinde gerçek teklif yapar; dönem dışında (Eylül–Aralık, Şubat–Mayıs)
      "dönem açılınca" anlaşması için teklif gelir.
    - Cevap: Kabul (dönem açıksa hemen, değilse dönem açıldığında), Pazarlık (karşı teklif; kulüp artırır ya da çekilir), Ret.
-     4 gün içinde cevap verilmezse sportif direktör reddeder. Oyuncu da konuşur: kendisini isteyen büyük kulübe gidemezse morali bozulabilir.
+     Menajer yanıt verene kadar oyun ilerlemez (FM gibi). Oyuncu da konuşur: kendisini isteyen büyük kulübe gidemezse morali bozulabilir.
    Durum kar.teklifler'de (son 30 kayıt). */
 import { rng, hash, clamp } from './rng.js';
 import { T, A, paraYazi } from './metin.js';
@@ -29,8 +29,17 @@ export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', d
   if (!o || !Kl || o.kulup !== kar.kulup || kulup === kar.kulup) return null;
   if (acikTeklifler(kar).some(t => t.pid === pid && t.kulup === kulup)) return null;
   const deger = istenenUcret(D, o);
-  const t = { id: `t${hash(pid + kulup + kar.gun) >>> 0}`.slice(0, 12), pid, kulup, ucret: Math.round(ucret / 5e4) * 5e4, maas: maas || Math.max(maasHesapla(o, Kl), Math.round(o.sozlesme.maas * 1.1)), deger, gun: kar.gun, son: gunEkle(kar.gun, SURE), durum: 'bekliyor', kaynak, donemDisi, tur: 0 };
+  const t = { id: `t${hash(pid + kulup + kar.gun + '#' + (kar.teklifler?.length || 0)) >>> 0}`.slice(0, 12),   // pazarlıktaki yeni teklif aynı gün gelir: kimlik ayrı olmalı (yoksa mail yazılmaz, teklif sessizce düşerdi)
+    pid, kulup, ucret: Math.round(ucret / 5e4) * 5e4, maas: maas || Math.max(maasHesapla(o, Kl), Math.round(o.sozlesme.maas * 1.1)), deger, gun: kar.gun, son: gunEkle(kar.gun, SURE), durum: 'bekliyor', kaynak, donemDisi, tur: 0 };
   liste(kar).unshift(t); if (kar.teklifler.length > 30) kar.teklifler.length = 30;
+  t.kaynak = kaynak;
+  teklifPostasi(S, t, posta);
+  return t;
+}
+/* teklif maili: karar verilmeden oyun ilerlemez (zorunlu) */
+function teklifPostasi(S, t, posta) {
+  const D = S.D, kar = S.kariyer, o = D.oyuncular[t.pid], Kl = D.kulupler[t.kulup], pid = t.pid, kulup = t.kulup, kaynak = t.kaynak, donemDisi = t.donemDisi, deger = t.deger || istenenUcret(D, o);
+  if (!o || !Kl) return;
   const istek = gelmeIhtimali(D, o, Kl), buyuk = ustKulup(D, kulup) > ustKulup(D, kar.kulup) * 1.05;
   const oyuncuSoz = istek >= 0.62 ? T(`${OT(o)} bu teklifi duyunca heyecanlandı; gitmek istiyor.`, `${OT(o)} is excited by the offer and wants to go.`)
     : istek <= 0.35 ? T(`${OT(o)} kulübünde mutlu, gitmeye pek niyeti yok.`, `${OT(o)} is happy here and has little interest in leaving.`)
@@ -41,12 +50,11 @@ export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', d
     : T('Piyasa değerinin altında; pazarlık payı var.', 'Below his market value; there is room to negotiate.');
   posta({ kat: 'sd', onem: 2, ref: { oyuncu: pid }, anahtar: `teklif-${t.id}`, teklif: t.id, zorunlu: true,   // FM gibi: karar verilmeden oyun ilerlemez
     baslik: T(`📩 Resmî teklif: ${K(D, kulup)} → ${OT(o)} (${paraYazi(t.ucret)})`, `📩 Official bid: ${K(D, kulup)} for ${OT(o)} (${paraYazi(t.ucret)})`),
-    metin: T(`Hocam, ${K(D, kulup)} ${OT(o)} için resmî teklif yaptı${kaynak === 'soylenti' ? ' (haftalardır konuşulan ilgi resmîleşti)' : ''}.\n\n• Bonservis: ${paraYazi(t.ucret)}\n• Piyasa değeri: ${paraYazi(deger)}\n• Oyuncuya önerilen maaş: ${paraYazi(t.maas)}/hafta\n${donemDisi ? '• Transfer, dönem açılınca tamamlanır.\n' : ''}\n${sdSoz} ${oyuncuSoz}${buyuk ? '' : ''}\n\n${SURE} gün içinde cevap vermezsen teklifi reddederim.`,
-      `Boss, ${K(D, kulup)} have made an official bid for ${OT(o)}${kaynak === 'soylenti' ? ' (the interest we have been hearing about is now official)' : ''}.\n\n• Fee: ${paraYazi(t.ucret)}\n• Market value: ${paraYazi(deger)}\n• Wage offered to the player: ${paraYazi(t.maas)}/week\n${donemDisi ? '• The move would go through when the window opens.\n' : ''}\n${sdSoz} ${oyuncuSoz}\n\nIf you do not reply within ${SURE} days, I will turn it down.`),
+    metin: T(`Hocam, ${K(D, kulup)} ${OT(o)} için resmî teklif yaptı${kaynak === 'soylenti' ? ' (haftalardır konuşulan ilgi resmîleşti)' : ''}.\n\n• Bonservis: ${paraYazi(t.ucret)}\n• Piyasa değeri: ${paraYazi(deger)}\n• Oyuncuya önerilen maaş: ${paraYazi(t.maas)}/hafta\n${donemDisi ? '• Transfer, dönem açılınca tamamlanır.\n' : ''}\n${sdSoz} ${oyuncuSoz}${buyuk ? '' : ''}\n\nKarar senin: sen yanıt verene kadar oyun ilerlemez.`,
+      `Boss, ${K(D, kulup)} have made an official bid for ${OT(o)}${kaynak === 'soylenti' ? ' (the interest we have been hearing about is now official)' : ''}.\n\n• Fee: ${paraYazi(t.ucret)}\n• Market value: ${paraYazi(deger)}\n• Wage offered to the player: ${paraYazi(t.maas)}/week\n${donemDisi ? '• The move would go through when the window opens.\n' : ''}\n${sdSoz} ${oyuncuSoz}\n\nThe decision is yours: the game will not move on until you reply.`),
     eylem: { act: 'teklif', v: `${t.id}:kabul`, etiket: T('✅ Kabul et', '✅ Accept') },
     eylem2: { act: 'teklif', v: `${t.id}:pazarlik`, etiket: T('💬 Pazarlık: daha fazla iste', '💬 Negotiate: ask for more') },
     eylem3: { act: 'teklif', v: `${t.id}:red`, etiket: T('❌ Reddet', '❌ Reject') } });
-  return t;
 }
 
 /* transferi yap (dönem açıkken) */
@@ -103,6 +111,7 @@ export function teklifCevap(S, id, cevap, posta = m => postaEkle(S.kariyer, m)) 
 /* günlük: süresi dolan teklifler, dönem açılınca anlaşmalar, söylentiden teklife */
 export function teklifGunluk(S, bugun, posta) {
   const D = S.D, kar = S.kariyer; if (!kar || kar.issiz) return;
+  for (const t of acikTeklifler(kar)) if (t.son <= bugun && !(kar.posta || []).some(p => p.teklif === t.id)) { t.son = gunEkle(bugun, SURE); teklifPostasi(S, t, posta); }   // eski kayıtlarda maili yazılmamış teklif: önce sorulur
   for (const t of acikTeklifler(kar)) if (t.son <= bugun) {
     t.durum = 'sure';
     for (const p of kar.posta || []) if (p.teklif === t.id) p.cevaplandi = true;
