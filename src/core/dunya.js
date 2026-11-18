@@ -155,7 +155,7 @@ export function oyuncuUret(r, { id, kulup, lig, mevki, hedefCA, kullanilan, numa
   const ikinci = sabit ? (sabit.ikinci || []).filter(m => m !== mevki) : rastgeleIkinci;   // gerçek oyuncu: yalnız kaynaktaki yan mevkiler
   const kisilik = Object.fromEntries(KISILIK.map(([k]) => [k, clamp(Math.round(r.norm(11, 3.5)), 1, 20)]));
   const o = {
-    id, ad: isim.ad, soyad: isim.soyad, uyruk, dogum: dogum.toISOString().slice(0, 10), yas, kulup, mevki, ikinci, ayak,
+    id, ad: isim.ad, soyad: isim.soyad, uyruk, ...(sabit?.uyrukTahmin ? { uyrukTahmin: 1 } : {}), ...(sabit?.ara ? { ara: sabit.ara } : {}), dogum: dogum.toISOString().slice(0, 10), yas, kulup, mevki, ikinci, ayak,
     boy: clamp(boy, 160, 202), kilo: clamp(Math.round(r.norm(boy - 105, 5)), 55, 100), no: numara,
     oz, ca: caGercek, pa, kisilik, moral: 13, kondisyon: 100, form: [], zirve: caGercek,
   };
@@ -256,7 +256,7 @@ function kaynakKadro(r, c, lk, K, hedef, kullanilan, yeniId, D) {
     const dogumY = o.dogum || (Number.isFinite(ilkSezon) ? String(ilkSezon - 19) : null);
     const yas = yasHesapla(dogumY);
     const p = oyuncuUret(r, { id: yeniId(), kulup: K.id, lig: lk, mevki: m, hedefCA: ca, kullanilan, numara: noVer(o, m),
-      sabit: { k: o.k, mi: o.mi || undefined, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: dogumY || undefined } });
+      sabit: { k: o.k, mi: o.mi || undefined, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, ...(o.uyruk ? {} : { uyrukTahmin: 1 }), ...(o.ara ? { ara: o.ara } : {}), yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: dogumY || undefined } });
     D.oyuncular[p.id] = p; K.oyuncular.push(p.id);
   });
   // eksik mevkiler: altyapıdan kurmaca gençler

@@ -63,7 +63,7 @@ export function turnuvalar(y) {                                 // takvim yılı
 /* ülke gücü: havuzdaki en iyi 11'in ortalaması (turnuvaya katılımı ve çağrı eşiğini belirler) */
 export function ulkeler(D) {
   const U = {};
-  for (const o of Object.values(D.oyuncular)) if (o.uyruk && (o.kulup || o.durum === 'yurtdisi')) (U[o.uyruk] ||= []).push(o);
+  for (const o of Object.values(D.oyuncular)) if (o.uyruk && !o.uyrukTahmin && (o.kulup || o.durum === 'yurtdisi')) (U[o.uyruk] ||= []).push(o);   // uyruğu veride yoksa milli takıma çağrılmaz (tahminle Türk sayılan Muriqi gibi)
   for (const k in U) U[k].sort((a, b) => b.ca - a.ca);
   return U;
 }

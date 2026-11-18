@@ -8,6 +8,13 @@ import { MEVKI, MEVKI_SIRA } from '../data/ozellikler.js';
 import { T } from '../core/metin.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
+import { hash } from '../core/rng.js';
+
+/* gerçek adla arama: veride gerçek ad yok, yalnız sözcüklerinin özeti (o.ara). Aynı sadeleştirme ve FNV, kadro_turet.py ile birebir:
+   "Merih Demiral" ya da yalnız "demiral" yazınca oyundaki türetilmiş adıyla bulunur. */
+const katlaG = s => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l').replace(/æ/g, 'ae').replace(/œ/g, 'oe')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+const gercekUyar = (o, H) => H.length && Array.isArray(o.ara) && H.every(h => o.ara.includes(h));
 
 const kat = s => String(s || '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').normalize('NFD').replace(/[̀-ͯ]/g, '');
 let IDX = null, IDXN = -1;
@@ -28,7 +35,8 @@ export function araSonuc(S, q) {
   if (s.length < 2) return `<div class="dim">${T('En az iki harf yaz: oyuncu, kulüp, lig ya da ülke.', 'Type at least two letters: a player, club, league or country.')}</div>`;
   const I = indeks(D), P = s.split(/\s+/);
   const uyar = ad => { const W = ad.split(/[\s\-'.]+/); return P.every(p => W.some(w => w.startsWith(p))); };   // kelime başından: "ist" → İstanbul, Macaristan değil
-  const O = I.o.filter(([ad]) => uyar(ad)).map(x => x[1]).sort((a, b) => b.ca - a.ca).slice(0, 40);
+  const H = katlaG(q).map(hash);
+  const O = I.o.filter(([ad, o]) => uyar(ad) || gercekUyar(o, H)).map(x => x[1]).sort((a, b) => b.ca - a.ca).slice(0, 40);
   const K = I.k.filter(([ad]) => uyar(ad)).map(x => x[1]).sort((a, b) => (b.itibar ?? 0) - (a.itibar ?? 0)).slice(0, 12);
   const L = Object.values(D.ligler).filter(l => uyar(kat(l.ad))).slice(0, 6);
   const U = Object.keys(ML.ulkeler(D)).filter(u => uyar(kat(MT.ulkeAd(u))) || kat(u) === s).slice(0, 6);
