@@ -251,9 +251,12 @@ function kaynakKadro(r, c, lk, K, hedef, kullanilan, yeniId, D) {
   atanan.forEach(([o, m], i) => {
     const rk = n > 1 ? i / (n - 1) : 0;
     const ca = hedef * (1.12 - 0.36 * rk) + (PF.get(o).v - vOrt) * 40;
-    const yas = yasHesapla(o.dogum);
+    // doğum tarihi gelmediyse gerçek kariyer geçmişinden: ilk profesyonel sezon ≈ 19 yaş (Kanté gibi geç başlayanlar için alt sınır)
+    const ilkSezon = !o.dogum && Array.isArray(o.g) && o.g.length ? Math.min(...o.g.map(x => +x[0]).filter(x => x > 1980)) : null;
+    const dogumY = o.dogum || (Number.isFinite(ilkSezon) ? String(ilkSezon - 19) : null);
+    const yas = yasHesapla(dogumY);
     const p = oyuncuUret(r, { id: yeniId(), kulup: K.id, lig: lk, mevki: m, hedefCA: ca, kullanilan, numara: noVer(o, m),
-      sabit: { k: o.k, mi: o.mi || undefined, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: o.dogum || undefined } });
+      sabit: { k: o.k, mi: o.mi || undefined, ad: o.ad, soyad: o.soyad, ikinci: kaynakIkinci(o, m), uyruk: o.uyruk || LIG_UYRUK[lk].yerli, yas: yas ?? undefined, pot: PF.get(o).pot || undefined, boy: o.boy && o.boy > 150 && o.boy < 210 ? o.boy : undefined, dogum: dogumY || undefined } });
     D.oyuncular[p.id] = p; K.oyuncular.push(p.id);
   });
   // eksik mevkiler: altyapıdan kurmaca gençler
