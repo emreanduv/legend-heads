@@ -3,7 +3,8 @@
    - İlk açılışta dil sorulur (Türkçe öne seçili), seçim cihazda saklanır. Bu soru atlanmaz.
    - İngilizcede sayfadaki yazılar (DOM) ve tuvale (canvas) yazılan metinler sözlükle çevrilir.
    - Sözlükte {0} {1} gibi yer tutucular kalıp olur: 'Maç {0}' → 'Match {0}'. Yakalanan parçalar da çevrilir.
-   - Ayarlar'dan DIL.degistir() ile değiştirilir (sayfa yeniden yüklenir). */
+   - Ayarlar'dan DIL.degistir() ile değiştirilir (sayfa yeniden yüklenir).
+   - window.DIL_OZEL (RegExp, isteğe bağlı): özel adlar (ör. sure adları); kalıba yakalanan parça buna uyuyorsa çevrilmiş sayılır. */
 (function () {
   var ANAHTAR = 'mranduv.dil';
   var kod = null;
@@ -29,7 +30,7 @@
   }
 
   // Çevrilmeden kalan parça: harf içeriyor ve sözlükte (Türkçe ya da İngilizce değer olarak) yok
-  function cevrilmedi(p) { var k = p.trim(); return /[A-Za-zÇĞİÖŞÜçğıöşü]{2}/.test(k) && !DEGER[k] && !Object.prototype.hasOwnProperty.call(SOZ, k); }
+  function cevrilmedi(p) { var k = p.trim(); if (window.DIL_OZEL && window.DIL_OZEL.test(k)) return false; return /[A-Za-zÇĞİÖŞÜçğıöşü]{2}/.test(k) && !DEGER[k] && !Object.prototype.hasOwnProperty.call(SOZ, k); }
   var derin = 0;
   function t(s) {
     if (kod !== 'en' || typeof s !== 'string' || !s) return s;
