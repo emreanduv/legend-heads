@@ -45,6 +45,20 @@ Kısa oturumlar için ideal: bir maç bir dakika sürer.
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
 kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head ball,soccer,arcade
 
+**Sürüm 1.5.0 notları (emojisiz)**
+- Kafalar yeni çizimde: her karakterin çevresinde aynı kalınlıkta kontur, güneşe ya da projektörlere göre ışık, gölge ve kenar parlaklığı.
+- Daha derin tribünler: arka sıralar puslu ve küçük, ön sıralarda bayrak sallayan, kol kaldıran taraftarlar; arada fotoğraf flaşları.
+- Gece stadyumlarında projektör kuleleri ve saha ışığı; gündüz maçlarında gölgeler güneşe göre düşüyor.
+- Gol şenliği: ağda şok halkası, yıldız tozu, serpantinler ve tribünden havai fişekler.
+- Top, çim ve portreler daha net; telefon ekranında daha keskin görüntü.
+
+**Version 1.5.0 notes (English, no emoji)**
+- Redrawn heads: an even outline around every character, with light, shadow and rim glow from the sun or the floodlights.
+- Deeper stands: hazy back rows, fans waving flags and raising their arms up front, and camera flashes in the crowd.
+- Night stadiums get floodlight towers and pitch lighting; in day matches shadows fall away from the sun.
+- Goal celebrations: a shockwave in the net, star dust, streamers and fireworks over the stands.
+- Sharper ball, grass and portraits on phone screens.
+
 **Sürüm 1.4.2 notları (emojisiz)**
 - Stadyum panoları yenilendi: her pano bir Mr. Anduv! oyununun afişi; dakikada bir bütün panolarda ortak imza anı.
 
