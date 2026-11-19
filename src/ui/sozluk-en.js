@@ -437,7 +437,7 @@ export const KALIP = [
   [/^Kış transfer dönemi: (\d{4}) Ocak başı$/, (m, y) => `Winter transfer window: early January ${y}`],
   [/^(\d+) \/ (\d+) · (\d{4})\+ doğumlu (\d+)$/, (m, a, b, y, n) => `${a} / ${b} · born ${y}+: ${n}`],
   [/^(\d+) milli maç \(oyunda\)$/, (m, n) => `${n} caps (in game)`], [/^İlk 11$/, () => 'Starting XI'],
-  [/^Altı lig · (\d+) kulüp · ([\d.]+) oyuncu$/, (m, a, b) => `Six leagues · ${a} clubs · ${b.replace(/\./g, ',')} players`], [/^([\d.]+) oyuncu$/, (m, n) => `${n.replace(/\./g, ',')} players`],
+  [/^(\d+) lig · (\d+) kulüp · ([\d.]+) oyuncu$/, (m, l, a, b) => `${l} leagues · ${a} clubs · ${b.replace(/\./g, ',')} players`], [/^([\d.]+) oyuncu$/, (m, n) => `${n.replace(/\./g, ',')} players`],
   [/^(.+) – (.+)$/, (m, a, b) => { const x = kulupEn(a), y = kulupEn(b); return x || y ? `${x || a} – ${y || b}` : null; }],
   [/^(.+ · .+)$/, (m, a) => { const P = a.split(' · '), Q = P.map(x => tam(x)); return Q.some((x, i) => x !== P[i]) ? Q.join(' · ') : null; }],
   [/^(.+) (Şehir|Belediye|Halk|Cumhuriyet|Gençlik|Spor Kompleksi) Stadı$/, (m, a, b) => `${sehirEn(a)} ${({ Şehir: 'City', Belediye: 'Municipal', Halk: "People's", Cumhuriyet: 'Republic', Gençlik: 'Youth', 'Spor Kompleksi': 'Sports Complex' })[b]} Stadium`],

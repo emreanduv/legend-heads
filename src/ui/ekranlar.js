@@ -72,7 +72,7 @@ function talimatPaneli(S, o) {
 export function menu(S, UI) {
   const k = S.kariyer && S.D.kulupler[S.kariyer.kulup];
   return `<div class="anamenu">
-    <div class="am-logo">${MASCOT}<div><h1>Champion <em>Battle</em> Manager</h1><p class="sub">Altı lig · ${Object.keys(S.D.kulupler).length} kulüp · ${Object.keys(S.D.oyuncular).length.toLocaleString('tr-TR')} oyuncu</p></div></div>
+    <div class="am-logo">${MASCOT}<div><h1>Champion <em>Battle</em> Manager</h1><p class="sub">${Object.keys(S.D.ligler).length} lig · ${Object.keys(S.D.kulupler).length} kulüp · ${Object.keys(S.D.oyuncular).length.toLocaleString('tr-TR')} oyuncu</p></div></div>
     <div class="am-btn">
       ${k ? `<button class="btn pri buyuk" data-act="devamKariyer">▶︎ Kariyere devam · ${esc(k.ad)}</button>` : ''}
       <button class="btn ${k ? '' : 'pri'} buyuk mod-btn" data-act="yeniMod" data-v="serbest">👔 Serbest Sezon<small>Bugünün kadroları ve gerçek fikstürle sezonu baştan başlat; ligler, kupalar ve Avrupa senin elinde. Sezonlar boyu sürer.</small></button>
