@@ -6,10 +6,35 @@ const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '
 /* varsayılan açı Taktik (FM'deki gibi üstten); oyuncunun son seçtiği açı hatırlanır */
 function kamOku() { try { const v = parseInt(localStorage.getItem('cbm-kamera'), 10); return v >= 0 && v < 6 ? v : 5; } catch (e) { return 5; } }
 export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null, hiz = null }) {
-  const ifr = document.createElement('iframe');
-  ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
-  ifr.src = `modern/index.html?cbm=1&dil=${dil === 'en' ? 'en' : 'tr'}`;
-  kok.prepend(ifr);
+  /* iOS WebGL bağlamını bellek sıkışınca ya da uygulama arka plana gidince düşürebiliyor. Godot o an "WebGL context lost,
+     please reload the page" uyarısı açıyordu (Emre, 19 Kas 2026). Uyarı susturulur, kayıp yakalanır: 3B pencere temizlenip
+     bir kez yeniden kurulur, olmazsa maç klasik görünümde sürer. Kapanırken GPU belleği hemen bırakılır (loseContext). */
+  let ifr = null, kayip = false, yeniden = 0;
+  function olustur() {
+    ifr = document.createElement('iframe');
+    ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
+    ifr.src = `modern/index.html?cbm=1&dil=${dil === 'en' ? 'en' : 'tr'}`;
+    kayip = false;
+    kok.prepend(ifr);
+  }
+  function koru(w) {                                            // iframe'in penceresine bir kez: uyarıyı sustur, kaybı dinle
+    if (!w || w.__cbmKoru) return;
+    try {
+      w.__cbmKoru = 1;
+      w.alert = () => { kayip = true; };
+      w.addEventListener('webglcontextlost', () => { kayip = true; }, true);
+    } catch (e) { /* */ }
+  }
+  function acilmadi(w) {                                        // Godot açılış hatası (ör. "program.name=id"): durum kutusunda yazı
+    try { const n = w?.document?.getElementById('status-notice'); return !!(n && n.textContent.trim() && n.offsetParent !== null); } catch (e) { return false; }
+  }
+  function temizle() {
+    if (!ifr) return;
+    try { const c = ifr.contentWindow?.document?.getElementById('canvas'); const g = c && (c.getContext('webgl2') || c.getContext('webgl')); g?.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* */ }
+    try { ifr.src = 'about:blank'; } catch (e) { /* */ }
+    ifr.remove(); ifr = null;
+  }
+  olustur();
   const oyuncular = [...M.players];                            // sabit sıra: dizideki yeri köprüdeki numarası
   const once = oyuncular.map(p => ({ o: p.o, gk: p.gk, kc: p.kc || 0, dalis: null, disari: false }));
   let kutOnce = 0, kutGol = null, onceTop = null, agTop = null, vurusOnce = 0;
@@ -22,11 +47,17 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     dep: { kisa: TAKIM[1].kisa, ad: TAKIM[1].ad, c1: KIT[1].shirt, c2: KIT[1].shorts },
     oy: oyuncular.map((p, i) => [p.team, no(p, i), p.gk ? 1 : 0, p.skin || '#e2b48c', sac(p)]),
   });
-  function pencere() { try { return ifr.contentWindow; } catch (e) { return null; } }
+  function pencere() { try { return ifr?.contentWindow || null; } catch (e) { return null; } }
   /* her karede: oyuncular, top, skor, saat; yeni olaylar (vuruş, kaleci uçuşu, değişiklik, kırmızı kart, gol) */
   function yayinla(dt) {
     if (kapali) return false;
-    const w = pencere();
+    let w = pencere(); koru(w);
+    if (kayip || (!hazir && acilmadi(w))) {
+      if (document.hidden) return false;                        // arka plandayken bekle, dönünce kur
+      temizle(); kok.classList.remove('km3-hazir'); hazir = false; kuruldu = false; son = ''; bekleme = 0;
+      if (yeniden++ >= 1) { kapat(); return false; }            // ikinci kez de düştüyse bu maç klasik görünümde
+      olustur(); return false;
+    }
     if (!hazir) {
       bekleme += dt;
       if (w && w.__cbmHazir) { hazir = true; kok.classList.add('km3-hazir'); ipucu?.(); }
@@ -76,6 +107,6 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     else if (tur === 'devre' || tur === 'bitti') bekleyen.push(['duduk', tur === 'bitti' ? 3 : 2]);
   }
   function kameraDegistir() { kamera = (kamera + 1) % 6; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik'][kamera]; }
-  function kapat() { kapali = true; kok.classList.remove('km3-hazir'); try { ifr.src = 'about:blank'; } catch (e) { /* */ } ifr.remove(); }
+  function kapat() { kapali = true; kok.classList.remove('km3-hazir'); temizle(); }
   return { yayinla, olay, kameraDegistir, kapat, get hazir() { return hazir && !kapali; } };
 }
