@@ -51,6 +51,7 @@ kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head bal
 - Gece stadyumlarında projektör kuleleri ve saha ışığı; gündüz maçlarında gölgeler güneşe göre düşüyor.
 - Gol şenliği: ağda şok halkası, yıldız tozu, serpantinler ve tribünden havai fişekler.
 - Top, çim ve portreler daha net; telefon ekranında daha keskin görüntü.
+- Saha kenarı panoları çizimli afişe döndü: her Mr. Anduv! oyununun küçük bir sahnesi (Tulpar, Bozbörü, Gökalp, Demir Kağnı...).
 
 **Version 1.5.0 notes (English, no emoji)**
 - Redrawn heads: an even outline around every character, with light, shadow and rim glow from the sun or the floodlights.
@@ -58,6 +59,7 @@ kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head bal
 - Night stadiums get floodlight towers and pitch lighting; in day matches shadows fall away from the sun.
 - Goal celebrations: a shockwave in the net, star dust, streamers and fireworks over the stands.
 - Sharper ball, grass and portraits on phone screens.
+- Pitch-side boards are now illustrated posters: a small scene from each Mr. Anduv! game (Tulpar, the grey wolf, Gokalp, Demir Kagni...).
 
 **Sürüm 1.4.2 notları (emojisiz)**
 - Stadyum panoları yenilendi: her pano bir Mr. Anduv! oyununun afişi; dakikada bir bütün panolarda ortak imza anı.
