@@ -1,0 +1,20 @@
+name: App Store Connect · iCloud yeteneğini aç (eşitleme)
+on:
+  workflow_dispatch:
+    inputs:
+      kimlikler:
+        description: "virgülle ayrılmış bundle kimlikleri"
+        default: "com.anduv.malazgirt"
+jobs:
+  icloud:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: iCloud yeteneği
+        env:
+          ASC_KEY_ID: DJSHKK6T3P
+          ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          KIMLIKLER: ${{ inputs.kimlikler }}
+        run: python3 araclar/asc_icloud.py
