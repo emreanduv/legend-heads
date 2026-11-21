@@ -315,7 +315,7 @@ function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e)
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
-const SURUM='1.4.4';
+const SURUM='1.4.5';
 const IPUCU={
   kontrol:['Kontroller','◀︎ ▶︎ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
@@ -1272,7 +1272,7 @@ function ayarAc(geri){
     $('aKutu').innerHTML=`<h3>Emin misin?</h3><p>Açılan maçlar, yıldızlar, ses ayarı ve rehber ilerlemen bu cihazdan silinecek. Bu işlem geri alınamaz.</p>
      <div class="row"><button class="pill" type="button" id="sNo">Vazgeç</button><button class="btn" type="button" id="sYes">Evet, sil</button></div>`;
     $('sNo').addEventListener('click',()=>{sfx('tap',true);ayarAc(geri);});
-    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();SAVE={stars:Array(40).fill(0),muted:false};syncMute();selOpp=null;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
+    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();SAVE={stars:Array(55).fill(0),muted:false};syncMute();selOpp=null;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
   $('aOk').addEventListener('click',()=>{sfx('tap',true);show(geri);});
   show('setOv');$('setOv').scrollTop=0;
 }

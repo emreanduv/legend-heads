@@ -1,0 +1,30 @@
+name: App Store sayfasını hazırla (sürüm + derleme + metin + görsel + inceleme notu)
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Sürüm (ör. 1.4.5)", required: true }
+      build_no: { description: "Derleme numarası (iOS iş akışının run numarası)", required: false, default: "" }
+      ekran: { description: "Ekran görüntülerini yeniden yükle (1/0)", default: "1" }
+permissions:
+  contents: write
+env:
+  ASC_KEY_ID: DJSHKK6T3P
+  ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anahtar
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: mkdir -p ~/private_keys && printf '%s' "$P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - run: pip3 install --quiet pyjwt cryptography
+      - name: Sayfayı hazırla (incelemeye göndermez)
+        env: { VERSION: "${{ inputs.version }}", BUILD_NO: "${{ inputs.build_no }}", EKRAN: "${{ inputs.ekran }}" }
+        run: python3 araclar/asc_hazirla.py
+      - name: Durumu durum dalına yaz
+        if: always()
+        run: |
+          mkdir -p /tmp/d && cp durum.json /tmp/d/ 2>/dev/null || echo '{}' > /tmp/d/durum.json; cd /tmp/d
+          git init -q -b durum && git config user.name "github-actions" && git config user.email "actions@github.com"
+          git add . && git commit -qm "ASC hazırlık durumu" && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" durum
