@@ -243,7 +243,15 @@
       document.body.appendChild(prob);
     }
     const c = getComputedStyle(prob), n = (v) => parseFloat(v) || 0;
-    return { ust: n(c.paddingTop), sag: n(c.paddingRight), alt: n(c.paddingBottom), sol: n(c.paddingLeft) };
+    const g = { ust: n(c.paddingTop), sag: n(c.paddingRight), alt: n(c.paddingBottom), sol: n(c.paddingLeft) };
+    // iPhone açılışın ilk anlarında güvenli alanı 0 bildirir: çerçeve saatin/TestFlight yazısının altına kayıyordu.
+    // Ölçülen gerçek değer (dik ekran üstü) cihazda saklanır; 0 gelirse saklanan ya da güvenli bir tahmin kullanılır.
+    const dik = innerHeight > innerWidth, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'ios';
+    try {
+      if (dik && g.ust > 0) localStorage.setItem('lh-guvenli-ust', String(g.ust));
+      if (dik && g.ust === 0 && ios) { const k = parseFloat(localStorage.getItem('lh-guvenli-ust')); g.ust = k > 0 ? k : (screen.height >= 812 ? 60 : 20); g.tahmin = true; }
+    } catch (e) { if (dik && g.ust === 0 && ios) { g.ust = 60; g.tahmin = true; } }
+    return g;
   }
   const yer = (el, o) => { for (const p of ['left', 'right', 'top', 'bottom', 'transform']) el.style[p] = o[p] ?? ''; };
   // sahne boyu piksel olarak: iPhone'da kapsayıcı birimleri (cqw/cqh) dolguyu saymayıp sahneyi kumandanın üstüne taşırıyordu
@@ -320,7 +328,7 @@
       yer(imza, { right: g.sag + S / 2 + 'px', bottom: Math.max(12, g.alt + 8) + 'px', transform: 'translateX(50%)' });
     }
   }
-  function yerlesTekrar() { yerles(); requestAnimationFrame(yerles); [60, 250, 700].forEach((t) => setTimeout(yerles, t)); }
+  function yerlesTekrar() { yerles(); requestAnimationFrame(yerles); [60, 250, 700, 1500, 3000].forEach((t) => setTimeout(yerles, t)); }
   function kabukUygula() {
     if (gbAcik) { if (!kabuk) kabuk = kabukKur(); kabuk.hidden = false; document.body.classList.add('lh-gb'); kumandaIzi = true; }
     else { if (kabuk) kabuk.hidden = true; document.body.classList.remove('lh-gb'); }

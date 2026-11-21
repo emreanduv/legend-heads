@@ -291,7 +291,7 @@ const $=id=>document.getElementById(id);
 const cv=$('game'),ctx=cv.getContext('2d');
 let S=1,SH=1,YAKIN=false,camX=0; // YAKIN: dik klasik kumandada yakın kamera (sahne topu izler, oyun büyük görünür)
 function fit(){const r=cv.getBoundingClientRect();const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*dpr));cv.height=Math.max(1,Math.round(r.height*dpr));
-  SH=cv.width/W;YAKIN=cv.width/cv.height<1.7;S=YAKIN?Math.min(cv.height/H,cv.width/520):SH;}
+  SH=cv.width/W;YAKIN=cv.width/cv.height<1.7;S=YAKIN?Math.min(cv.height/H,cv.width/640):SH;}
 new ResizeObserver(fit).observe(cv);fit();
 
 /* ---------- helpers ---------- */
@@ -315,7 +315,7 @@ function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e)
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
-const SURUM='1.4.5';
+const SURUM='1.4.6';
 const IPUCU={
   kontrol:['Kontroller','◀︎ ▶︎ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
@@ -1154,7 +1154,7 @@ function drawBoards(){
   }
 }
 function render(){
-  if(YAKIN){const gw=cv.width/S,hedef=Math.max(0,Math.min(W-gw,ball.x-gw/2));camX+=(hedef-camX)*(RM?1:0.14);if(!isFinite(camX))camX=hedef;}else camX=0;
+  if(YAKIN){const gw=cv.width/S,odak=ball.x*0.55+(P.kel.x+P.opp.x)*0.225,hedef=Math.max(0,Math.min(W-gw,odak-gw/2)); /* kamera topla birlikte iki oyuncuyu da kadrajda tutar */camX+=(hedef-camX)*(RM?1:0.14);if(!isFinite(camX))camX=hedef;}else camX=0;
   const camY=YAKIN?Math.max(0,cv.height-H*S):0; // sahne kutudan uzunsa saha alta oturur, üstte gökyüzü devam eder
   if(camY>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=theme.sky[0];ctx.fillRect(0,0,cv.width,camY+2);}
   ctx.setTransform(S,0,0,S,-camX*S,camY);
