@@ -614,3 +614,11 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .sc-tb td{vertical-align:top;padding:7px 5px}
 .sc-tb td.ad{max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .yesil{color:var(--green,#2e9d5b)}.kirmizi{color:var(--red,#c8463c)}
+
+/* 📻 Mr. Anduv! FM */
+.tool .tb.radyo{font-weight:800;letter-spacing:.5px;flex-shrink:0;white-space:nowrap;min-width:max-content}
+.tool [data-act="fmSonraki"]{flex-shrink:0}
+.tool .tb.radyo{align-self:stretch}
+.tool .tb.radyo.onair{background:#14231b;color:#ffcf4a;border-color:#ffcf4a;box-shadow:0 0 10px rgba(255,207,74,.45)}
+@media (max-width:600px){.tool [data-act="fmSonraki"]{display:none}}
+#fmTk{position:fixed;z-index:9000;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);max-width:80vw;padding:6px 12px;border-radius:8px;background:rgba(15,26,19,.9);border:1px solid #ffcf4a;color:#ffcf4a;font:700 14px "Barlow Condensed",sans-serif;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

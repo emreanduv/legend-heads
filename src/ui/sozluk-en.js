@@ -81,7 +81,7 @@ export const EN = {
   'Kayıt dosyası aç': 'Open save file', 'Yeniden başlat': 'Restart', 'Yeni oyun': 'New game', 'Oyundan çık': 'Quit game', 'Kayıtlı oyunlar': 'Saved games',
   'Henüz kayıtlı oyun yok. Kaydet ile ilk kaydını oluştur.': 'No saved games yet. Use Save to create your first one.', 'Otomatik kayıtlar': 'Autosaves', 'Kayıt': 'Save',
   'Oyun tarihi': 'Game date', 'Kaydedildi': 'Saved', 'oto': 'auto', 'Yükle': 'Load', 'Otomatik kayıt sıklığı': 'Autosave frequency', 'Her maçtan sonra': 'After every match',
-  'Haftada bir': 'Weekly', 'Ayda bir': 'Monthly', 'Kapalı': 'Off', 'Açık': 'On', 'Kayıt dosyası olarak indir': 'Download as save file', 'Sil': 'Delete', 'yüklü': 'loaded',
+  'Haftada bir': 'Weekly', 'Ayda bir': 'Monthly', 'Kapalı': 'Off', 'Açık': 'On', 'Kısık': 'Low', 'Orta': 'Medium', 'Yüksek': 'High', 'Sonraki şarkı': 'Next song', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir.': 'Mr. Anduv! songs play in the background while you manage (123 songs, internet needed). Also from the 📻 FM button at the top; ⏭︎ skips a song.', 'Kayıt dosyası olarak indir': 'Download as save file', 'Sil': 'Delete', 'yüklü': 'loaded',
   // editör
   'Veritabanı editörü': 'Database editor', 'Veri paketleri': 'Data packs', 'sırayla uygulanır · sonraki öncekini ezer': 'applied in order · later packs override earlier ones',
   'Paket dosyası aç': 'Open pack file', 'Kısaltma': 'Short name', 'Ana renk': 'Main colour', 'İkinci renk': 'Second colour', 'Önizleme': 'Preview', 'Kulübü kaydet': 'Save club',

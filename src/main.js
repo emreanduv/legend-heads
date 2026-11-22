@@ -1,4 +1,6 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
+import './muzik/mranduv-fm.js';   // Mr. Anduv! FM (ortak radyo: emreanduv/kervan-yolu www/muzik/mranduv-fm.js)
+import { FM_LISTE } from './muzik/liste.js';
 import '@fontsource/nunito/latin-600.css';
 import '@fontsource/nunito/latin-ext-600.css';
 import '@fontsource/nunito/latin-700.css';
@@ -429,11 +431,30 @@ const MENULER = {
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
     ['anaMenu', '', '🏁 Ana menü'], ['nav', 'hakkinda', 'ℹ️ Hakkında'], ['cikis', '', '🚪 Oyundan çık']]],
 };
+/* 📻 Mr. Anduv! FM: Championship Manager oynarken arkada Winamp'tan müzik dinlemek gibi (Emre, 23 Kas 2026). Varsayılan kapalı;
+   açınca 123 Mr. Anduv! şarkısı karışık çalar (çevrimiçi). Maçta da sürer; tribün sesiyle birlikte. Basılı tut ya da ⏭︎ ile sonraki şarkı. */
+const FM = window.MrAnduvFM;
+let fmTk = null, fmTkT = 0;
+function fmDugme() {
+  if (!FM?.hazir()) return '';
+  const d = FM.durum(), on = d.acik && d.mod === 'radyo';
+  return `<button class="tb radyo${on ? ' onair' : ''}" data-act="fm" title="Mr. Anduv! FM" aria-label="Mr. Anduv! FM">📻 FM</button>${on ? '<button class="tb" data-act="fmSonraki" aria-label="Sonraki şarkı" title="Sonraki şarkı">⏭︎</button>' : ''}`;
+}
+function fmEkran(d) {
+  app.querySelectorAll('.tb.radyo').forEach(b => b.classList.toggle('onair', d.acik && d.mod === 'radyo'));
+  if (d.mod === 'radyo' && d.ad) {
+    if (!fmTk) { fmTk = document.createElement('div'); fmTk.id = 'fmTk'; document.body.appendChild(fmTk); }
+    fmTk.textContent = '♫\uFE0E Mr. Anduv! FM · ' + d.ad; fmTk.style.opacity = 1;
+    clearTimeout(fmTkT); fmTkT = setTimeout(() => { fmTk.style.opacity = 0; }, 4500);
+  }
+}
+if (FM) FM.kur({ taban: 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(FM_LISTE)) + '#', ekran: fmEkran }).then(() => { try { render(); } catch (e) { /* ilk çizimden önce */ } });
+
 function arac() {
   const kar = !!S.kariyer;
   const dd = (k, cls = '') => { const m = MENULER[k]; const acik = k === 'oyun' || kar; return `<div class="dd ${k === 'oyun' ? 'r' : ''}"><button class="tb ${cls}" data-act="menu" data-v="${k}" ${acik ? '' : 'disabled'}>${m[0]} ▾</button>${UI.menu === k ? `<div class="ddm">${m[1].filter(i => kar || !i[3]).map(i => `<button data-act="${i[0]}" data-v="${i[1]}">${i[2]}</button>`).join('')}</div>` : ''}</div>`; };
   return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
-    ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${dd('oyun', 'or')}</div>`;
+    ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${fmDugme()}${dd('oyun', 'or')}</div>`;
 }
 function baslik() {
   const kar = !!S.kariyer;
@@ -657,6 +678,9 @@ function puanBak(fikstur, sonuc, benEv) {
 }
 const EYLEM = {
   nav: v => { if (v === 'posta' && S.kariyer && UI.ekran !== 'posta') { const P = S.kariyer.posta || [], x = okunmamisSira(S.kariyer)[0] || P[0]; UI.postaFiltre = ''; UI.postaSec = x?.id || null; if (x) { okundu(S.kariyer, x.id); kariyerYaz(S.kariyer); } } if (v === 'dinamik') UI.toplantiCevap = null; git(v); },
+  fm: () => { if (!FM) return; const on = FM.degistir(); if (!on) tost(TT('📻 Mr. Anduv! FM kapandı', '📻 Mr. Anduv! FM off')); render(); },
+  fmSonraki: () => { FM?.sonraki(); render(); },
+  fmSes: v => { FM?.ses(+v); render(); },
   geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   menu: v => { UI.menu = UI.menu === v ? null : v; render(); },
