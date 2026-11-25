@@ -218,7 +218,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
           <div class="foes" id="foeStrip"></div>
         </div>
         <div class="row"><button class="btn" id="playBtn" type="button">Oyna</button><button class="btn ghost" id="muteBtn1" type="button">Ses: açık</button></div>
-        <div class="row"><button class="pill" id="howBtn" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn" type="button">Ayarlar</button><button class="pill" id="shareBtn" type="button">Arkadaşına öner</button></div>
+        <div class="row"><button class="pill" id="howBtn" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn" type="button">Ayarlar</button><button class="pill" id="shareBtn" type="button">Arkadaşına öner</button><button class="pill" id="kmBtn" type="button" hidden>‹ Kaptan Mecit</button></div>
         <p class="note">11 efsane · 55 maç · internetsiz, reklamsız</p>
         <p class="note made">Bir Mr. Anduv! yapımıdır.</p>
         <p class="note keyhint"><kbd>←</kbd> <kbd>→</kbd> koş · <kbd>↑</kbd> zıpla · <kbd>Boşluk</kbd> vur · <kbd>S</kbd> süper</p>
@@ -332,10 +332,13 @@ const IPUCU={
   kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀︎ ▶︎ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Bluetooth oyun kumandası ve klavye de çalışır.']
 };
 const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final','kumanda'];
-const PK=MrAnduvPaket({ad:'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:'com.anduv.legendheads',iosId:'',ipuclari:IPUCU,
+/* Kaptan Mecit içinde "Kafa Topu" modu olarak açılınca (km=1): puan/paylaş Kaptan Mecit'e gider, ana ekranda Kaptan Mecit'e dönüş düğmesi, yatay ekran */
+const KM=/[?&]km=1/.test(location.search);
+if(KM){try{const so=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;if(so)so.lock({orientation:'landscape'}).catch(()=>{});}catch(e){}}
+const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:KM?'com.anduv.kaptanmecit':'com.anduv.legendheads',iosId:KM?'6824240380':'',ipuclari:IPUCU,
   eskiMi:SAVE.stars.some(x=>x>0),
   temel:['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin'].concat(SAVE.stars[2]>0?['bereket']:[],SAVE.stars[4]>0?['final']:[]),
-  paylasMetni:'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa topu oynuyor! 11 efsane, 55 maç. Reklamsız, internetsiz.',
+  paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Kafa Topu! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa topu oynuyor. 11 efsane, 55 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa topu oynuyor! 11 efsane, 55 maç. Reklamsız, internetsiz.',
   ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/55 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/165`,
   tost:m=>tost(m)});
 let tostT=0;
@@ -1282,6 +1285,7 @@ $('setBtn2').addEventListener('click',()=>{sfx('tap',true);ayarAc('mapOv');});
 $('howBtn2').addEventListener('click',()=>{sfx('tap',true);howAc('pauseOv');});
 $('setBtn3').addEventListener('click',()=>{sfx('tap',true);ayarAc('pauseOv');});
 $('shareBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);PK.paylas();});
+if(KM){$('kmBtn').hidden=false;$('kmBtn').addEventListener('click',()=>{sfx('tap',true);try{const so=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;if(so)so.lock({orientation:'portrait'}).catch(()=>{});}catch(e){}location.href='../index.html?sec=1';});}
 
 function starsFor(k,o){if(k<=o)return 0;let s=1;if(k-o>=2)s=2;if(k-o>=2&&o===0)s=3;return s;}
 function endMatch(){
