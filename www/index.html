@@ -1315,6 +1315,7 @@ function endMatch(){
   if(win)mkb('Zaferi paylaş','btn ghost',()=>{sfx('tap',true);PK.paylas(`Legend Heads'te Keloğlan, ${LV.opp.name} karşısında ${k}-${o} kazandı: ${'★'.repeat(st)}${lastLevel?' Bütün efsaneler devrildi!':''} Sen de dene!`);});
   const pk=$('puanKutu');pk.innerHTML='';
   const esik=lastLevel?'son':SAVE.stars.filter(x=>x>0).length;
+  if(win&&window.BildirimOrtak)BildirimOrtak.basari();
   if(win&&PK.puanSorulsunMu(esik,[3,12,'son'])){
     PK.puanSoruldu(esik);
     pk.innerHTML=`<div class="kutu" style="width:min(60cqw,620px)"><p><b style="color:var(--sun)">Keloğlan coştu!</b> Legend Heads'i beğendiysen mağazada bir puan verir misin? Bir önerin varsa onu da duymak isteriz.</p>
@@ -1357,5 +1358,6 @@ start();
 </script>
 <script src="kumanda.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
+<script src="bildirim-ortak.js"></script><script src="bildirim-paket.js"></script>
 </body>
 </html>
