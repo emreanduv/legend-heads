@@ -9,7 +9,7 @@ BildirimOrtak.kur({
       ['Tribünler doldu', 'Köy meydanında herkes maçı bekliyor. Düdük birazdan çalacak.'],
       ['Karakoncolos geldi', 'Kış gecesinde sahaya bir gölge düştü. Sert bir maç olacak.'],
       ['Yeni rakip belli oldu', 'Efsaneler ligine yeni bir isim katıldı. Kafa vuruşların hazır mı?'],
-      ['Antrenman vakti', 'Keloğlan kafa topuna çalışıyor. Bir sonraki maç için form tutuyor.'],
+      ['Antrenman vakti', 'Keloğlan kafa vuruşuna çalışıyor. Bir sonraki maç için form tutuyor.'],
       ['Rövanş isteniyor', 'Geçen maçın rakibi rövanş istedi. Sahada görüşmek üzere.']
     ],
     en: [

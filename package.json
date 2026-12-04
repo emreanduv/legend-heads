@@ -2,7 +2,7 @@
   "name": "legend-heads",
   "version": "1.4.6",
   "private": true,
-  "description": "Legend Heads (Efsane Kafalar) - Keloğlan dünya efsanelerine karşı kafa topu (iOS + Android, Capacitor)",
+  "description": "Legend Heads (Efsane Kafalar) - Keloğlan dünya efsanelerine karşı kafa futbolu (iOS + Android, Capacitor)",
   "scripts": {
     "serve": "npx http-server www -p 8080 -c-1",
     "sync": "npx cap sync",
