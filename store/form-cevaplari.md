@@ -35,7 +35,7 @@
 - **App Privacy:** Data Not Collected
 - **Şifreleme (Export Compliance):** Hayır. Projede zaten `ITSAppUsesNonExemptEncryption = NO` var.
 - **İçerik hakları:** Üçüncü taraf içerik yok. Tüm görseller ve sesler oyun içinde kodla üretiliyor. Mitolojik karakterler kamu malı efsanelerden esinlenilerek özgün çizildi.
-- **Fiyat:** Ücretsiz · **Erişilebilirlik:** Tüm ülkeler
+- **Fiyat:** Mağaza formunda "Ücretsiz" (indirme ücretsiz); oyun içinde Tam Sürüm 1,99 $ · **Erişilebilirlik:** Tüm ülkeler
 - **Destek URL'si:** gizlilik politikası linki · **Pazarlama URL'si:** boş bırakılabilir
 - **İnceleme notu (Review Notes):** "Legend Heads is a fully offline 1v1 head soccer arcade game: the Turkish folk hero Keloğlan plays against original cartoon versions of mythological figures across 40 matches. No login, no ads, no in-app purchases, no data collection. The game is played in landscape with on-screen touch controls."
 - **Telif:** © 2026 Emre Anduv

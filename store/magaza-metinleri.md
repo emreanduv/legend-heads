@@ -4,7 +4,7 @@
 - Uygulama adı: **Legend Heads** (App Store'da ad alınmışsa yedek: **Legend Heads: Efsane Kafalar**)
 - Paket / Bundle ID: `com.anduv.legendheads`
 - Kategori: Oyun → Spor (alt tür: kafa topu, arcade)
-- Fiyat: Ücretsiz, reklamsız, uygulama içi satın alma yok
+- Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); reklamsız. Tam Sürüm kilidi henüz kodda yok, gelene kadar oyun tamamen açık (Gelişim Defteri G70 ⏳).
 - Yaş sınıflandırması: Şiddet yok, çizgi film tarzı komik çarpışmalar. Beklenen: Google Play IARC 3+ / PEGI 3, Apple 4+
 - Veri toplama: Yok (ilerleme yalnızca cihazda saklanır; Ayarlar → Verilerimi sil ile silinir)
 - Dil: Türkçe
