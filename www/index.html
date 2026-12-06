@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="tr">
-<head><script src="ses-kurtarici.js"></script><script src="titresim.js"></script><script src="paket.js"></script><script src="dil-en.js"></script><script src="dil.js"></script>
+<head><script src="ses-kurtarici.js"></script><script src="his.js"></script>
+<script src="titresim.js"></script><script src="paket.js"></script><script src="dil-en.js"></script><script src="dil.js"></script>
 <meta charset="utf-8"><script src="esitle.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#160b33">
@@ -588,7 +589,7 @@ function counterSuper(p){
 function stunHit(p){
   const b=ball,o=b.owner;
   p.stun=o?o.sup.stun:55;p.vx=(o?o.facing:1)*9;p.vy=-7;p.onGround=false;
-  b.mode=null;b.vx*=-0.35;b.vy=-6;sfx('zap');shake=RM?0:12;
+  b.mode=null;b.vx*=-0.35;b.vy=-6;sfx('zap');shake=RM?0:12;His.dur(.06);
   burst(b.x,b.y,22,[C.sun,C.teal,C.magenta]);
   say(p.slot==='kel'?"Keloğlan çarpıldı, yıldızları sayıyor!":`${p.name} sersemledi, ne olduğunu anlamadı!`,1);
 }
@@ -643,7 +644,7 @@ function updBall(){
 }
 function goal(sc){
   if(state!=='play'){kickoff(false);return;}
-  score[sc]++;state='goal';goalT=160;lastScorer=sc;P[sc].cheer=150;shake=RM?0:16;
+  score[sc]++;state='goal';goalT=160;lastScorer=sc;P[sc].cheer=150;shake=RM?0:16;His.dur(.12);
   sfx(sc==='kel'?'goal':'boo');burst(sc==='kel'?W-GW:GW,395,60,[C.magenta,C.sun,C.teal,C.cream],'confetti');
   const n=P.opp.name;
   say(sc==='kel'?pick(["GOOOL! Kel kafa affetmedi!",`Keloğlan ağları sarstı, ${n} sus pus!`,"Gol! Anadolu'nun kel kahramanı konuştu!"])
@@ -1161,7 +1162,7 @@ function render(){
   const camY=YAKIN?Math.max(0,cv.height-H*S):0; // sahne kutudan uzunsa saha alta oturur, üstte gökyüzü devam eder
   if(camY>0){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=theme.sky[0];ctx.fillRect(0,0,cv.width,camY+2);}
   ctx.setTransform(S,0,0,S,-camX*S,camY);
-  ctx.save();if(shake>0.5)ctx.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);
+  ctx.save();if(shake>0.5||His.travma()>0){const _o=His.ofsetDeger(shake,16,shake*0.6+2);ctx.translate(_o.x,_o.y);}
   drawSky();drawBoards();drawNet(0);drawNet(W-GW);drawItems();
   drawPlayer(P.opp);drawPlayer(P.kel);drawBall();drawParts();
   drawFrame(true);drawFrame(false);drawFxFront();
@@ -1174,7 +1175,7 @@ function render(){
 let last=0,acc=0;
 function loop(ts){
   if(!last)last=ts;let dt=ts-last;last=ts;if(dt>100)dt=100;
-  if(!paused){acc+=dt;while(acc>=1000/60){step();acc-=1000/60;}}
+  if(!paused){acc+=dt;while(acc>=1000/60){if(!His.durdu())step();acc-=1000/60;}}
   render();requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidden&&live())pause();});
