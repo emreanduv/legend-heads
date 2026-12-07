@@ -27,3 +27,4 @@ BildirimOrtak.kur({
   renk: { zemin: '#14202a', yazi: '#f4f1e6', vurgu: '#ffc93c' }
 });
 if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'legendheads', dil: () => (window.DIL && DIL.kod) || 'tr', menuDugmesi: '#shareBtn', ayarSatiri: '#aKum', renk: { zemin: '#14202a', yazi: '#f4f1e6', vurgu: '#ffc93c' } });
+if (window.TamSurum && !/[?&]km=1/.test(location.search)) /* Tam Sürüm (G70) */ TamSurum.kur({ urun: 'com.anduv.legendheads.tamsurum', anahtar: 'legendheads-tam', dil: () => (window.DIL && DIL.kod) || 'tr', menuDugmesi: '#shareBtn', ayarSatiri: '#aKum', goc: () => { try { const s = JSON.parse(localStorage.getItem('legendheads-v1') || '{}'); return Array.isArray(s.stars) && s.stars.some((v, i) => i >= 4 && v > 0); } catch (e) { return false; } }, renk: { zemin: '#14202a', yazi: '#f4f1e6', vurgu: '#ffc93c' } });

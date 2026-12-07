@@ -1217,7 +1217,10 @@ function renderMap(){
     d.append(ch);
   }
 }
+/* Tam Sürüm (G70, 1,99 $): ilk efsanenin beş maçı açık; sonraki efsaneler tek seferlik Tam Sürüm'le. Kilit maç seçilirken,
+   maçın ortasında değil. Kaptan Mecit içinde (km=1) Kaptan Mecit'in kendi düzeni geçerli. Ortak: tam-surum.js */
 function startLevel(i){
+  if(i>=5&&!KM&&window.TamSurum&&TamSurum.kilitVar()){TamSurum.ac(()=>startLevel(i),null,SAVE.stars[4]>0);return;}
   initAudio();clearInput();
   LV=levelCfg(i);selOpp=LV.o;
   setOpponent(LV.opp,LV.d);
@@ -1359,6 +1362,6 @@ start();
 </script>
 <script src="kumanda.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
-<script src="bildirim-ortak.js"></script><script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
+<script src="bildirim-ortak.js"></script><script src="tam-surum.js"></script><script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
 </body>
 </html>
