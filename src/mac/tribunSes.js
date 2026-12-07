@@ -139,6 +139,7 @@ export function tribunSesi() {
       for (let k = 0; k < 2; k++) { const T = taraf[k]; T.t -= dt * (1 + 2.5 * T.hey); if (T.t <= 0) { taraftar(k, T.hey > 0.5 && Math.random() < 0.5 ? 'alkis' : 'tezahurat'); T.t = Math.max(T.t, 6); } }
     },
     olay(tur, v = {}) {
+      if (tur === 'gol' || tur === 'penGol') { try { window.Titresim?.orta(); } catch { /* */ } }   // G110: ses kapalı olsa da gol titreşimi (iPhone dahil)
       if (!hazir()) return;
       const t = v.t, karsi = t == null ? null : 1 - t;
       if (tur === 'basla' || tur === 'devre2') { duduk(1, true); taraftar(0, 'alkis', 0.3); taraftar(1, 'alkis', 0.5); }

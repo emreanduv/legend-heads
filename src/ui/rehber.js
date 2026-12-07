@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.24.1';
+export const SURUM = '4.25.0';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -131,6 +131,10 @@ export function bizeYaz(ek = '') {
 /* puan: yalnız mobilde; kazanılan 3., 15. lig maçından sonra ve sezon sonunda; en çok iki kez sorulur, yenilgide/beraberlikte asla */
 const PUAN_ANI = [3, 15];
 export function puanSorulsunMu({ galibiyet, macSayisi, sezonSonu = false }) {
+  if (galibiyet && typeof window !== 'undefined') {
+    window.Titresim?.basari();                                     // G110: galibiyet titreşimi
+    window.BildirimOrtak?.basari();                                // G109: galibiyetten sonra kibar bildirim izni (bildirim-ortak.js)
+  }
   if (!mobil()) return false;
   const p = oku(PUAN, { n: 0, tamam: false, son: 0 });
   if (p.tamam || p.n >= 2) return false;
