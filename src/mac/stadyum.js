@@ -204,10 +204,10 @@ export function stadyumCiz(g, K, pr, W, H, cam, th, B = null) {
 }
 
 /* ===================== LED panolar =====================
-   Koyu LED zemin, nokta ızgarası, solda renk şeridi, marka kutusu; 6 sn'de bir sırayla döner.
+   Koyu LED zemin, nokta ızgarası, solda renk şeridi, marka kutusu; 7 sn'de bir sırayla döner (Mr. Anduv! pano kuralı).
    Aralara kendi panomuz (CHAMPION BATTLE) ve canlı skor girer; gol anında hepsi GOOOL yanar. */
 const lum = h => { const n = parseInt(h.slice(1), 16); return ((n >> 16 & 255) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000; };
-export function ledKur(havuz) { return { pool: havuz.map(([ad, bg, fg]) => ({ ad, bg, fg })), cv: [], key: [], t0: performance.now() / 1000, T: 6 }; }
+export function ledKur(havuz) { return { pool: havuz.map(([ad, bg, fg]) => ({ ad, bg, fg })), cv: [], key: [], t0: performance.now() / 1000, T: 7 }; }
 export function ledTuval(LD, i, bilgi) { let c = LD.cv[i]; if (!c) { c = LD.cv[i] = tuval(480, 40); LD.key[i] = null; ledCiz(LD, i, bilgi); } return c; }
 export function ledCiz(LD, i, B) {
   const c = LD.cv[i]; if (!c) return;
