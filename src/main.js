@@ -572,7 +572,11 @@ export function render() {
 }
 function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
   const m = app.querySelector('.ddm'); if (!m) return;
-  const b = m.previousElementSibling.getBoundingClientRect(); m.classList.add('sabit');
+  /* iPhone (WebKit): yana kayan araç çubuğunun (.tool overflow-x:auto) içindeki fixed öğe çubuğun yüksekliğine kırpılır,
+     menü yalnız ince bir çizgi olarak görünüyordu (4.25.1, Emre). Menü çubuğun dışına, app köküne taşınır; düğmeye yine sabitlenir. */
+  const dugme = app.querySelector(`.tool [data-act="menu"][data-v="${UI.menu}"]`) || m.previousElementSibling; if (!dugme) return;
+  if (m.parentElement !== app) app.appendChild(m);
+  const b = dugme.getBoundingClientRect(); m.classList.add('sabit');
   m.style.top = `${b.bottom + 6}px`; m.style.left = `${Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8))}px`; m.style.right = 'auto';
 }
 addEventListener('scroll', menuKonum, { passive: true });
