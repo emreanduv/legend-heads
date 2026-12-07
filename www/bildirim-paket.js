@@ -26,3 +26,4 @@ BildirimOrtak.kur({
   kayitAnahtari: /^legendheads/,
   renk: { zemin: '#14202a', yazi: '#f4f1e6', vurgu: '#ffc93c' }
 });
+if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'legendheads', dil: () => (window.DIL && DIL.kod) || 'tr', menuDugmesi: '#shareBtn', ayarSatiri: '#aKum', renk: { zemin: '#14202a', yazi: '#f4f1e6', vurgu: '#ffc93c' } });
