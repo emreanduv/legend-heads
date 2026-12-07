@@ -44,6 +44,7 @@ export function ayarlar(S, UI, dil) {
   <div class="pnl"><div class="cap">💬 Yardım ve destek</div><div class="bd ay">
     ${sat('rh', '❓ Nasıl Oynanır', 'Bütün ipuçları ve menajer rehberi; istersen rehberi baştan gösterir.', '<button class="sp" data-act="nav" data-v="rehber">Aç</button>')}
     ${sat('pay', '📣 Arkadaşına öner', 'Oyunu telefonunun paylaşım menüsüyle gönder.', '<button class="sp" data-act="paylas">Paylaş</button>')}
+    ${window.Vitrin && Vitrin.liste().length ? sat('vitrin', '🎮 ' + Vitrin.yazi('satir'), Vitrin.yazi('alt'), `<button class="sp" data-act="vitrin" data-ceviri="yok">${Vitrin.yazi('git')}</button>`) : ''}
     ${mobil() ? sat('puan', '★ Puan ver', 'Beğendiysen mağazada birkaç saniyede puan verebilirsin.', '<button class="sp" data-act="puanVer">Puan ver</button>') : ''}
     ${sat('yaz', '✉️ Görüş ve öneri', 'Sürüm ve cihaz bilgisi hazır bir e-postayla bize yaz.', '<button class="sp" data-act="bizeYaz">Bize yaz</button>')}
     ${sat('sil', '🗑️ Verilerimi sil', UI.bulutVar ? 'Bu cihazdaki kariyerleri, kayıtları ve ayarları, iCloud\'daki kopyayla birlikte siler. Tam Sürüm satın alımın korunur.' : 'Bu cihazdaki kariyerleri, kayıtları ve ayarları siler. Tam Sürüm satın alımın korunur.', '<button class="sp kirmizi" data-act="verilerimiSil">Sil</button>')}

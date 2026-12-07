@@ -1020,6 +1020,7 @@ const EYLEM = {
   rhKapat: () => { RH.kapat(); tost(TT('Rehber kapandı. Ayarlar → Nasıl Oynanır\'dan yeniden açabilirsin.', 'Tips turned off. Turn them back on from Settings → How to Play.')); render(); },
   rhBastan: () => { RH.bastan(); tost(TT('Rehber baştan gösterilecek.', 'Tips will be shown again.')); render(); },
   paylas: v => RH.paylas(v ? decodeURIComponent(v) : '', tost),
+  vitrin: () => { window.Vitrin && Vitrin.ac(); },
   bizeYaz: () => RH.bizeYaz(S.kariyer ? `${S.D.kulupler[S.kariyer.kulup]?.kisa || ''} ${S.D.sezon}` : ''),
   puanVer: () => { UI.modal = null; RH.puanVer(); render(); },
   puanSonra: () => { UI.modal = null; RH.puanErtele(); render(); },

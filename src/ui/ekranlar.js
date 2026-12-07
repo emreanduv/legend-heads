@@ -83,6 +83,7 @@ export function menu(S, UI) {
       <button class="btn buyuk" data-act="nav" data-v="rehber">❓ Nasıl Oynanır</button>
       <button class="btn buyuk" data-act="nav" data-v="hakkinda">ℹ️ Hakkında</button>
       <button class="btn buyuk" data-act="paylas">📣 Arkadaşına öner</button>
+      ${window.Vitrin && Vitrin.liste().length ? `<button class="btn buyuk" data-act="vitrin" data-ceviri="yok">🎮 ${Vitrin.yazi('dugme')}</button>` : ''}
       ${UI?.tamYok ? '<button class="btn gold buyuk" data-act="tamAc">★ Tam Sürüm</button>' : ''}
     </div>
     <p class="imza">Bir Mr. Anduv! yapımıdır.</p>
