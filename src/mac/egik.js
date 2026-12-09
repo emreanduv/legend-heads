@@ -48,6 +48,44 @@ function formalar(ev, dep) {
   return [a, b];
 }
 
+/* ---------- maçın akışı: baskı (momentum) + xG yarışı ----------
+   s.akis: dakika başına [yarı, dakika, baskı farkı (ev − dep), xG ev, xG dep] (motor.js akisOrnek). Baskı topun hangi üçte birlikte
+   kimde olduğundan, sivri uçlar şutların xG'sinden gelir; düzgünleştirilir. Üstte ev sahibinin, altta deplasmanın rengi. */
+function gorunurRenk(c, yedek) { return parlak(c) < 70 ? yedek : c; }
+export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
+  const A = s.akis || []; if (A.length < 3) return '';
+  const n = A.length, W = 400, Hm = kucuk ? 34 : 64, Hx = kucuk ? 0 : 84, ust = kucuk ? 0 : 16, alt = kucuk ? 0 : 18, H = ust + Hm + (Hx ? 14 + Hx : 0) + alt;
+  const r0 = gorunurRenk(kit[0].shirt, '#cfd6cc'), r1 = gorunurRenk(kit[1].shirt, '#9aa6b4');
+  const x = i => (i + 0.5) / n * W;
+  // baskı: dakikanın baskı farkı + şut sivri ucu, üstel düzgünleştirme
+  let e = 0; const m = A.map(a => (e = e * 0.62 + (a[2] + (a[3] - a[4]) * 2.4) * 0.38));
+  const mx = Math.max(0.6, ...m.map(Math.abs)), orta = ust + Hm / 2, bw = Math.max(1, W / n - 0.6);
+  let svg = m.map((v, i) => { const h = Math.abs(v) / mx * (Hm / 2 - 1); return h < 0.4 ? '' : `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${(v > 0 ? orta - h : orta).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${v > 0 ? r0 : r1}" opacity=".9"/>`; }).join('');
+  svg += `<line x1="0" x2="${W}" y1="${orta}" y2="${orta}" stroke="rgba(255,255,255,.25)" stroke-width="1"/>`;
+  // devre çizgileri
+  for (let i = 1; i < n; i++) if (A[i][0] !== A[i - 1][0]) { const xx = (x(i - 1) + x(i)) / 2; svg += `<line x1="${xx}" x2="${xx}" y1="${ust}" y2="${H - alt}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>`; }
+  if (!kucuk) {
+    svg += `<text x="0" y="11" fill="#c9cfc6" font-size="11" font-weight="600">Baskı</text>`;
+    // xG yarışı: birikimli adım çizgisi + gol işaretleri
+    const y0 = ust + Hm + 14, c = [0, 0], nok = [[], []], son = [0, 0];
+    A.forEach((a, i) => { for (const t of [0, 1]) { const once = c[t]; c[t] += a[3 + t]; nok[t].push(`${(i / n * W).toFixed(1)},${once}`, `${(i / n * W).toFixed(1)},${c[t]}`); } });
+    for (const t of [0, 1]) { nok[t].push(`${W},${c[t]}`); son[t] = s.xg ? +s.xg[t] : c[t]; }   // etiket: maçın gerçek xG'si (dakika yuvarlamasından bağımsız)
+    const xm = Math.max(1, son[0], son[1]) * 1.08, yy = v => (y0 + Hx - v / xm * Hx).toFixed(1);
+    for (const t of [0, 1]) svg += `<polyline fill="none" stroke="${t ? r1 : r0}" stroke-width="2.2" points="${nok[t].map(p => { const [a, b] = p.split(','); return `${a},${yy(+b)}`; }).join(' ')}"/>`;
+    const yari = d => d <= 45 ? 1 : d <= 90 ? 2 : d <= 105 ? 3 : 4;
+    for (const g of s.goller || []) {
+      const dk = g.dk + (g.ek || 0), hy = g.ek ? yari(g.dk) : yari(g.dk);
+      let i = A.findIndex(a => a[0] === hy && a[1] >= dk); if (i < 0) i = A.findLastIndex(a => a[0] === hy); if (i < 0) continue;
+      let cv = 0; for (let k = 0; k <= i; k++) cv += A[k][3 + g.t];
+      svg += `<circle cx="${x(i).toFixed(1)}" cy="${yy(cv)}" r="4.2" fill="${g.t ? r1 : r0}" stroke="#fff" stroke-width="1.4"/>`;
+    }
+    svg += `<text x="0" y="${y0 - 3}" fill="#c9cfc6" font-size="11" font-weight="600">xG yarışı</text>`;
+    svg += `<text x="${W}" y="${y0 - 3}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${r0}">${esc(adlar[0])} ${son[0].toFixed(2)}</tspan><tspan fill="#c9cfc6"> · </tspan><tspan fill="${r1}">${son[1].toFixed(2)} ${esc(adlar[1])}</tspan></text>`;
+    const etk = [[0, "1'"], [A.findIndex(a => a[0] === 2), "46'"], [n - 1, A[n - 1][1] + "'"]].filter(([i]) => i > 0 || i === 0);
+    for (const [i, t] of etk) svg += `<text x="${Math.min(W - 12, x(i)).toFixed(1)}" y="${H - 4}" fill="#8f978d" font-size="10" text-anchor="${i === 0 ? 'start' : 'middle'}">${t}</text>`;
+  }
+  return `<div class="akis${kucuk ? ' kucuk' : ''}"${kucuk ? '' : ' data-baslik="Maçın akışı"'}><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Maçın akışı">${svg}</svg></div>`;
+}
 
 /* maç hızı: son izlenen maçta seçilen hız sonraki maçlarda da geçerli (x1 / x2 / x4) */
 function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
@@ -61,9 +99,9 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   kok.innerHTML = `<div class="mac${dokunmatik ? ' dokunmatik' : ''}">
     <canvas></canvas><div class="vig"></div>
     <div class="top">
-      <div class="skor" aria-label="Skor"><div class="clk">0'</div>
+      <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
-        <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div>
+        <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
       <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
@@ -245,6 +283,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     d.innerHTML = `<div class="dv-ic"><h2>${uz ? 'Uzatmalara gidiliyor' : 'Devre arası'}</h2><div class="sonskor"><span>${esc(ev.ad)}</span><b>${s.skor[0]} – ${s.skor[1]}</b><span>${esc(dep.ad)}</span></div>
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || (uz ? 'Normal sürede gol yok.' : 'İlk yarıda gol yok.')}</div>
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
+      ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${zih}
       ${yonetici >= 0 && takimlar && !uz ? `<div class="dv-zih dv-konus"><span>Konuşma</span>${M.konusuldu?.[yonetici] ? `<em>“${esc(M.konusmaTepki || '')}”</em>` : [['ovgu', '👏 Harika gidiyorsunuz'], ['elestiri', '😠 Bu oyun yetmez!'], ['sakin', '🧠 Sakin kalın, plana sadık'], ['yok', '🤐 Sessiz']].map(([v, a]) => `<button class="mbtn" data-m="konus" data-v="${v}" type="button">${a}</button>`).join('')}</div>` : ''}
       <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶︎ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
@@ -265,6 +304,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     $('.ov').innerHTML = `<h1>Maç sona erdi</h1><div class="sonskor"><span>${esc(ev.ad)}</span><b>${ts[0]} – ${ts[1]}</b><span>${esc(dep.ad)}</span></div>${uzY}
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || 'Gol sesi çıkmadı.'}</div>
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.ofsayt?.[0] ?? 0, 'Ofsayt', s.ofsayt?.[1] ?? 0)}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}${sat(s.degisiklik[0], 'Değişiklik', s.degisiklik[1])}</table>
+      ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben[0].ad)}</b> (${ben[1].toFixed(1)})</div>` : ''}
       <div class="row"><button class="mbtn big" data-m="bitir" type="button">Devam</button></div><div class="sig">Bir Mr. Anduv! yapımıdır.</div>`;
     $('.ov').hidden = false;
@@ -347,11 +387,12 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
 
   /* ---------- HUD ---------- */
-  const clkEl = $('.clk'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill');
+  const clkEl = $('.clk'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill'), canliEl = $('.akisCanli');
   let lastMin = -1;
   function updHud(z) {
     const m = Math.floor(M.clock / 60);
     const yazi = M.saatYazi();
+    if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
     if (m !== lastMin || z || yazi !== clkEl.textContent) { lastMin = m; clkEl.textContent = yazi; clkEl.title = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); tlf.style.width = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100) + '%'; }
     s1.textContent = M.skor[0]; s2.textContent = M.skor[1];
     if (M.penaltilar) { s1.textContent = `${M.skor[0]} (${M.penaltilar.gol[0]})`; s2.textContent = `(${M.penaltilar.gol[1]}) ${M.skor[1]}`; }

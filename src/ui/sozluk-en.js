@@ -485,7 +485,7 @@ Object.assign(EN, { 'Nasıl Oynanır': 'How to Play', 'Arkadaşına öner': 'Tel
 Object.assign(EN, { 'Kariyer geçmişi': 'Career history', 'Kulüp kariyeri toplamı': 'Club career total', 'A Milli Takım': 'National team', 'kiralık': 'loan', 'oyunda': 'in game',
   'Lig maçları · gerçek kariyer verisinden; kulüp adları oyunun dünyasına göre.': 'League games · from real career data; club names follow the game world.', 'Sezon': 'Season', 'Kulüp': 'Club', 'Maç': 'Apps', 'Gol': 'Goals' });
 Object.assign(EN, { 'Maç raporu': 'Match report', 'Maçın yıldızı': 'Player of the match', 'İstatistik': 'Statistics', 'Oyuncu notları': 'Player ratings', 'Maçın akışı': 'Match timeline',
-  'Topla oynama': 'Possession', 'Şut': 'Shots', 'İsabetli şut': 'Shots on target', 'Gol beklentisi (xG)': 'Expected goals (xG)', 'Pas': 'Passes', 'Korner': 'Corners', 'Faul': 'Fouls', 'Ofsayt': 'Offsides',
+  'Topla oynama': 'Possession', 'Baskı': 'Pressure', 'xG yarışı': 'xG race', 'Maçın akışı': 'Match flow', 'Şut': 'Shots', 'İsabetli şut': 'Shots on target', 'Gol beklentisi (xG)': 'Expected goals (xG)', 'Pas': 'Passes', 'Korner': 'Corners', 'Faul': 'Fouls', 'Ofsayt': 'Offsides',
   'Sarı kart': 'Yellow cards', 'Kırmızı kart': 'Red cards', 'Kayda değer olay yok.': 'Nothing notable happened.', 'Bu maç henüz oynanmadı.': 'This match has not been played yet.',
   '← Fikstür': '← Fixtures', 'Oynanmış bir maça dokun: goller, kartlar, oyuncu notları ve maçın yıldızı.': 'Tap a played match: goals, cards, player ratings and player of the match.',
   'Oyuncu notları, kartlar ve istatistikler bu güncellemeden sonra oynanan maçlarda tutulur. Bu maçın gol bilgisi yukarıda.': 'Ratings, cards and stats are kept for matches played after this update. This match’s goals are above.' });
