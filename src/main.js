@@ -1268,7 +1268,7 @@ function otoGoster(kalan) {                                 // Devam düğmesind
 }
 setInterval(() => {
   const n = otoDevamOku(); const bekle = () => { OTO.son = Date.now(); otoGoster(null); };
-  if (!OTO.hazir || ['menu', 'yeni', 'hakkinda'].includes(UI.ekran)) return bekle();
+  if (document.hidden || !OTO.hazir || ['menu', 'yeni', 'hakkinda'].includes(UI.ekran)) return bekle();   // G128: gizliyken otomatik devam sayacı işlemez
   if (!n || OTO.dur || !S.kariyer?.sezon || UI.modal || UI.menu || macKok.childElementCount || ilerliyor) return bekle();
   if (['basin', 'sezonsonu', 'maconu', 'kayitlar', 'ayarlar', 'editor'].includes(UI.ekran) || document.visibilityState === 'hidden') return bekle();
   if (document.activeElement?.closest?.('input, textarea, select')) return bekle();

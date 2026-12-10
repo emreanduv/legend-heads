@@ -453,6 +453,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
 
   /* ---------- olaylar ---------- */
   const ak = new AbortController(), sg = { signal: ak.signal };   // maç kapanınca tüm dinleyiciler gider (yoksa eski maçın bitince'si yeni skoru yazar)
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused && !hizli) durdur(true); }, sg);   // G128: arka plana gidince (bildirim, arama, kilit ekranı) maç kendiliğinden duraklar
   kok.addEventListener('click', e => {
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
     if (m === 'basla') startMatch();
