@@ -1,6 +1,6 @@
 {
   "name": "legend-heads",
-  "version": "1.4.6",
+  "version": "1.5.0",
   "private": true,
   "description": "Legend Heads (Efsane Kafalar) - Keloğlan dünya efsanelerine karşı kafa futbolu (iOS + Android, Capacitor)",
   "scripts": {

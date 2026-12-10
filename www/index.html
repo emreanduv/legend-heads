@@ -316,7 +316,7 @@ function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e)
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
-const SURUM='1.4.6';
+const SURUM='1.5.0';
 const IPUCU={
   kontrol:['Kontroller','◀︎ ▶︎ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
@@ -342,6 +342,7 @@ const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'leg
   paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 55 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 55 maç. Reklamsız, internetsiz.',
   ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/55 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/165`,
   tost:m=>tost(m)});
+if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $): ilk efsanenin beş maçı açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',goc:()=>SAVE.stars.slice(5).some(x=>x>0)});
 let tostT=0;
 function tost(m){const t=$('tost');t.textContent=m;t.classList.add('on');clearTimeout(tostT);tostT=setTimeout(()=>t.classList.remove('on'),2600);}
 let rhAktif=null,rhDur=false;const rhAtla=new Set(); // rhAtla: bu oturumda görülmüş/gösterilmeyecek ipuçları (her karede depoya bakmamak için)
