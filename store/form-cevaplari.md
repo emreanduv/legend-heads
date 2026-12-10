@@ -1,6 +1,6 @@
 # Legend Heads — Mağaza formlarının hazır cevapları
 
-**Gizlilik politikası linki:** https://claude.ai/artifact/QpobjeLZeBBySUCLCm5f53
+**Gizlilik politikası linki:** https://emreanduv.github.io/legend-heads/
 (Sayfanın Paylaş menüsünden "linke sahip herkes" erişimini açmayı unutma. Yoksa Apple ve Google inceleyicileri sayfayı açamaz.)
 
 ## Google Play Console → "Uygulamanızı ayarlayın"
