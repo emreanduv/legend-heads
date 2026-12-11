@@ -69,7 +69,9 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .tekrar span{font:700 13px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.18em;color:#0e1013;background:var(--gold,#e9b949);padding:4px 7px;border-radius:4px;animation:tkr 1s infinite alternate}
 .mac .tekrar b{font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes tkr{from{opacity:1}to{opacity:.55}}
-.mac .devre{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,14,.7);backdrop-filter:blur(2px);z-index:7;padding:16px;overflow:auto}
+.mac .devre{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;background:rgba(10,12,14,.7);backdrop-filter:blur(2px);z-index:7;padding:16px;overflow:auto}
+/* İçerik ekrandan uzunsa üstü kırpılmasın, kaydırılabilsin (Emre, 11 Ara: devre arası ekrana sığmıyordu): otomatik kenar boşluğu sığarken ortalar, taşınca sıfırlanır */
+.mac .devre>*{margin-top:auto;margin-bottom:auto}
 .mac .dv-ic{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:560px;width:100%}
 .mac .dv-ic h2{margin:0;font-size:clamp(28px,5vw,46px);letter-spacing:.04em}
 .mac .dv-ic .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
