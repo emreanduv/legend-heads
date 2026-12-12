@@ -108,5 +108,6 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
   }
   function kameraDegistir() { kamera = (kamera + 1) % 6; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik'][kamera]; }
   function kapat() { kapali = true; kok.classList.remove('km3-hazir'); temizle(); }
-  return { yayinla, olay, kameraDegistir, kapat, get hazir() { return hazir && !kapali; } };
+  function topEkran() { try { const t = ifr?.contentWindow?.__kmTop; return Array.isArray(t) ? t : null; } catch (e) { return null; } }   // KM3 topun ekrandaki yerini (0–1) yazar
+  return { yayinla, olay, kameraDegistir, kapat, topEkran, get hazir() { return hazir && !kapali; } };
 }

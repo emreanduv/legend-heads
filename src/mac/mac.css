@@ -108,3 +108,10 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .akis:not(.kucuk){width:min(420px,92vw);margin:10px auto 4px;background:rgba(255,255,255,.04);border-radius:6px;padding:6px 8px;box-sizing:border-box}
 .mac .akis:not(.kucuk) svg{height:auto;aspect-ratio:400/196}
 .mac .akisCanli .akis{height:18px}
+
+/* top üst bilgi alanının altındayken: düğmeler ve akış şeridi saydamlaşır, skor okunur kalır; dokununca 3 sn geri gelir */
+.mac .top .ctrls,.mac .top .akisCanli,.mac .top .skor{transition:opacity .35s ease}
+.mac .top.saydam .ctrls{opacity:.22}
+.mac .top.saydam .akisCanli{opacity:.25}
+.mac .top.saydam .skor{opacity:.6}
+@media (prefers-reduced-motion:reduce){.mac .top .ctrls,.mac .top .akisCanli,.mac .top .skor{transition:none}}

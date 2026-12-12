@@ -398,6 +398,19 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (M.penaltilar) { s1.textContent = `${M.skor[0]} (${M.penaltilar.gol[0]})`; s2.textContent = `(${M.penaltilar.gol[1]}) ${M.skor[1]}`; }
   }
 
+  /* ---------- üst bilgi alanı top altındayken saydam (Emre, Aralık 2026: top üst taraftayken oyun görünmüyordu) ---------- */
+  const ustEl = $('.top'); let hudAlt = 0, hudOlc = 0, hudDokun = 0, hudSay = false;
+  ustEl?.addEventListener('pointerdown', () => { hudDokun = performance.now(); });
+  function hudSaydam(t) {
+    if (!ustEl) return;
+    if (t - hudOlc > 500) { hudOlc = t; const a = ustEl.getBoundingClientRect(), c = cv.getBoundingClientRect(); hudAlt = a.bottom - c.top; }
+    let g = null;
+    if (MD) { const k = MD.hazir && MD.topEkran(); if (k && k[0] >= 0) g = { y: k[1] * (cv.clientHeight || H) }; }   // Modern: KM3'ün kamerasından
+    else g = P(ball.x, ball.y, ball.z || 0);
+    const altinda = !!g && running && !M.devreArasi && !paused && g.y < hudAlt + 24 && t - hudDokun > 3000;
+    if (altinda !== hudSay) { hudSay = altinda; ustEl.classList.toggle('saydam', altinda); }
+  }
+
   /* ---------- döngü ---------- */
   let last = performance.now(), acc = 0, raf = 0, kapali = false;
   function frame(t) {
@@ -421,7 +434,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     }
     const sutta = M.ucus?.tip === 'sut' || M.kutlama > 0 || tekrar;
     const tx = !tekrar && M.poss ? ball.x + dirOf(M.poss.team) * 7 : ball.x + ball.vx * (sutta ? 0.15 : 0.35);
-    const ty = clamp(ball.y * 0.75 + 34 * 0.25 - 6, 8, 50);
+    // dik ekranda (telefon) kamera topu karşı taç çizgisine kadar izler; yatayda eski kadraj
+    const ty = H > W ? clamp(ball.y * 0.9 + 34 * 0.1 - 3, 0, 52) : clamp(ball.y * 0.75 + 34 * 0.25 - 6, 8, 50);
     /* açılış planı: maç öncesi, devre arası ve maç sonunda kamera bütün stadyumu gösterir; golde biraz geri çekilir */
     const hedefG = (!running || M.devreArasi || M.bitti) && !tekrar ? 1 : M.kutlama > 0 && !tekrar ? 0.3 : 0;
     genis += (hedefG - genis) * Math.min(1, dt * (hedefG > genis ? 1.2 : 0.75));
@@ -436,6 +450,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       TH.hucum = hucumEden; TH.ger = tekrar ? 0 : ger;
     }
     updCam(); if (!(MD && MD.yayinla(dt))) render(t);
+    hudSaydam(t);
     raf = requestAnimationFrame(frame);
   }
   function startMatch() {
