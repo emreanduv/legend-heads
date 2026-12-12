@@ -18,7 +18,7 @@ const ADS = [['MR. ANDUV!', '#141414', '#f3d35a'], ['INSTAGRAM / MR. ANDUV!', '#
   ['SPOTIFY / MR. ANDUV!', '#1db954', '#0b0b0b'], ['APPLE MUSIC / MR. ANDUV!', '#fa2d48', '#ffffff'], ['AMAZON MUSIC / MR. ANDUV!', '#0b2a35', '#25d1da'], ['YOUTUBE MUSIC / MR. ANDUV!', '#ff0000', '#ffffff'],
   ['KURT YOLU', '#1d2b38', '#ffffff'], ['KIRMIZI YALI', '#b71c1c', '#ffffff'], ['CHAMPION BATTLE MANAGER', '#2e9e44', '#ffffff'], ['KAPTAN MECİT', '#c8102e', '#ffffff'],
   ['MALAZGİRT AKINCILARI', '#7a1f3d', '#f2c230'], ['HİSAR: KARA GECE', '#1a1a2e', '#e9b949'], ['LEGEND HEADS', '#ee7b30', '#ffffff'], ['TOPÇULAR', '#5b3a1e', '#f2c230'],
-  ['TAMGA YOLU', '#3a2412', '#e8b04a'], ['TULPAR', '#1c130d', '#e0b048'], ['NUTUK SALONU', '#132545', '#ffffff'], ['YAŞAM REHBERİ', '#14171a', '#e9d8a6'],
+  ['TAMGA YOLU', '#3a2412', '#e8b04a'], ['KARAGÖZ İLE HACİVAT', '#1c130d', '#e0b048'], ['NUTUK SALONU', '#132545', '#ffffff'], ['YAŞAM REHBERİ', '#14171a', '#e9d8a6'],
   ['GEZİ PASAPORTU', '#0b1e22', '#4fd1c5'], ['SAAT VİTRİNİ', '#0b1e22', '#ffb21e'], ['EMREANDUV.GITHUB.IO', '#1d2b38', '#f3d35a'], ['FUTBOL VİTRİNİ', '#1f3b3c', '#86d36e'],
   ['BORSA VİTRİNİ', '#0d1b3e', '#f3d35a'], ['FIRSAT VİTRİNİ', '#ed713c', '#ffffff'], ['BİLGİ VİTRİNİ', '#2a4f8a', '#ffffff'], ['YOKUŞ YOLU', '#1d3157', '#f3c04d']];   // tek kaynak: kaptan-mecit km3/veri/takimlar.json → "panolar" (esleme-denetimi.py karşılaştırır)
 const ADS_MUST = 12;
