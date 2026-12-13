@@ -131,6 +131,15 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     return Math.max(rx[1] ?? L / 2, L / 2, brx);
   };
   const ceza = (t, x, y) => { const [rx, ry] = rel(t, x, y); return rx > L - 16.5 && Math.abs(ry - 34) < 20.16; };   // t'nin hücum ettiği ceza sahası
+  // kural (penaltı, kale vuruşu): nokta t'nin hücum ettiği ceza sahasının dışına ve topun (bx, by) 9,15 m dışına, saha içine doğru itilir
+  function kutuDisiNokta(t, x, y, bx, by) {
+    let [rx, ry] = rel(t, x, y);
+    const [sx, sy] = rel(t, bx, by);
+    if (rx > L - 16.5 && Math.abs(ry - 34) < 20.16) rx = L - 17.1;
+    const need = Math.sqrt(Math.max(0, 9.15 * 9.15 - (ry - sy) * (ry - sy)));
+    if (Math.abs(rx - sx) < need) rx = Math.min(rx, sx - need - 0.3);
+    return wld(t, rx, ry);
+  }
   function deger(t, x, y) {                                   // t takımı için topun o noktadaki değeri
     const [rx, ry] = rel(t, x, y), dG = hyp(L - rx, 34 - ry);
     return 0.02 + 0.55 * Math.exp(-dG / 15) + 0.22 * clamp((rx - 30) / 70, 0, 1);
@@ -420,17 +429,28 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     if (D.tip === 'penalti') {
       if (p.gk && !att) return git(p, goalX(D.takim) - dirOf(D.takim) * 0.3, 34, 4, dt);
-      const [hx, hy] = wld(D.takim, L - 20 - (p.i % 3) * 1.5, 14 + (p.i * 4.3 + t * 3) % 40);
+      const [hx, hy] = kutuDisiNokta(D.takim, ...wld(D.takim, L - 20.5 - (p.i % 3) * 1.5, 14 + (p.i * 4.3 + t * 3) % 40), D.x, D.y);
       return git(p, hx, hy, 6, dt);
     }
     // diğer duran toplar: şekle göre, top sahibinin rakipleri 9 m uzakta
     const [rx, ry] = sekil(p), [hx, hy] = wld(t, rx, ry);
     let tx = hx, ty = hy;
     if (!att && hyp(tx - D.x, ty - D.y) < 9.15) { const d = hyp(tx - D.x, ty - D.y) || 1; tx = D.x + (tx - D.x) / d * 9.2; ty = D.y + (ty - D.y) / d * 9.2; }
+    if (!att && D.tip === 'aut') [tx, ty] = kutuDisiNokta(t, tx, ty, D.x, D.y);   // kale vuruşu: rakip ceza sahası dışında
     git(p, tx, ty, 5.5, dt);
   }
   function duranUygula() {
     const D = M.duran, p = D.uygulayan; M.duran = null;
+    // kural: vuruş anında penaltıda kullanan ve kaleciler dışında herkes, kale vuruşunda rakip, ceza sahası ve 9,15 m dışında; penaltıda savunan kaleci çizgide
+    if (D.tip === 'penalti' || D.tip === 'aut') {
+      const kt = D.tip === 'penalti' ? D.takim : 1 - D.takim;   // kutusu söz konusu olan kaleye hücum eden takım
+      for (const q of players) {
+        if (q === p) continue;
+        if (q.gk) { if (D.tip === 'penalti' && q.team !== D.takim) { q.x = goalX(D.takim) - dirOf(D.takim) * 0.3; } continue; }
+        if (D.tip === 'aut' && q.team === D.takim) continue;
+        [q.x, q.y] = kutuDisiNokta(kt, q.x, q.y, D.x, D.y);
+      }
+    }
     if (M.istat.dbg) { const j = hyp(p.x - (D.x - dirOf(p.team) * 0.5), p.y - D.y); M.istat.dbg.sicraMax = Math.max(M.istat.dbg.sicraMax || 0, j); if (j > 3) M.istat.dbg.sicra3 = (M.istat.dbg.sicra3 || 0) + 1; M.istat.dbg.duranN = (M.istat.dbg.duranN || 0) + 1; }
     p.x = D.x - dirOf(p.team) * 0.5; p.y = D.y;
     M.poss = p; M.son = p; ball.x = D.x; ball.y = D.y;
@@ -482,7 +502,9 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     if (u && u.tip !== 'sut') { if (u.from.team === p.team) { M.istat.dbg.pasAl++; if (u.ps) { M.istat.dbg.psA = (M.istat.dbg.psA || 0) + u.ps; M.istat.dbg.nA = (M.istat.dbg.nA || 0) + 1; M.istat.dbg.dA = (M.istat.dbg.dA || 0) + u.d; M.istat.dbg.al_to = (M.istat.dbg.al_to || 0) + (u.to === p ? 1 : 0); } } else { M.istat.dbg.pasRakip++; if (u.ps) { M.istat.dbg.psR = (M.istat.dbg.psR || 0) + u.ps; M.istat.dbg.nR = (M.istat.dbg.nR || 0) + 1; M.istat.dbg.dR = (M.istat.dbg.dR || 0) + u.d; M.istat.dbg.tR = (M.istat.dbg.tR || 0) + u.t; } } } else if (!u) M.istat.dbg.pasBos++;
     if (u && u.from.team !== p.team && !p.gk && u.tip !== 'sut' && rnd() < 0.3) yaz(`${p.ad} araya girdi`);
     M.poss = p; M.son = p; M.ucus = null; kararPlan = null;
-    decT = p.gk ? R(0.8, 1.4) : R(0.15, 0.32) * (1.1 - p.a.ilk * 0.3);
+    // kaleci, takım arkadaşının bilerek attığı pası elle tutamaz: ayakla, saha oyuncusu gibi hemen oynar
+    const geriPas = p.gk && u && u.from.team === p.team && u.tip !== 'sut';
+    decT = p.gk && !geriPas ? R(0.8, 1.4) : R(0.15, 0.32) * (1.1 - p.a.ilk * 0.3);
   }
   function kaleciKurtaris(gk, uzak = 0) {
     const u = M.ucus, sp = hyp(ball.vx, ball.vy);
