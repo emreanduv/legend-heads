@@ -236,5 +236,6 @@ window.DIL_EN = {
 "Köprüden geçene otuz üç akçe, kaçana kırk akçe!": "Thirty-three coins to cross the bridge, forty if you refuse!",
 "Dede Korkut'un kitabından çıkıp geldi, gözü kalede.": "Straight out of the Book of Dede Korkut, with his eye on the goal.",
 "Kuru çayın üstündeki köprüde maç var.": "Tonight's match: on the bridge over the dry stream.",
-"{0} · {1}": "{0} · {1}"
+"{0} · {1}": "{0} · {1}",
+"Lisanslar ve kaynaklar: çizimler, karakterler ve hikâye Mr. Anduv!. Top ve güçlendirme sesleri OpenGameArt CC0 (artisticdude, rubberduck). Yazı tipleri Bungee ve Baloo 2 (SIL Open Font License). Capacitor (MIT Lisansı, Ionic).": "Licences and sources: art, characters and story by Mr. Anduv!. Ball and power-up sounds from OpenGameArt CC0 (artisticdude, rubberduck). Fonts: Bungee and Baloo 2 (SIL Open Font License). Capacitor (MIT Licence, Ionic)."
 };
