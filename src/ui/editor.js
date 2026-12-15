@@ -16,14 +16,16 @@ export function editor(S, UI) {
       <td><b>${esc(p.ad)}</b>${p.kendi ? ' <span class="kyt-rozet">senin</span>' : ''}${p.aciklama ? `<div class="dim kyt-k">${esc(p.aciklama)}</div>` : ''}</td><td>${esc(p.yazar || '—')}</td>
       <td class="c">${Object.keys(p.oyuncular).length}</td><td class="c">${Object.keys(p.kulupler).length}</td>
       <td class="c"><button class="sp ${p.kapali ? '' : 'on'}" data-act="pkAcKapa" data-v="${i}">${p.kapali ? 'Kapalı' : 'Açık'}</button></td>
-      <td class="r kyt-is"><button class="btn" data-act="pkIndir" data-v="${i}" title="Paket dosyası olarak indir">⤓</button><button class="btn" data-act="pkSil" data-v="${i}" title="Paketi kaldır">🗑</button></td></tr>`).join('')}</tbody></table></div>`
+      <td class="r kyt-is"><button class="btn" data-act="pkIndir" data-v="${i}" title="Paket dosyası olarak indir">⤓</button><button class="btn" data-act="pkKmIndir" data-v="${i}" title="Kaptan Mecit paketi olarak kopyala ve indir (KMPAKET1)">KM</button><button class="btn" data-act="pkSil" data-v="${i}" title="Paketi kaldır">🗑</button></td></tr>`).join('')}</tbody></table></div>`
     : '<div class="bd dim">Henüz paket yok. Aşağıda bir kulübü ya da oyuncuyu düzenlediğinde “Benim paketim” kendiliğinden oluşur.</div>';
   const kulupler = D.ligler[lig].kulupler.map(id => D.kulupler[id]);
   const oyuncular = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((a, b) => (MEVKI[a.mevki]?.y ?? 0) - (MEVKI[b.mevki]?.y ?? 0) || b.ca - a.ca);
   return `<div class="ph"><h2>🛠️ Veritabanı editörü</h2><span class="dim">Değişiklikler “Benim paketim”e yazılır · paketler dosya olarak paylaşılır</span></div>
   <div class="pnl"><div class="cap">📦 Veri paketleri <span>sırayla uygulanır · sonraki öncekini ezer</span></div>${paketler}
-    <div class="bd kyt-ust"><label class="btn">📂 Paket dosyası aç…<input type="file" id="paketDosya" accept=".json,.cbmpaket,application/json" hidden></label>
-    <span class="dim kyt-k">Yeni paketler yeni başlatılan oyunlara ve yüklenen kayıtlara uygulanır; açık oyunda hemen görünür.</span></div></div>
+    <div class="bd kyt-ust"><label class="btn">📂 Paket dosyası aç…<input type="file" id="paketDosya" accept=".json,.cbmpaket,.txt,application/json,text/plain" hidden></label>
+    <span class="dim kyt-k">Yeni paketler yeni başlatılan oyunlara ve yüklenen kayıtlara uygulanır; açık oyunda hemen görünür.</span></div>
+    <div class="bd ed-form ed-km"><label class="gen">Kaptan Mecit paketi <span class="dim">(Kaptan Mecit → Düzenle → Paketi paylaş metnini buraya yapıştır)</span><textarea id="edKmMetin" rows="2" maxlength="400000" placeholder="KMPAKET1 {…}"></textarea></label>
+    <button class="btn pri" data-act="edKmAl">📥 Kaptan Mecit paketini ekle</button></div></div>
   <div class="pnl"><div class="cap">🏆 Lig adı <span>${esc(D.ligler[lig].ad)}</span></div><div class="bd ed-form ed-lig"><label class="gen">Ad<input id="edLigAd" value="${esc(D.ligler[lig].ad)}" maxlength="50"></label><button class="btn pri" data-act="edLigKaydet" data-v="${lig}">💾 Lig adını kaydet</button></div></div>
   <div class="ed-izgara">
     <div class="pnl"><div class="cap">🛡️ Kulüpler <span>${esc(D.ligler[lig].ad)}</span></div><div class="tw"><table class="lt"><tbody>${kulupler.map(k => `<tr class="click ${k.id === kid ? 'me' : ''}" data-act="edKulup" data-v="${k.id}"><td>${tchip(k)}</td><td class="dim">${esc(k.sehir || '')}</td></tr>`).join('')}</tbody></table></div></div>

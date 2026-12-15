@@ -993,6 +993,10 @@ const EYLEM = {
   duzenle: v => { const K = S.D.kulupler[v]; if (!K) return; UI.edLig = K.lig; UI.edKulup = v; git('editor'); },
   pkAcKapa: v => { PK.paketAcKapa(+v); render(); },
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
+  pkKmIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; const m = PK.kmPaketi(p, S.D);   // G17: Kaptan Mecit'in okuduğu biçim
+    try { navigator.clipboard?.writeText(m); } catch {}
+    dosyaIndir(new Blob([m], { type: 'text/plain' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.kmpaket.txt`); tost('KM paketi kopyalandı ve indirildi · Kaptan Mecit → Düzenle → Paket al'); },
+  edKmAl: () => { const m = document.getElementById('edKmMetin')?.value || ''; if (!m.trim()) { tost('Önce Kaptan Mecit paket metnini yapıştır'); return; } kmPaketiEkle(m); },
   pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
   dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
@@ -1227,9 +1231,17 @@ app.addEventListener('change', e => {
 });
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
+function kmPaketiEkle(metin) {   // G17: Kaptan Mecit paketi → cbm-paket, dünyaya uygula
+  try { const c = PK.kmdenCevir(metin, S.D); const p = PK.paketEkle(c.paket); PK.uygula(S.D, [p]); dunyaKaydet();
+    tost(`📦 Kaptan Mecit paketi eklendi · ${c.kulup} kulüp, ${c.oyuncu} oyuncu, ${c.lig} lig${c.atlanan ? ` · eşleşmeyen ${c.atlanan}` : ''}`); }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu metin okunamadı.' }; }
+  render();
+}
 app.addEventListener('change', async e => {
   if (e.target.id !== 'paketDosya' || !e.target.files?.[0]) return;
-  try { const p = PK.paketEkle(JSON.parse(await e.target.files[0].text())); const n = PK.uygula(S.D, [p]); dunyaKaydet(); tost(`📦 ${p.ad} eklendi · ${n.o} oyuncu, ${n.k} kulüp`); }
+  try { const metin = await e.target.files[0].text();
+    if (metin.includes(PK.KM_BAS)) { kmPaketiEkle(metin); return; }   // G17: Kaptan Mecit paketi (KMPAKET1)
+    const p = PK.paketEkle(JSON.parse(metin)); const n = PK.uygula(S.D, [p]); dunyaKaydet(); tost(`📦 ${p.ad} eklendi · ${n.o} oyuncu, ${n.k} kulüp`); }
   catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; }
   render();
 });
