@@ -1,5 +1,13 @@
 # Legend Heads (Efsane Kafalar)
 
+<!-- mr-anduv:bas -->
+> **Keloğlan efsanelere karşı kafa topu oyunu. iOS ve Android.**
+>
+> [Gizlilik](https://emreanduv.github.io/legend-heads/) · [Bütün oyunlarımız](https://emreanduv.github.io/)
+>
+> Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm), reklamsız. *Bir Mr. Anduv! yapımıdır.*
+<!-- mr-anduv:son -->
+
 Mr. Anduv! imzalı 1'e 1 kafa topu oyunu. Anadolu'nun kel kahramanı Keloğlan, 8 efsaneye karşı 40 maç oynar: Zeus, Herkül, Poseidon, Anubis, Ra, Thor, Gılgamış ve final patronu Tepegöz. Reklamsız, internetsiz, veri toplamaz.
 
 ## Klasörler
