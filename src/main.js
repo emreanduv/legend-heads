@@ -401,10 +401,16 @@ const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
 function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
 
 /* ---------- Gezinme ---------- */
+/* Kaldığın yerden: iPhone bellek sıkışınca (Modern maç, arka plan) web görünümünü yeniden yükler; oyun menüye düşmesin (Emre, 16 Ara 2026). */
+const SON_EKRAN = 'cbm4.sonEkran';
+function sonEkranYaz() { try { localStorage.setItem(SON_EKRAN, JSON.stringify({ e: S.kariyer ? UI.ekran : 'menu', t: Date.now() })); } catch (e) { /* depo kapalı */ } }
+function sonEkranOku() { try { return JSON.parse(localStorage.getItem(SON_EKRAN) || 'null'); } catch (e) { return null; } }
+addEventListener('pagehide', sonEkranYaz); document.addEventListener('visibilitychange', () => { if (document.hidden) sonEkranYaz(); });
 function git(ekran, p = null, kayitla = true) {
   if (ekran !== 'ayarlar') UI.ayarTaslak = null;   // uygulanmamış ayar taslağı ekrandan çıkınca bırakılır
   if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
   UI.ekran = ekran; UI.p = p; UI.menu = null; UI.slot = null; UI.tut = null;
+  sonEkranYaz();
   if (ekran === 'yeni') yeniDunya();
   window.scrollTo({ top: 0 }); render();
 }
@@ -1298,6 +1304,10 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
   await GV.cihazdakiniOku();
   if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());   // menüde gösterilecek bir dünya hazır dursun
   await listeTazele().catch(() => {});
+  { const son = sonEkranOku();   // yeniden yüklenme (çökme ya da bellek) son 15 dakikadaysa ve kariyer açıktaysa menü ve dil sorusu atlanır, kariyere dönülür
+    if (S.kariyer && son && !['menu', 'yeni', 'hakkinda'].includes(son.e) && Date.now() - son.t < 15 * 60e3 && dilSecildi()) {
+      EYLEM.dilSec(DIL.kod); UI.gorunumSoruldu = true; UI.ekran = 'genel'; UI.p = null;
+      setTimeout(() => tost(TT('▶ Kaldığın yerden devam', '▶ Picking up where you left off')), 600); } }
   render();
   challengeTazele();
   transferTazele();
