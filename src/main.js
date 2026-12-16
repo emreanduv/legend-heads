@@ -1307,7 +1307,7 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
   { const son = sonEkranOku();   // yeniden yüklenme (çökme ya da bellek) son 15 dakikadaysa ve kariyer açıktaysa menü ve dil sorusu atlanır, kariyere dönülür
     if (S.kariyer && son && !['menu', 'yeni', 'hakkinda'].includes(son.e) && Date.now() - son.t < 15 * 60e3 && dilSecildi()) {
       EYLEM.dilSec(DIL.kod); UI.gorunumSoruldu = true; UI.ekran = 'genel'; UI.p = null;
-      setTimeout(() => tost(TT('▶ Kaldığın yerden devam', '▶ Picking up where you left off')), 600); } }
+      setTimeout(() => tost(TT('▶\uFE0E Kaldığın yerden devam', '▶\uFE0E Picking up where you left off')), 600); } }
   render();
   challengeTazele();
   transferTazele();
