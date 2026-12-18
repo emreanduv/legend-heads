@@ -1,5 +1,7 @@
 /* Tam Sürüm (yalnız iOS / Android): tek seferlik uygulama içi satın alma, 1,99 $ — reklam yok, abonelik yok.
-   Ücretsiz: ilk sezonun ilk yarısı (Serbest Sezon). Tam sürüm: devre arasından sonrası, sonraki sezonlar ve Challenge Modu.
+   Ücretsiz (23 kuralı, G146, 19 Aralık 2026): kariyerin ilk 23 lig haftası (sezonlar arası sayılır). 23'ü geçmiş eski kariyer,
+   ulaştığı haftanın üstündeki ilk 23 katında durur (sinir = 23 * max(1, ceil(h / 23))); sınır kariyere bir kez yazılır.
+   Tam sürüm: kariyerin devamı, sonraki sezonlar ve Challenge Modu.
    Steam (masaüstü) ve web sürümü satın alınmış sayılır. Mağaza eklentisi: @capgo/native-purchases (Malazgirt Akıncıları ile aynı). */
 const ANAHTAR = 'cbm.tam';
 export const URUN = 'com.championchess.manager.tamsurum';
@@ -34,13 +36,24 @@ export async function geriYukle() {
   } catch { return false; }
 }
 
-/* ücretsiz bölüm bitti mi? (her kariyere aynı kural) */
+/* ücretsiz bölüm bitti mi? (her kariyere aynı kural: 23 kuralı) */
+export const ADIM23 = 23;
+// kariyerde oynanan lig haftası: geçmiş sezonlar (bu sezonun lig maçı sayısıyla) + bu sezon oynananlar
+export function oynananHafta(kar) {
+  const sz = kar?.sezon; if (!sz) return 0;
+  const lig = sz.maclar.filter(m => !m.kupa && (m.ev === sz.kulup || m.dep === sz.kulup));
+  const ilkYil = Math.min(sz.yil ?? Infinity, ...(kar.gecmis || []).map(g => g.yil).filter(y => y != null));
+  const gecen = sz.yil != null && Number.isFinite(ilkYil) ? Math.max(0, sz.yil - ilkYil) : 0;
+  return gecen * lig.length + lig.filter(m => m.s).length;
+}
+export function sinir23(kar) {
+  if (!kar) return ADIM23;
+  if (kar.sinir23 == null) kar.sinir23 = ADIM23 * Math.max(1, Math.ceil((oynananHafta(kar) + 1) / ADIM23));
+  return kar.sinir23;
+}
 export function ucretsizBitti(kar) {
   if (tamMi()) return false;
   const sz = kar?.sezon; if (!sz) return false;
   if (sz.tur === 'challenge') return true;
-  const ilkYil = Math.min(sz.yil ?? Infinity, ...(kar.gecmis || []).map(g => g.yil).filter(y => y != null));
-  if (sz.yil != null && sz.yil > ilkYil) return true;                         // ikinci sezon ve sonrası
-  const lig = sz.maclar.filter(m => !m.kupa && (m.ev === sz.kulup || m.dep === sz.kulup));
-  return lig.filter(m => m.s).length >= Math.ceil(lig.length / 2);           // ilk yarının son lig maçı oynandı
+  return oynananHafta(kar) >= sinir23(kar);                                  // 23'ün katındaki hafta oynandı
 }
