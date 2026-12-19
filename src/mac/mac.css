@@ -175,3 +175,14 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .dv-oy td.ml i{font-style:normal;font-size:10px;margin-left:4px}.mac .dv-oy i.y{color:#5fd06b}.mac .dv-oy i.a{color:#ef5350}
 .mac .dv-oy td.nt{font-weight:800;font-variant-numeric:tabular-nums}.mac .dv-oy td.nt.cok{color:#7fd08b}.mac .dv-oy td.nt.iyi{color:#c9e6a0}.mac .dv-oy td.nt.zayif{color:#ff8a7a}
 @media (max-width:480px){.mac .dv-oy table{font-size:13.5px}.mac .dv-oy .kb{width:30px}.mac .dv-oy td.ad{max-width:96px}}
+/* maç sonu oyuncu notları */
+.mac .son-oy{width:min(600px,100%);display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.mac .son-oy .dv-oy{width:100%;max-height:none}
+.mac .son-sek{display:flex;gap:8px;justify-content:center}
+.mac .son-sek .mbtn.on{background:linear-gradient(#3fa34d,#2b7d36);border-color:#57bb63;color:#fff}
+.mac .dv-oy td.ol{text-align:left;font-size:13px;white-space:nowrap}
+.mac .dv-oy td.ol i{font-style:normal;font-weight:700;margin-left:3px;font-size:11.5px}
+.mac .dv-oy i.as{color:#8fc7ff}.mac .dv-oy i.gir{color:#5fd06b}.mac .dv-oy i.cik{color:#ff8a7a}
+.mac .dv-oy i.yz{font-style:normal;color:#f3d35a}
+.mac .dv-oy tr.cikti td{color:#aab3ba}.mac .dv-oy tr.cikti td.nt{color:#c7ced3}
+@media (max-width:480px){.mac .dv-oy td.ol{font-size:11px}}
