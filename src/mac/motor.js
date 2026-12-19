@@ -500,7 +500,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     if (u && u.from.team === p.team && u.tip !== 'sut') { M.istat.isabetliPas[p.team]++; u.from.pf = (u.from.pf || 0) + 0.12; }
     else if (u && u.from.team !== p.team && u.tip !== 'sut' && u.from.o) { u.from.pf = (u.from.pf || 0) - 0.18; if (!p.gk) p.pf = (p.pf || 0) + 0.25; }
     if (u && u.tip !== 'sut') { if (u.from.team === p.team) { M.istat.dbg.pasAl++; if (u.ps) { M.istat.dbg.psA = (M.istat.dbg.psA || 0) + u.ps; M.istat.dbg.nA = (M.istat.dbg.nA || 0) + 1; M.istat.dbg.dA = (M.istat.dbg.dA || 0) + u.d; M.istat.dbg.al_to = (M.istat.dbg.al_to || 0) + (u.to === p ? 1 : 0); } } else { M.istat.dbg.pasRakip++; if (u.ps) { M.istat.dbg.psR = (M.istat.dbg.psR || 0) + u.ps; M.istat.dbg.nR = (M.istat.dbg.nR || 0) + 1; M.istat.dbg.dR = (M.istat.dbg.dR || 0) + u.d; M.istat.dbg.tR = (M.istat.dbg.tR || 0) + u.t; } } } else if (!u) M.istat.dbg.pasBos++;
-    if (u && u.from.team !== p.team && !p.gk && u.tip !== 'sut' && rnd() < 0.3) yaz(`${p.ad} araya girdi`);
+    if (u && u.from.team !== p.team && !p.gk && u.tip !== 'sut' && rnd() < 0.3) yaz(TR_EN(`${p.ad} araya girdi`, `${p.ad} intercepts`));
     M.poss = p; M.son = p; M.ucus = null; kararPlan = null;
     // kaleci, takım arkadaşının bilerek attığı pası elle tutamaz: ayakla, saha oyuncusu gibi hemen oynar
     const geriPas = p.gk && u && u.from.team === p.team && u.tip !== 'sut';
@@ -514,7 +514,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const ulas = clamp(0.86 + gk.a.ref * 0.2 + gk.a.cev * 0.04 - Math.max(0, uzak - 1.4) * 0.25 - Math.max(0, sp - 21) * 0.02 - (u.penalti ? 0.5 : 0), 0.05, 0.97);
       if (rnd() > ulas) { gk.kc = 0.8; return; }                // yetişemedi
       const tut = clamp(0.5 + gk.a.elk * 0.25 - (sp - 18) * 0.03, 0.15, 0.92);
-      if (rnd() < tut) { yaz(`${gk.ad} topu kontrol etti`, 'kurtaris', gk.team); topuAl(gk); return; }
+      if (rnd() < tut) { yaz(TR_EN(`${gk.ad} topu kontrol etti`, `${gk.ad} gathers it`), 'kurtaris', gk.team); topuAl(gk); return; }
       // çeldi
       const yan = ball.y < 34 ? -1 : 1;
       if (rnd() < 0.75) { M.son = gk; M.ucus = null; gk.kc = 0.7; yaz(TR_EN(`${gk.ad} çeldi, top kornerde!`, `${gk.ad} saves, tipped behind for a corner!`), 'kurtaris', gk.team); kornerVer(u.from.team); return; }
@@ -658,7 +658,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const kirmizi = 0.002 + (o.a.agr || 0) * 0.003 + (arkadan ? 0.004 : 0) + (sonAdam ? (kutu ? 0.05 : 0.2) : 0);
     const kart = () => { const r = rnd(); if (r < kirmizi) kartVer(o, 'K', sonAdam ? TR_EN('net gol fırsatını engelledi', 'denied a clear goalscoring opportunity') : TR_EN('sert müdahale', 'serious foul play')); else if (r < kirmizi + sari + (kutu ? 0.3 : 0)) kartVer(o, 'S'); };
     if (!kutu && prx > 55 && rnd() < 0.3) {                    // avantaj: hücum sürer
-      yaz(`Faul · ${o.ad} · hakem avantaj verdi`, 'faul', o.team); kart(); return false;
+      yaz(TR_EN(`Faul · ${o.ad} · hakem avantaj verdi`, `Foul · ${o.ad} · the referee plays advantage`), 'faul', o.team); kart(); return false;
     }
     if (kutu) {
       yaz(TR_EN(`Penaltı! ${o.ad} faul yaptı`, `Penalty! Foul by ${o.ad}`), 'penalti', p.team);

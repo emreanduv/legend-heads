@@ -1209,9 +1209,26 @@ const EYLEM = {
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
       const M = motorKur({ takimlar, uzatmaFark }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur) });
   },
 };
+/* Maç içi canlı puan durumu (FM2010): lig maçında aynı günün öbür maçları maç başlarken oynatılır (gün bitince zaten
+   oynanacaklardı; sonuçları kayda geçer), skorları gol dakikalarıyla maçın saatine göre tabloya işlenir. Kupa maçında yok. */
+function canliTabloHazirla(sz, D, f) {
+  try {
+    if (!sz || !f || f.kupa || !S.kariyer?.gun || !f.zaman) return null;
+    const lig = D.kulupler[f.ev]?.lig; if (!lig || D.kulupler[f.dep]?.lig !== lig) return null;
+    const gun = gunAl(f.zaman);
+    SZ.ilerle(sz, D, gun + 'T23:59:59Z');
+    const ids = new Set((sz.ligler?.[lig]) || sz.kulupler); if (!ids.has(f.ev) || !ids.has(f.dep)) return null;
+    const lm = sz.maclar.filter(m => !m.kupa && m.s && m.id !== f.id && ids.has(m.ev) && ids.has(m.dep) && m.zaman);
+    return {
+      ids: [...ids], ben: S.kariyer.kulup, ev: f.ev, dep: f.dep, ad: id => D.kulupler[id]?.kisa || D.kulupler[id]?.ad || id,
+      once: lm.filter(m => gunAl(m.zaman) < gun).map(m => [m.ev, m.dep, m.s[0], m.s[1]]),
+      bugun: lm.filter(m => gunAl(m.zaman) === gun).map(m => ({ ev: m.ev, dep: m.dep, s: m.s, g: (m.goller || []).map(x => [x.t, x.dk]) })),
+    };
+  } catch (e) { return null; }
+}
 app.addEventListener('click', e => {
   MS.kapat();
   if (MS.basliktanSirala(e, UI, render)) return;

@@ -8,6 +8,7 @@ import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { modernAc } from './modern.js';
+import { anlatimKur } from './anlatim.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -88,8 +89,10 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
 }
 
 /* maç hızı: son izlenen maçta seçilen hız sonraki maçlarda da geçerli (x1 / x2 / x4) */
+function izlemeOku() { try { return localStorage.getItem('cbm-izleme') === 'onemli' ? 'onemli' : 'tam'; } catch (e) { return 'tam'; } }
+const izlemeYazi = (v, en) => v === 'onemli' ? (en ? '🎬 Highlights' : '🎬 Önemli anlar') : (en ? '🎬 Full match' : '🎬 Tam maç');
 function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
-export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr' }) {
+export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
   const oyna = mod === 'oyna' && benim >= 0;
@@ -102,12 +105,14 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
-      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
+      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
       <div class="strip">Maç başlamak üzere</div></div>
     ${oyna ? `<div class="dokun"><div class="kol"><i></i></div><button class="tus pas" type="button">PAS<small>X</small></button><button class="tus sut" type="button">ŞUT<small>Z</small></button></div>` : ''}
     <div class="tekrar-r" hidden aria-label="Tekrar">R</div>
+    <div class="atla-r" hidden>${dil === 'en' ? '⏩ Next highlight' : '⏩ Sonraki önemli an'}</div>
+    ${canli ? `<div class="canli" hidden><div class="cb">${dil === 'en' ? 'Live table' : 'Canlı puan durumu'}</div><table></table><div class="cd"></div></div>` : ''}
     <div class="tekrar" hidden><span>TEKRAR</span><b></b><button class="mbtn" data-m="tekrarGec" type="button">Geç ▶︎</button></div>
     <div class="devre ov2" hidden></div>
     <div class="ov"><h1>${esc(ev.ad)} – ${esc(dep.ad)}</h1>
@@ -196,16 +201,19 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     for (const b of (kok.querySelectorAll?.('[data-m="asistan"]') || [])) { b.textContent = b.classList.contains('as-d') ? '🤖' : `🤖 Asistan değişikliği: ${a ? 'açık' : 'kapalı'}`; b.classList.toggle('on', a); b.title = a ? 'Değişiklikleri yardımcı antrenör yapıyor (yorgunluk, sakatlık, maç notu, skor). Kapatmak için tıkla.' : 'Değişiklikleri sen yapıyorsun. Yardımcı antrenöre bırakmak için tıkla.'; }
   }
   function evt(t, tur = '', takim = null) {
-    if (hizli) return; evEl.textContent = t; evEl.classList.toggle('goal', tur === 'gol'); for (const k of ['kart', 'kirmizi', 'var', 'ofsayt', 'penalti']) evEl.classList.toggle(k, tur === k);
+    if (hizli) return; evEl.textContent = t; evEl.classList.remove('yorum'); evEl.style?.setProperty?.('--tk', takim === 0 || takim === 1 ? KIT[takim].shirt : 'transparent'); evEl.classList.toggle('goal', tur === 'gol');
+    if (tur) AN?.olay(tur, takim); for (const k of ['kart', 'kirmizi', 'var', 'ofsayt', 'penalti']) evEl.classList.toggle(k, tur === k);
     if (tur) SES.olay(tur, tur === 'gol' ? { ev: M.goller[M.goller.length - 1]?.t === 0 } : tur === 'bitti' ? { evKazandi: M.penaltilar ? M.penaltilar.gol[0] > M.penaltilar.gol[1] : M.skor[0] > M.skor[1], depKazandi: M.penaltilar ? M.penaltilar.gol[1] > M.penaltilar.gol[0] : M.skor[1] > M.skor[0] } : tur === 'penGol' || tur === 'penKacti' ? { ev: M.penaltilar?.at[0] > M.penaltilar?.at[1] } : { t: takim });
     MD?.olay(tur, takim);
     if (tur === 'gol') tekrarIste = true;
     if (tur === 'sakat' && M.sonSakat?.team === yonetici && takimlar && yonetici >= 0 && !M.asistan[yonetici]) sakatPanelIste = true;
     if (tur === 'degisiklik' && $('.dgp')) degCiz();
   }
-  let sakatPanelIste = false;
+  let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
   const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
+  AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // FM tarzı anlatım satırı
+  function yorumYaz(t, takim) { if (hizli || !t) return; evEl.textContent = t; evEl.classList?.remove?.('goal', 'kart', 'kirmizi', 'var', 'ofsayt', 'penalti'); evEl.classList?.add?.('yorum'); evEl.style?.setProperty?.('--tk', takim === 0 || takim === 1 ? KIT[takim].shirt : 'transparent'); }
   if (typeof window !== 'undefined' && window.__CBM_TEST) window.__M = M;   // yalnız otomatik testler
   M.devreBekle = true;                                        // devre arası: menajer ekranı, değişiklik, taktik
   M.izleyici = true; M.yonetici = yonetici;
@@ -214,7 +222,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   M.benim = oyna ? benim : -1;
   const players = M.players, ball = M.ball, ref = M.ref;
   /* Modern: aynı maç Kaptan Mecit 3'ün 3B stadyumunda çizilir (hazır olana kadar klasik görünüm) */
-  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, tekrarda: () => !!tekrar, hiz: () => paused ? 0 : tekrar ? speed * 0.5 : running && !M.devreArasi && !hizli ? speed : 1, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
+  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, tekrarda: () => !!tekrar, hiz: () => paused ? 0 : tekrar ? speed * 0.5 : running && !M.devreArasi && !hizli ? (atla ? speed * ATLA_K : speed) : 1, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
   const dirOf = t => M.sagaMi(t) ? 1 : -1;
   const inp = { k: new Set(), joy: null };
   let ctlT = 0;
@@ -393,9 +401,67 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const m = Math.floor(M.clock / 60);
     const yazi = M.saatYazi();
     if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
+    if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); }
     if (m !== lastMin || z || yazi !== clkEl.textContent) { lastMin = m; clkEl.textContent = yazi; clkEl.title = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); tlf.style.width = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100) + '%'; }
     s1.textContent = M.skor[0]; s2.textContent = M.skor[1];
     if (M.penaltilar) { s1.textContent = `${M.skor[0]} (${M.penaltilar.gol[0]})`; s2.textContent = `(${M.penaltilar.gol[1]}) ${M.skor[1]}`; }
+  }
+
+  /* ---------- önemli anlar (FM2010'daki "Önemli anlar / Tam maç" seçimi): pozisyon yokken maç ekranda hızla akar,
+     top son üçte bire girince, şut, korner, penaltı, tehlikeli serbest vuruş ve gol sevincinde seçilen hıza döner ---------- */
+  const ATLA_K = 14, atlaEl = $('.atla-r');
+  const ileri = (t, x) => (M.sagaMi(t) ? x : L - x);
+  function kritikMi() {
+    if (M.kutlama > 0 || M.ucus?.tip === 'sut' || M.penaltilar || M.clock < 20) return true;
+    const D = M.duran; if (D && (D.tip === 'penalti' || D.tip === 'korner' || (D.tip === 'serbest' && ileri(D.takim, D.x) > L - 38))) return true;
+    const p = M.poss || M.son; return !!p && p.team < 2 && ileri(p.team, ball.x) > L - 30;   // top kaleye 30 m'den yakın
+  }
+  function onemliGuncelle(dt) {
+    if (izleme !== 'onemli' || hizli) { if (atla) { atla = false; if (atlaEl) atlaEl.hidden = true; } return; }
+    if (kritikMi()) kritikT = 2.8; else kritikT -= dt;
+    const yeni = kritikT <= 0; if (yeni !== atla) { atla = yeni; if (atlaEl) atlaEl.hidden = !atla; }
+  }
+
+  /* ---------- maç içi canlı puan durumu (FM2010'daki küçük tablo): aynı günün öbür maçlarının skorları gol dakikalarıyla
+     maçın saatine göre işlenir (o maçlar gerçekte oynandı, sonuçları kayıtlı); sıralar gol oldukça değişir ---------- */
+  const canliEl2 = $('.canli'); let canliAcik = false, canliDk = -1;
+  if (canliEl2) { let v = null; try { v = localStorage.getItem('cbm-canli'); } catch (e) { /* */ } canliAcik = v ? v === '1' : (window.innerWidth || 0) >= 900; canliEl2.hidden = !canliAcik; }
+  function canliSirala(T) { return Object.values(T).sort((a, b) => b.p - a.p || (b.a - b.y) - (a.a - a.y) || b.a - a.a || String(a.id).localeCompare(String(b.id))); }
+  function canliCiz(zorla) {
+    if (!canli || !canliEl2 || !canliAcik) return;
+    const dk = Math.floor(M.clock / 60); if (!zorla && dk === canliDk) return; canliDk = dk;
+    const T = {}; for (const id of canli.ids) T[id] = { id, o: 0, p: 0, a: 0, y: 0 };
+    const isle = (e, d, a, b) => { for (const [id, x, y] of [[e, a, b], [d, b, a]]) { const r = T[id]; if (!r) continue; r.o++; r.a += x; r.y += y; r.p += x > y ? 3 : x === y ? 1 : 0; } };
+    for (const m of canli.once) isle(...m);
+    const once = new Map(canliSirala(T).map((r, i) => [r.id, i + 1]));
+    const oynuyor = new Set([canli.ev, canli.dep]), skorlar = [];
+    for (const m of canli.bugun) {
+      const g = [0, 0], gl = m.g.length ? m.g : [0, 1].flatMap(t => Array.from({ length: m.s[t] }, (_, i) => [t, Math.round((i + 1) * 90 / (m.s[t] + 1))]));
+      for (const [t, d] of gl) if (d <= dk + (M.bitti ? 99 : 0)) g[t]++;
+      isle(m.ev, m.dep, g[0], g[1]); oynuyor.add(m.ev); oynuyor.add(m.dep); skorlar.push([m.ev, g[0], g[1], m.dep]);
+    }
+    isle(canli.ev, canli.dep, M.skor[0], M.skor[1]);
+    const S2 = canliSirala(T), bi = Math.max(0, S2.findIndex(r => r.id === canli.ben));
+    const bas = Math.max(0, Math.min(bi - 2, S2.length - 5));
+    canliEl2.querySelector('table').innerHTML = S2.slice(bas, bas + 5).map((r, k) => {
+      const i = bas + k + 1, f = (once.get(r.id) || i) - i;
+      return `<tr class="${r.id === canli.ben ? 'ben' : ''}"><td>${i}</td><td class="ok ${f > 0 ? 'y' : f < 0 ? 'a' : ''}">${f > 0 ? '▲' : f < 0 ? '▼' : ''}</td><td class="ad">${esc(canli.ad(r.id))}${oynuyor.has(r.id) ? '<i></i>' : ''}</td><td>${r.o}</td><td>${r.a - r.y > 0 ? '+' : ''}${r.a - r.y}</td><td><b>${r.p}</b></td></tr>`;
+    }).join('');
+    canliEl2.querySelector('.cd').innerHTML = skorlar.map(([e, a, b, d]) => `<span>${esc(canli.ad(e))} <b>${a}-${b}</b> ${esc(canli.ad(d))}</span>`).join('');
+  }
+
+  /* ---------- zaman çizgisi: gol, kart ve oyuncu değişikliği dakikasında işaret (FM2010'daki alt çizgi gibi) ---------- */
+  const tlEl = $('.tl'); let isaretImza = '';
+  function cizgiIsaret() {
+    if (!tlEl || typeof document === 'undefined' || !tlEl.querySelectorAll || !tlEl.appendChild) return;
+    const top = M.uzatmaVar ? 120 : 90, yer = d => Math.min(98.5, Math.max(1.5, (d - 0.5) / top * 100));
+    const liste = [...M.goller.map(g => ['gol', g.t, g.dk, g.ad]), ...M.kartlar.map(k => [k[2] === 'S' ? 'sari' : 'kirmizi', k[0], k[3], '']), ...(M.degisimler || []).map(d => ['deg', d[0], d[3], ''])];
+    const imza = liste.map(x => x.slice(0, 3).join(':')).join('|'); if (imza === isaretImza) return; isaretImza = imza;
+    for (const e of tlEl.querySelectorAll('.tlm')) e.remove();
+    for (const [tur, t, dk, ad] of liste) {
+      const i = document.createElement('i'); i.className = `tlm ${tur} t${t}`; i.style.left = yer(dk) + '%'; i.style.setProperty('--tk', KIT[t]?.shirt || '#fff');
+      i.title = `${dk}' ${tur === 'gol' ? '⚽ ' + ad : tur === 'deg' ? '🔁' : tur === 'sari' ? '🟨' : '🟥'} · ${TAKIM[t]?.kisa || ''}`; tlEl.appendChild(i);
+    }
   }
 
   /* ---------- üst bilgi alanı top altındayken saydam (Emre, Aralık 2026: top üst taraftayken oyun görünmüyordu) ---------- */
@@ -427,7 +493,12 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     } else {
       if (tekrarIste) { tekrarIste = false; if (!hizli && running) tekrarBasla(); }
       if (sakatPanelIste && !tekrar) { sakatPanelIste = false; if (!hizli && running && !$('.dgp')) { if (M.devreArasi) { $('.devre').hidden = true; degPanel(true); } else degPanel(); const i = M.players.filter(p => p.team === yonetici).indexOf(M.sonSakat); if (i >= 0) { dgSecim.cik = i; degCiz(); } } }
-      if (running && !paused && !tekrar && !M.devreArasi) { acc += dt * speed; while (acc > 1 / 60 && running && !tekrarIste && !sakatPanelIste && !M.devreArasi) { adim(1 / 60); acc -= 1 / 60; } updHud(); }
+      if (running && !paused && !tekrar && !M.devreArasi) {
+        onemliGuncelle(dt);
+        acc += dt * speed * (atla ? ATLA_K : 1);
+        while (acc > 1 / 60 && running && !tekrarIste && !sakatPanelIste && !M.devreArasi) { adim(1 / 60); acc -= 1 / 60; if (atla && kritikMi()) { atla = false; kritikT = 2.8; acc = Math.min(acc, 1 / 60); if (atlaEl) atlaEl.hidden = true; } }
+        updHud(); if (!hizli && !atla) yorumYaz(AN?.tik(dt * Math.min(speed, 2)), AN?.takim());
+      }
       else if (M.devreArasi && running && !paused) { adim(dt); acc = 0; }      // devre arasında oyuncular yerlerine yürür
       const sp = Math.hypot(ball.vx, ball.vy);
       a = Math.min(1, dt * (1.7 * Math.pow(speed, 0.6) + sp * 0.09 + (M.ucus?.tip === 'sut' ? 3 : 0) + (M.kutlama > 0 ? 3 : 0)));
@@ -457,6 +528,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     SES.baslat();
     lastMin = -1; M.baslat(0); running = true; paused = false; $('.ov').hidden = true;
     if (oyna) evt('Hakem düdüğü çaldı · sarı halkalı oyuncu sende'); updHud(true);
+    let ip = '1'; try { ip = localStorage.getItem('cbm.ip.fm'); localStorage.setItem('cbm.ip.fm', '1'); } catch (e) { /* */ }
+    if (!ip && !oyna) setTimeout(() => evt(dil === 'en' ? `💡 New: 🎬 highlights or full match${canli ? ' · 📊 live table' : ''} · commentary below` : `💡 Yeni: 🎬 önemli anlar ya da tam maç${canli ? ' · 📊 canlı puan durumu' : ''} · altta anlatım`), 2500);
   }
   function sonucaGit() {                                        // kalan dakikaları ekrana çizmeden oyna
     if (!running) startMatch();
@@ -476,6 +549,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
     else if (m === 'ses') { SES.ac(!SES.acik); if (SES.acik && running && !paused && !hizli) SES.baslat(); sesDugme(); }
     else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; try { localStorage.setItem('cbm-hiz', String(speed)); } catch (er) { /* tarayıcı belleği yok */ } }
+    else if (m === 'izleme') { izleme = izleme === 'onemli' ? 'tam' : 'onemli'; try { localStorage.setItem('cbm-izleme', izleme); } catch (er) { /* */ } e.target.textContent = izlemeYazi(izleme, dil === 'en'); evt(dil === 'en' ? (izleme === 'onemli' ? '🎬 Highlights: quiet spells fly by' : '🎬 Full match: all 90 minutes') : (izleme === 'onemli' ? '🎬 Önemli anlar: pozisyonlar arası hızlı geçer' : '🎬 Tam maç: 90 dakikanın hepsi')); }
+    else if (m === 'tablo' && canliEl2) { canliAcik = !canliAcik; canliEl2.hidden = !canliAcik; try { localStorage.setItem('cbm-canli', canliAcik ? '1' : '0'); } catch (er) { /* */ } canliCiz(true); }
     else if (m === 'sonuc') sonucaGit();
     else if (m === 'bitir') { kapat(); bitince?.(sonuc()); }
     else if (m === 'cik') { kapat(); cikis?.(); }
