@@ -461,14 +461,14 @@ export function tam(s) { if (EN[s] != null) return EN[s]; const k = kulupEn(s); 
 Object.assign(EN, {
   'Tam Sürüm': 'Full Version',
   'ℹ️ Hakkında': 'ℹ️ About',
-  'Kariyerin ilk 23 lig haftası ücretsiz. Tam Sürüm kariyerin devamını, sonraki bütün sezonları ve gerçek sonuçlarla ilerleyen Challenge Modu\'nu tek seferlik ödemeyle açar.': 'The first 23 league weeks of your career are free. The Full Version unlocks the rest of your career, every season after it and Challenge Mode, which follows real results — with a single one-time payment.',
+  'Kariyerin ilk 38 lig haftası ücretsiz. Tam Sürüm kariyerin devamını, sonraki bütün sezonları ve gerçek sonuçlarla ilerleyen Challenge Modu\'nu tek seferlik ödemeyle açar.': 'The first 38 league weeks of your career are free. The Full Version unlocks the rest of your career, every season after it and Challenge Mode, which follows real results — with a single one-time payment.',
   'Reklam yok, abonelik yok. Kariyerin ve kayıtların olduğu gibi kalır.': 'No ads, no subscription. Your career and saves stay exactly as they are.',
   'Tam Sürümü al': 'Get the Full Version',
   'Satın alımı geri yükle': 'Restore purchase',
   'Daha sonra': 'Later',
   'Satın al': 'Buy',
   'Geri yükle': 'Restore',
-  'Kariyerin ilk 23 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.': 'The first 23 league weeks of your career are free; the Full Version unlocks the rest of your career, later seasons and Challenge Mode.',
+  'Kariyerin ilk 38 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.': 'The first 38 league weeks of your career are free; the Full Version unlocks the rest of your career, later seasons and Challenge Mode.',
 });
 
 /* dizilişler: savunma grupları ve diziliş türleri */
