@@ -23,7 +23,7 @@ Keloğlan efsanelere karşı
 Keloğlan sahada! Dünya turundan sonra yurduna dönüyor: Şahmeran, Köroğlu, Deli Dumrul ve Tepegöz. 11 efsane, 55 kafa topu maçı. Reklamsız.
 
 **Uzun açıklama**
-Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Legend Heads, 1'e 1 oynanan hızlı bir kafa topu (head ball) futbol oyunu: Olimpos'tan Valhalla'ya dünya turu, sonra yurda dönüş: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul ve mağarasında Tepegöz. On bir efsanevi stadyumda 55 maç seni bekliyor.
+Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Legend Heads, 1'e 1 oynanan hızlı bir kafa topu (head ball) futbol oyunu: Olimpos'tan Valhalla'ya dünya turu, sonra yurda dönüş: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul ve mağarasında Tepegöz. On bir efsanevi stadyumda 1923 maç seni bekliyor.
 
 Koş, zıpla, kafayı vur, şutu çak! Süper barın dolunca Keloğlan'ın kafası parlar: KEL PARILTISI ile top altın bir mermi gibi kaleye uçar. Rakiplerin de boş durmaz. Zeus şimşek gibi zikzak çizen şutlar atar, Poseidon dev dalgalar gönderir, Anubis lanetli toplar fırlatır, Tepegöz kaya gibi vurur.
 
@@ -33,7 +33,7 @@ Gökten güçlendirmeler yağar:
 • Simit kafanı büyütür
 • Lokum rakibine yapışır ve onu ağırlaştırır
 
-• 11 efsane, 55 maç: Zeus, Herkül, Poseidon, Anubis, Ra, Thor, Gılgamış, Şahmeran, Köroğlu, Deli Dumrul ve final patronu Tepegöz
+• 11 efsane, 1923 maç: Zeus, Herkül, Poseidon, Anubis, Ra, Thor, Gılgamış, Şahmeran, Köroğlu, Deli Dumrul ve final patronu Tepegöz
 • Her efsanenin kendi stadyumu ve kendi süper vuruşu
 • Her maçta 3 yıldız: farklı kazan, gol yeme
 • Berabere biten maçlarda altın gol heyecanı
@@ -61,7 +61,7 @@ kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head bal
 Keloğlan yurduna dönüyor!
 • Üç yeni efsane: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul
 • Her birinin kendi stadyumu ve süper vuruşu: Yılan Dalgası, Kırat Şutu, Köprü Geçişi
-• 11 efsane, 55 maç; Tepegöz'ü yenince kupa yurda döner
+• 11 efsane, 1923 maç; Tepegöz'ü yenince kupa yurda döner
 • İngilizce ve ilk açılışta dil seçimi
 • Önceki ilerlemen korunur
 
@@ -69,7 +69,7 @@ Keloğlan yurduna dönüyor!
 Keloğlan is heading home!
 • Three new legends from Turkish folklore: Şahmeran in Tarsus, Köroğlu on the Çamlıbel plateau, Deli Dumrul on his bridge
 • Each with a stadium and a super shot of their own: Serpent Wave, Kırat Shot, Bridge Toll
-• 11 legends, 55 matches; beat Tepegöz to bring the cup home
+• 11 legends, 1923 matches; beat Tepegöz to bring the cup home
 • English language and a language choice on first launch
 • Your previous progress is kept
 
