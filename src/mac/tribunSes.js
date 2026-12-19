@@ -5,8 +5,9 @@
    faul/ofsayt/sarı kartta ıslık, kırmızı kartta ve iptal edilen golde yuh. Açık/kapalı tercihi cihazda saklanır. */
 import { KLIP } from './tribunKlip.js';
 const ANAHTAR = 'cbm4.tribunSes';
-export function sesTercihi() { try { const v = localStorage.getItem(ANAHTAR); return v == null ? true : v === '1'; } catch (e) { return true; } }
-export function sesTercihiYaz(v) { try { localStorage.setItem(ANAHTAR, v ? '1' : '0'); } catch (e) { /* depolama yok */ } }
+/* G150: Ayarlar › Ses efektleri (ortak SesAyar) de bu tercihi kapatır */
+export function sesTercihi() { if (window.SesAyar && !SesAyar.efekt()) return false; try { const v = localStorage.getItem(ANAHTAR); return v == null ? true : v === '1'; } catch (e) { return true; } }
+export function sesTercihiYaz(v) { try { localStorage.setItem(ANAHTAR, v ? '1' : '0'); } catch (e) { /* depolama yok */ } try { window.SesAyar?.ayarla('efekt', !!v); } catch (e) { /* */ } }
 
 export function tribunSesi() {
   let ctx = null, ana = null, gurultu = null, katman = null, acik = sesTercihi(), calisiyor = false;

@@ -691,6 +691,7 @@ const EYLEM = {
   fm: () => { if (!FM) return; const on = FM.degistir(); if (!on) tost(TT('📻 Mr. Anduv! FM kapandı', '📻 Mr. Anduv! FM off')); render(); },
   fmSonraki: () => { FM?.sonraki(); render(); },
   fmSes: v => { FM?.ses(+v); render(); },
+  sesAyar: v => { const [k, x] = String(v).split(':'); window.SesAyar?.ayarla(k, x === '1'); render(); },   // G150: Müzik / Ses efektleri aç-kapa
   geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   menu: v => { UI.menu = UI.menu === v ? null : v; render(); },
