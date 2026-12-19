@@ -112,7 +112,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     ${oyna ? `<div class="dokun"><div class="kol"><i></i></div><button class="tus pas" type="button">PAS<small>X</small></button><button class="tus sut" type="button">ŞUT<small>Z</small></button></div>` : ''}
     <div class="tekrar-r" hidden aria-label="Tekrar">R</div>
     <div class="atla-r" hidden>${dil === 'en' ? '⏩ Next highlight' : '⏩ Sonraki önemli an'}</div>
-    ${canli ? `<div class="canli" hidden><div class="cb">${dil === 'en' ? 'Live table' : 'Canlı puan durumu'}</div><table></table><div class="cd"></div></div>` : ''}
+    ${canli ? `<div class="canli" hidden><div class="cb">${dil === 'en' ? 'Live table' : 'Canlı puan durumu'}</div><div class="ck"><table><thead><tr><th></th><th></th><th class="ad"></th><th>${dil === 'en' ? 'Pld' : 'O'}</th><th>${dil === 'en' ? 'F' : 'A'}</th><th>${dil === 'en' ? 'A' : 'Y'}</th><th>${dil === 'en' ? 'Pts' : 'P'}</th></tr></thead><tbody></tbody></table></div><div class="cd"></div></div>` : ''}
     <div class="tekrar" hidden><span>TEKRAR</span><b></b><button class="mbtn" data-m="tekrarGec" type="button">Geç ▶︎</button></div>
     <div class="devre ov2" hidden></div>
     <div class="ov"><h1>${esc(ev.ad)} – ${esc(dep.ad)}</h1>
@@ -424,11 +424,21 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
 
   /* ---------- maç içi canlı puan durumu (FM2010'daki küçük tablo): aynı günün öbür maçlarının skorları gol dakikalarıyla
      maçın saatine göre işlenir (o maçlar gerçekte oynandı, sonuçları kayıtlı); sıralar gol oldukça değişir ---------- */
-  const canliEl2 = $('.canli'); let canliAcik = false, canliDk = -1;
+  const canliEl2 = $('.canli'); let canliAcik = false, canliDk = -1, canliKaydi = -1e9;
+  canliEl2?.querySelector?.('.ck')?.addEventListener('scroll', () => { if (!canliOtoKaydir) canliKaydi = performance.now(); }, { passive: true });
+  let canliOtoKaydir = false;
+  /* panel düğme sırasının hemen altından başlar (dik ekranda düğmeler iki sıra olur; panel hiçbir düğmenin üstüne binmez) */
+  function canliYerlestir() {
+    if (!canliEl2 || canliEl2.hidden) return;
+    const c = $('.ctrls')?.getBoundingClientRect?.(), k = kok.getBoundingClientRect?.();
+    if (c && k) { const ust = c.bottom - k.top + 8; canliEl2.style.top = ust + 'px'; canliEl2.style.maxHeight = Math.max(150, k.height - ust - 150) + 'px'; }
+  }
+  if (typeof addEventListener === 'function') addEventListener('resize', () => canliYerlestir());
   if (canliEl2) { let v = null; try { v = localStorage.getItem('cbm-canli'); } catch (e) { /* */ } canliAcik = v ? v === '1' : (window.innerWidth || 0) >= 900; canliEl2.hidden = !canliAcik; }
   function canliSirala(T) { return Object.values(T).sort((a, b) => b.p - a.p || (b.a - b.y) - (a.a - a.y) || b.a - a.a || String(a.id).localeCompare(String(b.id))); }
   function canliCiz(zorla) {
     if (!canli || !canliEl2 || !canliAcik) return;
+    canliYerlestir();
     const dk = Math.floor(M.clock / 60); if (!zorla && dk === canliDk) return; canliDk = dk;
     const T = {}; for (const id of canli.ids) T[id] = { id, o: 0, p: 0, a: 0, y: 0 };
     const isle = (e, d, a, b) => { for (const [id, x, y] of [[e, a, b], [d, b, a]]) { const r = T[id]; if (!r) continue; r.o++; r.a += x; r.y += y; r.p += x > y ? 3 : x === y ? 1 : 0; } };
@@ -441,12 +451,14 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       isle(m.ev, m.dep, g[0], g[1]); oynuyor.add(m.ev); oynuyor.add(m.dep); skorlar.push([m.ev, g[0], g[1], m.dep]);
     }
     isle(canli.ev, canli.dep, M.skor[0], M.skor[1]);
-    const S2 = canliSirala(T), bi = Math.max(0, S2.findIndex(r => r.id === canli.ben));
-    const bas = Math.max(0, Math.min(bi - 2, S2.length - 5));
-    canliEl2.querySelector('table').innerHTML = S2.slice(bas, bas + 5).map((r, k) => {
-      const i = bas + k + 1, f = (once.get(r.id) || i) - i;
-      return `<tr class="${r.id === canli.ben ? 'ben' : ''}"><td>${i}</td><td class="ok ${f > 0 ? 'y' : f < 0 ? 'a' : ''}">${f > 0 ? '▲' : f < 0 ? '▼' : ''}</td><td class="ad">${esc(canli.ad(r.id))}${oynuyor.has(r.id) ? '<i></i>' : ''}</td><td>${r.o}</td><td>${r.a - r.y > 0 ? '+' : ''}${r.a - r.y}</td><td><b>${r.p}</b></td></tr>`;
+    const S2 = canliSirala(T);
+    /* bütün lig: parmakla kayar; oyuncu kaydırmadıysa kendi takımı görünür yerde tutulur */
+    canliEl2.querySelector('tbody').innerHTML = S2.map((r, k) => {
+      const i = k + 1, f = (once.get(r.id) || i) - i;
+      return `<tr class="${r.id === canli.ben ? 'ben' : ''}"><td>${i}</td><td class="ok ${f > 0 ? 'y' : f < 0 ? 'a' : ''}">${f > 0 ? '▲' : f < 0 ? '▼' : ''}</td><td class="ad">${esc(canli.ad(r.id))}${oynuyor.has(r.id) ? '<i></i>' : ''}</td><td>${r.o}</td><td>${r.a}</td><td>${r.y}</td><td><b>${r.p}</b></td></tr>`;
     }).join('');
+    const ck = canliEl2.querySelector('.ck'), ben = ck?.querySelector('tr.ben');
+    if (ck && ben && performance.now() - canliKaydi > 6000) { canliOtoKaydir = true; ck.scrollTop = Math.max(0, ben.offsetTop - ck.clientHeight / 2 + ben.offsetHeight / 2); requestAnimationFrame(() => { canliOtoKaydir = false; }); }
     canliEl2.querySelector('.cd').innerHTML = skorlar.map(([e, a, b, d]) => `<span>${esc(canli.ad(e))} <b>${a}-${b}</b> ${esc(canli.ad(d))}</span>`).join('');
   }
 

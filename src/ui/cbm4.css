@@ -14,7 +14,7 @@ body{margin:0}
 
 /* mevki rozetleri */
 .mv{display:inline-block;min-width:38px;text-align:center;font:700 14px/1.5 var(--f-num);letter-spacing:.03em;padding:0 5px;border-radius:4px;color:#fff}
-.mv.g-K{background:#c79a1e}.mv.g-D{background:var(--navy)}.mv.g-O{background:var(--green-bg)}.mv.g-F{background:var(--red-bg)}
+.mv.g-K{background:#a37a10}.mv.g-D{background:var(--navy)}.mv.g-O{background:var(--green-bg)}.mv.g-F{background:var(--red-bg)}
 .ikinci{font-size:12px;font-weight:700}
 
 /* tablolar */

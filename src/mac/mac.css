@@ -146,3 +146,17 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .ov{z-index:6;justify-content:flex-start;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
 .mac .ov>:first-child{margin-top:auto}.mac .ov>:last-child{margin-bottom:auto}
 .mac .ov *,.mac .devre *{touch-action:pan-y}
+/* canlı tablo: bütün lig, parmakla kayar */
+.mac .canli{pointer-events:auto;display:flex;flex-direction:column}
+.mac .canli[hidden]{display:none}
+.mac .canli .ck{flex:1 1 auto;min-height:0;max-height:196px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.mac .canli .cd{overflow-y:auto;touch-action:pan-y;max-height:96px;flex:0 0 auto}
+/* Maç ekranı her zaman koyu zeminlidir: uygulamanın açık temadaki tablo, satır ve düğme renkleri buraya sızmaz
+   (açık zemine açık yazı olmasın; Emre, Ara 2026). Maç içi tablolar kendi renklerini kendisi verir. */
+.mac table{background:transparent;color:inherit}
+.mac tr,.mac tbody tr:nth-child(even),.mac tr.me td,.mac tr.click:hover td{background:transparent}
+.mac td,.mac th{border-bottom:0;color:inherit;font-size:inherit;padding:2px 4px}
+.mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
+.mac .canli tr.ben td{background:rgba(243,211,90,.18)}
+.mac .canli thead th{position:sticky;top:0;background:#0e1216;color:#9aa4ad;font-size:10.5px;font-weight:700;text-align:right;padding:1px 2px 3px}
+.mac .canli thead th.ad{text-align:left}
