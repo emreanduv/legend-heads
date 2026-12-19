@@ -294,6 +294,32 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       return `<tr${p.sakat ? ' class="sak"' : ''}><td class="mv">${esc(p.o.mevki || '')}</td><td class="ad">${esc(p.ad)}${p.sakat ? ' ✚' : ''}</td><td><span class="kb"><b style="width:${k}%" class="${k < 70 ? 'd' : k < 82 ? 'o' : ''}"></b></span>${k}%</td><td class="ml ${mv <= 8 ? 'kotu' : mv <= 11 ? 'orta' : 'iyi'}">${MORAL_Y(mv)}${ok}</td><td class="nt ${n >= 7.5 ? 'cok' : n >= 6.8 ? 'iyi' : n < 6 ? 'zayif' : ''}">${n.toFixed(1)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
+  /* ---------- maç sonu oyuncu notları (FM2010 maç raporu): iki takımın da her oyuncusu, oyuna girip çıkanlar dahil;
+     gol, asist, kart, giriş/çıkış dakikası, kondisyon ve maç notu. Menajerin takımı açık gelir, öbür takım sekmeyle ---------- */
+  let sonSekme = yonetici >= 0 ? yonetici : 0;
+  function sonSatirlar(t) {
+    const say = (id, L) => L.filter(x => x === id).length;
+    const golId = M.goller.filter(g => g.t === t && g.ad !== 'Kendi kalesine').map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
+    const kart = id => { const k = M.kartlar.filter(x => x[0] === t && x[1] === id).map(x => x[2]); return k.includes('K') ? '🟥' : k.includes('S') ? '🟨' : ''; };
+    const ols = (id, gir, cik) => `${'⚽'.repeat(say(id, golId))}${say(id, asId) ? '<i class="as">A' + (say(id, asId) > 1 ? say(id, asId) : '') + '</i>' : ''}${kart(id)}${gir != null ? `<i class="gir">▲${gir}'</i>` : ''}${cik != null ? `<i class="cik">▼${cik}'</i>` : ''}`;
+    const D = (M.degisimler || []).map((d, i) => ({ d, o: (M.cikanlar?.[d[0]] || [])[(M.degisimler.slice(0, i).filter(x => x[0] === d[0])).length] })).filter(x => x.d[0] === t);
+    const satir = [];
+    /* oyundan çıkanlar, yerine girenin hemen üstünde (art arda değişiklikte zincir boyunca); dönüş: o oyuncunun giriş dakikası */
+    const cikanEkle = inId => { const x = D.find(y => y.d[2] === inId); if (!x) return; const gir = cikanEkle(x.d[1]); satir.push({ mv: x.o?.mevki || '', ad: x.o?.soyad || '?', ol: ols(x.d[1], gir ?? null, x.d[3]), k: null, n: x.d[4] }); return x.d[3]; };
+    for (const p of M.players.filter(p => p.team === t && p.o)) {
+      if (p.girdi != null) cikanEkle(p.o.id);
+      satir.push({ mv: p.o.mevki || '', ad: p.ad, ol: ols(p.o.id, p.girdi ?? null, null), k: Math.round(p.kond * 100), n: M.not(p), sak: p.sakat });
+    }
+    return satir;
+  }
+  function sonOyuncular() {
+    const en = dil === 'en', t = sonSekme, L = sonSatirlar(t);
+    if (!L.length) return '';
+    const enIyi = Math.max(...L.map(x => x.n));
+    return `<div class="son-oy"><div class="son-sek">${[0, 1].map(i => `<button class="mbtn ${i === t ? 'on' : ''}" data-m="sonSekme" data-v="${i}" type="button">${esc(TAKIM[i]?.kisa || (i ? dep.ad : ev.ad))}</button>`).join('')}</div>
+      <div class="dv-oy"><table><thead><tr><th></th><th class="ad">${en ? 'Player' : 'Oyuncu'}</th><th class="ol"></th><th>${en ? 'Cond' : 'Kond.'}</th><th>${en ? 'Rat' : 'Not'}</th></tr></thead><tbody>${L.map(x =>
+        `<tr class="${x.k == null ? 'cikti' : ''}${x.sak ? ' sak' : ''}"><td class="mv">${esc(x.mv)}</td><td class="ad">${esc(x.ad)}${x.n === enIyi ? ' <i class="yz">★</i>' : ''}${x.sak ? ' ✚' : ''}</td><td class="ol">${x.ol}</td><td>${x.k == null ? '' : `<span class="kb"><b style="width:${x.k}%" class="${x.k < 70 ? 'd' : x.k < 82 ? 'o' : ''}"></b></span>${x.k}%`}</td><td class="nt ${x.n >= 7.5 ? 'cok' : x.n >= 6.8 ? 'iyi' : x.n < 6 ? 'zayif' : ''}">${x.n.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }
   /* ---------- devre arası ---------- */
   function devreAc() {
     devreGosterildi = true;
@@ -329,6 +355,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.ofsayt?.[0] ?? 0, 'Ofsayt', s.ofsayt?.[1] ?? 0)}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}${sat(s.degisiklik[0], 'Değişiklik', s.degisiklik[1])}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben[0].ad)}</b> (${ben[1].toFixed(1)})</div>` : ''}
+      ${sonOyuncular()}
       <div class="row"><button class="mbtn big" data-m="bitir" type="button">Devam</button></div><div class="sig">Bir Mr. Anduv! yapımıdır.</div>`;
     $('.ov').hidden = false;
   }
@@ -580,6 +607,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; try { localStorage.setItem('cbm-hiz', String(speed)); } catch (er) { /* tarayıcı belleği yok */ } }
     else if (m === 'izleme') { izleme = izleme === 'onemli' ? 'tam' : 'onemli'; try { localStorage.setItem('cbm-izleme', izleme); } catch (er) { /* */ } e.target.textContent = izlemeYazi(izleme, dil === 'en'); evt(dil === 'en' ? (izleme === 'onemli' ? '🎬 Highlights: quiet spells fly by' : '🎬 Full match: all 90 minutes') : (izleme === 'onemli' ? '🎬 Önemli anlar: pozisyonlar arası hızlı geçer' : '🎬 Tam maç: 90 dakikanın hepsi')); }
     else if (m === 'tablo' && canliEl2) { canliAcik = !canliAcik; canliEl2.hidden = !canliAcik; try { localStorage.setItem('cbm-canli', canliAcik ? '1' : '0'); } catch (er) { /* */ } canliCiz(true); }
+    else if (m === 'sonSekme') { sonSekme = +e.target.closest('[data-v]').dataset.v; const k = $('.son-oy'); if (k) k.outerHTML = sonOyuncular(); }
     else if (m === 'sonuc') sonucaGit();
     else if (m === 'bitir') { kapat(); bitince?.(sonuc()); }
     else if (m === 'cik') { kapat(); cikis?.(); }
