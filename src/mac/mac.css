@@ -140,3 +140,9 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .canli .cd{margin-top:5px;border-top:1px solid #2a3036;padding-top:4px;display:grid;gap:1px;font-size:11.5px;color:#b9c1c8;max-height:120px;overflow:hidden}
 .mac .canli .cd b{color:#fff}
 @media (max-width:600px){.mac .canli{width:190px;font-size:12px;top:calc(env(safe-area-inset-top,0px) + 96px)}}
+/* maç sonu ve devre arası ekranları telefonda parmakla kaysın (Emre, Ara 2026: maç sonu donuk kalıyordu).
+   .mac'in touch-action:none'ı bu katmanlarda kaydırmayı açar; içerik kısaysa ortada, uzunsa üstten başlar ve kayar */
+.mac .ov,.mac .devre{touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mac .ov{z-index:6;justify-content:flex-start;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.mac .ov>:first-child{margin-top:auto}.mac .ov>:last-child{margin-bottom:auto}
+.mac .ov *,.mac .devre *{touch-action:pan-y}
