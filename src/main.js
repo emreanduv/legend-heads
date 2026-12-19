@@ -91,7 +91,7 @@ import { kadroBildirEkran } from './ui/kadroBildir.js';
 import { teknikEkipEkran } from './ui/teknikEkip.js';
 import * as TE from './core/teknikEkip.js';
 import * as SC from './core/scout.js';
-import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi } from './core/iliski.js';
+import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
@@ -1209,7 +1209,7 @@ const EYLEM = {
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
       const M = motorKur({ takimlar, uzatmaFark }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur) });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
 };
 /* Maç içi canlı puan durumu (FM2010): lig maçında aynı günün öbür maçları maç başlarken oynatılır (gün bitince zaten
