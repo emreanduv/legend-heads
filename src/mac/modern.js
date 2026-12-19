@@ -3,8 +3,16 @@
    3B hazır olana kadar ve açılamazsa (WebGL2 yok, dosya yok) klasik görünüm sürer. */
 const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '#c9a46a'];
 
-/* varsayılan açı Taktik (FM'deki gibi üstten); oyuncunun son seçtiği açı hatırlanır */
-function kamOku() { try { const v = parseInt(localStorage.getItem('cbm-kamera'), 10); return v >= 0 && v < 6 ? v : 5; } catch (e) { return 5; } }
+/* varsayılan açı Menajer (FM2010'un 3B maç görünümü: yan tribünün yükseğinden çapraz, Emre Ara 2026); oyuncunun son seçtiği açı
+   hatırlanır. Eski varsayılan Taktik'te kalanlar bir kez Menajer'e geçer, sonra seçtikleri kalır. */
+const KAM_SAY = 7;
+function kamOku() {
+  try {
+    let v = parseInt(localStorage.getItem('cbm-kamera'), 10);
+    if (!localStorage.getItem('cbm-kamera-fm')) { localStorage.setItem('cbm-kamera-fm', '1'); if (!(v >= 0) || v === 5) { v = 6; localStorage.setItem('cbm-kamera', '6'); } }
+    return v >= 0 && v < KAM_SAY ? v : 6;
+  } catch (e) { return 6; }
+}
 export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrarda = null, hiz = null }) {
   /* iOS WebGL bağlamını bellek sıkışınca ya da uygulama arka plana gidince düşürebiliyor. Godot o an "WebGL context lost,
      please reload the page" uyarısı açıyordu (Emre, 19 Kas 2026). Uyarı susturulur, kayıp yakalanır: 3B pencere temizlenip
@@ -106,7 +114,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     if (tur === 'gol') { const g = M.goller[M.goller.length - 1]; if (g) bekleyen.push(['gol', g.t]); }
     else if (tur === 'devre' || tur === 'bitti') bekleyen.push(['duduk', tur === 'bitti' ? 3 : 2]);
   }
-  function kameraDegistir() { kamera = (kamera + 1) % 6; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik'][kamera]; }
+  function kameraDegistir() { kamera = (kamera + 1) % KAM_SAY; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik', 'Menajer'][kamera]; }
   function kapat() { kapali = true; kok.classList.remove('km3-hazir'); temizle(); }
   function topEkran() { try { const t = ifr?.contentWindow?.__kmTop; return Array.isArray(t) ? t : null; } catch (e) { return null; } }   // KM3 topun ekrandaki yerini (0–1) yazar
   return { yayinla, olay, kameraDegistir, kapat, topEkran, get hazir() { return hazir && !kapali; } };
