@@ -668,7 +668,7 @@ function mzkCevap(pid, c, kiralik) {
 }
 /* Tam Sürüm penceresi (yalnız mobil) */
 function tamAc(neden) {
-  const bas = { sezon: TT(`İlk ${TAM.sinir23(S.kariyer)} lig haftası ücretsizdi, hepsini oynadın!`, `The first ${TAM.sinir23(S.kariyer)} league weeks were free, and you played them all!`),
+  const bas = { sezon: TT(`İlk ${TAM.sinir38(S.kariyer)} lig haftası ücretsizdi, hepsini oynadın!`, `The first ${TAM.sinir38(S.kariyer)} league weeks were free, and you played them all!`),
     challenge: TT('Challenge Modu Tam Sürüm\'le açılır.', 'Challenge Mode is part of the Full Version.'), menu: '' }[neden] || '';
   UI.modal = { tip: 'tam', ust: bas, fiyat: UI.tamFiyat || null, mesaj: '' }; render();
   TAM.fiyat().then(f => { if (f) { UI.tamFiyat = f; if (UI.modal?.tip === 'tam') { UI.modal.fiyat = f; render(); } } });

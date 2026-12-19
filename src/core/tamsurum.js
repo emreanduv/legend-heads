@@ -1,6 +1,6 @@
 /* Tam Sürüm (yalnız iOS / Android): tek seferlik uygulama içi satın alma, 1,99 $ — reklam yok, abonelik yok.
-   Ücretsiz (23 kuralı, G146, 19 Aralık 2026): kariyerin ilk 23 lig haftası (sezonlar arası sayılır). 23'ü geçmiş eski kariyer,
-   ulaştığı haftanın üstündeki ilk 23 katında durur (sinir = 23 * max(1, ceil(h / 23))); sınır kariyere bir kez yazılır.
+   Ücretsiz (38 kuralı, G146, 19 Aralık 2026): kariyerin ilk 38 lig haftası (sezonlar arası sayılır). 38'i geçmiş eski kariyer,
+   ulaştığı haftanın üstündeki ilk 38 katında durur (sinir = 38 * max(1, ceil(h / 38))); sınır kariyere bir kez yazılır.
    Tam sürüm: kariyerin devamı, sonraki sezonlar ve Challenge Modu.
    Steam (masaüstü) ve web sürümü satın alınmış sayılır. Mağaza eklentisi: @capgo/native-purchases (Malazgirt Akıncıları ile aynı). */
 const ANAHTAR = 'cbm.tam';
@@ -36,8 +36,8 @@ export async function geriYukle() {
   } catch { return false; }
 }
 
-/* ücretsiz bölüm bitti mi? (her kariyere aynı kural: 23 kuralı) */
-export const ADIM23 = 23;
+/* ücretsiz bölüm bitti mi? (her kariyere aynı kural: 38 kuralı) */
+export const ADIM38 = 38;
 // kariyerde oynanan lig haftası: geçmiş sezonlar (bu sezonun lig maçı sayısıyla) + bu sezon oynananlar
 export function oynananHafta(kar) {
   const sz = kar?.sezon; if (!sz) return 0;
@@ -46,14 +46,14 @@ export function oynananHafta(kar) {
   const gecen = sz.yil != null && Number.isFinite(ilkYil) ? Math.max(0, sz.yil - ilkYil) : 0;
   return gecen * lig.length + lig.filter(m => m.s).length;
 }
-export function sinir23(kar) {
-  if (!kar) return ADIM23;
-  if (kar.sinir23 == null) kar.sinir23 = ADIM23 * Math.max(1, Math.ceil((oynananHafta(kar) + 1) / ADIM23));
-  return kar.sinir23;
+export function sinir38(kar) {
+  if (!kar) return ADIM38;
+  if (kar.sinir38 == null) kar.sinir38 = ADIM38 * Math.max(1, Math.ceil((oynananHafta(kar) + 1) / ADIM38));
+  return kar.sinir38;
 }
 export function ucretsizBitti(kar) {
   if (tamMi()) return false;
   const sz = kar?.sezon; if (!sz) return false;
   if (sz.tur === 'challenge') return true;
-  return oynananHafta(kar) >= sinir23(kar);                                  // 23'ün katındaki hafta oynandı
+  return oynananHafta(kar) >= sinir38(kar);                                  // 38'in katındaki hafta oynandı
 }
