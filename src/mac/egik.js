@@ -92,7 +92,7 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
 function izlemeOku() { try { return localStorage.getItem('cbm-izleme') === 'onemli' ? 'onemli' : 'tam'; } catch (e) { return 'tam'; } }
 const izlemeYazi = (v, en) => v === 'onemli' ? (en ? '🎬 Highlights' : '🎬 Önemli anlar') : (en ? '🎬 Full match' : '🎬 Tam maç');
 function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
-export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null }) {
+export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null, moral = null }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
   const oyna = mod === 'oyna' && benim >= 0;
@@ -280,6 +280,20 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     uygulaAnlik(tekrar.canli); M.poss = tekrar.poss; tekrar = null;
     $('.tekrar').hidden = true; $('.tekrar-r').hidden = true;
   }
+  /* ---------- devre arası oyuncu tablosu (FM2010'daki soyunma odası): her oyuncunun kondisyonu, morali ve devre notu.
+     Moral kariyerdeki gerçek moraldir; takım konuşmasından sonra etkisi ok ile görünür. Kondisyon maçtaki gerçek yorgunluk. ---------- */
+  const MORAL_Y = v => (dil === 'en' ? (v <= 5 ? 'Very poor' : v <= 8 ? 'Poor' : v <= 11 ? 'Okay' : v <= 14 ? 'Good' : v <= 17 ? 'Very good' : 'Superb') : (v <= 5 ? 'Çok kötü' : v <= 8 ? 'Kötü' : v <= 11 ? 'Vasat' : v <= 14 ? 'İyi' : v <= 17 ? 'Çok iyi' : 'Mükemmel'));
+  function devreOyuncular() {
+    if (!(yonetici >= 0 && takimlar)) return '';
+    const L = M.players.filter(p => p.team === yonetici && p.o && p.atildi == null);
+    if (!L.length) return '';
+    const etki = M.konusmaEtki?.[yonetici] ?? 0, ok = etki > 0.004 ? '<i class="y">▲</i>' : etki < 0 ? '<i class="a">▼</i>' : '';
+    const en = dil === 'en';
+    return `<div class="dv-oy"><table><thead><tr><th></th><th class="ad">${en ? 'Player' : 'Oyuncu'}</th><th>${en ? 'Cond' : 'Kond.'}</th><th>${en ? 'Morale' : 'Moral'}</th><th>${en ? 'Rat' : 'Not'}</th></tr></thead><tbody>${L.map(p => {
+      const k = Math.round(p.kond * 100), mv = moral ? moral(p.o.id) : 13, n = M.not(p);
+      return `<tr${p.sakat ? ' class="sak"' : ''}><td class="mv">${esc(p.o.mevki || '')}</td><td class="ad">${esc(p.ad)}${p.sakat ? ' ✚' : ''}</td><td><span class="kb"><b style="width:${k}%" class="${k < 70 ? 'd' : k < 82 ? 'o' : ''}"></b></span>${k}%</td><td class="ml ${mv <= 8 ? 'kotu' : mv <= 11 ? 'orta' : 'iyi'}">${MORAL_Y(mv)}${ok}</td><td class="nt ${n >= 7.5 ? 'cok' : n >= 6.8 ? 'iyi' : n < 6 ? 'zayif' : ''}">${n.toFixed(1)}</td></tr>`;
+    }).join('')}</tbody></table></div>`;
+  }
   /* ---------- devre arası ---------- */
   function devreAc() {
     devreGosterildi = true;
@@ -292,6 +306,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || (uz ? 'Normal sürede gol yok.' : 'İlk yarıda gol yok.')}</div>
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
+      ${devreOyuncular()}
       ${zih}
       ${yonetici >= 0 && takimlar && !uz ? `<div class="dv-zih dv-konus"><span>Konuşma</span>${M.konusuldu?.[yonetici] ? `<em>“${esc(M.konusmaTepki || '')}”</em>` : [['ovgu', '👏 Harika gidiyorsunuz'], ['elestiri', '😠 Bu oyun yetmez!'], ['sakin', '🧠 Sakin kalın, plana sadık'], ['yok', '🤐 Sessiz']].map(([v, a]) => `<button class="mbtn" data-m="konus" data-v="${v}" type="button">${a}</button>`).join('')}</div>` : ''}
       <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶︎ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
@@ -399,7 +414,9 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let lastMin = -1;
   function updHud(z) {
     const m = Math.floor(M.clock / 60);
-    const yazi = M.saatYazi();
+    /* FM2010 saati: oyun sırasında dakika:saniye (52:31), uzatma dakikalarında 45:00 +1:23; devre arası, bitiş ve penaltıda kısa yazı */
+    const SIN = [0, 45, 90, 105, 120][M.half] || 90, sn = Math.floor(M.clock), ss = x => String(x).padStart(2, '0');
+    const yazi = M.bitti || M.penaltilar || M.devreArasi ? M.saatYazi() : m >= SIN ? `${SIN}:00 +${Math.floor((sn - SIN * 60) / 60)}:${ss((sn - SIN * 60) % 60)}` : `${m}:${ss(sn % 60)}`;
     if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
     if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); }
     if (m !== lastMin || z || yazi !== clkEl.textContent) { lastMin = m; clkEl.textContent = yazi; clkEl.title = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); tlf.style.width = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100) + '%'; }
@@ -571,7 +588,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'dgKapat') { $('.dgp').remove(); if (dgDurdurdu) durdur(false); dgDurdurdu = false; if (M.devreArasi) { devreGosterildi = false; devreAc(); } }
     else if (m === 'ikinciYari') { $('.devre').hidden = true; $('.dgp')?.remove(); if (paused) durdur(false); M.devreDevam(); updHud(true); }
     else if (m === 'dvDegis') { $('.devre').hidden = true; degPanel(true); }
-    else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; devreGosterildi = false; devreAc(); }
+    else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; (M.konusmaEtki ||= {})[yonetici] = k.etki; devreGosterildi = false; devreAc(); }
     else if (m === 'zih') { M.T[yonetici].zihniyet = e.target.closest('[data-v]').dataset.v; devreGosterildi = false; devreAc(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }
