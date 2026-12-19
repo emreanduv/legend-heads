@@ -12,7 +12,7 @@ Keloğlan dünyanın efsanelerine meydan okur: Olimpos'tan Valhalla'ya, sonra yu
 | Genre and camera | 1'e 1 kafa topu (arcade futbol) |
 | Audience | Her yaş, gündelik oyuncu; Türkçe + İngilizce |
 | Platforms and input | iOS, Android, (Steam, Quest uygun olanlarda) · Dokunmatik; klasik kumanda; WASD/oklar |
-| Session | Maç ~1 dk; 55 maç |
+| Session | Maç ~1 dk; 1923 maç |
 | Engine | Web (tuval) tek dosya + Capacitor; ayrıca `unity/` ve `unreal/` iskeleti (G115) |
 | Scope | Yayında / yayına hazırlanıyor; 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm) |
 | References | Kafa topu oyunları; dünya mitolojileri (konuk/rakip olarak, saygıyla) |

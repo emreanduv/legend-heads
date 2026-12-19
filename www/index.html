@@ -220,7 +220,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
         </div>
         <div class="row"><button class="btn" id="playBtn" type="button">Oyna</button><button class="btn ghost" id="muteBtn1" type="button">Ses: açık</button></div>
         <div class="row"><button class="pill" id="howBtn" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn" type="button">Ayarlar</button><button class="pill" id="shareBtn" type="button">Arkadaşına öner</button><button class="pill" id="kmBtn" type="button" hidden>‹ Kaptan Mecit</button></div>
-        <p class="note">11 efsane · 55 maç · internetsiz, reklamsız</p>
+        <p class="note">11 efsane · 1923 maç · internetsiz, reklamsız</p>
         <p class="note made">Bir Mr. Anduv! yapımıdır.</p>
         <p class="note keyhint"><kbd>←</kbd> <kbd>→</kbd> koş · <kbd>↑</kbd> zıpla · <kbd>Boşluk</kbd> vur · <kbd>S</kbd> süper</p>
         <p class="note rot">En iyi deneyim için telefonu yan çevir.</p>
@@ -231,7 +231,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
       <div class="map">
         <div class="mhead">
           <h2>Efsaneler Yolu</h2>
-          <div class="row"><span class="tot">★ <b id="totStars">0</b> / 165</span><button class="pill" id="muteBtn2" type="button">Ses: açık</button><button class="pill" id="setBtn2" type="button">Ayarlar</button><button class="pill" id="homeBtn" type="button">Ana ekran</button></div>
+          <div class="row"><span class="tot">★ <b id="totStars">0</b> / 5769</span><button class="pill" id="muteBtn2" type="button">Ses: açık</button><button class="pill" id="setBtn2" type="button">Ayarlar</button><button class="pill" id="homeBtn" type="button">Ana ekran</button></div>
         </div>
         <div class="grid" id="foeGrid"></div>
         <div class="detail" id="detail"></div>
@@ -307,16 +307,19 @@ const up=s=>s.toLocaleUpperCase('tr-TR');
 
 /* ---------- save ---------- */
 const SKEY='legendheads-v1';
-let SAVE={stars:Array(55).fill(0),muted:false};
+/* 1923 MAÇ (Emre'nin kuralı: her oyun 1923 bölüm). Bir tur = 11 efsane × 5 maç = 55 maç; 1. tur kupa hikâyesi,
+   sonra efsaneler rövanş ister: 2. tur, 3. tur … 35. turun 53. maçı (Tepegöz finali) 1923. maçtır. Zorluk turdan tura yavaşça artar. */
+const TOPLAM=1923,TURMAC=55,TURSAY=Math.ceil(TOPLAM/TURMAC);
+let SAVE={stars:Array(TOPLAM).fill(0),muted:false};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');
   if(s&&Array.isArray(s.stars)&&s.stars.length===40){/* 1.4: Tepegöz'den önce üç yurt efsanesi geldi; eski Tepegöz yıldızları yeni yerine taşınır */
     const n=Array(55).fill(0);for(let i=0;i<35;i++)n[i]=s.stars[i]||0;for(let i=35;i<40;i++)n[i+15]=s.stars[i]||0;s.stars=n;}
-  if(s&&Array.isArray(s.stars)&&s.stars.length===55)SAVE=Object.assign(SAVE,s);}catch(e){}
+  if(s&&Array.isArray(s.stars)&&s.stars.length>=55){const n=Array(TOPLAM).fill(0);for(let i=0;i<Math.min(TOPLAM,s.stars.length);i++)n[i]=s.stars[i]||0;s.stars=n;SAVE=Object.assign(SAVE,s);}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 const unlocked=i=>i===0||SAVE.stars[i-1]>0;
 
 /* ---------- rehber · puan · paylaş · bize yaz · verilerimi sil ---------- */
-const SURUM='1.5.4';
+const SURUM='1.6.0';
 const IPUCU={
   kontrol:['Kontroller','◀︎ ▶︎ koş, ZIPLA ile zıpla, VUR ile şut çek. Kafayla dokunmak da topu kaleye yollar. Aynı yöne iki kez hızlı bas: depar. Rakibin süper şutu gelirken tam zamanında VUR: karşılarsın. Klavyede ← → ↑, Boşluk ve S.'],
   super:['Süper bar doldu!','SÜPER düğmesine bas: Keloğlan\'ın kafası parlar, sıradaki vuruşun altın bir mermi gibi kaleye uçar. Topa yakınken kullan.'],
@@ -339,8 +342,8 @@ if(KM){try{const so=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Scree
 const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:KM?'com.anduv.kaptanmecit':'com.anduv.legendheads',iosId:KM?'6824240380':'',ipuclari:IPUCU,
   eskiMi:SAVE.stars.some(x=>x>0),
   temel:['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin'].concat(SAVE.stars[2]>0?['bereket']:[],SAVE.stars[4]>0?['final']:[]),
-  paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 55 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 55 maç. Reklamsız, internetsiz.',
-  ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/55 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/165`,
+  paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 1923 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 1923 maç. Reklamsız, internetsiz.',
+  ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/1923 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/5769`,
   tost:m=>tost(m)});
 if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $; G142): ilk 38 maç açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',goc:()=>SAVE.stars.slice(5).some(x=>x>0)});
 let tostT=0;
@@ -393,7 +396,13 @@ const OPP=[
 ];
 const GEN_FILL=["Keloğlan'ın anası tribünde, gözü oğlunda.","Simitçi tribünde işi bitiriyor.","Bu maçı çay ocaklarında konuşurlar."];
 const ITEM_LINE={nazar:"Nazar boncuğu! Kaleye göz değmez artık.",cay:"İnce belli çay! Hız kesmek yok.",simit:"Simit kafa! Kafa büyüdü, kale küçüldü.",lokum:"Lokum yapıştı! Rakip ağırlaştı."};
-function levelCfg(i){const o=Math.floor(i/5),m=i%5;return{i,o,m,opp:OPP[o],d:i/54,time:60,bereket:m===2,final:m===4,label:m===4?'Final':`Maç ${m+1}`};}
+function levelCfg(i){
+  i=Math.max(0,Math.min(TOPLAM-1,i));
+  const t=Math.floor(i/TURMAC),j=i%TURMAC,o=Math.floor(j/5),m=j%5,son=i===TOPLAM-1,final=m===4||son;
+  // 1. tur: ısınmadan Tepegöz'e (0→1). Rövanş turları daha sert başlar, 35. tura kadar yavaşça artar; tavan AI'nın hata payını sıfırlamaz.
+  const s=TURSAY>2?(t-1)/(TURSAY-2):1,d=t===0?j/54:Math.min(1.08,0.35+0.4*s+0.4*j/54);
+  return{i,t,o,m,opp:OPP[o],d,time:60,bereket:m===2,final,label:final?'Final':`Maç ${m+1}`};
+}
 
 const THEMES={
   olimpos:{sky:['#2b0f5e','#a0207a','#ff6a4a','#ffc93c'],ray:['rgba(255,201,60,0.14)','rgba(255,61,154,0.10)'],ring:['#ffc93c','#ff3d9a','#ff7a45','#ffc93c','#fff3dc'],far:'#6b2f93',near:'#3d1a72',snow:'#ffd9ec',land:'temple',stands:['#2c1460','#24104d'],pitch:['#2fae5a','#279a4e'],line:'rgba(255,243,220,0.65)'},
@@ -443,7 +452,7 @@ function say(txt,pri=0){if(!live())return;if(sayT>0&&pri<sayPri)return;spk.textC
 
 /* ---------- state ---------- */
 let state='title',paused=false,tick=0,frames=0,golden=false,goalT=0,lastScorer=null,shake=0,itemTimer=600,chatterT=700,tenSaid=false,holdT=0,introT=0;
-let LV=levelCfg(0),theme=THEMES.olimpos,selOpp=0;
+let LV=levelCfg(0),theme=THEMES.olimpos,selOpp=0,selTur=0;
 const live=()=>state==='play'||state==='goal';
 const score={kel:0,opp:0};
 function mk(slot){return{slot,ch:'kel',name:'Keloğlan',x:240,y:GROUND-71,vx:0,vy:0,r:38,baseR:38,facing:1,speed:5.4,onGround:true,kickT:0,kicked:false,meter:0,meterRate:0.09,dashT:0,dashDir:0,prevDir:0,tapDir:0,tapT:-99,armed:0,stun:0,cheer:0,noise:0,
@@ -1189,14 +1198,26 @@ function goTitle(){state='title';paused=false;demoSetup(0);show('titleOv');}
 function goMap(){
   state='map';paused=false;clearInput();
   const firstOpen=SAVE.stars.findIndex(s=>s===0);
-  if(selOpp===null)selOpp=firstOpen>=0?Math.floor(firstOpen/5):0;
+  if(selOpp===null){const f=firstOpen>=0?firstOpen:TOPLAM-1;selTur=Math.floor(f/TURMAC);selOpp=Math.floor((f%TURMAC)/5);}
   demoSetup(selOpp);renderMap();show('mapOv');rhGoster('harita',{alt:true});
 }
 function renderMap(){
   $('totStars').textContent=SAVE.stars.reduce((a,b)=>a+b,0);
   const grid=$('foeGrid');grid.innerHTML='';
+  const base=selTur*TURMAC;
+  // tur seçici: 2. tur açılınca görünür (rövanş turları)
+  let ts=$('turSec');if(!ts){ts=document.createElement('div');ts.id='turSec';ts.className='row';grid.parentNode.insertBefore(ts,grid);}
+  const enUst=Math.floor(Math.max(0,SAVE.stars.findIndex(x=>x===0)<0?TOPLAM-1:SAVE.stars.findIndex(x=>x===0))/TURMAC);
+  ts.hidden=enUst<1;ts.innerHTML='';
+  if(!ts.hidden){
+    const mk=(t,fn,dis)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=t;b.disabled=dis;b.addEventListener('click',fn);ts.append(b);};
+    mk('‹',()=>{sfx('tap',true);selTur--;selOpp=0;renderMap();},selTur<=0);
+    const l=document.createElement('b');l.className='tot';l.textContent=`${selTur+1}. tur · ${base+1}–${Math.min(TOPLAM,base+TURMAC)}. maç`;ts.append(l);
+    mk('›',()=>{sfx('tap',true);selTur++;selOpp=0;renderMap();},selTur>=Math.min(enUst,TURSAY-1));
+  }
   OPP.forEach((o,k)=>{
-    const open=unlocked(k*5),got=SAVE.stars.slice(k*5,k*5+5).reduce((a,b)=>a+b,0);
+    if(base+k*5>=TOPLAM)return;
+    const open=unlocked(base+k*5),got=SAVE.stars.slice(base+k*5,base+k*5+5).reduce((a,b)=>a+b,0);
     const b=document.createElement('button');b.type='button';b.className='foe'+(k===selOpp?' sel':'')+(open?'':' lock');
     const c=document.createElement('canvas');c.width=240;c.height=240;portrait(c,o.id);
     const t=document.createElement('div');
@@ -1205,13 +1226,14 @@ function renderMap(){
     b.addEventListener('click',()=>{sfx('tap',true);selOpp=k;demoSetup(k);renderMap();});
     grid.append(b);
   });
-  {const tamam=SAVE.stars[54]>0,b=document.createElement('div');b.className='foe kupa'+(tamam?'':' lock');
+  {const tamam=SAVE.stars[Math.min(base+54,TOPLAM-1)]>0,b=document.createElement('div');b.className='foe kupa'+(tamam?'':' lock');
     b.innerHTML=`<canvas width="240" height="240"></canvas><div><b>${tamam?'Kupa yurtta':'Kupa'}</b><small>${tamam?'Bütün efsaneler devrildi':'Tepegöz\'ü yen, kupa yurda dönsün'}</small><span class="st">1923</span></div>`;
     kupaCiz(b.querySelector('canvas'),tamam);grid.append(b);}
   const o=OPP[selOpp],d=$('detail');d.innerHTML='';
-  const who=document.createElement('span');who.className='who';who.textContent=unlocked(selOpp*5)?`${o.name} · ${o.stad}`:`${o.name} kilitli: önceki efsanenin finalini kazan`;d.append(who);
+  const who=document.createElement('span');who.className='who';who.textContent=unlocked(base+selOpp*5)?`${o.name} · ${o.stad}`:`${o.name} kilitli: önceki efsanenin finalini kazan`;d.append(who);
   for(let m=0;m<5;m++){
-    const i=selOpp*5+m,cfg=levelCfg(i),st=SAVE.stars[i],open=unlocked(i);
+    const i=base+selOpp*5+m;if(i>=TOPLAM)break;
+    const cfg=levelCfg(i),st=SAVE.stars[i],open=unlocked(i);
     const ch=document.createElement('button');ch.type='button';ch.className='chip'+(st?' done':'');ch.disabled=!open;
     ch.innerHTML=`${cfg.label}<span>${open?('★'.repeat(st)+'☆'.repeat(3-st)):'KİLİT'}</span>`;
     ch.addEventListener('click',()=>startLevel(i));
@@ -1224,7 +1246,7 @@ const ulasilan=()=>{let h=1;for(let k=0;k<SAVE.stars.length;k++)if(unlocked(k))h
 function startLevel(i){
   if(!KM&&window.TamSurum&&TamSurum.kilitVar(i+1,ulasilan())){TamSurum.ac(()=>startLevel(i),null,TamSurum.sinir(ulasilan()));return;}
   initAudio();clearInput();
-  LV=levelCfg(i);selOpp=LV.o;
+  LV=levelCfg(i);selOpp=LV.o;selTur=LV.t;
   setOpponent(LV.opp,LV.d);
   P.kel.ai={kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3};
   score.kel=0;score.opp=0;frames=0;golden=false;tenSaid=false;sayT=0;
@@ -1281,7 +1303,7 @@ function ayarAc(geri){
     $('aKutu').innerHTML=`<h3>Emin misin?</h3><p>Açılan maçlar, yıldızlar, ses ayarı ve rehber ilerlemen bu cihazdan silinecek. Bu işlem geri alınamaz.</p>
      <div class="row"><button class="pill" type="button" id="sNo">Vazgeç</button><button class="btn" type="button" id="sYes">Evet, sil</button></div>`;
     $('sNo').addEventListener('click',()=>{sfx('tap',true);ayarAc(geri);});
-    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();SAVE={stars:Array(55).fill(0),muted:false};syncMute();selOpp=null;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
+    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();SAVE={stars:Array(TOPLAM).fill(0),muted:false};syncMute();selOpp=null;selTur=0;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
   $('aOk').addEventListener('click',()=>{sfx('tap',true);show(geri);});
   show('setOv');$('setOv').scrollTop=0;
 }
@@ -1301,23 +1323,25 @@ function endMatch(){
   const wasNew=win&&SAVE.stars[i]===0;
   if(win){SAVE.stars[i]=Math.max(SAVE.stars[i],st);persist();}
   setTimeout(()=>sfx(win?'win':'lose',true),500);
-  const lastLevel=i===54,bossDone=win&&LV.final;
+  const lastLevel=i===TOPLAM-1,turSonu=i%TURMAC===TURMAC-1,ilkKupa=i===TURMAC-1,bossDone=win&&LV.final;
   $('endEyebrow').textContent=`${LV.opp.name} · ${LV.label}`;
-  $('endTitle').textContent=win?(lastLevel?'Efsaneler yenildi!':bossDone?`${LV.opp.name} devrildi!`:'Kazandın!'):`${LV.opp.name} kazandı`;
+  $('endTitle').textContent=win?(lastLevel||turSonu?'Efsaneler yenildi!':bossDone?`${LV.opp.name} devrildi!`:'Kazandın!'):`${LV.opp.name} kazandı`;
   $('endStars').innerHTML=[0,1,2].map(n=>`<span class="${n<st?'on':'off'}">★</span>`).join('');
   $('endScore').textContent=`${k} – ${o}`;
   let sub;
   if(!win)sub=pick(['Bu sefer olmadı. Bir daha dene, Keloğlan pes etmez.','Rövanşa var mısın? Süper vuruşu doğru anda kullan.','Az kaldı! Kafa vuruşlarında zamanlamayı yakala.']);
-  else if(lastLevel)sub="Keloğlan kupayı yurduna getirdi. Kupanın üstünde tek bir sayı yazıyor: 1923. Anadolu'da üç gün üç gece düğün dernek!";
+  else if(lastLevel)sub="1923 maçın hepsi bitti! Keloğlan efsanelerin hepsini, her rövanşta yendi. Kupa yurdunda kaldı.";
+  else if(ilkKupa)sub="Keloğlan kupayı yurduna getirdi. Kupanın üstünde tek bir sayı yazıyor: 1923. Anadolu'da üç gün üç gece düğün dernek! Efsaneler rövanş istiyor: yeni tur açıldı.";
+  else if(turSonu)sub=`${LV.t+1}. tur bitti, kupa yine yurtta! ${OPP[0].name} rövanş istiyor: ${LV.t+2}. tur açıldı.`;
   else if(bossDone)sub=(LV.o===6?'Dünya turu bitti, Keloğlan yurduna dönüyor. ':'')+`Sıradaki durak: ${OPP[LV.o+1].stad}. ${OPP[LV.o+1].name} seni bekliyor.`;
   else sub=st===3?'Gol yemeden farklı galibiyet: üç yıldız!':st===2?'Farklı kazandın. Gol yemezsen üç yıldız.':'İki farkla kazanırsan daha çok yıldız.';
-  if(wasNew&&bossDone&&!lastLevel)sub+=' Yeni efsane açıldı!';
+  if(wasNew&&bossDone&&!lastLevel&&!turSonu)sub+=' Yeni efsane açıldı!';
   $('endSub').textContent=sub;
   const btns=$('endBtns');btns.innerHTML='';
   const mkb=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=t;b.addEventListener('click',fn);btns.append(b);return b;};
   if(win&&!lastLevel){mkb(bossDone?'Sıradaki efsane':'Sonraki maç','btn',()=>startLevel(i+1));mkb('Tekrar oyna','btn ghost',()=>startLevel(i));}
   else if(!win)mkb('Tekrar dene','btn',()=>startLevel(i));
-  mkb('Harita','btn ghost',()=>{if(win&&!lastLevel)selOpp=Math.floor((i+1)/5);goMap();});
+  mkb('Harita','btn ghost',()=>{if(win&&!lastLevel){selTur=Math.floor((i+1)/TURMAC);selOpp=Math.floor(((i+1)%TURMAC)/5);}goMap();});
   if(win)mkb('Zaferi paylaş','btn ghost',()=>{sfx('tap',true);PK.paylas(`Legend Heads'te Keloğlan, ${LV.opp.name} karşısında ${k}-${o} kazandı: ${'★'.repeat(st)}${lastLevel?' Bütün efsaneler devrildi!':''} Sen de dene!`);});
   const pk=$('puanKutu');pk.innerHTML='';
   const esik=lastLevel?'son':SAVE.stars.filter(x=>x>0).length;
