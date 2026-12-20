@@ -27,6 +27,8 @@ const VARSAYILAN_VERI = () => 'turetilmis';
 function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
 import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle } from './core/kayit.js';
 import TURETILMIS from './data/turetilmis.js';
+import { goc as sesGocu } from './mac/tribunSes.js';
+sesGocu();   // G150: eski tribün sesi tercihi Ayarlar çizilmeden SesAyar'a taşınır (ChatGPT incelemesi, KM PR #90)
 import * as GV from './core/guncelVeri.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
