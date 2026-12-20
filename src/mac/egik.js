@@ -196,6 +196,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function sesDugme() { for (const b of (kok.querySelectorAll?.('[data-m="ses"]') || [])) { b.textContent = b.classList.contains('ses-ov') ? `${SES.acik ? '🔊' : '🔇'} Tribün sesi: ${SES.acik ? 'açık' : 'kapalı'}` : SES.acik ? '🔊' : '🔇'; b.title = SES.acik ? 'Tribün sesini kapat' : 'Tribün sesini aç'; } }
   sesDugme();
+  SES.degisince = sesDugme;
   function asistanDugme() {
     const a = !!M.asistan[yonetici];
     for (const b of (kok.querySelectorAll?.('[data-m="asistan"]') || [])) { b.textContent = b.classList.contains('as-d') ? '🤖' : `🤖 Asistan değişikliği: ${a ? 'açık' : 'kapalı'}`; b.classList.toggle('on', a); b.title = a ? 'Değişiklikleri yardımcı antrenör yapıyor (yorgunluk, sakatlık, maç notu, skor). Kapatmak için tıkla.' : 'Değişiklikleri sen yapıyorsun. Yardımcı antrenöre bırakmak için tıkla.'; }

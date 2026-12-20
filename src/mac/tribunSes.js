@@ -8,7 +8,8 @@ const ANAHTAR = 'cbm4.tribunSes';
 /* G150: tek kaynak Ayarlar › Ses efektleri (ortak SesAyar). Eski 'cbm4.tribunSes' kaydı bir kez taşınır ve silinir:
    yoksa maçta kapatılıp Ayarlar'dan yeniden açılan efektler eski "0" yüzünden sessiz kalıyordu (ChatGPT incelemesi, KM PR #80). */
 let gocBitti = false;
-function goc() {
+/* açılışta (Ayarlar ilk kez çizilmeden) main.js çağırır; maç başında da güvence olarak çağrılır */
+export function goc() {
   if (gocBitti || !window.SesAyar) return; gocBitti = true;
   try {
     if (localStorage.getItem(ANAHTAR) === '0') {
@@ -128,15 +129,20 @@ export function tribunSesi() {
   }
   const alkis = (n, aralik, v = 0.09, gecikme = 0, pan = 0) => { for (let i = 0; i < n; i++) dalga(0.07, v * (0.8 + Math.random() * 0.4), 1900, 'highpass', 0.004, 0.7, pan, null, gecikme + i * aralik + Math.random() * 0.02); };
   const davul = (gecikme = 0) => { ton(78, 0.32, 0.22, 'sine', gecikme, 48); dalga(0.05, 0.05, 500, 'lowpass', 0.003, 0.7, 0, null, gecikme); };
-  return {
+  function uygula(v) {
+    acik = v;
+    if (v) tamir();
+    if (v && calisiyor && kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25); }
+    else if (ctx && ana) ana.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+  }
+  /* G150: açık maçta Ayarlar › Ses efektleri değişirse tribün de hemen uyar (ChatGPT incelemesi, KM PR #90) */
+  const sesAyarDinle = (e) => { const d = e && e.detail; if (!d || d.anahtar !== 'efekt' || kapali || d.efekt === acik) return; uygula(!!d.efekt); try { API.degisince?.(); } catch (er) { /* */ } };
+  try { window.addEventListener('mranduv-sesayar', sesAyarDinle); } catch (e) { /* pencere yok */ }
+  const API = {
     get acik() { return acik; },
     baslat() { calisiyor = true; if (!acik) return; tamir(); if (kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.4); } },
-    ac(v) {
-      acik = v; sesTercihiYaz(v);
-      if (v) tamir();
-      if (v && calisiyor && kur()) { ctx.resume?.(); ana.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25); }
-      else if (ctx && ana) ana.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
-    },
+    ac(v) { uygula(v); sesTercihiYaz(v); },
+    degisince: null,   // açık maçta Ayarlar › Ses efektleri değişince düğmeyi tazelemek için (egik.js)
     /* her karede: gerginlik 0–1 (top kaleye yaklaştıkça artar), ev sahibi hücumda mı, tekrar oynuyor mu */
     guncelle(dt, gerginlik, evHucum, tekrar, fark = 0) {
       if (!hazir() || !katman) return;
@@ -175,6 +181,7 @@ export function tribunSesi() {
       }
     },
     durdur() { calisiyor = false; if (ctx && ana) ana.gain.setTargetAtTime(0, ctx.currentTime, 0.3); },
-    kapat() { if (kapali) return; kapali = true; calisiyor = false; document.removeEventListener('visibilitychange', gorunurluk); removeEventListener('pageshow', gorunurluk); removeEventListener('focus', gorunurluk); for (const ev of DOKUNUS) removeEventListener(ev, dokunus, { capture: true }); dinliyor = false; if (ctx) { const c = ctx; ctx = null; setTimeout(() => c.close?.(), 400); } },
+    kapat() { if (kapali) return; kapali = true; calisiyor = false; try { window.removeEventListener('mranduv-sesayar', sesAyarDinle); } catch (e) { /* */ } document.removeEventListener('visibilitychange', gorunurluk); removeEventListener('pageshow', gorunurluk); removeEventListener('focus', gorunurluk); for (const ev of DOKUNUS) removeEventListener(ev, dokunus, { capture: true }); dinliyor = false; if (ctx) { const c = ctx; ctx = null; setTimeout(() => c.close?.(), 400); } },
   };
+  return API;
 }

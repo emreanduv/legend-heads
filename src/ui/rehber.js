@@ -153,6 +153,7 @@ export async function puanVer() {
 /* verilerimi sil: kayıtlar, ayarlar, rehber; satın alma (Tam Sürüm) korunur, mağazadan geri yüklenebilir */
 export async function verileriSil() {
   try { for (const k of Object.keys(localStorage)) if (/^cbm/.test(k) && k !== 'cbm.tam') localStorage.removeItem(k); } catch { /* */ }
+  try { localStorage.removeItem('mranduv_ses_ayar'); } catch { /* */ }   // G150: ses ayarları varsayılana (hepsi açık) döner
   try { sessionStorage.clear(); } catch { /* */ }
   await depoTemizle();
 }
