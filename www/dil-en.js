@@ -113,6 +113,7 @@ window.DIL_EN = {
 "Gol yemeden farklı galibiyet: üç yıldız!": "A clear win without conceding: three stars!",
 "Farklı kazandın. Gol yemezsen üç yıldız.": "Clear win. Keep a clean sheet for three stars.",
 "İki farkla kazanırsan daha çok yıldız.": "Win by two for more stars.",
+"{0} devrildi!": "{0} defeated!",
 "Yeni efsane açıldı!": "New legend unlocked!",
 "Sıradaki efsane": "Next legend",
 "Sonraki maç": "Next match",
