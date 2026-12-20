@@ -5,9 +5,21 @@
    faul/ofsayt/sarı kartta ıslık, kırmızı kartta ve iptal edilen golde yuh. Açık/kapalı tercihi cihazda saklanır. */
 import { KLIP } from './tribunKlip.js';
 const ANAHTAR = 'cbm4.tribunSes';
-/* G150: Ayarlar › Ses efektleri (ortak SesAyar) de bu tercihi kapatır */
-export function sesTercihi() { if (window.SesAyar && !SesAyar.efekt()) return false; try { const v = localStorage.getItem(ANAHTAR); return v == null ? true : v === '1'; } catch (e) { return true; } }
-export function sesTercihiYaz(v) { try { localStorage.setItem(ANAHTAR, v ? '1' : '0'); } catch (e) { /* depolama yok */ } try { window.SesAyar?.ayarla('efekt', !!v); } catch (e) { /* */ } }
+/* G150: tek kaynak Ayarlar › Ses efektleri (ortak SesAyar). Eski 'cbm4.tribunSes' kaydı bir kez taşınır ve silinir:
+   yoksa maçta kapatılıp Ayarlar'dan yeniden açılan efektler eski "0" yüzünden sessiz kalıyordu (ChatGPT incelemesi, KM PR #80). */
+let gocBitti = false;
+function goc() {
+  if (gocBitti || !window.SesAyar) return; gocBitti = true;
+  try {
+    if (localStorage.getItem(ANAHTAR) === '0') {
+      const v = JSON.parse(localStorage.getItem('mranduv_ses_ayar') || '{}');
+      if (typeof v.efekt !== 'boolean') SesAyar.ayarla('efekt', false);   // SesAyar'dan önceki kapatma korunur
+    }
+    localStorage.removeItem(ANAHTAR);
+  } catch (e) { /* depolama yok */ }
+}
+export function sesTercihi() { if (window.SesAyar) { goc(); return SesAyar.efekt(); } try { const v = localStorage.getItem(ANAHTAR); return v == null ? true : v === '1'; } catch (e) { return true; } }
+export function sesTercihiYaz(v) { if (window.SesAyar) { goc(); try { SesAyar.ayarla('efekt', !!v); } catch (e) { /* */ } return; } try { localStorage.setItem(ANAHTAR, v ? '1' : '0'); } catch (e) { /* depolama yok */ } }
 
 export function tribunSesi() {
   let ctx = null, ana = null, gurultu = null, katman = null, acik = sesTercihi(), calisiyor = false;
