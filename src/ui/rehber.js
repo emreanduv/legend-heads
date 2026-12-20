@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.28.9';
+export const SURUM = '4.28.10';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -155,5 +155,6 @@ export async function verileriSil() {
   try { for (const k of Object.keys(localStorage)) if (/^cbm/.test(k) && k !== 'cbm.tam') localStorage.removeItem(k); } catch { /* */ }
   try { localStorage.removeItem('mranduv_ses_ayar'); } catch { /* */ }   // G150: ses ayarları varsayılana (hepsi açık) döner
   try { sessionStorage.clear(); } catch { /* */ }
+  try { window.GrafikAyar?.ayarla('oto'); } catch { /* */ }
   await depoTemizle();
 }
