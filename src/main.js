@@ -693,6 +693,7 @@ const EYLEM = {
   fm: () => { if (!FM) return; const on = FM.degistir(); if (!on) tost(TT('📻 Mr. Anduv! FM kapandı', '📻 Mr. Anduv! FM off')); render(); },
   fmSonraki: () => { FM?.sonraki(); render(); },
   fmSes: v => { FM?.ses(+v); render(); },
+  grafik: v => { window.GrafikAyar?.ayarla(v); render(); },   // G152: Otomatik / Düşük / Orta / Yüksek
   sesAyar: v => { const [k, x] = String(v).split(':'); window.SesAyar?.ayarla(k, x === '1'); render(); },   // G150: Müzik / Ses efektleri aç-kapa
   geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
@@ -1345,3 +1346,6 @@ ekipGmAyarla(l => GM.oku(l));
 /* 4.0 ilk açılış: yeni oyun olduğu ve 3.x kayıtlarının taşınmadığı bir kez söylenir */
 function hosgeldin() { try { if (!localStorage.getItem('cbm4.hosgeldin40')) { localStorage.setItem('cbm4.hosgeldin40', '1'); setTimeout(() => { if (UI.modal) return; UI.modal = { tip: 'bilgi', baslik: 'Champion Battle Manager 4.0', metin: TT('Champion Battle Manager baştan yazıldı: 28 lig, gerçek fikstür ve sonuçlar, gün gün ilerleyen kariyer, sportif direktör, hakem ve VAR, maçı teknik alandan yönetme. Önceki sürümlerdeki kayıtlar ve modlar bu sürüme taşınmaz; yeni bir Serbest Sezon ya da Challenge başlat. İyi oyunlar!', 'Champion Battle Manager has been rebuilt from scratch: 28 leagues, real fixtures and results, a day-by-day career, a director of football, referees and VAR, and running the match from the touchline. Saves and modes from earlier versions do not carry over; start a new Free Season or Challenge. Enjoy!') }; render(); }, 600); } } catch (e) { /* depolama yok */ } }   // dil seçildikten sonra çağrılır: pencere seçilen dilde açılır
 if (import.meta.env?.DEV) window.CBM = { S, UI, render, LIG_SIRASI };
+
+// G152: Ayarlar › Grafik (Otomatik / Düşük / Orta / Yüksek) seçili dilde yazılır
+window.GrafikAyar?.kur({ dil: () => DIL.kod, kendiliginden: false });
