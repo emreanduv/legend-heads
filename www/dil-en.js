@@ -19,6 +19,8 @@ window.DIL_EN = {
 "Soyunma odası": "Locker room",
 "Devam": "Resume",
 "Yeniden başlat": "Restart",
+"Ana menü": "Main menu",
+"Maçı bırak ve ana menüye dön": "Leave match and return to main menu",
 "Haritaya dön": "Back to map",
 "Maç sonu": "Full time",
 "Kazandın!": "You won!",

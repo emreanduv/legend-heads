@@ -246,6 +246,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
           <button class="btn" id="resumeBtn" type="button">Devam</button>
           <button class="btn ghost" id="restartBtn" type="button">Yeniden başlat</button>
           <button class="btn ghost" id="quitBtn" type="button">Haritaya dön</button>
+          <button class="btn ghost" id="pauseHome" type="button">Ana menü</button>
         </div>
         <div class="row"><button class="pill" id="muteBtn3" type="button">Ses: açık</button><button class="pill" id="howBtn2" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn3" type="button">Ayarlar</button></div>
       </div>
@@ -1195,7 +1196,12 @@ document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidde
 
 /* ---------- screens ---------- */
 const OVS=['titleOv','mapOv','pauseOv','endOv','howOv','setOv'];
-function show(id){if(rhAktif&&!rhDur)rhGizle();OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
+function show(id){
+  if($('pauseHome').dataset.onay){
+    delete $('pauseHome').dataset.onay;
+    $('pauseHome').textContent='Ana menü';
+  }
+  if(rhAktif&&!rhDur)rhGizle();OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
 function demoSetup(o){LV=levelCfg(o*5);setOpponent(OPP[o],0.4);P.kel.ai={kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3};kickoff(false);holdT=0;}
 function goTitle(){state='title';paused=false;demoSetup(0);show('titleOv');}
 function goMap(){
@@ -1267,6 +1273,14 @@ $('pauseBtn').addEventListener('click',pause);
 $('resumeBtn').addEventListener('click',resume);
 $('restartBtn').addEventListener('click',()=>startLevel(LV.i));
 $('quitBtn').addEventListener('click',goMap);
+$('pauseHome').addEventListener('click',()=>{
+  if(!$('pauseHome').dataset.onay){
+    $('pauseHome').dataset.onay='1';
+    $('pauseHome').textContent='Maçı bırak ve ana menüye dön';
+    return;
+  }
+  persist();selOpp=null;goTitle();
+});
 $('playBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);goMap();});
 $('homeBtn').addEventListener('click',goTitle);
 
