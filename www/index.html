@@ -345,7 +345,7 @@ const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'leg
   paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 1923 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 1923 maç. Reklamsız, internetsiz.',
   ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/1923 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/5769`,
   tost:m=>tost(m)});
-if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $; G142): ilk 38 maç açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',goc:()=>SAVE.stars.slice(5).some(x=>x>0)});
+if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $; G142): ilk 38 maç açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',ilerleme:ulasilan});
 let tostT=0;
 function tost(m){const t=$('tost');t.textContent=m;t.classList.add('on');clearTimeout(tostT);tostT=setTimeout(()=>t.classList.remove('on'),2600);}
 let rhAktif=null,rhDur=false;const rhAtla=new Set(); // rhAtla: bu oturumda görülmüş/gösterilmeyecek ipuçları (her karede depoya bakmamak için)
@@ -1245,7 +1245,7 @@ function renderMap(){
 }
 /* Tam Sürüm (G70, 1,99 $; G142 38 kuralı): ilk 38 maç açık; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit. Kilit maç seçilirken,
    maçın ortasında değil. Kaptan Mecit içinde (km=1) Kaptan Mecit'in kendi düzeni geçerli. Ortak: tam-surum.js */
-const ulasilan=()=>{let h=1;for(let k=0;k<SAVE.stars.length;k++)if(unlocked(k))h=k+1;return h;};
+function ulasilan(){let h=1;for(let k=0;k<SAVE.stars.length;k++)if(unlocked(k))h=k+1;return h;}
 function startLevel(i){
   if(!KM&&window.TamSurum&&TamSurum.kilitVar(i+1,ulasilan())){TamSurum.ac(()=>startLevel(i),null,TamSurum.sinir(ulasilan()));return;}
   initAudio();clearInput();
