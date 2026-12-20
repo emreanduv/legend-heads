@@ -246,6 +246,7 @@ kbd{font:700 .95em var(--f-body);background:color-mix(in srgb,var(--cream) 12%,t
           <button class="btn" id="resumeBtn" type="button">Devam</button>
           <button class="btn ghost" id="restartBtn" type="button">Yeniden başlat</button>
           <button class="btn ghost" id="quitBtn" type="button">Haritaya dön</button>
+          <button class="btn ghost" id="pauseHome" type="button">Ana menü</button>
         </div>
         <div class="row"><button class="pill" id="muteBtn3" type="button">Ses: açık</button><button class="pill" id="howBtn2" type="button">Nasıl Oynanır</button><button class="pill" id="setBtn3" type="button">Ayarlar</button></div>
       </div>
@@ -345,7 +346,7 @@ const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'leg
   paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 1923 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 1923 maç. Reklamsız, internetsiz.',
   ilerleme:()=>`${SAVE.stars.filter(x=>x>0).length}/1923 maç · ★ ${SAVE.stars.reduce((a,b)=>a+b,0)}/5769`,
   tost:m=>tost(m)});
-if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $; G142): ilk 38 maç açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',goc:()=>SAVE.stars.slice(5).some(x=>x>0)});
+if(window.TamSurum&&!KM) /* Tam Sürüm (G70, 1,99 $; G142): ilk 38 maç açık */ TamSurum.kur({urun:'com.anduv.legendheads.tamsurum',anahtar:'legendheads-tam',dil:()=>(window.DIL&&DIL.kod)||'tr',menuDugmesi:'#shareBtn',ayarSatiri:'#aKum',ilerleme:ulasilan});
 let tostT=0;
 function tost(m){const t=$('tost');t.textContent=m;t.classList.add('on');clearTimeout(tostT);tostT=setTimeout(()=>t.classList.remove('on'),2600);}
 let rhAktif=null,rhDur=false;const rhAtla=new Set(); // rhAtla: bu oturumda görülmüş/gösterilmeyecek ipuçları (her karede depoya bakmamak için)
@@ -1195,7 +1196,12 @@ document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidde
 
 /* ---------- screens ---------- */
 const OVS=['titleOv','mapOv','pauseOv','endOv','howOv','setOv'];
-function show(id){if(rhAktif&&!rhDur)rhGizle();OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
+function show(id){
+  if($('pauseHome').dataset.onay){
+    delete $('pauseHome').dataset.onay;
+    $('pauseHome').textContent='Ana menü';
+  }
+  if(rhAktif&&!rhDur)rhGizle();OVS.forEach(o=>$(o).hidden=o!==id);const inMatch=live();$('pauseBtn').hidden=!inMatch||id!==null;$('spiker').hidden=!inMatch;$('pad').hidden=!inMatch||id!==null;}
 function demoSetup(o){LV=levelCfg(o*5);setOpponent(OPP[o],0.4);P.kel.ai={kick:0.35,jump:0.18,sup:0.04,err:0.3,def:0.3};kickoff(false);holdT=0;}
 function goTitle(){state='title';paused=false;demoSetup(0);show('titleOv');}
 function goMap(){
@@ -1224,7 +1230,7 @@ function renderMap(){
     const b=document.createElement('button');b.type='button';b.className='foe'+(k===selOpp?' sel':'')+(open?'':' lock');
     const c=document.createElement('canvas');c.width=240;c.height=240;portrait(c,o.id);
     const t=document.createElement('div');
-    t.innerHTML=`<b>${o.name}</b><small>${o.stad}</small><span class="st">${open?'★ '+got+' / 15':'KİLİTLİ'}</span>`;
+    t.innerHTML=`<b>${o.name}</b><small>${o.stad}</small><span class="st">${open?'★ '+got+' / '+(3*Math.min(5,TOPLAM-base-k*5)):'KİLİTLİ'}</span>`;
     b.append(c,t);
     b.addEventListener('click',()=>{sfx('tap',true);selOpp=k;demoSetup(k);renderMap();});
     grid.append(b);
@@ -1245,7 +1251,7 @@ function renderMap(){
 }
 /* Tam Sürüm (G70, 1,99 $; G142 38 kuralı): ilk 38 maç açık; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit. Kilit maç seçilirken,
    maçın ortasında değil. Kaptan Mecit içinde (km=1) Kaptan Mecit'in kendi düzeni geçerli. Ortak: tam-surum.js */
-const ulasilan=()=>{let h=1;for(let k=0;k<SAVE.stars.length;k++)if(unlocked(k))h=k+1;return h;};
+function ulasilan(){let h=1;for(let k=0;k<SAVE.stars.length;k++)if(unlocked(k))h=k+1;return h;}
 function startLevel(i){
   if(!KM&&window.TamSurum&&TamSurum.kilitVar(i+1,ulasilan())){TamSurum.ac(()=>startLevel(i),null,TamSurum.sinir(ulasilan()));return;}
   initAudio();clearInput();
@@ -1267,6 +1273,14 @@ $('pauseBtn').addEventListener('click',pause);
 $('resumeBtn').addEventListener('click',resume);
 $('restartBtn').addEventListener('click',()=>startLevel(LV.i));
 $('quitBtn').addEventListener('click',goMap);
+$('pauseHome').addEventListener('click',()=>{
+  if(!$('pauseHome').dataset.onay){
+    $('pauseHome').dataset.onay='1';
+    $('pauseHome').textContent='Maçı bırak ve ana menüye dön';
+    return;
+  }
+  persist();selOpp=null;goTitle();
+});
 $('playBtn').addEventListener('click',()=>{initAudio();sfx('tap',true);goMap();});
 $('homeBtn').addEventListener('click',goTitle);
 
