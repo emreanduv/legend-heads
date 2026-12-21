@@ -78,6 +78,7 @@ export function menu(S, UI) {
       <button class="btn ${k ? '' : 'pri'} buyuk mod-btn" data-act="yeniMod" data-v="serbest">👔 Serbest Sezon<small>Bugünün kadroları ve gerçek fikstürle sezonu baştan başlat; ligler, kupalar ve Avrupa senin elinde. Sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="challenge">🏆 Challenge Modu<small>Gerçek sezonun bugünkü noktasından devral: o ana kadarki bütün sonuçlar gerçek. Sonrası Serbest Sezon gibi sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="milli">🏳️ Milli Takım Kariyeri<small>Kulüpsüz başla, bir ülkenin teknik direktörü ol: elemeler, hazırlık maçları ve Dünya Kupası, EURO gibi turnuvalar gerçek tarihlerinde.</small></button>
+      <button class="btn buyuk mod-btn" data-act="nav" data-v="yol">🛣️ 1923 Yolu<small>Kulübünü seç, 1923 maçlık yolda dört kıtanın kulüplerini sırayla yen; rakipler yavaş yavaş güçlenir, 1923. maç final. İlk 38 maç ücretsiz.</small></button>
       <button class="btn buyuk" data-act="nav" data-v="gercek">🌍 Gerçek Dünya</button>
       <button class="btn buyuk" data-act="nav" data-v="kayitlar">📂 Oyun yükle${UI?.kayitlar?.length ? ` <small>${UI.kayitlar.length} kayıt</small>` : ''}</button>
       <button class="btn buyuk" data-act="nav" data-v="rehber">❓ Nasıl Oynanır</button>

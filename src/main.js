@@ -51,11 +51,13 @@ import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
 import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
 import { yatirimIste } from './core/tesis.js';
+import * as YOL from './core/yol1923.js';
+import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { toplanti } from './core/dinamik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
-import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki } from './core/kupa.js';
+import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoDegTercihi } from './mac/tercih.js';
 import * as SZ from './core/sezon.js';
 import { motorKur } from './mac/motor.js';
@@ -544,6 +546,7 @@ function govde() {
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
     case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
     case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); return E.macOnu(S, UI, sm, taktikAl(), rakipTaktik(S.D, rak), macGunuMu(sm)); }
+    case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !S.D.kulupler[UI.yol.ben]) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
     default: return E.menu(S, UI);
   }
 }
@@ -671,7 +674,8 @@ function mzkCevap(pid, c, kiralik) {
 /* Tam Sürüm penceresi (yalnız mobil) */
 function tamAc(neden) {
   const bas = { sezon: TT(`İlk ${TAM.sinir38(S.kariyer)} lig haftası ücretsizdi, hepsini oynadın!`, `The first ${TAM.sinir38(S.kariyer)} league weeks were free, and you played them all!`),
-    challenge: TT('Challenge Modu Tam Sürüm\'le açılır.', 'Challenge Mode is part of the Full Version.'), menu: '' }[neden] || '';
+    challenge: TT('Challenge Modu Tam Sürüm\'le açılır.', 'Challenge Mode is part of the Full Version.'),
+    yol: UI.yol ? TT(`İlk ${YOL.sinir(UI.yol)} maç ücretsizdi, hepsini oynadın! 1923 Yolu'nun devamı Tam Sürüm'de; yolun kayıtlı.`, `The first ${YOL.sinir(UI.yol)} matches were free, and you played them all! The rest of the 1923 Road is in the Full Version; your road is saved.`) : '', menu: '' }[neden] || '';
   UI.modal = { tip: 'tam', ust: bas, fiyat: UI.tamFiyat || null, mesaj: '' }; render();
   TAM.fiyat().then(f => { if (f) { UI.tamFiyat = f; if (UI.modal?.tip === 'tam') { UI.modal.fiyat = f; render(); } } });
 }
@@ -859,6 +863,34 @@ const EYLEM = {
   arsivTrSira: v => { UI.arsivTrSira = v; render(); },
   yeniMod: v => { if (v === 'challenge' && !TAM.tamMi()) { tamAc('challenge'); return; } UI.yeniMod = v; if (v === 'challenge' && !GERCEK_LIGLER.includes(UI.yeniLig)) { UI.yeniLig = 'tr'; UI.yeniKulup = null; } git('yeni'); },
   tamAc: () => tamAc('menu'),
+  /* 1923 Yolu (G151; Kaptan Mecit 1.8.0 ile aynı tarif, core/yol1923.js) */
+  yolBasla: () => { const id = UI.yolTakim; if (!S.D?.kulupler[id]) return; UI.yol = YOL.yeni(id); YOL.yaz(UI.yol); render(); },
+  yolTam: () => tamAc('yol'),
+  yolBirak: () => {
+    const y = UI.yol; if (!y) return;
+    if (!YOL.bitti(y) && !UI.yolOnay) { UI.yolOnay = true; render(); setTimeout(() => { if (UI.yolOnay) { UI.yolOnay = false; if (UI.ekran === 'yol') render(); } }, 4000); return; }   // iki basışla: yanlışlıkla silinmesin
+    UI.yolOnay = false; UI.yol = null; YOL.yaz(null); render();
+  },
+  yolMac: v => {
+    const y = UI.yol, D = S.D; if (!y || YOL.bitti(y) || !D?.kulupler[y.ben]) return;
+    if (YOL.kilit(y, TAM.tamMi())) { tamAc('yol'); return; }
+    const sonra = (skor, uz, rk) => {
+      const pen = uz?.pen ? ` (${TT('pen.', 'pens')} ${uz.pen[0]}-${uz.pen[1]})` : uz?.uzatma ? ` (${TT('uz.', 'aet')})` : '';
+      const top = [skor[0] + (uz?.uzatma?.[0] || 0), skor[1] + (uz?.uzatma?.[1] || 0)];
+      const x = YOL.isle(y, rk, skor, uz); YOL.yaz(y);
+      UI.bildirim = `${D.kulupler[y.ben].kisa} ${top[0]}-${top[1]} ${D.kulupler[rk].kisa}${pen} · ` + (x.bitti ? TT('1923 YOLU TAMAM!', 'THE 1923 ROAD IS DONE!') : x.gecti ? TT(`Kazandın! Sıradaki: ${D.kulupler[YOL.rakip(D, y.ben, y.i)].ad}.`, `You won! Next up: ${D.kulupler[YOL.rakip(D, y.ben, y.i)].ad}.`) : TT('Bu maçı geçemedin; yolda elenme yok, yeniden dene.', 'You did not get past this one; there is no knockout on the road, try again.'));
+      if (x.gecti && RH.puanSorulsunMu({ galibiyet: true, macSayisi: y.gal })) { RH.puanSoruldu(y.gal); puanSor(); }
+      git('yol', null, false);
+    };
+    if (v === 'hizli') { const s = YOL.simSonuc(D, y, SZ, uzatmaPenalti); sonra(s.skor, s.uz, s.rk); return; }
+    const rk = YOL.rakip(D, y.ben, y.i), ev = YOL.evSahibi(y.i), evK = D.kulupler[ev ? y.ben : rk], depK = D.kulupler[ev ? rk : y.ben];
+    kadroHazirla(D, evK); kadroHazirla(D, depK);
+    const paket = kid => { const t = rakipTaktik(D, kid), xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: (t.yedek || []).map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, yardimci: D.kulupler[kid].ekip?.yardimci ?? 10 }; };
+    const takimlar = [paket(evK.id), paket(depK.id)], benIdx = ev ? 0 : 1;
+    const bitince = sonuc => { const s = sonuc.skor, u = sonuc.uz; const ters = a => a && [a[1], a[0]];
+      sonra(ev ? s : ters(s), u ? (ev ? u : { uzatma: ters(u.uzatma), ...(u.pen ? { pen: ters(u.pen) } : {}) }) : null, rk); };
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod: 'izle', benim: benIdx, uzatmaFark: 0, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod });
+  },
   tamAl: async () => {
     if (!UI.modal || UI.modal.tip !== 'tam' || UI.modal.bekle) return;
     UI.modal.bekle = true; UI.modal.mesaj = TT('Mağazaya bağlanılıyor…', 'Connecting to the store…'); render();
@@ -1256,6 +1288,7 @@ app.addEventListener('change', e => {
   if (to) { const [tur, hedef] = String(v).split(':'); if (TE.odakDegis(S, to, { tur, hedef, ad: tur === 'ulke' ? MT.ulkeAd(hedef) : undefined })) { UI.bildirim = 'Scoutun pazarı değişti; pazartesiden itibaren yeni pazarından rapor yazacak.'; kariyerYaz(S.kariyer); dunyaKaydet?.(); } render(); return; }
   if (f) { (UI.scF ||= {})[f] = v; UI.scN = 60; render(); } else if (g) { (UI.scG ||= {})[g] = v; if (g === 'tur') UI.scG.hedef = ''; render(); }
 });
+app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
 function kmPaketiEkle(metin) {   // G17: Kaptan Mecit paketi → cbm-paket, dünyaya uygula
