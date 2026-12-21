@@ -1,1 +1,3 @@
+Fixed stutter while music is playing; smooth again.
+
 1923 matches: after you beat the 11 legends they want a rematch, across 35 rounds of slowly rising difficulty. Real recordings for ball, kick and power-up sounds. Music and sound effects now switch on and off separately in Settings, so you can play with your own music. The first 38 matches are free.
