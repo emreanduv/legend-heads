@@ -17,7 +17,11 @@ export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* d
 /* geçerli ayarlar (taslağın karşılaştırıldığı değerler) */
 export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), bulut: bulutAcik() ? '1' : '0', ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+  const W = typeof window !== 'undefined' ? window : {}, SA = W.SesAyar, G = W.GrafikAyar, F = W.MrAnduvFM?.hazir?.() ? W.MrAnduvFM : null;
+  const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), bulut: bulutAcik() ? '1' : '0',
+    sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri uygula" her satırda aynı çalışır
+    ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
   const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
@@ -31,13 +35,12 @@ export function ayarlar(S, UI, dil) {
     ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
     ${sat('gorunum', '🏟️ Maç görünümü', 'Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Sonuçlar ikisinde de aynı.', b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
-    ${(() => { const SA = window.SesAyar, m = SA ? SA.muzik() : true, e = SA ? SA.efekt() : true; const sb = (k, v, et) => `<button class="sp ${(k === 'muzik' ? m : e) === v ? 'on' : ''}" data-act="sesAyar" data-v="${k}:${v ? 1 : 0}">${et}</button>`;
-      return sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', sb('muzik', true, 'Açık') + sb('muzik', false, 'Kapalı'))
-        + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', sb('efekt', true, 'Açık') + sb('efekt', false, 'Kapalı')); })()}
-    ${window.GrafikAyar ? (() => { const G = window.GrafikAyar, c = G.secim(), gb = (v) => `<button class="sp ${c === v ? 'on' : ''}" data-act="grafik" data-v="${v}">${v === 'oto' ? G.deger('oto') : G.etiket(v)}</button>`;
-      return sat('grafik', '🖼 Grafik', 'Otomatik cihaza göre seçer, takılırsa bir kademe iner. Düşük pil ve ısı için hafif çizer; Yüksek en keskin görüntü.', ['oto', 'dusuk', 'orta', 'yuksek'].map(gb).join('')); })() : ''}
-    ${window.MrAnduvFM?.hazir() ? (() => { const F = window.MrAnduvFM, d = F.durum(), on = d.acik && d.mod === 'radyo', v = F.ses(); const sb = (x, et) => `<button class="sp ${Math.abs(v - x) < 0.08 ? 'on' : ''}" data-act="fmSes" data-v="${x}">${et}</button>`;
-      return sat('fm', '📻 Mr. Anduv! FM', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir.', `<button class="sp ${on ? 'on' : ''}" data-act="fm">${on ? 'Açık' : 'Kapalı'}</button>` + (on ? '<button class="sp" data-act="fmSonraki">⏭︎ Sonraki şarkı</button>' : '') + sb(0.3, 'Kısık') + sb(0.55, 'Orta') + sb(0.85, 'Yüksek')); })() : ''}
+    ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))
+      + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', b('sese', '1', 'Açık') + b('sese', '0', 'Kapalı'))}
+    ${window.GrafikAyar ? (() => { const G = window.GrafikAyar;
+      return sat('grafik', '🖼 Grafik', 'Otomatik cihaza göre seçer, takılırsa bir kademe iner. Düşük pil ve ısı için hafif çizer; Yüksek en keskin görüntü.', ['oto', 'dusuk', 'orta', 'yuksek'].map(v => b('grafik', v, v === 'oto' ? G.deger('oto') : G.etiket(v))).join('')); })() : ''}
+    ${window.MrAnduvFM?.hazir() ? (() => { const F = window.MrAnduvFM, d = F.durum(), on = d.acik && d.mod === 'radyo';
+      return sat('fmses', '📻 Mr. Anduv! FM', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir. Aç/kapa hemen çalışır; ses düzeyi Uygula ile kaydedilir.', `<button class="sp ${on ? 'on' : ''}" data-act="fm">${on ? 'Açık' : 'Kapalı'}</button>` + (on ? '<button class="sp" data-act="fmSonraki">⏭︎ Sonraki şarkı</button>' : '') + b('fmses', '0.3', 'Kısık') + b('fmses', '0.55', 'Orta') + b('fmses', '0.85', 'Yüksek')); })() : ''}
     ${UI.bulutVar ? sat('bulut', '☁️ iCloud eşitleme', 'Kariyerin kendi iCloud hesabına da kaydedilir; aynı Apple kimliğiyle açtığın başka iPhone ya da iPad\'de kaldığın yerden devam edersin. Bizim sunucumuza hiçbir şey gitmez.', b('bulut', '1', 'Açık') + b('bulut', '0', 'Kapalı')) : ''}
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'Kariyerin ilk 38 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
