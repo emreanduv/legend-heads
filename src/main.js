@@ -1051,6 +1051,10 @@ const EYLEM = {
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
     if (deg('gorunum')) gorunumYaz(T.gorunum);
     if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
+    if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
+    if (deg('sese')) window.SesAyar?.ayarla('efekt', T.sese === '1');
+    if (deg('grafik')) window.GrafikAyar?.ayarla(T.grafik);
+    if (deg('fmses')) FM?.ses(+T.fmses);
     if (S.kariyer) {
       if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
       if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };
