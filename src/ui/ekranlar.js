@@ -196,7 +196,13 @@ export function genel(S, UI, sez = null) {
   return `<div class="ph"><h2>${esc(k.ad)} · <g>Genel bakış</g></h2><span class="r"><span class="click" data-act="menajerAdi" title="Adını değiştir">Menajer: ${esc(S.kariyer.menajer)} ✏️</span> · ${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu</span></div>
   <div class="grid g3">
     ${sez ? sezonPaneli(S, UI, sez) : ''}
-    ${S.kariyer.gun ? camiaKart(S) + PE.postaPaneli(S) + PE.iliskiPaneli(S) : ''}
+    ${S.kariyer.gun ? PE.postaPaneli(S) + camiaKart(S) : ''}
+    ${sez ? '' : macPaneli(S, UI)}
+    ${(() => { const S_ = O.filter(o => o.sakat).sort((a, b) => b.sakat.bitis.localeCompare(a.sakat.bitis)); return `<div class="pnl"><div class="cap">🩹 Sağlık ekibi <span>${S_.length ? S_.length + ' sakat' : 'herkes sağlam'}</span></div>${S_.length ? tb(S_.map(o => oyRow(o, o => `<span class="dim" title="${esc(o.sakat.tur)}">${donusYazi(o.sakat)}</span>`)).join('')) : '<div class="bd dim">Sakat oyuncu yok.</div>'}</div>`; })()}
+  </div>
+  <button class="btn gb-ac" data-act="genelAc">${UI.genelAcik ? '▴ Kulüp ayrıntılarını gizle' : '▾ Kulüp ayrıntıları · yönetim, finans, kadro, yıldızlar, sözleşmeler'}</button>
+  <div class="grid g3 gb-ek${UI.genelAcik ? ' acik' : ''}">
+    ${S.kariyer.gun ? PE.iliskiPaneli(S) : ''}
     <div class="pnl"><div class="cap">🏛️ Yönetim <span>${esc(D.ligler[k.lig].ad)}</span></div><div class="bd"><div class="row">${rozet(k, true)}<div><div class="beklenti">${b[0]}</div><div class="dim">${b[1]}</div></div></div>
       <div class="kv"><div><span>Sezon öncesi güç sırası</span><b>${s}. / ${sira.length}</b></div><div><span>Kulüp itibarı</span><b>${yildizHtml(k.itibar / 18)}</b></div><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div></div></div></div>
     <div class="pnl"><div class="cap">💰 Finans <span>sezon başı</span></div><div class="bd">
@@ -207,8 +213,6 @@ export function genel(S, UI, sez = null) {
     <div class="pnl"><div class="cap">👕 Kadro <span>${O.length} oyuncu</span></div><div class="bd">
       <div class="kv"><div><span>Yaş ortalaması</span><b>${yasOrt}</b></div><div><span>Yerli / yabancı</span><b>${yerli} / ${O.length - yerli}</b></div><div><span>Kulüp gücü</span><b>${yildizHtml(yildiz(kulupGucu(D, k.id), YREF))}</b></div></div>
       <div class="row"><button class="btn" data-act="nav" data-v="kadro">Kadroyu aç</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button></div></div></div>
-    ${sez ? '' : macPaneli(S, UI)}
-    ${(() => { const S_ = O.filter(o => o.sakat).sort((a, b) => b.sakat.bitis.localeCompare(a.sakat.bitis)); return `<div class="pnl"><div class="cap">🩹 Sağlık ekibi <span>${S_.length ? S_.length + ' sakat' : 'herkes sağlam'}</span></div>${S_.length ? tb(S_.map(o => oyRow(o, o => `<span class="dim" title="${esc(o.sakat.tur)}">${donusYazi(o.sakat)}</span>`)).join('')) : '<div class="bd dim">Sakat oyuncu yok.</div>'}</div>`; })()}
     <div class="pnl"><div class="cap">⭐ Yıldızlar</div>${tb(yildizlar.map(o => oyRow(o, o => yildizHtml(yildiz(o.ca, YREF)))).join(''))}</div>
     <div class="pnl"><div class="cap">🌱 Gelecek vadedenler <span>21 yaş ve altı</span></div>${tb(gencler.map(o => oyRow(o, o => yildizHtml(yildiz(o.pa, YREF), 'var(--green)'))).join('') || '<tr><td colspan="4" class="dim">Genç oyuncu yok.</td></tr>')}</div>
     ${S.kariyer.gun ? PE.taraftarPaneli(S) : ''}
