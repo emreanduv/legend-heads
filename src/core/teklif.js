@@ -67,7 +67,7 @@ function tamamla(S, t, posta) {
   t.durum = 'tamam';
   if (kar.soylenti) delete kar.soylenti[o.id];
   posta({ kat: 'sd', onem: 2, ref: { oyuncu: o.id }, baslik: T(`✍️ ${OT(o)} ${K(D, t.kulup)} yolcusu`, `✍️ ${OT(o)} joins ${K(D, t.kulup)}`),
-    metin: T(`${OT(o)} ${paraYazi(t.ucret)} bonservisle ${K(D, t.kulup)} kulübüne transfer oldu. Bedel transfer bütçemize eklendi.${bilgi.oyuncuPayi ? ` FIFA'nın 2027 kuralı gereği bonservisin %5'i (${paraYazi(bilgi.oyuncuPayi)}) oyuncuya ödendi.` : ''}`, `${OT(o)} has joined ${K(D, t.kulup)} for ${paraYazi(t.ucret)}. The fee has been added to our transfer budget.${bilgi.oyuncuPayi ? ` Under FIFA's 2027 rules 5% of the fee (${paraYazi(bilgi.oyuncuPayi)}) went to the player.` : ''}`) });
+    metin: T(`${OT(o)} ${paraYazi(t.ucret)} bonservisle ${K(D, t.kulup)} kulübüne transfer oldu. Bedel transfer bütçemize eklendi.${bilgi.oyuncuPayi ? ` uluslararası 2027 transfer kuralı gereği bonservisin %5'i (${paraYazi(bilgi.oyuncuPayi)}) oyuncuya ödendi.` : ''}`, `${OT(o)} has joined ${K(D, t.kulup)} for ${paraYazi(t.ucret)}. The fee has been added to our transfer budget.${bilgi.oyuncuPayi ? ` Under the 2027 international transfer rules 5% of the fee (${paraYazi(bilgi.oyuncuPayi)}) went to the player.` : ''}`) });
   return true;
 }
 

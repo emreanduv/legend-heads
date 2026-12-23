@@ -136,7 +136,7 @@ export function gunGec(S, hook = {}) {
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of payOdemeleri(S)) posta(m);
-  if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: UEFA kadro maliyeti oranı (maaş + amortisman / gelir + satış kârı)
+  if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: Kıta Federasyonu kadro maliyeti oranı (maaş + amortisman / gelir + satış kârı)
     try { const m = ffpAylik(S, yarin); if (m) { posta(m); if (kar.iliski && kar.ffp / 100 > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // ligin olağan oranının epey üstündeysek yönetim kızar
   }
   { const t = tesisGunluk(kar, D, yarin); if (t) posta({ kat: 'yonetim', onem: 1, baslik: T(`${TESIS[t.tur].ikon} ${TESIS[t.tur].ad} yenilendi`, `${TESIS[t.tur].ikon} ${t.tur === 'antrenman' ? 'Training ground' : 'Youth academy'} upgraded`),

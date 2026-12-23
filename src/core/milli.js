@@ -1,7 +1,7 @@
 /* Milli takımlar (yönetilmez, gerçek takvime göre arka planda yaşar):
    - FIFA milli araları (2026-2030 resmî takvim; sonrası aynı düzenle tahmini) kulüp fikstürüne işlenir: aralarda lig maçı yoktur.
    - Oyuncular uyruklarına göre milli takımlarına çağrılır; aradan maç sayısı, yorgunluk ve bazen sakatlıkla döner.
-   - Yaz turnuvaları (Dünya Kupası, EURO, Afrika Uluslar Kupası, Copa América, Gold Cup) ve kışın Asya Kupası gerçek tarihleriyle
+   - Yaz turnuvaları (Dünya Kupası, EURO, Afrika Milletler Kupası, Amerika Milletler Kupası, Gold Cup) ve kışın Asya Kupası gerçek tarihleriyle
      haber olarak akar; turnuvaya giden oyuncu kulübünden ayrılır (Asya Kupası sezon ortasındadır), yazın gidenler yorgun başlar.
    Milli maç skorları uydurulmaz: yalnız kendi oyuncularımızın forma giydiği ve döndüğü bilgisi işlenir. */
 import { rng, hash, clamp } from './rng.js';
@@ -11,12 +11,12 @@ import { LIG_SIRASI } from '../data/ligler.js';
 
 /* ---------- konfederasyonlar ---------- */
 const KONF = {
-  CONMEBOL: 'BR AR UY CO EC CL VE PY PE BO', CONCACAF: 'US CA MX JM SR CW HT GP MQ DO PA HN CR SV GT TT',
-  CAF: 'CI MA SN NG GH DZ ML CM CD GN TN GM GW AO EG BF GA CG KM CV MR CF BJ TG TZ ZM NE MG LR MZ KE GQ SL BI UG ZW ZA SD LY',
-  AFC: 'JP KR AU UZ ID JO SY AE TH PH SA CN IR IQ QA OM BH KW VN', OFC: 'NZ',
+  GAM: 'BR AR UY CO EC CL VE PY PE BO', KOA: 'US CA MX JM SR CW HT GP MQ DO PA HN CR SV GT TT',
+  AFR: 'CI MA SN NG GH DZ ML CM CD GN TN GM GW AO EG BF GA CG KM CV MR CF BJ TG TZ ZM NE MG LR MZ KE GQ SL BI UG ZW ZA SD LY',
+  ASY: 'JP KR AU UZ ID JO SY AE TH PH SA CN IR IQ QA OM BH KW VN', OKY: 'NZ',
 };
 const KONF_HARITA = Object.fromEntries(Object.entries(KONF).flatMap(([k, l]) => l.split(' ').map(c => [c, k])));
-export const konf = uy => KONF_HARITA[uy] || 'UEFA';
+export const konf = uy => KONF_HARITA[uy] || 'AVR';
 
 /* ---------- FIFA milli araları (resmî takvim; 2031 ve sonrası aynı düzende tahmini) ---------- */
 const PENCERE = {
@@ -42,20 +42,20 @@ export const aradaMi = (yil, gun) => milliTakvim(yil).pencereler.some(p => gun >
 
 /* ---------- turnuvalar (gerçek tarihler; ileri yıllar düzenine göre tahmini) ---------- */
 const BILINEN = {
-  2026: [{ ad: 'FIFA Dünya Kupası', yer: 'ABD, Kanada, Meksika', bas: '2026-06-11', son: '2026-07-19', konf: 'hepsi', takim: 48 }],
-  2027: [{ ad: 'AFC Asya Kupası', yer: 'Suudi Arabistan', bas: '2027-01-07', son: '2027-02-05', konf: 'AFC', takim: 24 },
-    { ad: 'Afrika Uluslar Kupası', yer: 'Kenya, Uganda, Tanzanya', bas: '2027-06-19', son: '2027-07-17', konf: 'CAF', takim: 24 }],
-  2028: [{ ad: 'UEFA EURO 2028', yer: 'Birleşik Krallık ve İrlanda', bas: '2028-06-09', son: '2028-07-09', konf: 'UEFA', takim: 24 }],
-  2030: [{ ad: 'FIFA Dünya Kupası', yer: 'İspanya, Portekiz, Fas (açılış maçları Uruguay, Arjantin, Paraguay)', bas: '2030-06-13', son: '2030-07-21', konf: 'hepsi', takim: 48 }],
-  2032: [{ ad: 'UEFA EURO 2032', yer: 'İtalya ve Türkiye', bas: '2032-06-11', son: '2032-07-11', konf: 'UEFA', takim: 24, tahmini: true }],
+  2026: [{ ad: 'Dünya Milletler Kupası', yer: 'ABD, Kanada, Meksika', bas: '2026-06-11', son: '2026-07-19', konf: 'hepsi', takim: 48 }],
+  2027: [{ ad: 'Asya Milletler Kupası', yer: 'Suudi Arabistan', bas: '2027-01-07', son: '2027-02-05', konf: 'ASY', takim: 24 },
+    { ad: 'Afrika Milletler Kupası', yer: 'Kenya, Uganda, Tanzanya', bas: '2027-06-19', son: '2027-07-17', konf: 'AFR', takim: 24 }],
+  2028: [{ ad: 'Avrupa Milletler Kupası 2028', yer: 'Birleşik Krallık ve İrlanda', bas: '2028-06-09', son: '2028-07-09', konf: 'AVR', takim: 24 }],
+  2030: [{ ad: 'Dünya Milletler Kupası', yer: 'İspanya, Portekiz, Fas (açılış maçları Uruguay, Arjantin, Paraguay)', bas: '2030-06-13', son: '2030-07-21', konf: 'hepsi', takim: 48 }],
+  2032: [{ ad: 'Avrupa Milletler Kupası 2032', yer: 'İtalya ve Türkiye', bas: '2032-06-11', son: '2032-07-11', konf: 'AVR', takim: 24, tahmini: true }],
 };
 export function turnuvalar(y) {                                 // takvim yılındaki turnuvalar
   if (BILINEN[y]) return BILINEN[y];
   const L = [];
-  if ((y - 2026) % 4 === 0) L.push({ ad: 'FIFA Dünya Kupası', yer: 'belirlenecek', bas: `${y}-06-12`, son: `${y}-07-19`, konf: 'hepsi', takim: 48, tahmini: true });
-  if ((y - 2028) % 4 === 0) { L.push({ ad: `UEFA EURO ${y}`, yer: 'belirlenecek', bas: `${y}-06-10`, son: `${y}-07-10`, konf: 'UEFA', takim: 24, tahmini: true }); L.push({ ad: 'Copa América', yer: 'belirlenecek', bas: `${y}-06-15`, son: `${y}-07-14`, konf: 'CONMEBOL', takim: 16, tahmini: true }); }
-  if ((y - 2027) % 4 === 0) L.push({ ad: 'AFC Asya Kupası', yer: 'belirlenecek', bas: `${y}-01-08`, son: `${y}-02-06`, konf: 'AFC', takim: 24, tahmini: true });
-  if (y % 2 === 1) { L.push({ ad: 'Afrika Uluslar Kupası', yer: 'belirlenecek', bas: `${y}-06-20`, son: `${y}-07-18`, konf: 'CAF', takim: 24, tahmini: true }); L.push({ ad: 'CONCACAF Gold Cup', yer: 'belirlenecek', bas: `${y}-06-15`, son: `${y}-07-10`, konf: 'CONCACAF', takim: 16, tahmini: true }); }
+  if ((y - 2026) % 4 === 0) L.push({ ad: 'Dünya Milletler Kupası', yer: 'belirlenecek', bas: `${y}-06-12`, son: `${y}-07-19`, konf: 'hepsi', takim: 48, tahmini: true });
+  if ((y - 2028) % 4 === 0) { L.push({ ad: `Avrupa Milletler Kupası ${y}`, yer: 'belirlenecek', bas: `${y}-06-10`, son: `${y}-07-10`, konf: 'AVR', takim: 24, tahmini: true }); L.push({ ad: 'Amerika Milletler Kupası', yer: 'belirlenecek', bas: `${y}-06-15`, son: `${y}-07-14`, konf: 'GAM', takim: 16, tahmini: true }); }
+  if ((y - 2027) % 4 === 0) L.push({ ad: 'Asya Milletler Kupası', yer: 'belirlenecek', bas: `${y}-01-08`, son: `${y}-02-06`, konf: 'ASY', takim: 24, tahmini: true });
+  if (y % 2 === 1) { L.push({ ad: 'Afrika Milletler Kupası', yer: 'belirlenecek', bas: `${y}-06-20`, son: `${y}-07-18`, konf: 'AFR', takim: 24, tahmini: true }); L.push({ ad: 'Kuzey ve Orta Amerika Milletler Kupası', yer: 'belirlenecek', bas: `${y}-06-15`, son: `${y}-07-10`, konf: 'KOA', takim: 16, tahmini: true }); }
   return L;
 }
 
@@ -79,7 +79,7 @@ export function cagrilanlar(D, gun, sec = null) {
   return out;                                                   // id → ülkesindeki sıra (0 = en iyi)
 }
 /* turnuvaya katılanlar: konfederasyon kotası kadar en güçlü ülkeler (eleme sonuçları bilinmediği için güce göre) */
-const KOTA = { hepsi: { UEFA: 16, CAF: 9, AFC: 8, CONMEBOL: 6, CONCACAF: 6, OFC: 1 } };
+const KOTA = { hepsi: { AVR: 16, AFR: 9, ASY: 8, GAM: 6, KOA: 6, OKY: 1 } };
 export function katilanlar(D, t, sec = null) {
   const U = ulkeler(D), siralı = Object.entries(U).map(([k, L]) => [k, guc(L), L.length]).filter(x => x[2] >= 3).sort((a, b) => b[1] - a[1]);
   let S;
@@ -119,7 +119,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
       for (const [id, sira] of c) { const o = D.oyuncular[id]; if (!o) continue; o.milliAra = { bas: p.bas, son: p.son, sira, mac: p.mac }; if (benim(id)) L.push(o); }
       kadroKaydet(D, c, { gun: p.bas, son: p.son, tur: 'ara' });
       M.pencere[anahtar] = { bas: p.bas, son: p.son, sayi: c.size, bizim: L.map(o => o.id) };
-      haber({ kat: 'milli', onem: 1, anahtar: 'ara-' + p.bas, baslik: T(`🌍 Milli ara başladı (${p.bas.slice(8)} ${ayAdi(p.bas)} – ${p.son.slice(8)} ${ayAdi(p.son)})`, `🌍 International break begins (${+p.bas.slice(8)} ${ayAdi(p.bas)} – ${+p.son.slice(8)} ${ayAdi(p.son)})`), metin: T(`FIFA takvimine göre milli takımlar ${p.mac} maç oynayacak; ligler ara verdi. ${LIG_SIRASI.length} ligimizden ${c.size} oyuncu milli takımına çağrıldı.${p.tahmini ? ' (Tarihler resmî takvimin düzenine göre tahmini.)' : ''}`, `National teams play ${p.mac} matches on the international calendar; the leagues are paused. ${c.size} players from our ${LIG_SIRASI.length} leagues have been called up.${p.tahmini ? ' (Dates estimated from the official calendar pattern.)' : ''}`) });
+      haber({ kat: 'milli', onem: 1, anahtar: 'ara-' + p.bas, baslik: T(`🌍 Milli ara başladı (${p.bas.slice(8)} ${ayAdi(p.bas)} – ${p.son.slice(8)} ${ayAdi(p.son)})`, `🌍 International break begins (${+p.bas.slice(8)} ${ayAdi(p.bas)} – ${+p.son.slice(8)} ${ayAdi(p.son)})`), metin: T(`Milli maç takvimine göre milli takımlar ${p.mac} maç oynayacak; ligler ara verdi. ${LIG_SIRASI.length} ligimizden ${c.size} oyuncu milli takımına çağrıldı.${p.tahmini ? ' (Tarihler resmî takvimin düzenine göre tahmini.)' : ''}`, `National teams play ${p.mac} matches on the international calendar; the leagues are paused. ${c.size} players from our ${LIG_SIRASI.length} leagues have been called up.${p.tahmini ? ' (Dates estimated from the official calendar pattern.)' : ''}`) });
       if (L.length) posta({ kat: 'oyuncu', onem: 1, baslik: T(`Milli takımlara çağrılanlar (${L.length})`, `International call-ups (${L.length})`), metin: T(`${p.bas} – ${p.son} milli arası için kadromuzdan çağrılan oyuncular:\n\n${L.map(o => `• ${ad(o)} · ${ulkeAdi(o.uyruk, UY)}`).join('\n')}\n\nAradan sonra yorgun dönebilirler; sakatlık riski de var.`, `Players called up from our squad for the ${gunAy(p.bas)} – ${gunAy(p.son)} break:\n\n${L.map(o => `• ${ad(o)} · ${C(ulkeAdi(o.uyruk, UY))}`).join('\n')}\n\nThey may come back tired, and there is an injury risk.`) });
     }
     if (gun > p.son && M.pencere[anahtar] && !M.pencere[anahtar].dondu) {
