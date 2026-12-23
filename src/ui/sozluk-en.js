@@ -79,7 +79,7 @@ export const EN = {
   'Kariyer kararları': 'Career decisions', 'İstifa et': 'Resign', 'Emekli ol': 'Retire', 'Başvur': 'Apply', 'yönetim yeni bir proje istiyor': 'the board wants a new project', 'teknik direktör arıyor': 'looking for a manager',
   // kayıtlar
   'Oyun kayıtları': 'Saved games', 'Etkin oyun': 'Active game', 'kaydedilmemiş kariyer': 'unsaved career', 'kaydedilmemiş ilerleme var': 'unsaved progress', 'Kaydet': 'Save', 'Farklı kaydet': 'Save as',
-  'Kayıt dosyası aç': 'Open save file', 'Yeniden başlat': 'Restart', 'Yeni oyun': 'New game', 'Oyundan çık': 'Quit game', 'Kayıtlı oyunlar': 'Saved games',
+  'Kayıt dosyası aç': 'Open save file', 'Yeniden başlat': 'Restart', 'Yeni oyun': 'New game', 'Oyundan çık': 'Quit game', 'Kayıtlı oyunlar': 'Saved games', 'Kayıt yuvaları': 'Save slots', 'Boş yuva': 'Empty slot', '💾 Buraya kaydet': '💾 Save here', '💾 Hangi yuvaya kaydedilsin?': '💾 Which slot?', 'Yuvaya sığmayan eski kayıtlar': 'Extra old saves',
   'Henüz kayıtlı oyun yok. Kaydet ile ilk kaydını oluştur.': 'No saved games yet. Use Save to create your first one.', 'Otomatik kayıtlar': 'Autosaves', 'Kayıt': 'Save',
   'Oyun tarihi': 'Game date', 'Kaydedildi': 'Saved', 'oto': 'auto', 'Yükle': 'Load', 'Otomatik kayıt sıklığı': 'Autosave frequency', 'Her maçtan sonra': 'After every match',
   'Haftada bir': 'Weekly', 'Ayda bir': 'Monthly', 'Kapalı': 'Off', 'Açık': 'On', 'Kısık': 'Low', 'Orta': 'Medium', 'Yüksek': 'High', 'Sonraki şarkı': 'Next song', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir.': 'Mr. Anduv! songs play in the background while you manage (123 songs, internet needed). Also from the 📻 FM button at the top; ⏭︎ skips a song.', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir. Aç/kapa hemen çalışır; ses düzeyi Uygula ile kaydedilir.': 'Mr. Anduv! songs play in the background while you manage (123 songs, internet needed). Also from the 📻 FM button at the top; ⏭︎ skips a song. On/off works right away; the volume is saved with Apply.', 'Kayıt dosyası olarak indir': 'Download as save file', 'Sil': 'Delete', 'yüklü': 'loaded',
@@ -412,6 +412,9 @@ export const KALIP = [
   [/^Güncelleme: (.+)$/, (m, a) => `Updated: ${tam(a)}`], [/^(.+) · (\d+) takım$/, (m, a, n) => `${tam(a)} · ${n} teams`], [/^(\d+) sezon$/, (m, n) => `${n} season${n === '1' ? '' : 's'}`],
   [/^· (.+) · (\d+) yaş ·$/, (m, a, n) => `· ${tam(a)} · age ${n} ·`], [/^Otomatik kayıt (\d+)$/, (m, n) => `Autosave ${n}`],
   [/^sırayla dönen (\d+) dosya · en eskisinin üstüne yazılır$/, (m, n) => `${n} rotating files · the oldest is overwritten`],
+  [/^(\d+) \/ (\d+) dolu$/, (m, a, b) => `${a} / ${b} used`],
+  [/^🗑 Hepsini sil \((\d+)\)$/, (m, n) => `🗑 Delete all (${n})`],
+  [/^Eski sürümlerde sınırsız kaydedilebiliyordu\. En yeni (\d+) kayıt yuvalara yerleşti; bunlar burada duruyor\. Yükleyip kaydedersen boş bir yuvaya geçer\.$/, (m, n) => `Older versions allowed unlimited saves. The newest ${n} went into the slots; these are kept here. Load and save one to move it into a free slot.`],
   [/^(\d+) \/ (\d+) · maçta (\d+) değişiklik \(uzatmada \+1\)$/, (m, a, b, n) => `${a} / ${b} · ${n} substitutions per match (+1 in extra time)`],
   [/^(İ[a-zçğıöşü]+)$/, (m, a) => sehirEn(a)],
   [/^(\d+) değişiklik uygulanmadı$/, (m, n) => `${n} change${n === '1' ? '' : 's'} not applied`],
