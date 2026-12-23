@@ -257,12 +257,13 @@ function otoKontrol() {
   k.sonOto = t;
   kayitSirasi = kayitSirasi.then(async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); }).catch(e => console.error('otomatik kayıt', e));
 }
-async function yuvayaKaydet(id, ad) {
+async function yuvayaKaydet(id, ad, yuva) {
   const k = S.kariyer; if (!k) return null;
   await kayitSirasi;
   const once = { slot: k.slot, degisti: k.degisti };
   k.slot = { id: id || null, ad }; k.degisti = false;
-  const m = await KY.yuvaYaz({ id, ad, tur: 'el' }, kayitPaketi(), kayitMeta());
+  const m = await KY.yuvaYaz({ id, ad, tur: 'el', yuva }, kayitPaketi(), kayitMeta());
+  if (m?.dolu) { Object.assign(k, once); await listeTazele(); UI.modal = { tip: 'yuvaSec', liste: UI.kayitlar, metin: TT(`${KY.YUVA_SAYI} kayıt yuvasının hepsi dolu. Üstüne yazmak için birini seç.`, `All ${KY.YUVA_SAYI} save slots are full. Pick one to overwrite.`) }; render(); return null; }
   if (!m) { Object.assign(k, once); UI.modal = { tip: 'bilgi', baslik: 'Kaydedilemedi', metin: 'Cihazda yer kalmamış olabilir. Eski kayıtlardan birini silip yeniden dene.' }; render(); return null; }
   k.slot = { id: m.id, ad: m.ad };
   dunyaKaydet(false); k.degisti = false; kariyerYaz(k);
@@ -754,7 +755,11 @@ const EYLEM = {
     git('genel', null, false);
   },
   kaydet: () => { if (!S.kariyer) return; if (S.kariyer.slot?.id) yuvayaKaydet(S.kariyer.slot.id, S.kariyer.slot.ad); else EYLEM.farkli(); },
-  farkli: () => { if (!S.kariyer) return; UI.modal = { tip: 'ad', baslik: 'Farklı kaydet', deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli' }; render(); },
+  farkli: async () => { if (!S.kariyer) return; await listeTazele(); UI.modal = { tip: 'yuvaSec', liste: UI.kayitlar }; render(); },   // 10 yuvadan birini seç (FM gibi)
+  yuvaSec: v => { const n = +v, x = (UI.kayitlar || []).find(m => m.tur !== 'oto' && m.yuva === n);
+    if (x) { UI.modal = { tip: 'onay', baslik: TT(`${n}. yuvanın üstüne yazılsın mı?`, `Overwrite slot ${n}?`), metin: TT(`“${x.ad}” kaydının yerine şimdiki oyunun kaydedilecek. Eski kayıt geri gelmez.`, `Your current game will replace “${x.ad}”. The old save cannot be recovered.`), tamam: TT('Üstüne yaz', 'Overwrite'), tehlike: true, is: 'ustune', yuva: n }; render(); return; }
+    UI.modal = { tip: 'ad', baslik: TT(`${n}. yuvaya kaydet`, `Save to slot ${n}`), deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli', yuva: n }; render(); },
+  fazlaSil: () => { const n = (UI.kayitlar || []).filter(m => m.tur !== 'oto' && m.fazla).length; if (!n) return; UI.modal = { tip: 'onay', baslik: TT('Yuvaya sığmayan kayıtlar silinsin mi?', 'Delete the extra saves?'), metin: TT(`10 yuvanın dışında kalan ${n} eski kayıt kalıcı olarak silinecek. Yuvalardaki kayıtların ve otomatik kayıtlar kalır. Bu işlem geri alınamaz.`, `${n} old saves outside the 10 slots will be deleted permanently. Your slot saves and autosaves stay. This cannot be undone.`), tamam: TT(`${n} kaydı sil`, `Delete ${n} saves`), tehlike: true, is: 'fazlaSil' }; render(); },
   kytYukle: v => kaydetSorVe(() => { UI.modal = null; yuvaYukle(v); }),
   kytSil: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'onay', baslik: 'Kayıt silinsin mi?', metin: `“${m?.ad || ''}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`, tamam: 'Sil', tehlike: true, is: 'sil', id: v }; render(); },
   kytAdlandir: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'ad', baslik: 'Kaydın adını değiştir', deger: m?.ad || '', tamam: 'Değiştir', is: 'adlandir', id: v }; render(); },
@@ -774,11 +779,13 @@ const EYLEM = {
     const m = UI.modal, ad = (app.querySelector('#kytAd')?.value || '').trim(); if (!ad) return;
     UI.modal = null;
     if (m.is === 'menajer') { S.kariyer.menajer = ad; S.kariyer.degisti = true; kariyerYaz(S.kariyer); tost('👔 Menajer: ' + ad); render(); return; }
-    if (m.is === 'farkli') await yuvayaKaydet(null, ad);
+    if (m.is === 'farkli') await yuvayaKaydet(null, ad, m.yuva);
     else if (m.is === 'adlandir') { await KY.yuvaAdlandir(m.id, ad); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot.ad = ad; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
   },
   mdOnay: async () => {
     const m = UI.modal; UI.modal = null;
+    if (m.is === 'ustune') { UI.modal = { tip: 'ad', baslik: TT(`${m.yuva}. yuvaya kaydet`, `Save to slot ${m.yuva}`), deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli', yuva: m.yuva }; render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); return; }
+    if (m.is === 'fazlaSil') { const sl = S.kariyer?.slot?.id; for (const x of (UI.kayitlar || []).filter(x => x.tur !== 'oto' && x.fazla)) { await KY.yuvaSil(x.id); if (sl === x.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } } await listeTazele(); tost(TT('🗑 Fazla kayıtlar silindi', '🗑 Extra saves deleted')); render(); return; }
     if (m.is === 'sil') { await KY.yuvaSil(m.id); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
     else if (m.is === 'yeniden') kaydetSorVe(() => { UI.modal = null; SONRA.yeniden(); });
     else if (m.is === 'istifa') { if (istifaEt(S)) { postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT('İstifan kabul edildi', 'Resignation accepted'), metin: TT(`Yönetim istifanı kabul etti. ${S.D.kulupler[S.kariyer.issiz.eski].ad} ile yollarımız ayrıldı. Teşekkürler hocam.`, `The board has accepted your resignation. We part ways with ${AD(S.D.kulupler[S.kariyer.issiz.eski].ad)}. Thank you, boss.`), eylem: { act: 'nav', v: 'isler', etiket: TT('💼 İş merkezi', '💼 Job centre') } }); S.kariyer.degisti = true; dunyaKaydet(); git('isler'); } }
@@ -1314,6 +1321,7 @@ app.addEventListener('change', async e => {
   try {
     const y = await KY.dosyaOku(e.target.files[0]);
     const m = await KY.yuvaYaz({ ad: (y.meta?.ad || 'Kayıt') + ' (dosyadan)', tur: 'el' }, { kariyer: y.kariyer, dunya: y.dunya || null, kaynak: y.kaynak || null }, y.meta || {});
+    if (m?.dolu) { UI.modal = { tip: 'bilgi', baslik: TT('Kayıt yuvaları dolu', 'Save slots full'), metin: TT(`${KY.YUVA_SAYI} yuvanın hepsi dolu. Kayıtlar ekranında birini sil, sonra dosyayı yeniden aç.`, `All ${KY.YUVA_SAYI} slots are full. Delete one on the Saves screen, then open the file again.`) }; render(); return; }
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; render(); }
 });

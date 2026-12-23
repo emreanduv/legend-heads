@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.29.5';
+export const SURUM = '4.29.6';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -43,8 +43,8 @@ const IPUCU = {
     ['💼 Job centre', 'Apply for vacant jobs and see offers. If one comes, sign it from your inbox or from here.']],
   gercek: [['🌍 Gerçek Dünya', 'Gerçek maç sonuçları ve puan durumları, oyundaki türetilmiş kulüp adlarıyla. Challenge Modu bu verilerden beslenir.'],
     ['🌍 Real World', 'Real results and tables with the game\'s derived club names. Challenge Mode is built on this data.']],
-  kayitlar: [['📂 Kayıtlar', 'Kaydet, farklı kaydet, yükle. Otomatik kayıt sırayla 3 dosyayı döndürür. Kaydı .cbm dosyası olarak dışa aktarıp başka cihaza taşıyabilirsin.'],
-    ['📂 Saves', 'Save, save as, load. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
+  kayitlar: [['📂 Kayıtlar', 'Kaydet, farklı kaydet, yükle. 10 kayıt yuvan var; farklı kaydederken yuvayı sen seçersin. Otomatik kayıt sırayla 3 dosyayı döndürür. Kaydı .cbm dosyası olarak dışa aktarıp başka cihaza taşıyabilirsin.'],
+    ['📂 Saves', 'Save, save as, load. You have 10 save slots; with Save as you pick the slot. Autosave rotates three files. Export a save as a .cbm file to move it to another device.']],
   editor: [['🛠️ Editör', 'Oyuncu ve kulüp adlarını değiştir, ad paketi yükle. Değişiklikler yalnız bu cihazdaki dünyada geçerlidir.'],
     ['🛠️ Editor', 'Rename players and clubs or load a name pack. Changes apply only to the world on this device.']],
   dinamik: [['🤝 Soyunma odası', 'Takım liderlerin, etkili oyuncuların ve sosyal gruplar burada. Liderlerin morali bütün takıma yayılır; birini satarsan soyunma odası sarsılır. İki haftada bir takım toplantısı yapabilirsin: oyuncular son maçlara ve kişiliklerine göre tepki verir. Takım uyumu sahaya küçük bir artı olarak yansır.'],

@@ -7,19 +7,42 @@
 import { depoOku, depoYaz, depoSil } from './depo.js';
 
 export const OTO_SAYI = 3;
+export const YUVA_SAYI = 10;   // elle kayıt yuvası (FM gibi sınırlı; sınırsız kayıt cihazı doldurmasın, Emre 23 Ara 2026)
 const LISTE = 'kayitlar';
 const FORMAT = 'cbm4-kayit';
 
-export async function kayitListesi() { return (await depoOku(LISTE)) || []; }
+/* eski sürümlerde yuvasız biriken elle kayıtlar: en yeni 10'u 1–10 yuvalarına oturur, gerisi "yuvaya sığmayan" olarak kalır (hiçbiri kendiliğinden silinmez) */
+export function yuvalariDuzenle(l) {
+  let degisti = false;
+  const el = l.filter(x => x.tur !== 'oto');
+  const dolu = new Set(el.filter(x => Number.isInteger(x.yuva) && x.yuva >= 1 && x.yuva <= YUVA_SAYI).map(x => x.yuva));
+  for (const x of el) if (x.yuva != null && (!Number.isInteger(x.yuva) || x.yuva < 1 || x.yuva > YUVA_SAYI)) { x.yuva = null; degisti = true; }
+  const yuvasiz = el.filter(x => x.yuva == null && !x.fazla).sort((a, b) => (b.zaman || '').localeCompare(a.zaman || ''));
+  for (const x of yuvasiz) {
+    let n = 1; while (dolu.has(n) && n <= YUVA_SAYI) n++;
+    if (n <= YUVA_SAYI) { x.yuva = n; dolu.add(n); } else x.fazla = true;
+    degisti = true;
+  }
+  return degisti;
+}
+export async function kayitListesi() { const l = (await depoOku(LISTE)) || []; if (yuvalariDuzenle(l)) await listeYaz(l); return l; }
 async function listeYaz(l) { await depoYaz(LISTE, l); }
+export function bosYuva(l) { const dolu = new Set(l.filter(x => x.tur !== 'oto' && x.yuva).map(x => x.yuva)); for (let n = 1; n <= YUVA_SAYI; n++) if (!dolu.has(n)) return n; return null; }
 
 function yeniId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* anlık görüntü → yuva; meta: liste satırında gösterilenler */
-export async function yuvaYaz({ id, ad, tur }, paket, meta) {
+export async function yuvaYaz({ id, ad, tur, yuva }, paket, meta) {
   const l = await kayitListesi();
+  if (tur !== 'oto') {
+    const eski = id && l.find(x => x.id === id);
+    yuva ??= eski?.yuva ?? bosYuva(l);   // yuvasız eski kayıt yeniden kaydedilince boş bir yuvaya geçer
+    if (yuva == null && !eski) return { dolu: true };   // 10 yuva dolu: önce birini seç ya da sil
+    const sahibi = yuva != null && l.find(x => x.tur !== 'oto' && x.yuva === yuva && x.id !== id);
+    if (sahibi) { await depoSil('yuva:' + sahibi.id); l.splice(l.indexOf(sahibi), 1); }   // seçilen yuvanın üstüne yazılır
+  }
   id ||= yeniId();
-  const m = { ...meta, id, ad, tur, zaman: new Date().toISOString() };
+  const m = { ...meta, id, ad, tur, ...(tur !== 'oto' ? { yuva: yuva ?? null, fazla: yuva == null } : {}), zaman: new Date().toISOString() };
   const ok = await depoYaz('yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket });
   if (!ok) return null;
   const i = l.findIndex(x => x.id === id);

@@ -1,6 +1,6 @@
 /* Oyun kayıtları ekranı ve onay pencereleri (FM2010 menajer çizgisi) */
 import { esc, tchip } from './parca.js';
-import { OTO_SIKLIK, OTO_SAYI } from '../core/kayitlar.js';
+import { OTO_SIKLIK, OTO_SAYI, YUVA_SAYI } from '../core/kayitlar.js';
 
 const tarih = iso => iso ? new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const zaman = iso => iso ? new Date(iso).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
@@ -9,7 +9,7 @@ const chip = m => tchip({ renk1: m.renk1 || '#333333', renk2: m.renk2 || '#fffff
 function satir(m, aktifId) {
   const oto = m.tur === 'oto';
   return `<tr class="${m.id === aktifId ? 'me' : ''}">
-    <td><b>${esc(m.ad)}</b>${m.id === aktifId ? ' <span class="kyt-rozet">yüklü</span>' : ''}${oto ? ' <span class="kyt-rozet oto">oto</span>' : ''}<div class="dim kyt-k">${esc(m.menajer || '')} · ${m.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest'}</div></td>
+    <td>${m.yuva ? `<span class="kyt-no">${m.yuva}</span>` : ''}<b>${esc(m.ad)}</b>${m.id === aktifId ? ' <span class="kyt-rozet">yüklü</span>' : ''}${oto ? ' <span class="kyt-rozet oto">oto</span>' : ''}<div class="dim kyt-k">${esc(m.menajer || '')} · ${m.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest'}</div></td>
     <td>${chip(m)}<div class="dim kyt-k">${esc(m.lig || '')}</div></td>
     <td class="gizle-tel">${esc(m.sezon || '')}${m.hafta ? ` · ${m.hafta}. hafta` : ''}${m.sira ? `<div class="dim kyt-k">${m.sira}. sıra · ${m.puan ?? 0} puan</div>` : ''}</td>
     <td class="gizle-tel">${tarih(m.tarih)}</td>
@@ -20,7 +20,9 @@ function satir(m, aktifId) {
 
 export function kayitlar(S, UI) {
   const l = UI.kayitlar || [], k = S.kariyer;
-  const el = l.filter(m => m.tur !== 'oto').sort((a, b) => b.zaman.localeCompare(a.zaman));
+  const el = l.filter(m => m.tur !== 'oto' && m.yuva).sort((a, b) => a.yuva - b.yuva);
+  const fazla = l.filter(m => m.tur !== 'oto' && !m.yuva).sort((a, b) => b.zaman.localeCompare(a.zaman));
+  const bos = n => `<tr class="kyt-bos"><td colspan="5"><span class="kyt-no">${n}</span><span class="dim">Boş yuva</span></td><td class="r kyt-is">${k ? `<button class="btn" data-act="yuvaSec" data-v="${n}">💾 Buraya kaydet</button>` : ''}</td></tr>`;
   const oto = l.filter(m => m.tur === 'oto').sort((a, b) => b.zaman.localeCompare(a.zaman));
   const aktif = k?.slot?.id;
   const sik = k?.ayar?.oto || 'hafta';
@@ -34,7 +36,8 @@ export function kayitlar(S, UI) {
     <button class="btn buyuk" data-act="yeniOyun">🆕 Yeni oyun</button>
     <button class="btn buyuk" data-act="cikis">🚪 Oyundan çık</button>
   </div></div>
-  <div class="pnl"><div class="cap">Kayıtlı oyunlar <span>${el.length} kayıt</span></div>${tablo(el, 'Henüz kayıtlı oyun yok. Kaydet ile ilk kaydını oluştur.')}</div>
+  <div class="pnl"><div class="cap">Kayıt yuvaları <span>${el.length} / ${YUVA_SAYI} dolu</span></div><div class="tw"><table class="lt kyt"><thead><tr><th>Kayıt</th><th>Kulüp</th><th class="gizle-tel">Sezon</th><th class="gizle-tel">Oyun tarihi</th><th class="r">Kaydedildi</th><th></th></tr></thead><tbody>${Array.from({ length: YUVA_SAYI }, (_, i) => { const m = el.find(x => x.yuva === i + 1); return m ? satir(m, aktif) : bos(i + 1); }).join('')}</tbody></table></div></div>
+  ${fazla.length ? `<div class="pnl"><div class="cap">Yuvaya sığmayan eski kayıtlar <span>${fazla.length} kayıt</span></div><div class="bd dim kyt-k">Eski sürümlerde sınırsız kaydedilebiliyordu. En yeni ${YUVA_SAYI} kayıt yuvalara yerleşti; bunlar burada duruyor. Yükleyip kaydedersen boş bir yuvaya geçer.</div>${tablo(fazla, '')}<div class="bd"><button class="btn kirmizi" data-act="fazlaSil">🗑 Hepsini sil (${fazla.length})</button></div></div>` : ''}
   <div class="pnl"><div class="cap">Otomatik kayıtlar <span>sırayla dönen ${OTO_SAYI} dosya · en eskisinin üstüne yazılır</span></div>${tablo(oto, 'Henüz otomatik kayıt yok.')}
     ${k ? `<div class="bd kyt-ayar"><b>Otomatik kayıt sıklığı</b> ${OTO_SIKLIK.map(([v, a]) => `<button class="sp ${sik === v ? 'on' : ''}" data-act="otoSiklik" data-v="${v}">${a}</button>`).join('')}</div>` : ''}</div>
   ${UI.bulutVar ? '<p class="dim kyt-k kyt-not">iCloud eşitleme açıkken son durumun kendi iCloud hesabına da yazılır; aynı Apple kimliğiyle başka iPhone ya da iPad\'de açınca kaldığın yerden devam edersin.</p>' : ''}<p class="dim kyt-k kyt-not">Kayıtlar bu cihazda saklanır. Başka bir cihaza taşımak ya da yedeklemek için ⤓ ile kayıt dosyasını indir, öbür cihazda “Kayıt dosyası aç” ile yükle.</p>`;
@@ -46,6 +49,10 @@ export function pencere(UI) {
   let ic = '';
   if (m.tip === 'ad') ic = `<h3>${esc(m.baslik)}</h3>${m.metin ? `<p>${esc(m.metin)}</p>` : ''}<label class="alan"><span>${esc(m.etiket || 'Kayıt adı')}</span><input id="kytAd" maxlength="${m.uzunluk || 48}" value="${esc(m.deger || '')}" placeholder="${esc(m.ipucu || '')}" autocomplete="off"></label>
     <div class="row"><button class="btn pri" data-act="mdAdTamam">${esc(m.tamam || 'Kaydet')}</button><button class="btn" data-act="mdKapat">${esc(m.vazgec || 'Vazgeç')}</button></div>`;
+  else if (m.tip === 'yuvaSec') { const L = m.liste || [];
+    ic = `<h3>💾 Hangi yuvaya kaydedilsin?</h3>${m.metin ? `<p>${esc(m.metin)}</p>` : ''}<div class="kyt-yuvalar">${Array.from({ length: YUVA_SAYI }, (_, i) => { const x = L.find(y => y.tur !== 'oto' && y.yuva === i + 1);
+      return `<button class="kyt-y ${x ? 'dolu' : ''}" data-act="yuvaSec" data-v="${i + 1}"><span class="kyt-no">${i + 1}</span><span class="kyt-y-ad">${x ? `<b>${esc(x.ad)}</b><small>${esc(x.kulupAd || '')} · ${zaman(x.zaman)}</small>` : '<span class="dim">Boş yuva</span>'}</span></button>`; }).join('')}</div>
+    <div class="row"><button class="btn" data-act="mdKapat">Vazgeç</button></div>`; }
   else if (m.tip === 'kaydetSor') ic = `<h3>Kaydedilmemiş ilerleme</h3><p>${esc(m.metin || 'Son kayıttan bu yana oynadıkların kaydedilmedi. Devam etmeden önce kaydetmek ister misin?')}</p>
     <div class="row"><button class="btn pri" data-act="mdKaydetDevam">💾 Kaydet ve devam et</button><button class="btn" data-act="mdKaydetmeden">Kaydetmeden devam et</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
   else if (m.tip === 'onay') ic = `<h3>${esc(m.baslik)}</h3><p>${esc(m.metin)}</p><div class="row"><button class="btn ${m.tehlike ? 'kirmizi' : 'pri'}" data-act="mdOnay">${esc(m.tamam || 'Tamam')}</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;

@@ -626,3 +626,11 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 
 /* FM2010 kadro görünümü telefonda: ad kısalır, kondisyon ve moral ekrana sığar */
 @media (max-width:600px){.kadro td.adk{max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kadro .mrl{font-size:12px;padding:1px 5px}}
+
+/* kayıt yuvaları (10 yuva, FM gibi) */
+.kyt-no{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--teal,#1f4d45);color:#fff;font-weight:900;font-size:13px;margin-right:8px;vertical-align:middle}
+.kyt-bos td{color:var(--ink-dim)}
+.kyt-yuvalar{display:grid;gap:6px;margin:10px 0;max-height:60vh;overflow-y:auto}
+.kyt-y{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;cursor:pointer;color:var(--ink)}
+.kyt-y.dolu{background:#f6efe1}.kyt-y-ad{display:flex;flex-direction:column;min-width:0}.kyt-y-ad b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kyt-y-ad small{color:var(--ink-dim)}
+html[data-tema="koyu"] .kyt-y{background:#1e2a33;color:#e8eef0}html[data-tema="koyu"] .kyt-y.dolu{background:#253540}
