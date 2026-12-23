@@ -1,0 +1,615 @@
+{
+ "kok": "../..",
+ "cikti": "store/tanitim/cikti",
+ "tema": {
+  "arka": "radial-gradient(ellipse at 50% 0%,#5b2a8c 0%,#2a1250 55%,#100620 100%)",
+  "baslik": "#ffffff",
+  "metin": "#ffd6f0",
+  "imza": "#c9a8e8",
+  "cerceve": "#ff6fb0",
+  "golge": "#14051f",
+  "baslikYazi": "Barlow Condensed",
+  "metinYazi": "Barlow Condensed",
+  "baslikKalin": 800
+ },
+ "yazi": [
+  [
+   "Barlow Condensed",
+   800,
+   "store/tanitim/yazi/barlow-condensed-latin-800-normal.woff2"
+  ],
+  [
+   "Barlow Condensed",
+   800,
+   "store/tanitim/yazi/barlow-condensed-latin-ext-800-normal.woff2"
+  ],
+  [
+   "Barlow Condensed",
+   600,
+   "store/tanitim/yazi/barlow-condensed-latin-500-normal.woff2"
+  ],
+  [
+   "Barlow Condensed",
+   600,
+   "store/tanitim/yazi/barlow-condensed-latin-ext-500-normal.woff2"
+  ]
+ ],
+ "kareler": [
+  {
+   "ad": "k00",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k01",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k02",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k03",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k04",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k05",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__ipad-en-6-menu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k06",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k07",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k08",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k09",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k10",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k11",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__ipad-tr-6-menu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k12",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k13",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k14",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k15",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k16",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k17",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "en": "store/tanitim/ham/store__lh__ekran__iphone-en-6-menu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k18",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k19",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k20",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k21",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k22",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k23",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/store__lh__ekran__iphone-tr-6-menu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k24",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k25",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k26",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k27",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k28",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k29",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "play-yatay": {
+     "en": "store/tanitim/ham/store__play__ekran__en-6-menu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k30",
+   "tr": [
+    "Süper vuruşla fileleri salla",
+    "Güç dolunca tek dokunuş"
+   ],
+   "en": [
+    "Shake the net with a super shot",
+    "One tap when your power is full"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-1-super.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k31",
+   "tr": [
+    "Keloğlan, Zeus'a karşı",
+    "Olimpos'ta kafa kafaya maç"
+   ],
+   "en": [
+    "Keloğlan versus Zeus",
+    "A head-to-head match on Olympus"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-2-mac.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k32",
+   "tr": [
+    "Tepegöz'ün mağarasında maç",
+    "Tek gözlü dev kaleyi bekliyor"
+   ],
+   "en": [
+    "A match in Tepegöz's cave",
+    "The one-eyed giant guards the goal"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-3-tepegoz.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k33",
+   "tr": [
+    "Köroğlu ile kafa kafaya",
+    "Destan kahramanları sahada"
+   ],
+   "en": [
+    "Head to head with Köroğlu",
+    "Heroes of the epics on the pitch"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-4-koroglu.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k34",
+   "tr": [
+    "Efsaneler Yolu",
+    "Zeus'tan Gılgamış'a, her efsane bir rakip"
+   ],
+   "en": [
+    "The Legends Road",
+    "From Zeus to Gilgamesh, every legend a rival"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-5-harita.jpg"
+    }
+   }
+  },
+  {
+   "ad": "k35",
+   "tr": [
+    "Efsane Kafalar",
+    "Keloğlan, dünya efsanelerine karşı"
+   ],
+   "en": [
+    "Legend Heads",
+    "Keloğlan against the legends of the world"
+   ],
+   "ham": {
+    "play-yatay": {
+     "tr": "store/tanitim/ham/store__play__ekran__tr-6-menu.jpg"
+    }
+   }
+  }
+ ]
+}
