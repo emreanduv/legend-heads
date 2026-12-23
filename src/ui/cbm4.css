@@ -634,3 +634,7 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .kyt-y{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;cursor:pointer;color:var(--ink)}
 .kyt-y.dolu{background:#f6efe1}.kyt-y-ad{display:flex;flex-direction:column;min-width:0}.kyt-y-ad b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kyt-y-ad small{color:var(--ink-dim)}
 html[data-tema="koyu"] .kyt-y{background:#1e2a33;color:#e8eef0}html[data-tema="koyu"] .kyt-y.dolu{background:#253540}
+
+/* Genel bakış telefonda FM2010 gibi tek bakış: sıradaki maç, puan, gelen kutusu, camia, sağlık; ayrıntılar düğmeyle */
+.btn.gb-ac{display:none}
+@media (max-width:600px){.btn.gb-ac{display:block;width:100%;margin:8px 0}.grid.gb-ek{display:none}.grid.gb-ek.acik{display:grid}}
