@@ -89,15 +89,16 @@ td.hafta{background:var(--navy)!important;color:#fff;font-weight:800}
   .okart-ust .no{font-size:40px;min-width:44px}
   .okart-ust h2{font-size:22px}
   .okart-ust .gezin{width:100%;justify-content:flex-end}
-  .ozg{grid-template-columns:minmax(0,1fr)}
-  .ozk{border-right:0;border-bottom:1px solid var(--line)}
+  /* FM2010 profil: özellikler telefonda da üç sütun, ilk bakışta */
+  .ozk{padding:6px 0}.ozb{padding:2px 6px 4px;font-size:10px;letter-spacing:.03em}
+  .oz{padding:2px 6px;font-size:12px;gap:4px}.oz span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oz .rt{font-size:16px}
 }
 .metin p{margin:0;line-height:1.55}
 table.dar{table-layout:fixed}
 table.dar td{padding:5px 6px;font-size:15px}
 table.dar td.ad{overflow:hidden;text-overflow:ellipsis}
 table.dar .yildiz{font-size:15px;letter-spacing:0}
-@media (max-width:900px){.okart-sag{order:-1}}
+/* özellikler profilin başında kalır (FM2010): eskiden telefonda en alta iniyordu */
 .tel-bayrak{display:none}
 .badge{font-size:10px;letter-spacing:-.3px;overflow:hidden}
 .badge.lg{font-size:16px}
