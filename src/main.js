@@ -580,7 +580,7 @@ export function render() {
   const ai = app.querySelector('#kytAd'); if (ai && document.activeElement !== ai) { ai.focus(); ai.select(); }
   if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
     const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
-    if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start' }); }
+    if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start', inline: 'nearest' }); }
 }
 function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
   const m = app.querySelector('.ddm'); if (!m) return;
@@ -593,6 +593,8 @@ function menuKonum() {                                       // açılır menü 
 }
 addEventListener('scroll', menuKonum, { passive: true });
 addEventListener('resize', menuKonum);
+{ const yanaKaymaz = () => { if (scrollX) scrollTo(0, scrollY); };   // Android: döndürme/yazı boyutu sonrası belge yana kaymış kalmasın
+  addEventListener('resize', yanaKaymaz); addEventListener('orientationchange', () => setTimeout(yanaKaymaz, 300)); addEventListener('scroll', yanaKaymaz, { passive: true }); }
 let msSon = null; addEventListener('resize', () => { const m = MS.masaustuMu(); if (msSon !== null && m !== msSon && !macKok.childElementCount) render(); msSon = m; });
 app.addEventListener('scroll', menuKonum, { capture: true, passive: true });
 
@@ -1198,7 +1200,7 @@ const EYLEM = {
       const asama = uefaAsama(D, (fikstur.zaman || '').slice(0, 10));
       for (const K of [ben, rakip]) { const x = uefaBildir(D, K, { asama }); if (x?.B && K === ben) postaEkle(S.kariyer, bildirimPostasi(D, K, x)); }
       yarismaAyarla(D, fikstur.kupa);
-      const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 UEFA listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
+      const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
@@ -1210,7 +1212,7 @@ const EYLEM = {
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
     const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
-      yarismaGeri(null);                                       // UEFA listesi yalnız bu maç için
+      yarismaGeri(null);                                       // Avrupa kupası listesi yalnız bu maç için
       if (S.kariyer.konusma) S.kariyer.konusma = null;          // takım konuşması yalnız bu maç için
       if (fikstur || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz
       if (fikstur) {                                           // sakatlıklar ve oynanan maçlar

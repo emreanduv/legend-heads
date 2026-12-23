@@ -1,5 +1,7 @@
 /* CBM 4'e özgü parçalar (ana menü, kadro, oyuncu kartı) — FM2010 çizgisinde */
 body{margin:0}
+/* sayfa hiçbir koşulda yana kaymaz (24 Ara 2026, Android tablette sistem yazısı büyükken sayfa sola kayıyordu); clip yapışkan şeridi bozmaz */
+html,body{overflow-x:clip;max-width:100%}
 #app{min-height:100%;display:flex;flex-direction:column}#app>.frame{flex:1;width:100%}
 .bosluk{flex:1}
 .hero-r .imza-k{font-family:var(--f-sig);font-size:24px;color:#fff;opacity:.9}

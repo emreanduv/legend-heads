@@ -65,7 +65,7 @@ export function ulkeSirasi(D) {
   return Object.keys(U).filter(k => uygun(U[k])).map(k => [k, ulkeGucu(D, k)]).sort((a, b) => b[1] - a[1]);
 }
 /* OFC tek ülke: elemelerde Asya ile oynar */
-const konfE = uy => { const k = konf(uy); return k === 'OFC' ? 'AFC' : k; };
+const konfE = uy => { const k = konf(uy); return k === 'OKY' ? 'ASY' : k; };
 
 /* ---------- iş teklifleri ---------- */
 /* gereken itibar: güç sırasına göre (en iyi ≈ 88, ortalar ≈ 55, zayıflar ≈ 25); menajerin çalıştığı ligin ülkesi −10 */
@@ -102,7 +102,7 @@ export function gorevBirak(kar, gun, neden = 'istifa') {
 
 /* ---------- takvim ---------- */
 /* ülkenin konfederasyonunu ilgilendiren turnuvalar (o takvim yılında) */
-const ilgili = (uy, y) => turnuvalar(y).filter(t => t.konf === 'hepsi' || t.konf === konfE(uy) || (t.konf === 'AFC' && konf(uy) === 'OFC')).sort((a, b) => (b.konf === 'hepsi') - (a.konf === 'hepsi'));
+const ilgili = (uy, y) => turnuvalar(y).filter(t => t.konf === 'hepsi' || t.konf === konfE(uy) || (t.konf === 'ASY' && konf(uy) === 'OKY')).sort((a, b) => (b.konf === 'hepsi') - (a.konf === 'hepsi'));
 const tKey = t => t.ad + '|' + t.bas;
 /* aranın maç günleri (2 maç: 3. ve 6. gün; 4 maç: 3, 6, 10, 13) */
 function aramGunleri(p) {
@@ -169,7 +169,7 @@ function elemeKur(S, t, n, slotlar) {
 }
 const beklenenSira = (D, takim, uy) => takim.map(x => [x, ulkeGucu(D, x)]).sort((a, b) => b[1] - a[1]).findIndex(x => x[0] === uy) + 1;
 /* elemesi oynanmadan bilinen katılım: konfederasyon kotası içinde mi */
-const KOTA = { hepsi: { UEFA: 16, CAF: 9, AFC: 8, CONMEBOL: 6, CONCACAF: 6 } };
+const KOTA = { hepsi: { AVR: 16, AFR: 9, ASY: 8, GAM: 6, KOA: 6 } };
 export function katilirMi(D, uy, t) {
   const L = ulkeSirasi(D).filter(([k]) => t.konf === 'hepsi' || konfE(k) === konfE(uy));
   const sira = L.filter(([k]) => konfE(k) === konfE(uy)).findIndex(x => x[0] === uy);
@@ -182,7 +182,7 @@ export function katilimcilar(D, m, t) {
   const kat = [];
   for (const [k] of L) {
     if (k === m.uy) continue;
-    if (t.konf !== 'hepsi' && konfE(k) !== t.konf && !(t.konf === 'AFC' && konf(k) === 'OFC')) continue;
+    if (t.konf !== 'hepsi' && konfE(k) !== t.konf && !(t.konf === 'ASY' && konf(k) === 'OKY')) continue;
     const c = konfE(k); say[c] = (say[c] || 0) + 1;
     if (t.konf === 'hepsi' ? say[c] <= (KOTA.hepsi[c] || 2) : kat.length < t.takim - 1) kat.push(k);
   }

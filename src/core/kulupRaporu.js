@@ -68,19 +68,19 @@ export function kulupRaporu(S, gun, posta) {
 
   // 🌱 altyapı
   const genc = O.filter(o => o.yas <= 19).sort((a, b) => (b.pa - b.ca) + b.ca * 0.3 - ((a.pa - a.ca) + a.ca * 0.3)), Bl = O.filter(o => bUygun(D, K, o));
-  bolum(`🌱 ALTYAPI\n• Kadroda 19 yaş altı ${genc.length} oyuncu · UEFA B listesine uygun (kulüpte yetişmiş, 21 yaş altı) ${Bl.length}${genc.length ? `\n• En umut verenler: ${genc.slice(0, 3).map(o => `${o.soyad} (${o.yas}, ${o.mevki})`).join(', ')}` : ''}`,
-    `🌱 ACADEMY\n• ${genc.length} under-19s in the squad · ${Bl.length} eligible for UEFA List B${genc.length ? `\n• Most promising: ${genc.slice(0, 3).map(o => o.soyad).join(', ')}` : ''}`);
+  bolum(`🌱 ALTYAPI\n• Kadroda 19 yaş altı ${genc.length} oyuncu · Avrupa kupası B listesine uygun (kulüpte yetişmiş, 21 yaş altı) ${Bl.length}${genc.length ? `\n• En umut verenler: ${genc.slice(0, 3).map(o => `${o.soyad} (${o.yas}, ${o.mevki})`).join(', ')}` : ''}`,
+    `🌱 ACADEMY\n• ${genc.length} under-19s in the squad · ${Bl.length} eligible for European cup List B${genc.length ? `\n• Most promising: ${genc.slice(0, 3).map(o => o.soyad).join(', ')}` : ''}`);
 
   // 🩺 sağlık
   const sk = O.filter(o => o.sakat).sort((a, b) => (b.sakat.gun || 0) - (a.sakat.gun || 0));
   bolum(`🩺 SAĞLIK\n• ${sk.length ? sk.map(o => `${o.soyad} (${o.mevki}): ${donusYazi(o.sakat)}`).join(' · ') : 'Sakat oyuncumuz yok.'}`,
     `🩺 MEDICAL\n• ${sk.length ? sk.map(o => `${o.soyad}: ${donusYazi(o.sakat)}`).join(' · ') : 'No injuries.'}`);
 
-  // ⭐ UEFA
+  // ⭐ Avrupa kupası
   if (uefadaMi(sz, K.id)) {
     const u = K.uefa?.sezon === D.sezon ? K.uefa : null;
-    bolum(`⭐ UEFA\n• ${u ? `A listesi bildirildi (${u.A.length}/25, ${u.yerel} yerel yetişmiş)` : 'A listesi transfer dönemi kapanınca bildirilecek'}${uefaAsama(D, gun) === 'lig' && u?.asama === 'lig' ? ' · kış döneminden sonra eleme turları için en çok 3 yeni oyuncu eklenebilecek' : ''}`,
-      `⭐ UEFA\n• ${u ? `List A registered (${u.A.length}/25)` : 'List A will be registered when the window closes'}`);
+    bolum(`⭐ Avrupa kupası\n• ${u ? `A listesi bildirildi (${u.A.length}/25, ${u.yerel} yerel yetişmiş)` : 'A listesi transfer dönemi kapanınca bildirilecek'}${uefaAsama(D, gun) === 'lig' && u?.asama === 'lig' ? ' · kış döneminden sonra eleme turları için en çok 3 yeni oyuncu eklenebilecek' : ''}`,
+      `⭐ Avrupa kupası\n• ${u ? `List A registered (${u.A.length}/25)` : 'List A will be registered when the window closes'}`);
   }
 
   // 📌 senden beklenenler

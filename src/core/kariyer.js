@@ -143,7 +143,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   for (const k of ozet.issiz ? [] : ozet.benimKupa || []) (kar.kupalar ||= []).push({ yil: ozet.yil, kupa: k, kulup: D.kulupler[kar.kulup].ad });
   kar.itibar = ozet.itibar;
   for (const [lk, l] of Object.entries(ozet.ligler)) haber(D, { tur: 'sampiyon', lig: lk, kulup: l.sampiyon, yil: ozet.yil });
-  try { ffpSezonSonu(S); } catch (e) { console.warn('ffp', e); }   // UEFA CFCB: kadro maliyeti ve futbol kazancı (kulüp değişmeden, eski sezonla)
+  try { ffpSezonSonu(S); } catch (e) { console.warn('ffp', e); }   // Finans kurulu: kadro maliyeti ve futbol kazancı (kulüp değişmeden, eski sezonla)
   // düşme / çıkma
   const kullanilan = kullanilanIsimler(D);
   const siralar = {};

@@ -48,11 +48,11 @@ export const ULUSAL = {
 };
 /* Avrupa: lig aşaması maç günleri ve eleme turları */
 export const AVRUPA = {
-  ucl: { kod: 'ucl', ad: 'Şampiyonlar Ligi', kisa: 'ŞL', md: 8, gun: [[9, 16], [9, 30], [10, 21], [11, 4], [11, 25], [12, 9], [1, 20], [1, 28]], saat: 22, po: [[2, 17], [2, 24]], son16: [[3, 10], [3, 17]], ceyrek: [[4, 7], [4, 14]], yari: [[4, 28], [5, 5]], final: [5, 29],
+  ucl: { kod: 'ucl', ad: 'Yıldızlar Ligi', kisa: 'YL', md: 8, gun: [[9, 16], [9, 30], [10, 21], [11, 4], [11, 25], [12, 9], [1, 20], [1, 28]], saat: 22, po: [[2, 17], [2, 24]], son16: [[3, 10], [3, 17]], ceyrek: [[4, 7], [4, 14]], yari: [[4, 28], [5, 5]], final: [5, 29],
     odul: { katilim: 18.6e6, galibiyet: 2.1e6, beraberlik: 0.7e6, tur: 11e6, sampiyon: 25e6 } },
-  uel: { kod: 'uel', ad: 'Avrupa Ligi', kisa: 'AL', md: 8, gun: [[9, 24], [10, 1], [10, 22], [11, 5], [11, 26], [12, 10], [1, 21], [1, 29]], saat: 19, po: [[2, 19], [2, 26]], son16: [[3, 12], [3, 19]], ceyrek: [[4, 9], [4, 16]], yari: [[4, 30], [5, 7]], final: [5, 20],
+  uel: { kod: 'uel', ad: 'Kıta Ligi', kisa: 'KTL', md: 8, gun: [[9, 24], [10, 1], [10, 22], [11, 5], [11, 26], [12, 10], [1, 21], [1, 29]], saat: 19, po: [[2, 19], [2, 26]], son16: [[3, 12], [3, 19]], ceyrek: [[4, 9], [4, 16]], yari: [[4, 30], [5, 7]], final: [5, 20],
     odul: { katilim: 4.3e6, galibiyet: 0.45e6, beraberlik: 0.15e6, tur: 1.75e6, sampiyon: 6e6 } },
-  uecl: { kod: 'uecl', ad: 'Konferans Ligi', kisa: 'KL', md: 6, gun: [[10, 2], [10, 23], [11, 6], [11, 27], [12, 11], [12, 18]], saat: 22, po: [[2, 19], [2, 26]], son16: [[3, 12], [3, 19]], ceyrek: [[4, 9], [4, 16]], yari: [[4, 30], [5, 7]], final: [5, 27],
+  uecl: { kod: 'uecl', ad: 'Köprü Ligi', kisa: 'KPL', md: 6, gun: [[10, 2], [10, 23], [11, 6], [11, 27], [12, 11], [12, 18]], saat: 22, po: [[2, 19], [2, 26]], son16: [[3, 12], [3, 19]], ceyrek: [[4, 9], [4, 16]], yari: [[4, 30], [5, 7]], final: [5, 27],
     odul: { katilim: 3.2e6, galibiyet: 0.4e6, beraberlik: 0.133e6, tur: 0.8e6, sampiyon: 3e6 } },
 };
 /* kıta kupaları (Amerika): eleme usulü, rövanşlı turlar, tek maç final (tarafsız saha). Kontenjan lig sırasıyla, kalan yerler

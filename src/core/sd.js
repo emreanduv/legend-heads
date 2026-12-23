@@ -226,7 +226,7 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   if (ilkTaksit(ucret, taksitSecAI(D, K, ucret)) > butceSinir || ucret > butceSinir * (EKO === 2 ? 1.8 : 1)) return sonuc(ctx, K, o, false, T('bütçe yetmedi', 'budget too small'), secenek);
   const maas = Math.max(maasHesapla(o, K), Math.round(o.sozlesme.maas * 1.1));
   if (maasToplam(D, K) + maas > K.maasButcesi * (oncelik ? 1.25 : 1.08)) return sonuc(ctx, K, o, false, T('maaş bütçesi yetmedi', 'wage budget too small'), secenek);
-  if (!oncelik && !ffpIzin(D, K, maas, ucret)) return sonuc(ctx, K, o, false, T('UEFA kadro maliyeti sınırı (uzlaşma şartı)', 'UEFA squad cost limit (settlement terms)'), secenek);
+  if (!oncelik && !ffpIzin(D, K, maas, ucret)) return sonuc(ctx, K, o, false, T('Kıta Federasyonu kadro maliyeti sınırı (uzlaşma şartı)', 'Continental Federation squad cost limit (settlement terms)'), secenek);
   if (!kulupSatar(D, o, K, oncelik)) return sonuc(ctx, K, o, false, T('kulübü satmadı', 'his club would not sell'), secenek);
   const kr = adayKurali(D, K, o); if (!kr.ok) return sonuc(ctx, K, o, false, kr.neden, secenek);
   if (!oyuncuIster(D, o, K, r, oncelik, secenek.tavsiye)) return sonuc(ctx, K, o, false, 'oyuncu gelmek istemedi', secenek);
@@ -271,7 +271,7 @@ export function sozlesmeler(D, r, ctx) {
         if (ctx.kullanici?.kulup === K.id) ctx.rapor.push({ tur: 'yeniledi', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, ...(ikna ? { neden: T('daha büyük kulüplere gitmek istiyordu; maaşını %35 artırıp ikna ettik', 'he wanted a bigger club; we persuaded him with a 35% raise') } : {}) });
       } else {
         const neden = yildizGider ? T(`sözleşmesi bitti; daha büyük bir kulüpte oynamak istedi, %35 zamla bile ikna edemedik, bedelsiz ayrıldı`, `contract expired; he wanted a bigger club and even a 35% raise could not keep him, left on a free`)
-          : sikis ? T(`sözleşmesi bitti; UEFA finansal kuralları gereği maaş yükünü düşürmek zorunda olduğumuz için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; we must cut the wage bill under UEFA's financial rules, so the DoF did not renew it; left on a free`)
+          : sikis ? T(`sözleşmesi bitti; Kıta Federasyonu finansal kuralları gereği maaş yükünü düşürmek zorunda olduğumuz için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; we must cut the wage bill under the Continental Federation's financial rules, so the DoF did not renew it; left on a free`)
           : o.yas > 32 && i < 18 ? T(`sözleşmesi bitti; ${o.yas} yaşında olduğu için SD yenilemedi, bedelsiz ayrıldı`, `contract expired; at ${o.yas} the DoF did not renew it, left on a free`)
           : T(`sözleşmesi bitti; kadronun ilk 18'inde yer bulamadığı için SD yenilemedi, bedelsiz ayrıldı (kadrodaki sırası ${i + 1}.)`, `contract expired; not in the top 18 of the squad (ranked ${i + 1}), so the DoF did not renew it; left on a free`);
         serbestBirak(D, K, o, ctx, neden);
@@ -444,7 +444,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
 export function kalmaDegeri(D, K, o, ilk = ilk11(D, K)) { return listeDegeri(o) + (ilk.has(o.id) ? 3 : 0); }
 /* kontenjan aşılırsa: kapsamdaki oyuncular "kalma değeri"ne göre sıralanır, en düşüklerden kuralı gerçekten düzelten
    (genç/yaşlı ayrımı dahil) ve mevkisini boş bırakmayan oyuncular seçilir; önce satılır, alıcı yoksa kiralanır. */
-/* UEFA kadro maliyeti: Avrupa'da oynayan kulübün haftalık maaş + amortismanı kuralın izin verdiği sınırı aşıyorsa SD yükü
+/* Kıta Federasyonu kadro maliyeti: Avrupa'da oynayan kulübün haftalık maaş + amortismanı kuralın izin verdiği sınırı aşıyorsa SD yükü
    kendisi indirir (yönetimin işi, teknik direktörün değil). İlk 14 ve iyi/yetenekli oyuncular dokunulmaz; ilk 14 dışından en
    yüksek maaşlılar satılır, alıcı çıkmazsa kiralanır (kiralık oyuncunun maaşını alan kulüp öder). Bir günde en çok 2 oyuncu. */
 function maliUy(D, K, ctx, r) {
@@ -455,7 +455,7 @@ function maliUy(D, K, ctx, r) {
   const sira = O.slice().sort((a, b) => kalmaDegeri(D, K, b, ilk) - kalmaDegeri(D, K, a, ilk)), ust = new Set(sira.slice(0, 14).map(o => o.id));
   const aday = O.filter(o => !ust.has(o.id) && !o.kiralik && !o.muaf && !(o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95)))
     .sort((a, b) => b.sozlesme.maas - a.sozlesme.maas);
-  const kural = T(`UEFA kadro maliyeti kuralı (maaş + amortisman sınırı aşılıyordu): yükü düşürmek için`, `UEFA squad cost rule (wages + amortisation over the limit): to cut the wage bill`);
+  const kural = T(`Kıta Federasyonu kadro maliyeti kuralı (maaş + amortisman sınırı aşılıyordu): yükü düşürmek için`, `Continental Federation squad cost rule (wages + amortisation over the limit): to cut the wage bill`);
   let n = 0;
   for (const o of aday) {
     if (n >= 2 || yuk() <= F.limit) break;

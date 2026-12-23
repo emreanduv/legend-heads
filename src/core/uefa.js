@@ -4,7 +4,7 @@
    - B listesi: sınırsız; 21 yaş altı (2025/26 için 1 Ocak 2004 ve sonrası doğumlu) ve 15 yaşından beri en az 2 yıl kulüpte.
      A ve B toplamında en az 3 kaleci.
    - Lig aşaması için A listesi yaz dönemi kapanınca verilir; eleme turları için kış döneminden sonra en çok 3 yeni oyuncu eklenebilir.
-   - UEFA maçlarında yabancı sınırı yoktur: ligdeki kontenjan dışı oyuncu listede ise oynar; listede olmayan oynayamaz.
+   - Avrupa kupası maçlarında yabancı sınırı yoktur: ligdeki kontenjan dışı oyuncu listede ise oynar; listede olmayan oynayamaz.
    Kulüpte/federasyonda yetişme süresini kayıtta tutmuyoruz; tahmin: kulüpte yetişmiş = altyapıdan çıkan ya da kulüpte yerli
    yetişmiş sayılan; federasyonda yetişmiş = kulübün ülkesinin vatandaşı (gerçekte çoğu öyledir ama istisnaları var).
    Liste sportif direktör tarafından "kalma değeri"ne göre (güç, gelişme payı, form, ilk 11) en güçlü şekilde kurulur. */
@@ -76,9 +76,9 @@ export function uefaBildir(D, K, { asama = uefaAsama(D) } = {}) {
 export function bildirimPostasi(D, K, x) {
   const ad = id => { const o = D.oyuncular[id]; return o ? `${o.ad} ${o.soyad}`.trim() : id; };
   const satir = ids => ids.map(id => { const o = D.oyuncular[id]; return `• ${ad(id)} (${o?.mevki || ''}, ${o?.yas || ''})`; }).join('\n');
-  const baslik = x.ilk ? T('📋 UEFA kadro listesi bildirildi', '📋 UEFA squad list registered') : T('📋 UEFA listesi güncellendi (eleme turları)', '📋 UEFA list updated (knockout stage)');
-  const tr = `Hocam, Avrupa kupası için A listemizi federasyon aracılığıyla UEFA'ya bildirdim: ${x.A.length}/25 oyuncu, ${x.yerel} yerel yetişmiş (${x.fed}'ü federasyonda yetişmiş, en çok 4 olabilir). Ligdeki yabancı sınırı UEFA maçlarında geçerli değil.${x.yeni?.length && !x.ilk ? `\n\nListeye eklenen yeni oyuncular (en çok 3):\n${satir(x.yeni)}` : ''}${x.B.length ? `\n\nB listesi (21 yaş altı, kulüpte yetişmiş, sınırsız):\n${satir(x.B)}` : ''}${x.disari.length ? `\n\nListeye giremeyenler (Avrupa maçlarında oynayamaz):\n${satir(x.disari)}` : ''}\n\nListeyi kim kalmalı ölçüme göre kurdum: bugünkü güç, gelişme payı, son maç notları ve ilk 11'deki yer.`;
-  const en = `Boss, I have registered our A list with UEFA through the FA: ${x.A.length}/25 players, ${x.yerel} locally trained (${x.fed} association-trained, max 4). The domestic foreign-player limit does not apply in UEFA matches.${x.yeni?.length && !x.ilk ? `\n\nNew additions (max 3):\n${satir(x.yeni)}` : ''}${x.B.length ? `\n\nList B (under-21, club-trained, unlimited):\n${satir(x.B)}` : ''}${x.disari.length ? `\n\nLeft out (cannot play in Europe):\n${satir(x.disari)}` : ''}\n\nI picked the list on current ability, development, recent form and place in the XI.`;
+  const baslik = x.ilk ? T('📋 Avrupa kupası kadro listesi bildirildi', '📋 European cup squad list registered') : T('📋 Avrupa kupası listesi güncellendi (eleme turları)', '📋 European cup list updated (knockout stage)');
+  const tr = `Hocam, Avrupa kupası için A listemizi federasyon aracılığıyla Kıta Federasyonu'na bildirdim: ${x.A.length}/25 oyuncu, ${x.yerel} yerel yetişmiş (${x.fed}'ü federasyonda yetişmiş, en çok 4 olabilir). Ligdeki yabancı sınırı Avrupa kupası maçlarında geçerli değil.${x.yeni?.length && !x.ilk ? `\n\nListeye eklenen yeni oyuncular (en çok 3):\n${satir(x.yeni)}` : ''}${x.B.length ? `\n\nB listesi (21 yaş altı, kulüpte yetişmiş, sınırsız):\n${satir(x.B)}` : ''}${x.disari.length ? `\n\nListeye giremeyenler (Avrupa maçlarında oynayamaz):\n${satir(x.disari)}` : ''}\n\nListeyi kim kalmalı ölçüme göre kurdum: bugünkü güç, gelişme payı, son maç notları ve ilk 11'deki yer.`;
+  const en = `Boss, I have registered our A list with the Continental Federation through the FA: ${x.A.length}/25 players, ${x.yerel} locally trained (${x.fed} association-trained, max 4). The domestic foreign-player limit does not apply in European cup matches.${x.yeni?.length && !x.ilk ? `\n\nNew additions (max 3):\n${satir(x.yeni)}` : ''}${x.B.length ? `\n\nList B (under-21, club-trained, unlimited):\n${satir(x.B)}` : ''}${x.disari.length ? `\n\nLeft out (cannot play in Europe):\n${satir(x.disari)}` : ''}\n\nI picked the list on current ability, development, recent form and place in the XI.`;
   return { kat: 'sd', onem: 1, baslik, metin: T(tr, en), eylem: { act: 'nav', v: 'kadroBildir', etiket: T('📋 Kadro bildirimi', '📋 Squad registration') } };
 }
 
