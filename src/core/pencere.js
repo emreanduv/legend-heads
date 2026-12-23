@@ -82,11 +82,11 @@ export function pencereIsle(S, bugun, yarin, posta) {
       eylem: { act: 'nav', v: 'arsiv', etiket: T('📚 Transfer arşivi', '📚 Transfer archive') } });
   };
   for (const x of bugunL.filter(x => x.to !== ben && x.from !== ben && ((ligMi(x) && x.ucret >= 25e6) || x.ucret >= 70e6)).sort((a, b) => b.ucret - a.ucret).slice(0, 2))   // bomba transfer
-    posta({ kat: 'haber', onem: 1, anahtar: `bomba-${x.id}-${D.sezon}`, baslik: T(`💥 Bomba transfer: ${x.ad} ${K(D, x.to)} yolunda`, `💥 Blockbuster: ${x.ad} to ${K(D, x.to)}`),
+    posta({ kat: 'haber', onem: 0, anahtar: `bomba-${x.id}-${D.sezon}`, baslik: T(`💥 Bomba transfer: ${x.ad} ${K(D, x.to)} yolunda`, `💥 Blockbuster: ${x.ad} to ${K(D, x.to)}`),
       metin: T(`${x.ad} (${x.yas}, ${x.mv}), ${paraYazi(x.ucret)} bedelle ${K(D, x.from)} kulübünden ${K(D, x.to)} kulübüne geçti. Dönemin en çok konuşulan işlerinden biri.`, `${x.ad} (${x.yas}, ${x.mv}) has moved from ${K(D, x.from)} to ${K(D, x.to)} for ${paraYazi(x.ucret)}. One of the most talked-about deals of the window.`),
       oyuncu: x.id, eylem: { act: 'oyuncu', v: x.id, etiket: T('👤 Oyuncuyu gör', '👤 View player') } });
   if (bugun === son) ozet(bugunL, `⏰ Son gün çılgınlığı: ${bugunL.length} transfer`, `⏰ Deadline day madness: ${bugunL.length} deals`, 2, `trson-ozet-${bugun}`);
-  else if (new Date(bugun + 'T12:00:00Z').getUTCDay() === 1) { const once = gunEkle(bugun, -7); ozet(kayit.filter(x => x.g > once && x.g <= bugun), `📰 Haftanın transferleri · ${gunAy(bugun)}`, `📰 Transfers of the week · ${gunAy(bugun)}`, 1, `trhafta-${bugun}`); }
+  else if (new Date(bugun + 'T12:00:00Z').getUTCDay() === 1) { const once = gunEkle(bugun, -7); ozet(kayit.filter(x => x.g > once && x.g <= bugun), `📰 Haftanın transferleri · ${gunAy(bugun)}`, `📰 Transfers of the week · ${gunAy(bugun)}`, 0, `trhafta-${bugun}`); }
   // 3) son günden önce uyarı
   if (!R.kapandi && gunEkle(bugun, 1) === son && ben) posta({ kat: 'sd', onem: 2, anahtar: `trson-${son}`, baslik: T(`⏰ Yarın ${kis ? 'kış' : 'yaz'} transfer döneminin son günü`, `⏰ Tomorrow is ${kis ? 'winter' : 'summer'} deadline day`),
     metin: T(`Hocam, yarın gece yarısı dönem kapanıyor. Kulüpler son güne iş bırakır; listendeki oyuncular ve satış listemiz için son şans. ${(kar.liste || []).filter(x => x.karar === 'liste' && !x.sonuc).length} oyuncu takip listemizde.`, `Boss, the window shuts at midnight tomorrow. Clubs leave deals to the last day; last chance for our shortlist and transfer list. ${(kar.liste || []).filter(x => x.karar === 'liste' && !x.sonuc).length} players on our shortlist.`),

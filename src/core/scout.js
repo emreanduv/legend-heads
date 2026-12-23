@@ -121,7 +121,7 @@ export function agHaftalik(S, gun, posta) {
   if (!R.length) return;
   const yz = v => `${'★'.repeat(Math.floor(v))}${v % 1 ? '½' : ''}`;
   const satir = r => `${r.sdye ? '🧑‍💼' : '•'} ${r.ad} (${r.yas}, ${r.mevki}, ${r.kad || T('serbest', 'free agent')}) · ${yz(r.ys)} / ${yz(r.ps)} · ${ONERI[r.oneri][0]} — ${r.scout.ad}, ${odakAdi(D, r.scout.odak)}`;
-  posta({ kat: 'sd', onem: R.some(r => r.oneri === 'imza') ? 2 : 1, baslik: T(`🔭 Scout ağı: haftanın ${R.length} raporu`, `🔭 Scouting network: ${R.length} reports this week`),
+  posta({ kat: 'sd', onem: R.some(r => r.oneri === 'imza') ? 2 : 0, baslik: T(`🔭 Scout ağı: haftanın ${R.length} raporu`, `🔭 Scouting network: ${R.length} reports this week`),
     metin: T(`Hocam, scoutlarımızın bu haftaki raporları (mevcut / potansiyel yıldız, kadromuza göre):\n\n${R.map(satir).join('\n')}${R.some(r => r.sdye) ? '\n\n🧑‍💼 işaretliler sportif direktörün takip listesine girdi.' : ''}`,
       `Boss, this week's reports from our scouts (current / potential stars, relative to our squad):\n\n${R.map(satir).join('\n')}`),
     eylem: { act: 'nav', v: 'scout', etiket: T('🔭 Scout merkezi', '🔭 Scouting centre') }, oyuncular: R.map(r => [r.pid, r.ad]) });
