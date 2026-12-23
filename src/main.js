@@ -1363,7 +1363,9 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
   if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());   // menüde gösterilecek bir dünya hazır dursun
   await listeTazele().catch(() => {});
   { const son = sonEkranOku();   // yeniden yüklenme (çökme ya da bellek) son 15 dakikadaysa ve kariyer açıktaysa menü ve dil sorusu atlanır, kariyere dönülür
-    if (S.kariyer && son && !['menu', 'yeni', 'hakkinda'].includes(son.e) && Date.now() - son.t < 15 * 60e3 && dilSecildi()) {
+    /* yalnız aynı oturumda yeniden yüklenmede (iPhone bellek yüzünden sayfayı yenilerse) atlanır; uygulama yeniden açılınca, güncellemeden sonra da dil ve görünüm her zaman sorulur (Emre'nin kuralı) */
+    let ayniOturum = false; try { ayniOturum = sessionStorage.getItem('cbm4.oturum') === '1'; sessionStorage.setItem('cbm4.oturum', '1'); } catch (e) { /* depo kapalı */ }
+    if (ayniOturum && S.kariyer && son && !['menu', 'yeni', 'hakkinda'].includes(son.e) && Date.now() - son.t < 15 * 60e3 && dilSecildi()) {
       EYLEM.dilSec(DIL.kod); UI.gorunumSoruldu = true; UI.ekran = 'genel'; UI.p = null;
       setTimeout(() => tost(TT('▶\uFE0E Kaldığın yerden devam', '▶\uFE0E Picking up where you left off')), 600); } }
   render();
