@@ -12,6 +12,24 @@ export function otoDevamYaz(v) { try { localStorage.setItem(OTO, String(v)); } c
 const TEMA = 'cbm.tema';
 export function temaOku() { try { return localStorage.getItem(TEMA) === 'koyu' ? 'koyu' : 'acik'; } catch { return 'acik'; } }
 export function temaUygula(t = temaOku()) { if (typeof document !== 'undefined') document.documentElement.dataset.tema = t; }
+/* Ekran ölçeği (PC): FM'deki gibi çözünürlük seç; arayüz o çözünürlükteymiş gibi büyür. Otomatik = ekranın kendi boyu.
+   Masaüstü uygulamasında Electron'un yakınlaştırması (pencere boyu ve düzen buna göre), tarayıcıda CSS zoom. */
+const OLCEK = 'cbm.olcek';
+export const OLCEK_SECENEK = [['oto', 'Otomatik'], ['1600x900', '1600×900'], ['1366x768', '1366×768'], ['1280x720', '1280×720'], ['1024x768', '1024×768'], ['800x600', '800×600']];
+export function olcekOku() { try { const v = localStorage.getItem(OLCEK); return OLCEK_SECENEK.some(x => x[0] === v) ? v : 'oto'; } catch { return 'oto'; } }
+export const olcekGoster = () => { try { return !!window.cbmMasaustu || (matchMedia('(hover:hover) and (pointer:fine)').matches && screen.width >= 1000); } catch { return false; } };
+export function olcekUygula(v = olcekOku()) {
+  if (typeof window === 'undefined') return;
+  const [w, h] = v === 'oto' ? [0, 0] : v.split('x').map(Number);
+  if (window.cbmMasaustu?.olcek) { window.cbmMasaustu.olcek(w, h); window.__cbmZoom = 1; return; }   // Electron: gerçek yakınlaştırma
+  const z = w ? Math.max(1, Math.min(3, Math.min(innerWidth / w, innerHeight / h))) : 1;
+  const H = document.documentElement; H.style.zoom = z === 1 ? '' : String(z); window.__cbmZoom = z;
+  const ew = innerWidth / z, eh = innerHeight / z, k = (ad, v) => H.classList.toggle(ad, z > 1 && v);
+  k('o-w1500', ew <= 1500); k('o-w1440', ew <= 1440); k('o-w1180', ew <= 1180); k('o-w1100', ew <= 1100); k('o-nw1700', ew < 1700); k('o-h980', eh <= 980); k('o-h800', eh <= 800);
+}
+export function olcekYaz(v) { try { localStorage.setItem(OLCEK, v); } catch { /* depolama yok */ } olcekUygula(v); }
+if (typeof window !== 'undefined') window.addEventListener?.('resize', () => { if (!window.cbmMasaustu?.olcek && olcekOku() !== 'oto') { document.documentElement.style.zoom = ''; olcekUygula(); } });
+
 export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* depolama yok */ } temaUygula(t); }
 
 /* geçerli ayarlar (taslağın karşılaştırıldığı değerler) */
@@ -19,7 +37,7 @@ export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
   const W = typeof window !== 'undefined' ? window : {}, SA = W.SesAyar, G = W.GrafikAyar, F = W.MrAnduvFM?.hazir?.() ? W.MrAnduvFM : null;
   const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), bulut: bulutAcik() ? '1' : '0',
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0',
     sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri uygula" her satırda aynı çalışır
     ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
@@ -33,6 +51,7 @@ export function ayarlar(S, UI, dil) {
   <div class="pnl"><div class="cap">🎮 Oyun</div><div class="bd ay">
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
     ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
+    ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Yazıları ve ekranı büyütür: seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
     ${sat('gorunum', '🏟️ Maç görünümü', 'Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Sonuçlar ikisinde de aynı.', b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
     ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))

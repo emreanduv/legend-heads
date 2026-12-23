@@ -41,8 +41,8 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, otoDevamOku, otoDevamYaz, temaUygula, temaYaz } from './ui/ayarlar.js';
-temaUygula();
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
+temaUygula(); olcekUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
 import { GD } from './ui/gercek.js';
@@ -1059,6 +1059,7 @@ const EYLEM = {
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
     if (deg('gorunum')) gorunumYaz(T.gorunum);
     if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
+    if (deg('olcek')) olcekYaz(T.olcek);
     if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
     if (deg('sese')) window.SesAyar?.ayarla('efekt', T.sese === '1');
     if (deg('grafik')) window.GrafikAyar?.ayarla(T.grafik);

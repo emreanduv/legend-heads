@@ -360,7 +360,7 @@ table.ms-sr thead th.ms-z::after{content:' ▼';font-size:10px;color:var(--orang
 .ms-sag button{border:0;background:none;text-align:left;padding:7px 10px;border-radius:5px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ms-sag button:hover{background:var(--mint)}
 .ms-kt td{padding:6px 10px}.ms-kt kbd{font-family:var(--f-num);font-size:15px;font-weight:700;background:var(--cream-2);border:1px solid var(--line);border-radius:4px;padding:1px 7px;white-space:nowrap}
-@media (min-width:1700px){.frame.ms{grid-template-columns:268px minmax(0,1fr)}.frame.ms .content{padding:22px 32px 44px}}
+@media (min-width:1700px){html:not(.o-nw1700) .frame.ms{grid-template-columns:268px minmax(0,1fr)}html:not(.o-nw1700) .frame.ms .content{padding:22px 32px 44px}}
 .ms-m span.ms-pill{flex:0 0 auto}
 /* editör */
 .ed-izgara{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
@@ -638,3 +638,11 @@ html[data-tema="koyu"] .kyt-y{background:#1e2a33;color:#e8eef0}html[data-tema="k
 /* Genel bakış telefonda FM2010 gibi tek bakış: sıradaki maç, puan, gelen kutusu, camia, sağlık; ayrıntılar düğmeyle */
 .btn.gb-ac{display:none}
 @media (max-width:600px){.btn.gb-ac{display:block;width:100%;margin:8px 0}.grid.gb-ek{display:none}.grid.gb-ek.acik{display:grid}}
+
+/* Ekran ölçeği (tarayıcı, CSS zoom): ekran sorguları yakınlaştırmayı bilmez; geniş ekran kırılımları sınıfla da uygulanır (ayarlar.js olcekUygula) */
+html.o-h980 .ms-kim{display:none}html.o-h980 .ms-m{padding:5px 9px;font-size:14px}html.o-h980 .ms-gb{padding:6px 8px 2px}html.o-h980 .ms-logo{padding:10px 14px 6px}html.o-h980 .ms-alt{padding:8px 12px}html.o-h980 .ms-alt .imza{margin-top:6px;font-size:15px}
+html.o-h800 .ms-m{padding:3px 9px;font-size:13.5px}html.o-h800 .ms-m kbd{display:none}
+html.o-w1500 .devam-k .devam{font-size:24px;gap:8px;padding:0 12px 0 22px}html.o-w1500 .devam-k .devam .ar{font-size:26px}html.o-w1500 .devam-k .macakadar,html.o-w1500 .devam-k .otodur{flex-basis:62px}
+html.o-w1440 .ms .stripe .clk{display:none}html.o-w1440 .ms .stripe>.cell.info:nth-child(3){display:none}
+html.o-w1180 .stripe .cell.info:nth-of-type(n+4){display:none}html.o-w1180 .music{display:none}
+html.o-w1100 .span2{grid-column:auto}

@@ -129,7 +129,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   const html = typeof document !== 'undefined' ? document.documentElement : null; html?.classList?.add('arena-on'); try { window.scrollTo?.(0, 0); } catch (e) { /* yok */ }
   function oturt() {
     const v = window.visualViewport; if (!v || !kok.style) return;
-    const yer = { left: v.offsetLeft + 'px', top: v.offsetTop + 'px', width: v.width + 'px', height: v.height + 'px', right: 'auto', bottom: 'auto' };
+    const z = window.__cbmZoom || 1;   // tarayıcıda Ekran ölçeği (CSS zoom): görünen alan yakınlaştırmaya bölünür
+    const yer = { left: v.offsetLeft / z + 'px', top: v.offsetTop / z + 'px', width: v.width / z + 'px', height: v.height / z + 'px', right: 'auto', bottom: 'auto' };
     for (const k in yer) if (kok.style[k] !== yer[k]) kok.style[k] = yer[k];
   }
   oturt();
