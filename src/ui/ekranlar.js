@@ -393,12 +393,12 @@ export function kadro(S, UI, kid) {
   const D = S.D, k = D.kulupler[kid], benim = S.kariyer && S.kariyer.kulup === kid;
   let O = k.oyuncular.map(id => D.oyuncular[id]).filter(o => UI.grup === 'tum' || MEVKI[o.mevki].grup === UI.grup);
   const { a, y } = UI.sira;
-  const deg = { no: o => o.no, ad: o => o.soyad, mevki: o => MEVKI_SIRA.indexOf(o.mevki) * 1000 - o.ca, yas: o => o.yas, uyruk: o => uyrukBilgi(o.uyruk).ad, ca: o => o.ca, pa: o => o.pa, deger: o => o.deger, maas: o => o.sozlesme.maas, soz: o => o.sozlesme.bitis };
+  const deg = { no: o => o.no, ad: o => o.soyad, mevki: o => MEVKI_SIRA.indexOf(o.mevki) * 1000 - o.ca, yas: o => o.yas, uyruk: o => uyrukBilgi(o.uyruk).ad, ca: o => o.ca, pa: o => o.pa, deger: o => o.deger, maas: o => o.sozlesme.maas, soz: o => o.sozlesme.bitis, kond: o => o.kondisyon ?? 100, moral: o => moralAl(S.kariyer, o.id) };
   O.sort((p, q) => { const x = deg[a](p), z = deg[a](q); return (x < z ? -1 : x > z ? 1 : 0) * y; });
   const th = (key, ad, cls = '') => `<th class="${cls} srt ${a === key ? (y > 0 ? 'asc' : 'desc') : ''}" data-act="sirala" data-v="${key}">${ad}</th>`;
-  const rows = O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td class="c num">${o.no}</td><td>${mevkiEt(o.mevki)}${o.ikinci.length ? `<span class="faint ikinci gizle-tel"> ${o.ikinci.join(' ')}</span>` : ''}</td><td><span class="tel-bayrak">${bayrak(o.uyruk)} </span><b>${esc(oyuncuAdi(o))}</b> ${sakatRozet(o)}${kdRozet(o)}</td><td class="c">${yasYazi(o)}</td><td class="gizle-tel">${bayrak(o.uyruk)}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="gizle-tel">${yildizHtml(yildiz(o.pa, YREF), 'var(--green)')}</td><td class="r gizle-tel">${para(o.deger)}</td><td class="r gizle-tel">${haftalik(o.sozlesme.maas)}</td><td class="c gizle-tel">${o.sozlesme.bitis}</td></tr>`).join('');
+  const rows = O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td class="c num">${o.no}</td><td>${mevkiEt(o.mevki)}${o.ikinci.length ? `<span class="faint ikinci gizle-tel"> ${o.ikinci.join(' ')}</span>` : ''}</td><td class="adk"><span class="tel-bayrak">${bayrak(o.uyruk)} </span><b>${esc(oyuncuAdi(o))}</b> ${sakatRozet(o)}${kdRozet(o)}</td><td class="c${benim ? ' gizle-tel' : ''}">${yasYazi(o)}</td>${benim ? `<td class="c">${o.kondisyon ?? 100}%</td><td class="c"><span class="mrl ${moralRenk(moralAl(S.kariyer, o.id))}">${moralYazi(moralAl(S.kariyer, o.id))}</span></td>` : ''}<td class="gizle-tel">${bayrak(o.uyruk)}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="gizle-tel">${yildizHtml(yildiz(o.pa, YREF), 'var(--green)')}</td><td class="r gizle-tel">${para(o.deger)}</td><td class="r gizle-tel">${haftalik(o.sozlesme.maas)}</td><td class="c gizle-tel">${o.sozlesme.bitis}</td></tr>`).join('');
   return `<div class="ph"><h2>${benim ? '👕 Kadrom' : '👕 Kadro'} · <g>${esc(k.ad)}</g></h2><span class="r">${O.length} oyuncu · başlığa dokunarak sıralayın</span></div>
-   <div class="pnl"><div class="tw"><table class="kadro"><thead><tr>${th('no', 'No', 'c')}${th('mevki', 'Mevki')}${th('ad', 'Oyuncu')}${th('yas', 'Yaş', 'c')}${th('uyruk', 'Uyr.', 'gizle-tel')}${th('ca', 'Yetenek')}${th('pa', 'Potansiyel', 'gizle-tel')}${th('deger', 'Değer', 'r gizle-tel')}${th('maas', 'Maaş', 'r gizle-tel')}${th('soz', 'Sözleşme', 'c gizle-tel')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+   <div class="pnl"><div class="tw"><table class="kadro"><thead><tr>${th('no', 'No', 'c')}${th('mevki', 'Mevki')}${th('ad', 'Oyuncu')}${th('yas', 'Yaş', benim ? 'c gizle-tel' : 'c')}${benim ? th('kond', 'Kond.', 'c') + th('moral', 'Moral', 'c') : ''}${th('uyruk', 'Uyr.', 'gizle-tel')}${th('ca', 'Yetenek')}${th('pa', 'Potansiyel', 'gizle-tel')}${th('deger', 'Değer', 'r gizle-tel')}${th('maas', 'Maaş', 'r gizle-tel')}${th('soz', 'Sözleşme', 'c gizle-tel')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 /* ---------- Oyuncu kartı ---------- */
@@ -589,7 +589,7 @@ export function taktik(S, UI, T) {
       <td>${mevkiEt(o.mevki)}</td><td class="ad"><b>${esc(oyuncuAdi(o))}</b> ${sakatRozet(o)}${kdRozet(o)}</td><td class="c gizle-tel">${o.yas}</td>
       <td>${yildizHtml(yildiz(o.ca, YREF))}</td>
       <td class="c gizle-tel">${u == null ? '<span class="faint">—</span>' : `<span class="tk-u ${uyumRenk(u)}">${Math.round(u * 100)}</span>`}</td>
-      <td class="c gizle-tel">${o.kondisyon ?? 100}%</td></tr>`;
+      <td class="c">${o.kondisyon ?? 100}%</td></tr>`;
   };
   const sirali = [...O].sort((a, b) => (yerOf(b.id) >= 0) - (yerOf(a.id) >= 0) || yedekMi(b.id) - yedekMi(a.id) || MEVKI_SIRA.indexOf(a.mevki) - MEVKI_SIRA.indexOf(b.mevki) || b.ca - a.ca);
   const ilk = T.ilk11.map(id => D.oyuncular[id]).filter(Boolean);
@@ -627,7 +627,7 @@ export function taktik(S, UI, T) {
       </div></div>
       <div class="pnl"><div class="cap">Görevler</div><div class="bd tk-gor">${secim('© Kaptan', 'kaptan')}${secim('Penaltı', 'penalti')}${secim('Korner', 'korner')}${secim('Serbest vuruş', 'serbest')}</div></div>
     </div>
-    <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th><th class="c gizle-tel">Yaş</th><th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c gizle-tel">Kond.</th></tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
+    <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th><th class="c gizle-tel">Yaş</th><th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c">Kond.</th></tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
   </div>${secici}`;
 }
 
