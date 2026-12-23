@@ -198,6 +198,12 @@ tr.z-rel td:first-child{box-shadow:inset 4px 0 var(--red)}
   .subbar .meta{display:none}
   .tchip.lg{font-size:15px;padding:4px 8px}
 }
+/* FM2010 gibi: telefonda kariyer açıkken içerik öne gelir; marka afişi menüde ve imzada kalır, saat telefonun kendi saatinde */
+@media (max-width:600px){
+  .hero.kar{padding-top:4px}.hero.kar>.mascot,.hero.kar .ttl{display:none}.hero.kar .tabs{margin-top:0}
+  .stripe .now .clk{display:none}
+  .tk-dz{display:none}   /* diziliş üstteki şeritte zaten var: telefonda saha hemen görünür (FM2010 taktik ekranı) */
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .gdt{font-weight:700;overflow-wrap:anywhere}.lt .gdt{white-space:nowrap}.gdm{width:100%;table-layout:fixed;min-width:0!important}.gdm td{white-space:normal!important}.gdm td:nth-child(2){width:96px}.gdm .gdt{overflow-wrap:normal}@media(max-width:560px){.gdm td{font-size:14px;padding:6px 4px}.gdm td:nth-child(2){width:78px}.gdm .scr{font-size:16px;min-width:0;padding:2px 6px}}
 .devam .dv-n{font-size:15px;font-weight:800;background:#c8102e;color:#fff;border-radius:999px;padding:2px 9px;letter-spacing:0}
