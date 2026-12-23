@@ -3,7 +3,7 @@
    oyna : kendi takımını yönetirsin — yön tuşları/WASD koş, X pas (topsuzken oyuncu değiştir), Z şut (topsuzken top kapma), P duraklat.
    Telefonda: sol yarıda sanal kol, sağ altta PAS ve ŞUT düğmeleri.
    Oyuncu güçleri gerçek özelliklerden gelir: hız, top sürme, pas, bitiricilik, top kapma, kaleci refleksi. */
-import { motorKur, L, WD } from './motor.js';
+import { motorKur, L, WD, KALE_Y0, KALE_Y1 } from './motor.js';
 import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
@@ -105,7 +105,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
-      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button><button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
+      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button>${gorunum === 'modern' ? '' : `<button class="mbtn" data-m="b2" type="button" title="2B saha / yayın kamerası">${(() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })() ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'}</button>`}<button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
       <div class="strip">Maç başlamak üzere</div></div>
@@ -437,6 +437,38 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H * 0.35);
   }
 
+  /* ---------- FM2010 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
+  let ikiB = (() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })();
+  function render2B() {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#1b3a1c'; ctx.fillRect(0, 0, W, H);
+    const dik = H > W, ust = 118, alt = 64, yan = 10;
+    const aw = W - yan * 2, ah = H - ust - alt;
+    const uz = dik ? ah : aw, en = dik ? aw : ah;                // sahanın uzun kenarı ekranın uzun kenarına
+    const k = Math.min(uz / (L + 6), en / (WD + 6));
+    const ox = dik ? W / 2 : W / 2, oy = dik ? ust + ah / 2 : ust + ah / 2;
+    const Q = (x, y) => dik ? [ox + (y - WD / 2) * k, oy + (x - L / 2) * k] : [ox + (x - L / 2) * k, oy + (y - WD / 2) * k];
+    // çim şeritleri
+    for (let i = 0; i < 12; i++) { const a0 = Q(i * L / 12, 0), a1 = Q((i + 1) * L / 12, WD); ctx.fillStyle = i % 2 ? '#3d7a2c' : '#448533'; ctx.fillRect(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.abs(a1[0] - a0[0]), Math.abs(a1[1] - a0[1])); }
+    ctx.strokeStyle = 'rgba(250,250,245,.85)'; ctx.lineWidth = Math.max(1, k * 0.14); ctx.lineCap = 'round';
+    for (const pl of LINES) { ctx.beginPath(); pl.forEach((q, i) => { const [x, y] = Q(q[0], q[1]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); }
+    for (const sd of [0, 1]) { const x = sd ? L : 0, d = sd ? 1.6 : -1.6, a = Q(x, KALE_Y0), b = Q(x + d, KALE_Y1); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); }
+    let r = Math.max(9, Math.min(14, k * 1.5));
+    const yuv = (p, dolgu, kenar, yazi, no) => { const [x, y] = Q(p.x, p.y); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x + 1.5, y + 1.5, r, 0, 6.283); ctx.fill();
+      ctx.fillStyle = dolgu; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.lineWidth = Math.max(1.5, r * 0.18); ctx.strokeStyle = kenar; ctx.stroke();
+      if (no) { ctx.fillStyle = yazi; ctx.font = `700 ${Math.round(r * 1.05)}px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(no, x, y + 0.5); }
+      return [x, y]; };
+    { const r0 = r; r = r0 * 0.6; for (const y of M.yan || []) yuv(y, '#f2c230', '#111', '#111', ''); r = r0; }
+    { const r0 = r; r = r0 * 0.7; yuv(ref, '#f2c230', '#111', '#111', ''); r = r0; }   // hakem küçük ve sarı: siyah formalı takımla karışmasın
+    let tasiyan = null;
+    for (const p of players) { const kit = KIT[p.team], d = p.gk ? kit.gk : kit.shirt; const xy = yuv(p, d, p === M.poss ? '#f3d35a' : 'rgba(255,255,255,.9)', yaziRengi(d), String(p.i + 1)); if (p === M.poss) tasiyan = [p, xy]; }
+    if (tasiyan) { const [p, [x, y]] = tasiyan; ctx.font = `600 13px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const tw = ctx.measureText(p.ad).width + 8; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - tw / 2, y - r - 18, tw, 16); ctx.fillStyle = '#fff'; ctx.fillText(p.ad, x, y - r - 3); }
+    const [bx, by] = Q(ball.x, ball.y), bz = Math.min(6, ball.z || 0);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(bx + 1, by + 1, Math.max(3, r * 0.42), 0, 6.283); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by - bz * k * 0.25, Math.max(3, r * 0.42) * (1 + bz * 0.05), 0, 6.283); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function ikiBDugme() { for (const b of (kok.querySelectorAll?.('[data-m="b2"]') || [])) b.textContent = ikiB ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'; }
+
   /* ---------- HUD ---------- */
   const clkEl = $('.clk'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill'), canliEl = $('.akisCanli');
   let lastMin = -1;
@@ -577,7 +609,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       SES.guncelle(dt, ger, hucumEden === 0, !!tekrar, M.skor[0] - M.skor[1]);
       TH.hucum = hucumEden; TH.ger = tekrar ? 0 : ger;
     }
-    updCam(); if (!(MD && MD.yayinla(dt))) render(t);
+    updCam(); if (!(MD && MD.yayinla(dt))) { if (ikiB && !MD && !oyna) render2B(); else render(t); }
     hudSaydam(t);
     raf = requestAnimationFrame(frame);
   }
@@ -604,6 +636,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (m === 'basla') startMatch();
     else if (m === 'dur') durdur();
     else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
+    else if (m === 'b2') { ikiB = !ikiB; try { localStorage.setItem('cbm-2b', ikiB ? '1' : '0'); } catch (er) { /* */ } ikiBDugme(); evt(ikiB ? (dil === 'en' ? '🗺 2D pitch: the whole match from above' : '🗺 2B saha: bütün maç üstten') : (dil === 'en' ? '🎥 Broadcast camera' : '🎥 Yayın kamerası')); }
     else if (m === 'ses') { SES.ac(!SES.acik); if (SES.acik && running && !paused && !hizli) SES.baslat(); sesDugme(); }
     else if (m === 'hiz') { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = 'Hız x' + speed; try { localStorage.setItem('cbm-hiz', String(speed)); } catch (er) { /* tarayıcı belleği yok */ } }
     else if (m === 'izleme') { izleme = izleme === 'onemli' ? 'tam' : 'onemli'; try { localStorage.setItem('cbm-izleme', izleme); } catch (er) { /* */ } e.target.textContent = izlemeYazi(izleme, dil === 'en'); evt(dil === 'en' ? (izleme === 'onemli' ? '🎬 Highlights: quiet spells fly by' : '🎬 Full match: all 90 minutes') : (izleme === 'onemli' ? '🎬 Önemli anlar: pozisyonlar arası hızlı geçer' : '🎬 Tam maç: 90 dakikanın hepsi')); }
