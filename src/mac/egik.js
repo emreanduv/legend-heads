@@ -9,6 +9,7 @@ import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { modernAc } from './modern.js';
 import { anlatimKur } from './anlatim.js';
+import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -92,7 +93,7 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
 function izlemeOku() { try { return localStorage.getItem('cbm-izleme') === 'onemli' ? 'onemli' : 'tam'; } catch (e) { return 'tam'; } }
 const izlemeYazi = (v, en) => v === 'onemli' ? (en ? '🎬 Highlights' : '🎬 Önemli anlar') : (en ? '🎬 Full match' : '🎬 Tam maç');
 function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
-export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null, moral = null }) {
+export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null, moral = null, hava = null }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
   const oyna = mod === 'oyna' && benim >= 0;
@@ -102,7 +103,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   kok.innerHTML = `<div class="mac${dokunmatik ? ' dokunmatik' : ''}">
     <canvas></canvas><div class="vig"></div>
     <div class="top">
-      <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div>
+      <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div><div class="hv" hidden></div>
         <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
       <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button>${gorunum === 'modern' ? '' : `<button class="mbtn" data-m="b2" type="button" title="2B saha / yayın kamerası">${(() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })() ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'}</button>`}<button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
@@ -212,7 +213,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (tur === 'degisiklik' && $('.dgp')) degCiz();
   }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
-  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark });
+  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
   AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // FM tarzı anlatım satırı
   function yorumYaz(t, takim) { if (hizli || !t) return; evEl.textContent = t; evEl.classList?.remove?.('goal', 'kart', 'kirmizi', 'var', 'ofsayt', 'penalti'); evEl.classList?.add?.('yorum'); evEl.style?.setProperty?.('--tk', takim === 0 || takim === 1 ? KIT[takim].shirt : 'transparent'); }
@@ -438,6 +439,23 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H * 0.35);
   }
 
+  /* ---------- hava (G131): yağmur çizgileri ya da kar taneleri ekranın önünde; ıslak zemin hafif koyulaşır ---------- */
+  const DAMLA = Array.from({ length: 320 }, (_, i) => [((i * 7919) % 1000) / 1000, ((i * 104729) % 1000) / 1000, 0.6 + ((i * 31) % 40) / 100]);
+  function havaCiz(t) {
+    const Hv = M.hava, tur = Hv.tur, w = Hv.w;
+    if (w > 0.02 && !Hv.kar) { ctx.fillStyle = `rgba(14,22,36,${(0.16 * w).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }   // ıslaklık: sahne biraz kararır
+    if (tur !== 'yagmur' && tur !== 'saganak' && tur !== 'kar') return;
+    const kar = tur === 'kar', n = kar ? 140 : tur === 'saganak' ? 320 : 150, sn = (t || 0) / 1000, Y = H;
+    ctx.save(); ctx.lineCap = 'round';
+    if (kar) ctx.fillStyle = 'rgba(245,248,255,.85)'; else { ctx.strokeStyle = tur === 'saganak' ? 'rgba(200,215,235,.42)' : 'rgba(200,215,235,.32)'; ctx.lineWidth = 1.1; ctx.beginPath(); }
+    for (let i = 0; i < n; i++) {
+      const [a, b, h] = DAMLA[i];
+      if (kar) { const y = ((b + sn * 0.06 * h) % 1) * Y, x = ((a + Math.sin(sn * 0.8 + i) * 0.01) % 1) * W; ctx.beginPath(); ctx.arc(x, y, 1.2 + h * 1.4, 0, 6.283); ctx.fill(); }
+      else { const hz = tur === 'saganak' ? 1.9 : 1.4, y = ((b + sn * hz * h) % 1) * Y, x = ((a + sn * 0.12 * h) % 1) * W, l = (tur === 'saganak' ? 22 : 15) * h; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.18, y - l); }
+    }
+    if (!kar) ctx.stroke();
+    ctx.restore();
+  }
   /* ---------- FM2010 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
   let ikiB = (() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })();
   function render2B() {
@@ -471,7 +489,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function ikiBDugme() { for (const b of (kok.querySelectorAll?.('[data-m="b2"]') || [])) b.textContent = ikiB ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'; }
 
   /* ---------- HUD ---------- */
-  const clkEl = $('.clk'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill'), canliEl = $('.akisCanli');
+  const clkEl = $('.clk'), hvEl = $('.hv'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill'), canliEl = $('.akisCanli');
   let lastMin = -1;
   function updHud(z) {
     const m = Math.floor(M.clock / 60);
@@ -481,6 +499,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
     if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); }
     if (m !== lastMin || z || yazi !== clkEl.textContent) { lastMin = m; clkEl.textContent = yazi; clkEl.title = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); tlf.style.width = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100) + '%'; }
+    if (hvEl && hvEl.dataset.t !== M.hava.tur) { const t = M.hava.tur; hvEl.dataset.t = t; hvEl.hidden = t === 'acik'; hvEl.textContent = HAVA_IKON[t]; hvEl.title = HAVA_AD[t][dil === 'en' ? 1 : 0]; }   // G131
     s1.textContent = M.skor[0]; s2.textContent = M.skor[1];
     if (M.penaltilar) { s1.textContent = `${M.skor[0]} (${M.penaltilar.gol[0]})`; s2.textContent = `(${M.penaltilar.gol[1]}) ${M.skor[1]}`; }
   }
@@ -610,7 +629,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       SES.guncelle(dt, ger, hucumEden === 0, !!tekrar, M.skor[0] - M.skor[1]);
       TH.hucum = hucumEden; TH.ger = tekrar ? 0 : ger;
     }
-    updCam(); if (!(MD && MD.yayinla(dt))) { if (ikiB && !MD && !oyna) render2B(); else render(t); }
+    updCam(); if (!(MD && MD.yayinla(dt))) { if (ikiB && !MD && !oyna) render2B(); else render(t); havaCiz(t); }
     hudSaydam(t);
     raf = requestAnimationFrame(frame);
   }
