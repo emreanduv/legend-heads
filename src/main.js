@@ -1057,7 +1057,7 @@ const EYLEM = {
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
   ayUygula: () => {
     const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
-    if (deg('tema')) temaYaz(T.tema === 'koyu' ? 'koyu' : 'acik');
+    if (deg('tema')) temaYaz(['koyu', 'acik', 'sistem'].includes(T.tema) ? T.tema : 'sistem');
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
     if (deg('gorunum')) gorunumYaz(T.gorunum);
     if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }

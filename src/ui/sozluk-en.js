@@ -376,6 +376,8 @@ export const EN = {
   "Aydınlık ya da karanlık görünüm; maç ekranı değişmez.": "Light or dark look; the match screen stays the same.",
   "Aydınlık": "Light",
   "Karanlık": "Dark",
+  "Sistem: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.": "System: follows the device's light/dark setting. The match screen stays the same.",
+  "Sistem": "System",
   "Genel Bakış": "Overview",
   "Sportif Dir.": "DoF",
   "Takım": "Team",
