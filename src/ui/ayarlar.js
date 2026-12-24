@@ -10,8 +10,19 @@ export function otoDevamOku() { try { const x = localStorage.getItem(OTO); if (x
 export function otoDevamYaz(v) { try { localStorage.setItem(OTO, String(v)); } catch { /* depolama yok */ } }
 
 const TEMA = 'cbm.tema';
-export function temaOku() { try { return localStorage.getItem(TEMA) === 'koyu' ? 'koyu' : 'acik'; } catch { return 'acik'; } }
-export function temaUygula(t = temaOku()) { if (typeof document !== 'undefined') document.documentElement.dataset.tema = t; }
+/* Tema (G125): Sistem / Aydınlık / Karanlık. Sistem cihazın açık/koyu ayarını izler ve varsayılandır; maç ekranı değişmez. */
+const sistemKoyu = () => { try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch { return false; } };
+export function temaOku() { try { const v = localStorage.getItem(TEMA); return v === 'koyu' || v === 'acik' ? v : 'sistem'; } catch { return 'sistem'; } }
+let temaSecim = 'sistem', temaDinliyor = false;
+export function temaUygula(t = temaOku()) {
+  if (typeof document === 'undefined') return;
+  temaSecim = t;
+  document.documentElement.dataset.tema = t === 'sistem' ? (sistemKoyu() ? 'koyu' : 'acik') : t;
+  if (!temaDinliyor) {                                       // cihaz gece/gündüz değişince Sistem seçiliyse tema da değişir
+    temaDinliyor = true;
+    try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (temaSecim === 'sistem') temaUygula('sistem'); }); } catch { /* eski tarayıcı */ }
+  }
+}
 /* Ekran ölçeği (PC): FM'deki gibi çözünürlük seç; arayüz o çözünürlükteymiş gibi büyür. Otomatik = ekranın kendi boyu.
    Masaüstü uygulamasında Electron'un yakınlaştırması (pencere boyu ve düzen buna göre), tarayıcıda CSS zoom. */
 const OLCEK = 'cbm.olcek';
@@ -50,7 +61,7 @@ export function ayarlar(S, UI, dil) {
   return `<div class="ph"><h2>⚙️ Ayarlar</h2><span class="dim">Seçimlerini yap, sonra uygula</span></div>
   <div class="pnl"><div class="cap">🎮 Oyun</div><div class="bd ay">
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
-    ${sat('tema', '🎨 Tema', 'Aydınlık ya da karanlık görünüm; maç ekranı değişmez.', b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
+    ${sat('tema', '🎨 Tema', 'Sistem: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.', b('tema', 'sistem', '📱 Sistem') + b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Yazıları ve ekranı büyütür: seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
     ${sat('gorunum', '🏟️ Maç görünümü', 'Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Sonuçlar ikisinde de aynı.', b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
