@@ -101,6 +101,7 @@ import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
+import { macHavasi } from './core/hava.js';
 
 const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
@@ -1267,10 +1268,11 @@ const EYLEM = {
       puanBak(fikstur, sonuc, benEv);
       git('genel', null, false);
     };
+    const hava = macHavasi(D, fikstur, evId, depId, S.kariyer.gun);              // G131: tarih, ülke ve maça göre (aynı maç hep aynı hava)
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
-      const M = motorKur({ takimlar, uzatmaFark }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
+      const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
 };
 /* Maç içi canlı puan durumu (FM2010): lig maçında aynı günün öbür maçları maç başlarken oynatılır (gün bitince zaten

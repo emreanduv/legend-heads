@@ -20,8 +20,9 @@ import { rolBul } from '../core/taktik.js';
 import { T as TR_EN, A as TA } from '../core/metin.js';
 import { DIZILIS, uyum, arkaSayisi } from '../core/taktik.js';
 import { macRiski } from '../core/saglik.js';
+import { ISLAK, HAVA_IKON } from '../core/hava.js';
 
-export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 18, uzatmaFark = null }) {
+export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 18, uzatmaFark = null, hava = null }) {
   /* uzatmaFark: eleme maçı — 90 dakika sonunda (ev − deplasman) bu farksa uzatma (2×15) oynanır, yine eşitse penaltılar.
      tek maçta 0; rövanşta ilk maçın farkı. null: uzatma yok */
   /* takimlar: [{ xi:[11], dizilis, yedek:[oyuncu], gorev:{kaptan,penalti,korner,serbest}, zihniyet, pres }] — yoksa 4-4-2 */
@@ -63,10 +64,29 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const takim = t => players.filter(p => p.team === t);
   const ref = { team: 2, x: 50, y: 28, vx: 0, vy: 0, ph: 0, skin: '#d9a882', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1 };
 
+  /* ---------- hava (G131): akış dakikaya göre değişir; zemin ıslaklığı w (0–1) yağış başlayınca ~8 dk'da artar, dinince ~30 dk'da kurur ---------- */
+  let zeminSurt = 1;
+  function havaAdim(dt) {
+    const H = M.hava, d = dk(), a = H.akis;
+    let tur = a[0].tur; for (const x of a) if (d >= x.dk) tur = x.tur;
+    if (!H.ilk) { H.ilk = true; if (tur !== 'acik') yaz(TR_EN(`${HAVA_IKON[tur]} Maç ${{ bulut: 'kapalı havada', yagmur: 'yağmur altında', saganak: 'sağanak altında', kar: 'kar altında' }[tur]} başlıyor${ISLAK[tur] ? ', zemin ıslak' : ''}`, `${HAVA_IKON[tur]} Kick-off ${{ bulut: 'under grey skies', yagmur: 'in the rain', saganak: 'in a downpour', kar: 'in the snow' }[tur]}${ISLAK[tur] ? ', wet pitch' : ''}`), 'hava'); }
+    if (tur !== H.tur) {
+      const once = H.tur; H.tur = tur;
+      const ISL = t => ISLAK[t] > 0;
+      yaz(ISL(tur) ? TR_EN(tur === 'kar' ? `${HAVA_IKON.kar} Kar başladı, zemin ağırlaşıyor` : tur === 'saganak' ? `${HAVA_IKON.saganak} Sağanak bastırdı, top zeminde kayıyor` : `${HAVA_IKON.yagmur} Yağmur başladı, zemin ıslanıyor`,
+        tur === 'kar' ? `${HAVA_IKON.kar} Snow is falling, the pitch is getting heavy` : tur === 'saganak' ? `${HAVA_IKON.saganak} A downpour! The ball is skidding` : `${HAVA_IKON.yagmur} Rain has started, the pitch is getting wet`)
+        : TR_EN(ISL(once) ? `${HAVA_IKON[tur]} Yağış dindi` : `${HAVA_IKON[tur]} Hava kapandı`, ISL(once) ? `${HAVA_IKON[tur]} The rain has stopped` : `${HAVA_IKON[tur]} Clouds roll in`), 'hava');
+    }
+    const hedef = ISLAK[tur] || 0, oran = dt * hiz / 60 / (hedef > H.w ? 8 : 30);
+    H.w = hedef > H.w ? Math.min(hedef, H.w + oran) : Math.max(hedef, H.w - oran * (hedef ? 1 : 0.8));
+    zeminSurt = tur === 'kar' || (H.kar && H.w > 0) ? 1 + H.w * 0.4 : 1 - H.w * 0.25;
+    if (tur === 'kar') H.kar = true;
+  }
   /* ---------- durum ---------- */
   const ball = { x: L / 2, y: 34, z: 0, vx: 0, vy: 0, vz: 0 };
   const M = {
     players, ball, ref, skor: [0, 0], clock: 0, half: 1, bitti: false, kutlama: 0,
+    hava: (() => { const akis = hava?.akis?.length ? hava.akis : [{ dk: 0, tur: 'acik' }], tur = akis[0].tur; return { akis, tur, w: (ISLAK[tur] || 0) * 0.7, kar: tur === 'kar' }; })(),
     poss: null,           // topu ayağında tutan
     son: null,            // topa son dokunan
     ucus: null,           // havadaki/yerdeki pas ya da şut: {tip, from, to, ofsayt, t}
@@ -172,7 +192,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     if (b.z < 0) { b.z = 0; if (b.vz < -1.6) { b.vz = -b.vz * 0.45; b.vx *= 0.8; b.vy *= 0.8; } else b.vz = 0; }   // sekişte çim hız alır
     const v = hyp(b.vx, b.vy);
     if (v > 0) {
-      const yavas = b.z < 0.03 ? (2.3 + 0.07 * v) * h : 0.03 * v * h;     // çimde sürtünme, havada hava direnci
+      const yavas = b.z < 0.03 ? (2.3 + 0.07 * v) * h * zeminSurt : 0.03 * v * h;     // çimde sürtünme (ıslakta top kayar, karda ağırlaşır), havada hava direnci
       const k = Math.max(0, v - yavas) / v; b.vx *= k; b.vy *= k;
     }
     b.x += b.vx * h; b.y += b.vy * h;
@@ -189,7 +209,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   function yerdenHiz(d, alt = 10, ust = 26, son = 8.5) { return clamp(Math.sqrt(son * son + 2 * 2.6 * d) + 0.5, alt, ust); }
   function pasAt(p, to, hx, hy, tip = 'pas') {
     const d = hyp(hx - ball.x, hy - ball.y);
-    const hata = (0.06 - p.a.pas * 0.045) * d * (M.poss && baski(p) < 2 ? 1.6 : 1);
+    const hata = (0.06 - p.a.pas * 0.045) * d * (M.poss && baski(p) < 2 ? 1.6 : 1) * (1 + M.hava.w * 0.3);   // ıslak zeminde pas sekip kaçar
     hx += R(-hata, hata); hy += R(-hata, hata);
     let ofs = to && to.team === p.team && rel(p.team, to.x, to.y)[0] > ofsaytCizgisi(p.team) + 0.3 && rel(p.team, to.x, to.y)[0] > L / 2, yakin = false;
     if (!ofs && to && to.team === p.team && !M.duran) {          // koşu zamanlaması: çizgideki forvet bir adım erken çıkabilir
@@ -1046,8 +1066,10 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     M.clock += dt * hiz;
     akisOrnek(dt);
-    for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4));
-    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * dt * hiz / 5400) sakatlan(p);
+    havaAdim(dt);
+    const agir = 1 + M.hava.w * 0.25;                                // ağır zemin daha çok yorar, sakatlık riskini artırır
+    for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4) * agir);
+    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (1 + M.hava.w * 0.35) * dt * hiz / 5400) sakatlan(p);
     yapayDegisiklik();
     // uzatma: 45. ve 90. dakikada dördüncü hakem tabelayı kaldırır; hakem tehlikeli pozisyon bitmeden düdüğü çalmaz
     const sinir = SINIR[M.half] * 60;
@@ -1356,7 +1378,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const top = M.istat.top[0] + M.istat.top[1] || 1, y = Math.round(M.istat.top[0] / top * 100);
     /* skor: 90 dakikanın skoru (lig/kupa kayıtları için); uzatma oynandıysa uz: { uzatma: uzatmada atılanlar, pen: penaltılar } */
     const s90 = M.skor90 || M.skor, uz = M.uzatmaVar ? { uzatma: [M.skor[0] - s90[0], M.skor[1] - s90[1]], ...(M.penaltilar ? { pen: [...M.penaltilar.gol] } : {}) } : null;
-    return { kond: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(p.kond * 100)]).concat(M.cikanlar.flatMap((l, t) => l.map(o => [t, o.id, null]))), kartlar: M.kartlar.slice(), skor: [...s90], toplamSkor: [...M.skor], uz, goller: M.goller, sut: M.istat.sut, isabet: M.istat.isabet, korner: M.istat.korner, faul: M.istat.faul, ofsayt: M.istat.ofsayt,
+    return { hava: { akis: M.hava.akis, w: Math.round(M.hava.w * 100) / 100 }, kond: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(p.kond * 100)]).concat(M.cikanlar.flatMap((l, t) => l.map(o => [t, o.id, null]))), kartlar: M.kartlar.slice(), skor: [...s90], toplamSkor: [...M.skor], uz, goller: M.goller, sut: M.istat.sut, isabet: M.istat.isabet, korner: M.istat.korner, faul: M.istat.faul, ofsayt: M.istat.ofsayt,
       xg: M.istat.xg.map(v => Math.round(v * 100) / 100), sutlar: M.istat.sutlar, akis: M.akisSimdi(), topla: [y, 100 - y], pas: M.istat.pas, isabetliPas: M.istat.isabetliPas, olaylar: M.olaylar, sakatlar: M.sakatlar.slice(),
       notlar: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(M.not(p) * 10) / 10]), sari: [...M.istat.sari], kirmizi: [...M.istat.kirmizi], var: M.istat.var, degisiklik: M.degisiklik.map(x => x.sayi), degisimler: (M.degisimler || []).slice() };
   };

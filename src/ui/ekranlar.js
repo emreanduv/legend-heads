@@ -45,6 +45,7 @@ const yasYazi = o => `${o.yas}`;
 /* ---------- Beklenti: kulübün ligdeki güç sırasına göre ---------- */
 export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
+import { macHavasi, havaTahmin } from '../core/hava.js';
 
 /* ---------- Ana menü ---------- */
 /* kulüp tesisleri ve yönetimden yatırım isteği */
@@ -687,7 +688,7 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
   const rakip = sm.ev === ben ? dep : ev;
   return `<div class="ph"><h2>⚽ Maç önü · <g>${sm.kupa ? esc(asamaAdi(sm)) : sm.hafta + '. hafta'}</g></h2><span class="r">${sm.kupa ? yarisma(sm) + ' ' + esc(kupaBilgi(sm.kupa).ad) : esc(D.ligler[sz.lig].ad)}</span></div>
   ${sm.kupa && sm.ayak === 2 ? (() => { const ilk = sz.maclar.find(x => x.kupa === sm.kupa && x.esle === sm.esle && x.ayak === 1); return ilk?.s ? `<div class="bildirim">İlk maç: ${esc(D.kulupler[ilk.ev].kisa)} ${ilk.s[0]}-${ilk.s[1]} ${esc(D.kulupler[ilk.dep].kisa)}. Toplam skorda eşitlik olursa uzatma ve penaltılar.</div>` : ''; })() : sm.kupa && sm.tek ? '<div class="bildirim">Tek maç eleme: beraberlikte uzatma ve penaltılar.</div>' : ''}
-  <div class="pnl macpnl"><div class="bd"><div class="fixcard"><div class="side">${rozet(ev, true)}${tchip(ev)}${bilgi(ev)}</div><div class="vs">VS<small>${tarihSaat(sm.zaman)}</small><small>${esc(ev.stad?.ad || '')}</small></div><div class="side">${rozet(dep, true)}${tchip(dep)}${bilgi(dep)}</div></div>
+  <div class="pnl macpnl"><div class="bd"><div class="fixcard"><div class="side">${rozet(ev, true)}${tchip(ev)}${bilgi(ev)}</div><div class="vs">VS<small>${tarihSaat(sm.zaman)}</small><small>${esc(ev.stad?.ad || '')}</small><small class="mo-hava" title="${TT('Hava tahmini', 'Forecast')}">${esc(havaTahmin(macHavasi(D, sm, ev.id, dep.id), DILK.en))}</small></div><div class="side">${rozet(dep, true)}${tchip(dep)}${bilgi(dep)}</div></div>
     ${(() => { const L = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(o => o.sakat); return L.length ? `<p class="merkez mo-sakat">🩹 Oynayamayacaklar: ${L.map(o => `<b>${esc(o.soyad)}</b> <span class="dim">(${esc(o.sakat.tur)}, ${donusYazi(o.sakat)})</span>`).join(', ')}</p>` : ''; })()}
     <p class="merkez mo-son">Son kontrol: ilk 11'ini, yedeklerini ve görevleri aşağıdan gözden geçir. İstersen asistanın kadrosuyla çık.</p>
     ${macGunu ? '' : `<div class="bildirim">Maç günü ${esc(tarihSaat(sm.zaman))}. Kadronu ve taktiğini şimdiden hazırlayabilirsin; maç günü <b>Devam</b> seni buraya getirir.</div>`}
