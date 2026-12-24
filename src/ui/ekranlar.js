@@ -630,9 +630,46 @@ export function taktik(S, UI, T) {
         ${Array.from({ length: 9 }, (_, j) => { const o = D.oyuncular[T.yedek[j]]; return `<button class="tk-yd ${sec === 'y' + j ? 'on' : ''}" data-act="slot" data-v="y${j}" type="button">${o ? `${mevkiEt(o.mevki)} <b>${esc(o.soyad)}</b>` : '<span class="faint">boş</span>'}</button>`; }).join('')}
       </div></div>
       <div class="pnl"><div class="cap">Görevler</div><div class="bd tk-gor">${secim('© Kaptan', 'kaptan')}${secim('Penaltı', 'penalti')}${secim('Korner', 'korner')}${secim('Serbest vuruş', 'serbest')}</div></div>
+      ${duranTahtasi(S, UI, T, ilk)}
     </div>
     <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th><th class="c gizle-tel">Yaş</th><th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c">Kond.</th></tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
   </div>${secici}`;
+}
+
+/* ---------- Duran top tahtası (G130): korner ve serbest vuruş planı, maçta uygulanır ---------- */
+const DT_BOLGE = [['on', 'Ön direk', 38, 7, 'ön direğe'], ['nokta', 'Penaltı noktası', 50, 16, 'penaltı noktasına'], ['arka', 'Arka direk', 63, 8, 'arka direğe'], ['yay', 'Ceza yayı', 50, 31, 'ceza yayına'], ['kisa', 'Kısa', 17, 6, 'kısa']];
+const dtX = x => (x - 10) / 80 * 100, dtY = y => y / 48 * 100;   // tahta birimi → % (ceza sahası çevresi: 80 × 48 birim, 1 birim ≈ 0,68 m)
+function duranTahtasi(S, UI, T, ilk) {
+  const tip = UI.dtTip === 'serbest' ? 'serbest' : 'korner', P = T.duran?.[tip] || {};
+  const D = S.D, uyg = D.oyuncular[T[tip]];
+  const tercih = tip === 'serbest' ? P.tercih || 'oto' : P.bolge ? 'cizili' : 'oto';
+  const bolgeAcik = tip === 'korner' || tercih === 'orta';
+  const bolge = tip === 'serbest' && tercih === 'kisa' ? 'kisa' : P.bolge || null;
+  const h = P.hedef && D.oyuncular[P.hedef];
+  const sp = (act, v, on, a, title = '') => `<button class="sp ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" ${title ? `title="${title}"` : ''} type="button">${a}</button>`;
+  const sekme = sp('dtTip', 'korner', tip === 'korner', '⛳ Korner') + sp('dtTip', 'serbest', tip === 'serbest', '🎯 Serbest vuruş');
+  const tercihSat = tip === 'serbest' ? `<div class="row tk-z"><span class="dim">Vuruş</span>${[['oto', 'Otomatik'], ['sut', 'Doğrudan kaleye'], ['orta', 'Ceza sahasına orta'], ['kisa', 'Kısa pas']].map(([v, a]) => sp('dtTercih', v, tercih === v, a)).join('')}</div>` : '';
+  const ux = tip === 'korner' ? 11 : 50, uy = tip === 'korner' ? 1 : 44;                          // tahtada top: korner sol köşe, serbest vuruş yayın 13 m gerisi
+  const hedefNok = bolge && (tip === 'serbest' && bolge === 'kisa' ? ['kisa', 'Kısa', 60, 41] : DT_BOLGE.find(b => b[0] === bolge));
+  const ok = hedefNok ? `<line x1="${ux}" y1="${uy}" x2="${hedefNok[2]}" y2="${hedefNok[3]}" class="dt-ok${tercih === 'kisa' || bolge === 'kisa' ? ' kisa' : ''}" marker-end="url(#dtUc)"/>` : '';
+  const kosu = hedefNok && P.kosu === 'gec' && bolge !== 'kisa' && bolge !== 'yay' && h ? `<path d="M50 31 Q${(50 + hedefNok[2]) / 2 + 7} ${(31 + hedefNok[3]) / 2 + 3} ${hedefNok[2]} ${hedefNok[3] + 2.5}" class="dt-kosu" marker-end="url(#dtUc2)"/>` : '';
+  const noktalar = bolgeAcik || tercih === 'kisa' ? DT_BOLGE.filter(b => tip === 'korner' || b[0] !== 'kisa').map(([v, a, x, y]) =>
+    `<button class="dt-n ${bolge === v ? 'on' : ''}" style="left:${dtX(x)}%;top:${dtY(y)}%" data-act="dtBolge" data-v="${v}" type="button" ${tip === 'serbest' && tercih !== 'orta' ? 'disabled' : ''}><i></i><span>${a}</span></button>`).join('') : '';
+  const tahta = `<div class="dt-saha"><svg viewBox="10 0 80 48" preserveAspectRatio="none" aria-hidden="true">
+      <defs><marker id="dtUc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="dtUc2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f3d35a"/></marker></defs>
+      <rect x="20.4" y="0" width="59.2" height="24.3" class="dt-c"/><rect x="36.5" y="0" width="27" height="8.1" class="dt-c"/><circle cx="50" cy="16.2" r=".7" class="dt-k"/><path d="M39.2 24.3 A13.5 13.5 0 0 0 60.8 24.3" class="dt-c"/><rect x="44.6" y="-1" width="10.8" height="2" class="dt-k"/><path d="M10 3 A2 2 0 0 0 12 1" class="dt-c"/>
+      <circle cx="${ux}" cy="${uy}" r="2.6" class="dt-top"/>${ok}${kosu}</svg>${noktalar}
+      ${hedefNok && h ? `<span class="dt-ad" style="left:${dtX(hedefNok[2])}%;top:${dtY(hedefNok[3]) + 15}%">${esc(h.soyad)}</span>` : ''}</div>`;
+  const adaylar = ilk.filter(o => o.mevki !== 'KL' && o.id !== T[tip]);
+  const hedefSec = `<label class="tk-g"><span>Hedef oyuncu</span><select data-dt="hedef"><option value="">${TT('Otomatik (kafası en iyi)', 'Automatic (best header)')}</option>${adaylar.map(o => `<option value="${o.id}" ${P.hedef === o.id ? 'selected' : ''}>${esc(oyuncuAdi(o))} · ${TT('kafa', 'heading')} ${o.oz?.kaf ?? '—'}</option>`).join('')}</select></label>`;
+  const kosuSat = h && bolge && bolge !== 'kisa' && bolge !== 'yay' ? `<div class="row tk-z"><span class="dim">Koşu</span>${sp('dtKosu', 'yerinde', P.kosu !== 'gec', 'Bölgede bekler')}${sp('dtKosu', 'gec', P.kosu === 'gec', 'Geç koşu (yaydan)', 'Hedef oyuncu ceza yayında bekler, vuruştan hemen önce bölgeye koşar')}</div>` : '';
+  const ozet = tip === 'korner'
+    ? (bolge ? `${uyg ? esc(uyg.soyad) : 'Kullanan'} ${bolge === 'kisa' ? 'kısa oynar' : 'topu ' + DT_BOLGE.find(b => b[0] === bolge)[4] + ' gönderir'}${h ? ` · hedef ${esc(h.soyad)}` : ''}` : 'Otomatik: kullanan kafası en iyi oyuncuya ortalar.')
+    : ({ oto: 'Otomatik: kaleye yakınsa şut, uzaksa pas.', sut: `${uyg ? esc(uyg.soyad) : 'Kullanan'} 35 metre içinden doğrudan kaleye vurur.`, orta: `${uyg ? esc(uyg.soyad) : 'Kullanan'} ${(DT_BOLGE.find(b => b[0] === (bolge || 'nokta')) || [])[4]} ortalar, kafası iyi dört oyuncu ceza sahasına girer${h ? ` · hedef ${esc(h.soyad)}` : ''}.`, kisa: `Kısa pas${h ? ` ${esc(h.soyad)}'e` : ' yandaki oyuncuya'}; rakip yerleşmeden oyun kurulur.` })[tercih];
+  return `<div class="pnl dt"><div class="cap">📐 Duran top tahtası <span>Kullanan: ${uyg ? esc(uyg.soyad) : '—'} · Görevler'den değişir</span></div><div class="bd">
+    <div class="row tk-z">${sekme}${T.duran?.[tip] ? sp('dtSifirla', tip, false, '↺ Otomatiğe dön') : ''}</div>${tercihSat}
+    <div class="dt-gov">${tahta}<div class="dt-yan">${bolgeAcik ? `<p class="dim">Topun gideceği yere dokun.</p>` : ''}${tercih !== 'oto' && tercih !== 'sut' ? hedefSec : ''}${kosuSat}<p class="dt-ozet">${ozet}</p></div></div>
+  </div></div>`;
 }
 
 /* ---------- Maç önü (Devam ile gelinir) ---------- */

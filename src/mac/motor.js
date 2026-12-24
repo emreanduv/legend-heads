@@ -407,14 +407,43 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     M.poss = null; M.ucus = null; kararPlan = null;
     Object.assign(ball, { x, y, z: 0, vx: 0, vy: 0, vz: 0 });
   }
+  /* duran top tahtası (G130): menajerin çizdiği korner / serbest vuruş planı. T[t].duran = { korner: {bolge, hedef, kosu}, serbest: {tercih, bolge, hedef, kosu} }.
+     bolge: on (ön direk) · nokta (penaltı noktası) · arka (arka direk) · yay (ceza yayı) · kisa (kısa korner). Plan yoksa motor eskisi gibi oynar. */
+  const DURAN_BOLGE = { on: [L - 5, 2.5], nokta: [L - 11, 0], arka: [L - 5.5, -3.5], yay: [L - 18, 3], kisa: [L - 5, 28] };
+  function duranPlan(D) {
+    const P = T[D.takim]?.duran?.[D.tip]; if (!P) return null;
+    if (D.tip === 'serbest') { if (!P.tercih || P.tercih === 'oto') return null; if (P.tercih !== 'sut' && rel(D.takim, D.x, D.y)[0] < L - 40) return null; }
+    else if (!P.bolge) return null;
+    const s = rel(D.takim, D.x, D.y)[1] < 34 ? -1 : 1;           // top hangi kanatta: ön direk o tarafta
+    const bolge = D.tip === 'serbest' ? (P.tercih === 'orta' ? P.bolge || 'nokta' : P.tercih === 'kisa' ? 'kisa' : null) : P.bolge;
+    const [brx, bry] = rel(D.takim, D.x, D.y);
+    const nokta = b => {
+      if (b === 'kisa' && D.tip === 'serbest') return [Math.min(brx + 5, L - 3), bry + (bry < 34 ? 5 : -5)];   // serbest vuruşta kısa pas topun yanına
+      const [x, dy] = DURAN_BOLGE[b]; return [x, 34 + s * dy];
+    };
+    const aday = takim(D.takim).filter(q => q !== D.uygulayan && !q.gk);
+    const h = (P.hedef && aday.find(q => q.o?.id === P.hedef)) || null;
+    return { P, bolge, nokta, h, gec: P.kosu === 'gec' && h && bolge && bolge !== 'kisa' && bolge !== 'yay' };
+  }
   function duranYerlesim(p, dt) {                              // duran top sırasında oyuncuların gideceği yer
     const D = M.duran, t = p.team, att = t === D.takim;
     if (p === D.uygulayan) { git(p, D.x - dirOf(t) * (D.tip === 'korner' ? 0 : 0.6), D.y, 7.5, dt); return; }
+    const pl = att && (D.tip === 'korner' || D.tip === 'serbest') ? (D.plan ??= duranPlan(D) || false) : null;
+    if (pl && pl.bolge) {                                        // çalışılmış duran top: hedef oyuncu bölgesine, kısa kornerde biri yanına
+      const [bx, by] = pl.nokta(pl.bolge);
+      if (pl.bolge === 'kisa') {
+        pl.k ??= pl.h || enYakin(takim(t).filter(q => q !== D.uygulayan && !q.gk && q.hat !== 'D'), ...wld(t, bx, by))[0] || null;   // bir kez seçilir
+        if (p === pl.k) return git(p, ...wld(t, bx, by), 6, dt);
+      } else if (p === pl.h) {
+        if (pl.gec && D.sure > 0.9) { const [yx, yy] = pl.nokta('yay'); return git(p, ...wld(t, yx, yy - (yy - 34) * 0.5), 6, dt); }   // geç koşu: yaydan bekler
+        return git(p, ...wld(t, bx, by), pl.gec ? 8 : 6, dt);                                                                             // vuruştan hemen önce bölgeye koşar
+      }
+    }
     if (D.tip === 'korner') {
       const gx = goalX(D.takim);
       const kutu = [[L - 5.5, 31], [L - 9, 35], [L - 11, 30], [L - 7, 38.5], [L - 12, 40], [L - 3, 33]];
       if (att) {
-        const kutudakiler = takim(D.takim).filter(q => q !== D.uygulayan && !q.gk).sort((a, b) => (b.rol === 'STP') - (a.rol === 'STP') || (b.rol === 'SF') - (a.rol === 'SF') || b.a.kaf - a.a.kaf).slice(0, 5);
+        const kutudakiler = takim(D.takim).filter(q => q !== D.uygulayan && !q.gk && !(pl && q === pl.h)).sort((a, b) => (b.rol === 'STP') - (a.rol === 'STP') || (b.rol === 'SF') - (a.rol === 'SF') || b.a.kaf - a.a.kaf).slice(0, pl && pl.h ? 4 : 5);
         const sira = kutudakiler.indexOf(p);
         if (sira >= 0) { const [hx, hy] = wld(D.takim, kutu[sira][0], kutu[sira][1]); return git(p, hx, hy, 6, dt); }
         const [hx, hy] = wld(D.takim, p.hat === 'D' ? 62 : 76, p.by < 34 ? 18 + p.i : 50 - p.i); return git(p, hx, hy, 6, dt);
@@ -431,6 +460,11 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       if (p.gk && !att) return git(p, goalX(D.takim) - dirOf(D.takim) * 0.3, 34, 4, dt);
       const [hx, hy] = kutuDisiNokta(D.takim, ...wld(D.takim, L - 20.5 - (p.i % 3) * 1.5, 14 + (p.i * 4.3 + t * 3) % 40), D.x, D.y);
       return git(p, hx, hy, 6, dt);
+    }
+    if (pl && pl.P.tercih === 'orta') {                         // ortaya çalışılmış serbest vuruş: kafası iyi dört oyuncu ceza sahasına
+      const kutu = [[L - 7, 31], [L - 10, 36], [L - 12, 30], [L - 8, 39]];
+      const giden = takim(t).filter(q => q !== D.uygulayan && !q.gk && q !== pl.h).sort((a, b) => b.a.kaf - a.a.kaf).slice(0, 4), i = giden.indexOf(p);
+      if (i >= 0) return git(p, ...wld(t, kutu[i][0], kutu[i][1]), 6, dt);
     }
     // diğer duran toplar: şekle göre, top sahibinin rakipleri 9 m uzakta
     const [rx, ry] = sekil(p), [hx, hy] = wld(t, rx, ry);
@@ -454,6 +488,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     if (M.istat.dbg) { const j = hyp(p.x - (D.x - dirOf(p.team) * 0.5), p.y - D.y); M.istat.dbg.sicraMax = Math.max(M.istat.dbg.sicraMax || 0, j); if (j > 3) M.istat.dbg.sicra3 = (M.istat.dbg.sicra3 || 0) + 1; M.istat.dbg.duranN = (M.istat.dbg.duranN || 0) + 1; }
     p.x = D.x - dirOf(p.team) * 0.5; p.y = D.y;
     M.poss = p; M.son = p; ball.x = D.x; ball.y = D.y;
+    const pl = D.plan || null;
+    if (pl && (D.tip === 'korner' || D.tip === 'serbest') && duranPlanUygula(D, p, pl)) return;
     if (D.tip === 'korner') {
       const hedefler = takim(D.takim).filter(q => ceza(D.takim, q.x, q.y) && !q.gk);
       const q = hedefler.sort((a, b) => b.a.kaf - a.a.kaf + R(-0.5, 0.5))[0];
@@ -608,6 +644,27 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     } else { o.kc = 0.6; if (rnd() < 0.25) yaz(TR_EN(`${p.ad} rakibini geçti`, `${p.ad} beats his man`)); }
   }
 
+  function duranPlanUygula(D, p, pl) {                         // true: plan uygulandı
+    const t = p.team, BOLGE_AD = { on: ['ön direğe', 'to the near post'], nokta: ['penaltı noktasına', 'to the penalty spot'], arka: ['arka direğe', 'to the far post'], yay: ['ceza yayına', 'to the edge of the box'] };
+    if (D.tip === 'serbest' && pl.P.tercih === 'sut') {
+      const [rx, ry] = rel(t, D.x, D.y); if (hyp(L - rx, 34 - ry) > 35) return false;
+      yaz(TR_EN(`Çalışılmış serbest vuruş: ${p.ad} doğrudan kaleye`, `Rehearsed free kick: ${p.ad} goes for goal`)); sutCek(p); M.ucus.xg *= 0.7; return true;
+    }
+    if (pl.bolge === 'kisa') {
+      const [bx, by] = pl.nokta('kisa'), [wx, wy] = wld(t, bx, by);
+      const k = pl.k || pl.h || enYakin(takim(t).filter(q => q !== p && !q.gk), wx, wy)[0]; if (!k) return false;
+      yaz(TR_EN(`Çalışılmış ${D.tip === 'korner' ? 'korner' : 'serbest vuruş'}: kısa pas ${k.ad}'e`, `Rehearsed ${D.tip === 'korner' ? 'corner' : 'free kick'}: short to ${k.ad}`));
+      pasAt(p, k, k.x, k.y); return true;
+    }
+    if (!pl.bolge) return false;
+    const [bx, by] = pl.nokta(pl.bolge), [wx, wy] = wld(t, bx, by);
+    const q = pl.h || enYakin(takim(t).filter(o => o !== p && !o.gk), wx, wy)[0]; if (!q) return false;
+    const sap = Math.max(0.6, 2.4 - (p.a.ort + p.a.dur) * 0.9);   // iyi ortacı çizilen yere daha yakın atar
+    pasAt(p, q, wx + R(-sap, sap), wy + R(-sap, sap), 'orta');
+    const [tr, en] = BOLGE_AD[pl.bolge];
+    yaz(TR_EN(`Çalışılmış ${D.tip === 'korner' ? 'korner' : 'serbest vuruş'}: ${p.ad} ${tr} · ${q.ad}${pl.gec ? ' koşuyla geldi' : ''}`, `Rehearsed ${D.tip === 'korner' ? 'corner' : 'free kick'}: ${p.ad} ${en} · ${q.ad}${pl.gec ? ' arrives late' : ''}`));
+    return true;
+  }
   /* ---------- hakem: korner, faul, avantaj, kart, kırmızı; VAR ---------- */
   const FAUL_K = 28;
   function kornerVer(hucumT) {

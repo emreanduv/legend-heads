@@ -196,6 +196,7 @@ export function taktikHazirla(D, kid, eski) {
   const t = { ...eski, dizilis: dz, ilk11, yedek: yedek.slice(0, 9) };
   const g = gorevSec(ilk11.map(id => D.oyuncular[id]));
   for (const k of ['kaptan', 'penalti', 'korner', 'serbest']) if (!ilk11.includes(t[k])) t[k] = g[k];
+  if (t.duran) for (const k of ['korner', 'serbest']) if (t.duran[k]?.hedef && !ilk11.includes(t.duran[k].hedef)) t.duran = { ...t.duran, [k]: { ...t.duran[k], hedef: null } };   // G130: hedef oyuncu ilk 11'de değilse otomatik
   t.zihniyet ??= 'dengeli'; t.pres ??= 'orta';
   t.rol ??= rolleriSec(ilk11.map(id => D.oyuncular[id]));            // eski kayıtlar: asistanın önerdiği roller
   return t;

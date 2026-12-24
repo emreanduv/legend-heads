@@ -131,6 +131,19 @@ table.dar .yildiz{font-size:15px;letter-spacing:0}
 .tk-yd{display:flex;align-items:center;gap:6px;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:5px 6px;cursor:pointer;font:inherit;min-width:0;text-align:left}
 .tk-yd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .tk-yd.on{border:2px solid var(--orange);padding:4px 5px}
+.dt .bd{display:flex;flex-direction:column;gap:8px}
+.dt-gov{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+.dt-saha{position:relative;aspect-ratio:80/48;background:repeating-linear-gradient(180deg,#3f8a4a 0 16.6%,#4a9655 16.6% 33.3%);border-radius:6px;overflow:hidden}
+.dt-saha svg{position:absolute;inset:0;width:100%;height:100%}
+.dt-c{fill:none;stroke:#ffffffb0;stroke-width:.8}.dt-k{fill:#fff}.dt-top{fill:#fff;stroke:#111;stroke-width:.6}
+.dt-c{vector-effect:non-scaling-stroke;stroke-width:1.5}.dt-ok{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.dt-ok.kisa{stroke-dasharray:6 4}.dt-kosu{fill:none;stroke:#f3d35a;stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.dt-n{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:4px;cursor:pointer;color:#fff;font:inherit}
+.dt-n i{width:20px;height:20px;border-radius:50%;border:2px dashed #ffffffd0;background:#ffffff26}
+.dt-n.on i{border:2px solid #111;background:#f3d35a}.dt-n span{font-size:11px;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap}
+.dt-n:disabled{opacity:.45;cursor:default}
+.dt-ad{position:absolute;transform:translateX(-50%);background:#111d;color:#fff;font-size:11px;font-weight:800;padding:1px 5px;border-radius:4px;pointer-events:none}
+.dt-yan{display:flex;flex-direction:column;gap:8px}.dt-ozet{font-weight:700;margin:0}
+@media (max-width:900px){.dt-gov{grid-template-columns:1fr}}
 .tk-gor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tk-g{display:flex;flex-direction:column;gap:3px;font-weight:800;font-size:14px}
 .tk-g select{font:inherit;font-weight:700;padding:6px 8px;border:1px solid #c9b894;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
