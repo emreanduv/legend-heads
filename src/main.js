@@ -374,6 +374,10 @@ function taktikAl() {
   if (JSON.stringify(t) !== JSON.stringify(S.kariyer.taktik)) { S.kariyer.taktik = t; kariyerYaz(S.kariyer); }
   return t;
 }
+function dtAyarla(f) {                                         // G130: duran top tahtası, açık sekmenin (korner / serbest) planı
+  const tip = UI.dtTip === 'serbest' ? 'serbest' : 'korner';
+  taktikDegis(T => ({ ...T, duran: { ...(T.duran || {}), [tip]: f({ ...(T.duran?.[tip] || {}) }) } }));
+}
 function taktikDegis(f) {
   const T = f(structuredClone(taktikAl()));
   S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, T); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
@@ -1178,6 +1182,11 @@ const EYLEM = {
   talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
   rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
+  dtTip: v => { UI.dtTip = v; render(); },
+  dtBolge: v => dtAyarla(P => ({ ...P, bolge: v })),
+  dtTercih: v => dtAyarla(P => ({ ...P, tercih: v, ...(v === 'orta' && !P.bolge ? { bolge: 'nokta' } : {}) })),
+  dtKosu: v => dtAyarla(P => ({ ...P, kosu: v })),
+  dtSifirla: v => taktikDegis(T => { const d = { ...(T.duran || {}) }; delete d[v]; return { ...T, duran: Object.keys(d).length ? d : null }; }),
   mac: v => {
     const D = S.D; if (!S.kariyer) return;
     let [mod, hedef] = v.split(':'); const sz = S.kariyer.sezon;
@@ -1204,7 +1213,7 @@ const EYLEM = {
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
-    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {} }; };
+    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
@@ -1329,7 +1338,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
