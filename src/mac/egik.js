@@ -629,6 +629,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function durdur(v) { if (!running) return; paused = v ?? !paused; if (paused) SES.durdur(); else SES.baslat(); const b = $('[data-m=dur]'); if (b) b.textContent = paused ? 'Devam' : 'Duraklat'; if (paused) evt('Duraklatıldı'); }
 
+  const geriKanca = () => { if (running && !paused && !hizli) durdur(true); };   // G158: Android geri tuşu maçta molayı açar (main.js GeriTusu)
+  window.cbmMacGeri = geriKanca;
   /* ---------- olaylar ---------- */
   const ak = new AbortController(), sg = { signal: ak.signal };   // maç kapanınca tüm dinleyiciler gider (yoksa eski maçın bitince'si yeni skoru yazar)
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && running && !paused && !hizli) durdur(true); }, sg);   // G128: arka plana gidince (bildirim, arama, kilit ekranı) maç kendiliğinden duraklar
@@ -713,6 +715,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function kapat() {
     kapali = true; cancelAnimationFrame(raf); SES.kapat(); ak.abort(); MD?.kapat();
+    if (window.cbmMacGeri === geriKanca) window.cbmMacGeri = null;
     window.removeEventListener('resize', resizeGec); window.removeEventListener('orientationchange', resizeGec); window.visualViewport?.removeEventListener('resize', resizeGec); window.visualViewport?.removeEventListener('scroll', oturt); html?.classList?.remove('arena-on'); if (kok.style) for (const k of ['left', 'top', 'width', 'height', 'right', 'bottom']) kok.style[k] = ''; window.removeEventListener('keydown', tusAsagi); window.removeEventListener('keyup', tusYukari);
     kok.innerHTML = '';
   }

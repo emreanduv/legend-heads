@@ -1345,6 +1345,23 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.kariyer && !macKok.childElementCount) EYLEM.kaydet(); return; }
   if (e.key !== 'Escape') return; if (UI.modal) { UI.modal = null; render(); return; } if (UI.menu) UI.menu = null; else if (UI.slot != null || UI.tut) { UI.slot = null; UI.tut = null; } else return; render(); });
+/* Android geri tuşu (G158, Testers Community Ara 2026): oyunu sorusuz kapatmaz. MainActivity window.mrGeri() sorar (public/geri-tusu.js).
+   Sıra: maçta mola · açık pencere/menü kapanır · ekran geçmişinde geri · kök ekranda çıkış sorusu (kaydedilmemiş ilerleme varsa önce kayıt). */
+window.GeriTusu?.kur({
+  geri: () => {
+    if (macKok.childElementCount) { window.cbmMacGeri?.(); return true; }            // maçta: duraklat (maçtan geri tuşuyla çıkılmaz)
+    if (UI.modal) { UI.modal = null; render(); return true; }                         // açık pencere (çıkış sorusu dahil) kapanır
+    if (UI.menu || UI.slot != null || UI.tut) { UI.menu = null; UI.slot = null; UI.tut = null; render(); return true; }
+    if (UI.gecmis.length) { EYLEM.geri(); return true; }
+    if (S.kariyer?.degisti) {                                                          // kök ekran, kaydedilmemiş ilerleme: kaydet ya da kaydetmeden çık
+      UI.modal = { tip: 'kaydetSor', cikisSor: true, metin: TT('Oyundan çıkmadan önce kaydetmek ister misin? Son kayıttan bu yana oynadıkların kaydedilmedi.', 'Save before exiting? What you played since the last save is not saved yet.'),
+        kaydetYazi: TT('💾 Kaydet ve çık', '💾 Save and exit'), kaydetmedenYazi: TT('Kaydetmeden çık', 'Exit without saving'), sonra: () => { UI.modal = null; render(); window.MrAndroid?.cik(); } };
+      render(); return true;
+    }
+    return false;                                                                       // ortak "Oyundan çıkılsın mı? Hayır / Evet"
+  },
+  kaydet: () => { try { sonEkranYaz(); bulutaYaz(true); } catch (e) { /* çıkışı engellemesin */ } },
+});
 /* otomatik devam: ayarlardaki aralıkla Devam'a basar; maç günü, pencere, maç ve basın ekranlarında durur */
 const OTO = { son: Date.now(), dur: false, hazir: false };   // hazir: oyun açılınca otomatik devam, oyuncu Devam'a bir kez kendisi basana kadar beklemede
 function otoGoster(kalan) {                                 // Devam düğmesinde geri sayım: dolan çubuk + kalan saniye
