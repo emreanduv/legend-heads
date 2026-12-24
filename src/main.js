@@ -1183,6 +1183,7 @@ const EYLEM = {
   rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
   dtTip: v => { UI.dtTip = v; render(); },
+  biletSec: v => { if (!S.kariyer) return; S.kariyer.bilet = v === 'normal' ? undefined : v; kariyerYaz(S.kariyer); render(); },   // G132
   dtBolge: v => dtAyarla(P => ({ ...P, bolge: v })),
   dtTercih: v => dtAyarla(P => ({ ...P, tercih: v, ...(v === 'orta' && !P.bolge ? { bolge: 'nokta' } : {}) })),
   dtKosu: v => dtAyarla(P => ({ ...P, kosu: v })),
