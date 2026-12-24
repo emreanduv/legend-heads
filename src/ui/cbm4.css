@@ -131,6 +131,8 @@ table.dar .yildiz{font-size:15px;letter-spacing:0}
 .tk-yd{display:flex;align-items:center;gap:6px;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:5px 6px;cursor:pointer;font:inherit;min-width:0;text-align:left}
 .tk-yd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 .tk-yd.on{border:2px solid var(--orange);padding:4px 5px}
+@media (max-width:600px){.bilet-t{font-size:13.5px}.bilet-t th,.bilet-t td{padding:7px 4px}.bilet-t th:first-child,.bilet-t td:first-child{padding-left:8px}.bilet-t th{font-size:12px}}
+.bilet-t tr.on td{background:#f3d35a55}.bilet-t tr.on td:first-child{box-shadow:inset 3px 0 0 var(--green)}.yesil-y{color:var(--green)}
 .dt .bd{display:flex;flex-direction:column;gap:8px}
 .dt-gov{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
 .dt-saha{position:relative;aspect-ratio:80/48;background:repeating-linear-gradient(180deg,#3f8a4a 0 16.6%,#4a9655 16.6% 33.3%);border-radius:6px;overflow:hidden}

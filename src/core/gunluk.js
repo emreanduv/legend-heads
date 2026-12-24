@@ -33,7 +33,7 @@ import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
 import { scoutHaftalik, agHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
-import { sezonHesap } from './finans.js';
+import { sezonHesap, biletMac } from './finans.js';
 import { ffpAylik, ffpPostalari } from './ffp.js';
 import { uyrukBilgi, LIG_UYRUK } from '../data/names/havuz.js';
 import { T, A as AD, C, sira as siraEn, DILK, paraYazi } from './metin.js';
@@ -294,6 +294,7 @@ export function macSonrasi(S, m, sonuc, { ilk11 = [], oynayan = [], sakatlar = [
   const skorBen = evMi ? m.s : [m.s[1], m.s[0]];
   const x = macSonuIliski(kar, D, m, skorBen, oynayan, SZ);
   primOde(D, D.kulupler[ben], oynayan);
+  if (!kar.issiz) try { biletMac(D, kar, m); } catch (e) { console.warn('bilet', e); }   // G132: iç saha bilet geliri ve taraftar tepkisi
   if (!kar.issiz && !m.milli) try { macSonrasiCamia(S, m, x, skorBen, msg => postaEkle(kar, msg)); } catch (e) { console.warn('camia', e); }
   if (!kar.issiz && !m.milli) try { duzenMacSonrasi(S, m, x, skorBen, sonuc, msg => postaEkle(kar, msg)); } catch (e) { console.warn('duzen', e); }
   for (const s of sozTakip(kar, D, ilk11)) {

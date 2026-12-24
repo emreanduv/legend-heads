@@ -12,7 +12,39 @@ const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 const lk2 = lk => String(lk).slice(0, 2);
 
 /* sezon sayaçları (transfer ve ödül akışı) yeni sezonda sıfırlanır */
-export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.cezaSezon; delete K.seyircisizSezon; delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; delete K.satisKarSezon; } }
+export function sayacSifirla(D) { for (const K of Object.values(D.kulupler)) { delete K.cezaSezon; delete K.seyircisizSezon; delete K.satisSezon; delete K.alimSezon; delete K.odulSezon; delete K.primSezon; delete K.satisKarSezon; delete K.biletGelirSezon; delete K.biletMacSezon; } }
+
+/* bilet fiyatı (G132): menajer kulübünün iç saha bilet kademesi. Talep fiyatla düşer; büyük kulübün taraftarı fiyata daha az duyarlı
+   (esneklik 1,3 − itibar/150: itibar 100 → 0,63, itibar 40 → 1,03). Stat dolunca talep fazlası satılamaz; taraftar nabzı talebi biraz oynatır.
+   Her iç saha maçında: gelir maç anındaki fiyatla yazılır, normal fiyata göre farkı transfer bütçesine işlenir, taraftar fiyata tepki verir. */
+export const BILET = [['halk', 0.6], ['ucuz', 0.8], ['normal', 1], ['yuksek', 1.25], ['cok', 1.5]];
+export const biletAd = k => ({ halk: T('Halk bileti', 'Fan price'), ucuz: T('İndirimli', 'Discounted'), normal: T('Normal', 'Standard'), yuksek: T('Yüksek', 'High'), cok: T('Çok yüksek', 'Premium') })[k] || k;
+const biletCarpan = k => (BILET.find(b => b[0] === k) || BILET[2])[1];
+function biletTemel(D, K) {
+  const dg = LIG_DEGER[lk2(K.lig)] ?? 0.5, kn = kanun(D, K);
+  const talep = 0.5 + K.itibar / 220 + kn.seyirciK;
+  const fiyat = Math.round((10 + K.itibar * 0.45) * (0.5 + dg * 0.6) * (EKO === 2 ? 1 + Math.max(0, K.itibar - 80) / 40 : 1));   // ekonomi 2: büyük kulüpte loca ve kombine primi (gerçek: Galatasaray maç başı ~2,3 milyon €, Arsenal ~5 milyon €)
+  return { talep, fiyat };
+}
+export function biletDurum(D, K, kar = null, kademe = null) {
+  const { talep, fiyat: temel } = biletTemel(D, K);
+  const benim = kar && kar.kulup === K.id, k = kademe || (benim && kar.bilet) || 'normal', c = biletCarpan(k);
+  const nabiz = benim ? ((kar.iliski?.taraftar ?? 55) - 55) / 300 : 0;   // taraftar %85 → +0,1 talep, %25 → −0,1
+  const esnek = clamp(1.3 - (K.itibar || 0) / 150, 0.55, 1.15);
+  const doluluk = clamp((talep + (c === 1 ? 0 : nabiz)) * Math.pow(c, -esnek) + (c === 1 ? nabiz : 0), c === 1 ? 0.45 : 0.15, 0.99);
+  const fiyat = Math.round(temel * c), seyirci = Math.round(K.stad.kapasite * doluluk);
+  const taraftar = Math.round((1 - c) * 2.5 * 10) / 10 + (doluluk < 0.55 ? -0.5 : 0);   // maç başına taraftar nabzı: halk bileti +1, çok yüksek −1,25; yarısı boş tribün −0,5
+  return { kademe: k, carpan: c, temel, fiyat, doluluk, seyirci, gelir: seyirci * fiyat, taraftar };
+}
+/* iç saha maçı oynandı: geliri yaz, farkı bütçeye işle, taraftar tepkisi. Dönüş: {fark, taraftar} */
+export function biletMac(D, kar, m) {
+  const K = D.kulupler[kar.kulup]; if (!K || m.ev !== K.id || m.notr || m.milli) return null;
+  const B = biletDurum(D, K, kar), N = biletDurum(D, K, kar, 'normal');
+  K.biletGelirSezon = (K.biletGelirSezon || 0) + B.gelir; K.biletMacSezon = (K.biletMacSezon || 0) + 1;
+  const fark = B.gelir - N.gelir; if (fark) K.butce += fark;
+  const I = kar.iliski; if (I && B.taraftar) I.taraftar = clamp(I.taraftar + B.taraftar, 0, 100);
+  return { fark, taraftar: B.taraftar, B };
+}
 
 /* bu sezonun hesabı (bugüne kadar) */
 export function sezonHesap(S, kid) {
@@ -21,9 +53,9 @@ export function sezonHesap(S, kid) {
   const oynanan = (sz?.maclar || []).filter(m => m.s && (m.ev === K.id || m.dep === K.id));
   const ev = oynanan.filter(m => m.ev === K.id && !m.notr);
   const kn = kanun(D, K);
-  const doluluk = clamp(0.5 + K.itibar / 220 + kn.seyirciK, 0.45, 0.99);
-  const fiyat = Math.round((10 + K.itibar * 0.45) * (0.5 + dg * 0.6) * (EKO === 2 ? 1 + Math.max(0, K.itibar - 80) / 40 : 1));   // ekonomi 2: büyük kulüpte loca ve kombine primi (gerçek: Galatasaray maç başı ~2,3 milyon €, Arsenal ~5 milyon €)
-  const bilet = Math.round(Math.max(0, ev.length - (K.seyircisizSezon || 0)) * K.stad.kapasite * doluluk * fiyat);
+  const Bd = biletDurum(D, K, kar), doluluk = Bd.doluluk, fiyat = Bd.fiyat, macGelir = K.stad.kapasite * doluluk * fiyat;
+  const yazN = Math.min(K.biletMacSezon || 0, ev.length), yazG = K.biletGelirSezon || 0;   // G132: oynanan maçlar o günkü fiyatla yazıldı
+  const bilet = Math.round(Math.max(0, yazG + (ev.length - yazN) * macGelir - (K.seyircisizSezon || 0) * (yazN ? yazG / yazN : macGelir)));
   const ligMac = oynanan.filter(m => m.lig && !m.kupa).length;
   const ligToplam = Math.max(1, (sz?.maclar || []).filter(m => m.lig && !m.kupa && (m.ev === K.id || m.dep === K.id)).length);
   const yayin = Math.round(kn.yayinK * yayinSezon(D, K) * ligMac / ligToplam);

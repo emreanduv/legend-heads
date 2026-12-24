@@ -850,6 +850,15 @@ function cikisHtml(D, x, kisa = false) {
     ${kisa ? '' : `${x.fiyat ? `<div class="kv tv-kv"><div><span>Hedef satış bedeli</span><b>${para(x.fiyat)}</b></div></div>` : ''}<ul class="tv-g">${x.gerekce.map(g => `<li><span>${GERE_IKON[g.t] || '•'}</span>${esc(g.m)}</li>`).join('')}</ul>`}
     <div class="row">${x.sonuc ? '' : `<button class="btn kucuk" data-act="cikisOner" data-v="${x.pid}:${sat ? 'kirala' : 'sat'}">${sat ? '🔁 Kiralığa çevir' : '💰 Satışa çevir'}</button>`}<button class="btn kucuk" data-act="cikisSil" data-v="${x.pid}">${x.sonuc ? 'Listeden kaldır' : 'Vazgeç'}</button></div></div>`;
 }
+/* ---------- Bilet fiyatı (G132): doluluk ↔ fiyat ↔ taraftar ---------- */
+function biletPanel(D, kar, K) {
+  const N = FN.biletDurum(D, K, kar, 'normal'), B = FN.biletDurum(D, K, kar);
+  const isaret = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  const satir = FN.BILET.map(([k]) => { const x = FN.biletDurum(D, K, kar, k), fark = x.gelir - N.gelir;
+    return `<tr class="click ${B.kademe === k ? 'on' : ''}" data-act="biletSec" data-v="${k}"><td><b>${FN.biletAd(k)}</b></td><td class="r">${para(x.fiyat)}</td><td class="r">%${Math.round(x.doluluk * 100)}</td><td class="r">${para(x.gelir)}${fark ? `<div class="dim kucuk-yazi">${fark > 0 ? '+' : '−'}${para(Math.abs(fark))}</div>` : ''}</td><td class="r ${x.taraftar < 0 ? 'kirmizi-y' : x.taraftar > 0 ? 'yesil-y' : ''}">${isaret(x.taraftar)}</td></tr>`; }).join('');
+  return `<div class="pnl bilet"><div class="cap">${TT('🎟️ Bilet fiyatı', '🎟️ Ticket price')} <span>${esc(K.stad.ad)} · ${K.stad.kapasite.toLocaleString('tr-TR')} ${TT('koltuk', 'seats')}</span></div><div class="tw"><table class="lt bilet-t"><thead><tr><th>${TT('Kademe', 'Tier')}</th><th class="r">${TT('Bilet', 'Ticket')}</th><th class="r">${TT('Doluluk', 'Attendance')}</th><th class="r">${TT('Maç geliri', 'Per match')}</th><th class="r" title="${TT('Her iç saha maçından sonra taraftar nabzına etkisi', 'Effect on fan mood after each home match')}">${TT('Taraftar', 'Fans')}</th></tr></thead><tbody>${satir}</tbody></table></div>
+    <div class="bd"><p class="dim kucuk-yazi">${TT(`Seçili: ${FN.biletAd(B.kademe)} · beklenen seyirci ${B.seyirci.toLocaleString('tr-TR')}. Her iç saha maçında normal fiyata göre gelir farkı transfer bütçesine işlenir; taraftar fiyata tepki verir, yarısı boş tribün de nabzı düşürür. Büyük kulübün taraftarı fiyata daha az duyarlıdır; taraftar nabzı yüksekken talep artar.`, `Selected: ${FN.biletAd(B.kademe)} · expected crowd ${B.seyirci.toLocaleString('en-GB')}. After each home match the difference from the standard price goes to the transfer budget; fans react to the price, and a half-empty stadium also lowers their mood. Big clubs' fans are less price-sensitive; a happy fan base buys more tickets.`)}</p></div></div>`;
+}
 /* ---------- Finans: sezon hesapları, bütçe aktarımı, yönetimle görüşme ---------- */
 export function finans(S) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], h = FN.sezonHesap(S), g = FN.gorusmeDurumu(S);
@@ -860,6 +869,7 @@ export function finans(S) {
     <div class="pnl"><div class="cap">Gelirler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
       ${sat(`Bilet (${h.ev} iç saha maçı · %${Math.round(h.doluluk * 100)} doluluk · ${para(h.fiyat)})`, h.gelir.bilet)}${sat('Yayın hakları', h.gelir.yayin)}${h.gelir.ticari ? sat('Sponsorluk ve ticari gelir', h.gelir.ticari) : ''}${sat('Kupa ödülleri', h.gelir.odul)}${sat('Transfer satışları', h.gelir.satis)}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>${para(top(h.gelir))}</b></td></tr></tbody></table></div></div>
+    ${biletPanel(D, kar, K)}
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
       ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}${h.gider.ceza ? sat('Disiplin cezaları', h.gider.ceza, true) : ''}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
