@@ -181,7 +181,11 @@ function challengeTransfer() {
 let kayitSirasi = Promise.resolve();
 /* iCloud eşitleme (iOS): son durumu oyuncunun kendi iCloud'una yaz; başka iPhone/iPad'de açılınca kaldığı yerden sorulur */
 /* maç sürerken bütün dünyayı sıkıştırıp iCloud'a yazmak bellek sıçratıyordu: maç bitince yazılır */
-function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup || document.getElementById('macKok')?.childElementCount) return; try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
+let bulutBekle = 0;
+function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup || document.getElementById('macKok')?.childElementCount) return;
+  if (!zorla && Date.now() - (UI.macBitti || 0) < 20000) { if (!bulutBekle) bulutBekle = setTimeout(() => { bulutBekle = 0; bulutaYaz(); }, 20000); return; }
+  /* maçtan hemen sonra 3B görünümün belleği boşalırken iCloud paketi kurulmaz */
+  try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.kariyer?.kulup) kayitSirasi = kayitSirasi.then(() => bulutaYaz(true)); });
 async function bulutKontrol(elle = false) {
   if (!BL.bulutVar() || (UI.bulutSoruldu && !elle)) return; UI.bulutSoruldu = true;
@@ -385,12 +389,13 @@ function kesintiSor(den = 0) {
   const k = kkKesinti(); if (!k) return;
   if (UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
   kkTemizle();
-  if (k.m3b) modernDustuYaz(1);                              // 3B açılırken ya da açıkken kapandı: bu cihazda Klasik
   const km = k.mac || {}, d = km.dk, dk = k.adim === 'hazirlik' && !k.mac ? TT('maça hazırlanırken (Maçı izle\'ye basıldıktan sonra)', 'while getting the match ready') : k.m3b === 'aciliyor' ? TT('3B maç görünümü açılırken', 'while the 3D match view was opening') : km.kayit ? TT('maç sonucu kaydedilirken', 'while saving the result') : km.devre || d === 'İY' || d === 'HT' ? TT('devre arasında', 'at half-time') : d === 'MS' || d === 'FT' ? TT('maç bittikten sonra', 'after the final whistle') : d ? TT(`${d}. dakikada`, `at ${d}'`) : TT('maç sırasında', 'during the match');
+  const uc = !!k.m3b || (k.mac || {}).gor === 'modern';     // 3B açılırken ya da 3B maçta kapandı
+  if (uc) { modernDustuYaz(1); UI.kkKlasik = true; }          // bu cihazda (ve bu oturumda) maçlar Klasik açılır: iOS belleği
   UI.kkIz = `iz: ekran ${k.e} · maç ${km.dk || '?'}${km.devre ? ' (devre arası)' : ''}${km.kayit ? ' (sonuç kaydı)' : ''} · görünüm ${km.gor || '?'}${k.m3b ? ` · 3B ${k.m3b}` : ''}${k.adim ? ` · adım ${k.adim}` : ''} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
   UI.modal = { tip: 'onay', is: 'kkRapor', baslik: TT('Maç yarıda kesildi', 'The match was cut short'),
-    metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin.${k.m3b ? ' Bu cihazda 3B görünüm belleğe ağır geldi; maçlar bundan sonra Klasik görünümde açılacak (Ayarlar → Maç görünümü\'nden yeniden deneyebilirsin).' : ''} Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.`,
-      `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again.${k.m3b ? ' The 3D view was too heavy for this device; matches will now open in the Classic view (you can try again in Settings → Match view).' : ''} Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.`),
+    metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin.${uc ? ' Bu cihazda 3B görünüm belleğe ağır geldi; maçlar bundan sonra Klasik görünümde açılacak (Ayarlar → Maç görünümü\'nden yeniden deneyebilirsin).' : ''} Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.`,
+      `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again.${uc ? ' The 3D view was too heavy for this device; matches will now open in the Classic view (you can try again in Settings → Match view).' : ''} Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.`),
     tamam: TT('📨 Hata raporu gönder', '📨 Send error report') };
   render();
 }
@@ -972,7 +977,7 @@ const EYLEM = {
     const takimlar = [paket(evK.id), paket(depK.id)], benIdx = ev ? 0 : 1;
     const bitince = sonuc => { const s = sonuc.skor, u = sonuc.uz; const ters = a => a && [a[1], a[0]];
       sonra(ev ? s : ters(s), u ? (ev ? u : { uzatma: ters(u.uzatma), ...(u.pen ? { pen: ters(u.pen) } : {}) }) : null, rk); };
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod: 'izle', benim: benIdx, uzatmaFark: 0, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod: 'izle', benim: benIdx, uzatmaFark: 0, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod });
   },
   tamAl: async () => {
     if (!UI.modal || UI.modal.tip !== 'tam' || UI.modal.bekle) return;
@@ -1229,7 +1234,7 @@ const EYLEM = {
     };
     if (v === 'hizli') { const { sonuc, benIdx } = MT.hizliOyna(S, x); bitince(sonuc, benIdx); return; }
     const H = MT.macHazirla(S, x);
-    macAc({ kok: macKok, ev: H.ev, dep: H.dep, evXI: H.takimlar[0].xi, depXI: H.takimlar[1].xi, takimlar: H.takimlar, yonetici: H.benIdx, mod: 'izle', benim: H.benIdx, uzatmaFark: H.uzatmaFark, bitince: s => bitince(s, H.benIdx), cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod });
+    macAc({ kok: macKok, ev: H.ev, dep: H.dep, evXI: H.takimlar[0].xi, depXI: H.takimlar[1].xi, takimlar: H.takimlar, yonetici: H.benIdx, mod: 'izle', benim: H.benIdx, uzatmaFark: H.uzatmaFark, bitince: s => bitince(s, H.benIdx), cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod });
   },
   talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
   rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
@@ -1325,7 +1330,7 @@ const EYLEM = {
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
       const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); kkIsaret({ adim: null }); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, bitince, cikis: () => render(), gorunum: gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
 };
 /* Maç içi canlı puan durumu (FM2010): lig maçında aynı günün öbür maçları maç başlarken oynatılır (gün bitince zaten
@@ -1461,7 +1466,7 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
     let ayniOturum = false; try { ayniOturum = sessionStorage.getItem('cbm4.oturum') === '1'; sessionStorage.setItem('cbm4.oturum', '1'); } catch (e) { /* depo kapalı */ }
     if (ayniOturum && S.kariyer && son && !['menu', 'yeni', 'hakkinda'].includes(son.e) && Date.now() - son.t < 15 * 60e3 && dilSecildi()) {
       EYLEM.dilSec(DIL.kod); UI.gorunumSoruldu = true; UI.ekran = 'genel'; UI.p = null;
-      setTimeout(() => tost(TT('▶\uFE0E Kaldığın yerden devam', '▶\uFE0E Picking up where you left off')), 600); } }
+      setTimeout(() => tost(TT('▶\uFE0E Kaldığın yerden devam', '▶\uFE0E Picking up where you left off')), 600); setTimeout(() => kesintiSor(), 1500); } }
   render();
   challengeTazele();
   transferTazele();
