@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kontrast denetimi (Emre, Ara 2026: "beyaz zemine beyaz yazı gibi acemilikleri hayatımızdan çıkaralım").
 Sayfadaki her görünür yazının rengini, arkasındaki gerçek zemin rengiyle (yarı saydam katmanlar üst üste bindirilerek)
-karşılaştırır; WCAG oranı 3:1'in altındaki her yazıyı listeler ve hata koduyla biter.
+karşılaştırır; G154 eşiğinin (normal yazı 4,5:1, büyük yazı 24px ya da kalın 18,66px üstü 3:1) altındaki her yazıyı listeler ve hata koduyla biter.
 Zemini bir resim, tuval (3B maç) ya da iframe olan yazılar atlanır (renk ölçülemez).
 Kullanım: python3 araclar/kontrast-denetimi.py <adres> [--boyut 390x844] [--tema acik|koyu] [--tikla "seçici,seçici"] [--bekle ms]
 Bütün ürünlere kopyalanabilir; tek bağımlılık Playwright (Chrome)."""
@@ -41,7 +41,8 @@ JS = r"""
     const y = rgba(s.color); if (!y) continue;
     const yz = ust([...y.slice(0,3), y[3]], z);
     const o = oran(yz, z);
-    if (o < 3) sorun.push({ yazi: t.slice(0, 40), oran: +o.toFixed(2), renk: s.color, zemin: `rgb(${z.slice(0,3).map(Math.round)})`, yer: ((el.className && String(el.className).slice(0, 40)) || el.tagName) + ' ← zemin ' + z.kaynak });
+    const px = parseFloat(s.fontSize), esik = (px >= 24 || (+s.fontWeight >= 700 && px >= 18.66)) ? 3 : 4.5;   // G154
+    if (o < esik) sorun.push({ yazi: t.slice(0, 40), oran: +o.toFixed(2), esik, renk: s.color, zemin: `rgb(${z.slice(0,3).map(Math.round)})`, yer: ((el.className && String(el.className).slice(0, 40)) || el.tagName) + ' ← zemin ' + z.kaynak });
   }
   pe.remove();
   return sorun;

@@ -2,9 +2,23 @@
 export const MASCOT=`<svg viewBox="0 0 124 124" class="mascot" aria-hidden="true"><rect x="3" y="3" width="118" height="118" rx="30" fill="#f6efe1"/><rect x="11" y="11" width="102" height="102" rx="24" fill="#3e9a4c"/><circle cx="62" cy="56" r="33" fill="#f6efe1"/><g transform="translate(62 58) scale(1)" fill="#1d2b38"><g transform="rotate(45)"><rect x="-3" y="-27" width="6" height="40" rx="2"/><rect x="-11" y="12" width="22" height="5" rx="2"/><rect x="-2.5" y="17" width="5" height="10" rx="2"/></g><g transform="rotate(-45)"><rect x="-3" y="-27" width="6" height="40" rx="2"/><rect x="-11" y="12" width="22" height="5" rx="2"/><rect x="-2.5" y="17" width="5" height="10" rx="2"/></g></g><path d="M30 92h64l-7 15H37z" fill="#d33a2e"/><text x="62" y="104" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">CHAMPION</text></svg>`;
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export function inkFor(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#14171b' : '#ffffff'; }
-export const tchip = (k, kisa, lg) => `<span class="tchip${lg ? ' lg' : ''}" style="background:${k.renk1};color:${inkFor(k.renk1)};--c2:${k.renk2}">${esc(kisa ? k.kisa : k.ad)}</span>`;
-export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="background:linear-gradient(135deg,${k.renk1} 0 55%,${k.renk2} 55%);color:${inkFor(k.renk1)}"><span style="transform:translateY(-3px)">${esc(k.kisa)}</span></div>`;
+// G154: takım renginin üstüne beyaz mı koyu mu? Algı formülü yerine WCAG kontrastı en yüksek olan seçilir (turuncu/kırmızı zeminde beyaz 3,8'de kalıyordu).
+const _kn = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const _L = (hex) => { const n = parseInt(hex.slice(1), 16); return 0.2126 * _kn(n >> 16 & 255) + 0.7152 * _kn(n >> 8 & 255) + 0.0722 * _kn(n & 255); };
+// Ne beyaz ne koyu yazı 4,5'i tutmuyorsa (saf kırmızı gibi) takım rengi biraz koyulaştırılır; renk kimliği kalır, yazı okunur.
+export function chipZemin(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return hex;
+  let n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  for (let i = 0; i < 12; i++) {
+    const h = '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''), L = _L(h);
+    if (Math.max(1.05 / (L + 0.05), (L + 0.05) / 0.0573) >= 4.6) return h;
+    r *= 0.94; g *= 0.94; b *= 0.94;
+  }
+  return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+}
+export function inkFor(hex) { const L = _L(hex); return (L + 0.05) / 0.0573 >= 1.05 / (L + 0.05) ? '#14171b' : '#ffffff'; }
+export const tchip = (k, kisa, lg) => `<span class="tchip${lg ? ' lg' : ''}" style="background:${chipZemin(k.renk1)};color:${inkFor(chipZemin(k.renk1))};--c2:${k.renk2}">${esc(kisa ? k.kisa : k.ad)}</span>`;
+export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="background:linear-gradient(135deg,${k.renk1} 0 55%,${k.renk2} 55%);color:${inkFor(chipZemin(k.renk1))}"><span style="transform:translateY(-3px);background:${chipZemin(k.renk1)};padding:0 3px;border-radius:3px">${esc(k.kisa)}</span></div>`;
 
 /* Para: €12,5 M · €850 B · €4.500 */
 export function para(v) {
