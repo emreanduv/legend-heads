@@ -16,7 +16,7 @@ import { hash } from '../core/rng.js';
 import * as IS from '../core/istatistik.js';
 import * as DN from '../core/dinamik.js';
 import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
-import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli } from '../core/tesis.js';
+import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli, tesisEtki } from '../core/tesis.js';
 import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
@@ -52,7 +52,7 @@ import { macHavasi, havaTahmin } from '../core/hava.js';
 function tesisPaneli(S, K) {
   const kar = S.kariyer, is_ = kar.tesisIs, sordu = kar.tesisSezon === S.D.sezon;
   const satir = ([tur, X]) => { const s = tesisSeviye(K, tur), b = yatirimBedeli(K, tur);
-    return `<div class="ts-s"><div><b>${X.ikon} ${X.ad}</b><div class="dim kucuk-yazi">${X.etki}</div></div><div class="ts-sv"><b>${s}</b>/20 <span class="dim">${tesisYazi(s)}</span></div>
+    return `<div class="ts-s"><div><b>${X.ikon} ${X.ad}</b><div class="dim kucuk-yazi">${X.etki}</div>${s < 20 ? `<div class="kucuk-yazi ts-etki">${TT('Sonraki seviye', 'Next level')}: ${esc(tesisEtki(K, tur, s))}</div>` : `<div class="kucuk-yazi ts-etki">${TT('En üst seviye', 'Top level')} ✓</div>`}</div><div class="ts-sv"><b>${s}</b>/20 <span class="dim">${tesisYazi(s)}</span></div>
       ${is_?.tur === tur ? `<div class="dim kucuk-yazi"><span>🏗️ Yenileniyor</span> · <span>${tarihKisa(is_.bitis)}</span></div>` : is_ || sordu || s >= 20 ? '' : `<button class="btn kucuk" data-act="tesisIste" data-v="${tur}" ${K.butce < b ? 'disabled' : ''}><span>🏗️ Yatırım iste</span> · <span>${para(b)}</span></button>`}</div>`; };
   return `<div class="pnl"><div class="cap">🏟️ Tesisler <span>${is_ ? 'inşaat sürüyor' : sordu ? 'bu sezon konuşuldu' : 'yılda bir yatırım'}</span></div><div class="bd ts">
     ${Object.entries(TESIS).map(satir).join('')}
