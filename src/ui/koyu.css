@@ -2,7 +2,7 @@
 html[data-tema="koyu"]{
   color-scheme:dark;
   --cream:#1b2829; --cream-2:#223234; --paper:#1f2e30; --beige:#2a3c3e; --line:#34494b;
-  --ink:#e8eee9; --ink-dim:#a7b6ae; --ink-faint:#7c8c85; --mint:#22433a;
+  --ink:#e8eee9; --ink-dim:#a7b6ae; --ink-faint:#9aa9a2; --mint:#22433a;
   --green-bg:#7fd08b; --red-bg:#f08a7e; --sq-l:#2a3c3e; --green:#5fbf6c;
 }
 html[data-tema="koyu"] body{background:radial-gradient(1200px 600px at 10% 0%,#132726,#0b1918)}
@@ -11,8 +11,8 @@ html[data-tema="koyu"] .stripe .now{background:linear-gradient(180deg,#26393a,#2
 html[data-tema="koyu"] .devam,html[data-tema="koyu"] .macakadar,html[data-tema="koyu"] .otodur{background:linear-gradient(180deg,#273a3b,#1f3032);color:var(--ink)}
 html[data-tema="koyu"] .tb,html[data-tema="koyu"] .btn{background:linear-gradient(180deg,#364c4e,#2a3d3f);border-color:#47605f;color:var(--ink);box-shadow:0 2px 0 #0b1415}
 html[data-tema="koyu"] .tb:disabled{background:#2a3637;border-color:#34494b;color:#9aaba3}
-html[data-tema="koyu"] .tb.or,html[data-tema="koyu"] .btn.gold{background:linear-gradient(180deg,#e2752f,#c4591a);border-color:#a84c15;color:#fff}
-html[data-tema="koyu"] .btn.pri{background:linear-gradient(180deg,#4fb15c,#378a43);border-color:#2f7539;color:#fff}
+html[data-tema="koyu"] .tb.or,html[data-tema="koyu"] .btn.gold{background:linear-gradient(180deg,#c9601d,#a84b12);border-color:#8f3f0f;color:#fff}
+html[data-tema="koyu"] .btn.pri{background:linear-gradient(180deg,#3b8c46,#2a6e34);border-color:#245e2d;color:#fff}
 html[data-tema="koyu"] .btn.warn,html[data-tema="koyu"] .btn.kirmizi{background:linear-gradient(180deg,#e05b4f,#bb3a2f);border-color:#9f2f26;color:#fff}
 html[data-tema="koyu"] .sp,html[data-tema="koyu"] .chip,html[data-tema="koyu"] .lg,html[data-tema="koyu"] .tk-yd{background:#223234;color:var(--ink)}
 html[data-tema="koyu"] .sp.on{background:#1d3a2a;color:#8fdc98}
@@ -63,3 +63,4 @@ html[data-tema="koyu"] .stat.ok,html[data-tema="koyu"] .mv.g-O,html[data-tema="k
 html[data-tema="koyu"] .mv.g-F,html[data-tema="koyu"] .sec.down,html[data-tema="koyu"] .scr.canli{background:#a7342b}
 html[data-tema="koyu"] .alan .ad-uyari{color:#ff9a8a}
 html[data-tema="koyu"] .ant-k.on{background:linear-gradient(180deg,#244636,var(--paper))}
+html[data-tema="koyu"] .r4{color:#f08a45}   /* G154: turuncu puan yazısı koyu zeminde 2,9 kalıyordu */

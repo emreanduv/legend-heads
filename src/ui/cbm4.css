@@ -9,14 +9,14 @@ html,body{overflow-x:clip;max-width:100%}
 @media (max-width:600px){.content{padding:12px 12px 28px}}
 
 /* yıldızlar */
-.yildiz{color:var(--y);font-size:17px;letter-spacing:1px;white-space:nowrap;line-height:1}
+.yildiz{color:var(--y);-webkit-text-stroke:.6px #7a5a00;font-size:17px;letter-spacing:1px;white-space:nowrap;line-height:1}
 .yildiz .bos{color:#d9ccb2}
 .yildiz .yarim{background:linear-gradient(90deg,var(--y) 50%,#d9ccb2 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .bayrak{font-size:18px;line-height:1;vertical-align:-2px}
 
 /* mevki rozetleri */
 .mv{display:inline-block;min-width:38px;text-align:center;font:700 14px/1.5 var(--f-num);letter-spacing:.03em;padding:0 5px;border-radius:4px;color:#fff}
-.mv.g-K{background:#a37a10}.mv.g-D{background:var(--navy)}.mv.g-O{background:var(--green-bg)}.mv.g-F{background:var(--red-bg)}
+.mv.g-K{background:#8c6a0c}.mv.g-D{background:var(--navy)}.mv.g-O{background:var(--green-bg)}.mv.g-F{background:var(--red-bg)}
 .ikinci{font-size:12px;font-weight:700}
 
 /* tablolar */
@@ -126,7 +126,7 @@ table.dar .yildiz{font-size:15px;letter-spacing:0}
 .tk-yer b{background:#fffaf0;color:var(--ink);font-size:13px;padding:1px 6px;border-radius:4px;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 0 #0004}
 .tk-yer small{font-size:11px;font-weight:800;text-shadow:0 1px 0 #000a}.tk-yer small .yildiz{font-size:10px}
 .tk-yer.on b{outline:3px solid var(--orange)}
-.u4{background:var(--green-bg)}.u3{background:#6f9a3a}.u2{background:var(--orange)}.u1{background:var(--red)}
+.u4{background:var(--green-bg)}.u3{background:#5a7f2c}.u2{background:var(--orange)}.u1{background:var(--red)}
 .tk-yedek{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px}
 .tk-yd{display:flex;align-items:center;gap:6px;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:5px 6px;cursor:pointer;font:inherit;min-width:0;text-align:left}
 .tk-yd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
@@ -461,7 +461,7 @@ html[data-tema="koyu"] .pst-cvp.ok{background:#1f3b2c;color:#8fdc98}
 .sonmac .btn.kucuk{margin-left:10px;padding:3px 10px;font-size:14px}
 [data-tema="koyu"] .rh-kart,[data-tema="koyu"] .rh-sat{background:#1f2629;color:#e8e2d4}[data-tema="koyu"] .rh-sat.yeni{background:#2b2a1f}
 /* Oyuncu kariyer geçmişi */
-table.gecmis td:first-child{white-space:nowrap;color:var(--dim,#6b7275)}
+table.gecmis td:first-child{white-space:nowrap;color:var(--ink-dim)}
 table.gecmis tr.oyunda td{background:#fff8e6}
 table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 .gc-chip{display:inline-block;width:12px;height:16px;margin-right:6px;vertical-align:-3px;border-radius:2px;background:linear-gradient(90deg,var(--k1) 50%,var(--k2) 50%);box-shadow:0 0 0 1px #0003}
@@ -486,7 +486,7 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 @media(max-width:560px){.rapor-not td{padding:6px 4px;font-size:14px}.rapor-goller{font-size:14px}.rapor-skor .vs .scr{font-size:22px;min-width:70px}}
 
 .kat-sec{display:inline-flex;gap:4px;margin-right:8px;padding-right:8px;border-right:1px solid rgba(0,0,0,.15)}
-.kita-et{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim,#7a7f86);margin:0 2px 0 8px;white-space:nowrap}.kita-et:first-child{margin-left:0}
+.kita-et{display:inline-flex;align-items:center;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);margin:0 2px 0 8px;white-space:nowrap}.kita-et:first-child{margin-left:0}
 /* transfer ve sözleşme görüşmesi */
 .mzk-satir { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
 .mzk-satir > span { font-weight: 700; }
@@ -507,7 +507,7 @@ table.gecmis tr.toplam td{border-top:2px solid var(--line)}
 
 /* açılış: Klasik / Modern seçimi */
 .gor-d{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gor-s{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:12px;border:2px solid var(--line,#0002);background:#fff;cursor:pointer;font:inherit;color:var(--ink)}
+.gor-s{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:12px;border:2px solid var(--line,#0002);background:var(--paper,#fff);cursor:pointer;font:inherit;color:var(--ink)}
 .gor-s i{font-style:normal;font-size:30px}.gor-s strong{font-family:var(--f-num);font-size:24px}.gor-s small{margin:0!important;font-size:12px;color:var(--ink-dim)}
 .gor-s.on{border-color:var(--green);box-shadow:0 0 0 3px #2e9a4a33}
 .gor-s.modern{background:linear-gradient(160deg,#10203a,#1d3b3a);color:#fff}.gor-s.modern small{color:#cfe3dc}
