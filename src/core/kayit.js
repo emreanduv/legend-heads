@@ -17,7 +17,8 @@ export function kariyerYaz(k) {
   if (!k) return false;
   k._t = Date.now(); kariyerBellek = k;
   let yerel = false;
-  try { localStorage.setItem(ANAHTAR, JSON.stringify(k)); yerel = true; } catch (e) { try { localStorage.removeItem(ANAHTAR); } catch (e2) { /* */ } }
+  /* büyük kariyer (sezon içinde 1 MB'ı geçer) localStorage'ı doldurup küçük ayarları yazılamaz bırakıyordu: o zaman yalnız IndexedDB */
+  try { const j = JSON.stringify(k); if (j.length > 1e6) throw new Error('büyük'); localStorage.setItem(ANAHTAR, j); yerel = true; } catch (e) { try { localStorage.removeItem(ANAHTAR); } catch (e2) { /* */ } }
   let depo = false;
   try { depoYaz(ANAHTAR, k).catch(() => {}); depo = true; } catch (e) { /* depo yok */ }
   return yerel || depo;

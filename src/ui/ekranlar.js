@@ -78,7 +78,7 @@ export function menu(S, UI) {
       ${k ? `<button class="btn pri buyuk" data-act="devamKariyer">▶︎ Kariyere devam · ${esc(k.ad)}</button>` : ''}
       <button class="btn ${k ? '' : 'pri'} buyuk mod-btn" data-act="yeniMod" data-v="serbest">👔 Serbest Sezon<small>Bugünün kadroları ve gerçek fikstürle sezonu baştan başlat; ligler, kupalar ve Avrupa senin elinde. Sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="challenge">🏆 Challenge Modu<small>Gerçek sezonun bugünkü noktasından devral: o ana kadarki bütün sonuçlar gerçek. Sonrası Serbest Sezon gibi sezonlar boyu sürer.</small></button>
-      <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="milli">🏳️ Milli Takım Kariyeri<small>Kulüpsüz başla, bir ülkenin teknik direktörü ol: elemeler, hazırlık maçları ve Dünya Kupası, EURO gibi turnuvalar gerçek tarihlerinde.</small></button>
+      <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="milli">🏳️ Milli Takım Kariyeri<small>Kulüpsüz başla, bir ülkenin teknik direktörü ol: elemeler, hazırlık maçları ve Dünya ve Avrupa Milletler Kupası gibi turnuvalar gerçek tarihlerinde.</small></button>
       <button class="btn buyuk mod-btn" data-act="nav" data-v="yol">🛣️ 1923 Yolu<small>Kulübünü seç, 1923 maçlık yolda dört kıtanın kulüplerini sırayla yen; rakipler yavaş yavaş güçlenir, 1923. maç final. İlk 38 maç ücretsiz.</small></button>
       <button class="btn buyuk" data-act="nav" data-v="gercek">🌍 Gerçek Dünya</button>
       <button class="btn buyuk" data-act="nav" data-v="kayitlar">📂 Oyun yükle${UI?.kayitlar?.length ? ` <small>${UI.kayitlar.length} kayıt</small>` : ''}</button>
@@ -164,7 +164,7 @@ export function milliEkran(S, UI) {
     <div class="pnl"><div class="cap">📅 Bu sezonun milli araları <span>ligler durur</span></div><div class="tw"><table><tbody>${T.map(p => `<tr class="${kar.gun >= p.bas && kar.gun <= p.son ? 'me' : ''}"><td><b>${esc(p.ad)}</b></td><td>${ay(p.bas)} – ${ay(p.son)}</td><td class="c">${p.mac} maç</td><td class="dim">${p.tahmini ? 'tahmini' : 'resmî'}</td></tr>`).join('')}</tbody></table></div>
       <div class="bd dim kucuk-yazi">Milli aralarda lig maçı oynanmaz. Oyuncular uyruklarına göre milli takımlarına çağrılır; döndüklerinde kondisyonları düşük olabilir, bazen sakat dönerler. Bir milli takımı yönetmek istersen Kulüp → 🌍 Milli takım.</div></div>
     <div class="pnl"><div class="cap">🏆 Yaklaşan turnuvalar</div><div class="tw"><table><tbody>${tur.map(t => `<tr><td><b>${esc(t.ad)}</b><div class="dim kucuk-yazi">${esc(t.yer)} · ${t.takim} takım</div></td><td>${ay(t.bas)} – ${ay(t.son)}</td><td class="dim">${t.tahmini ? 'tahmini' : 'resmî'}</td></tr>`).join('') || '<tr><td class="dim">Önümüzdeki iki yılda turnuva yok.</td></tr>'}</tbody></table></div>
-      <div class="bd dim kucuk-yazi">Asya Kupası gibi sezon ortasındaki turnuvalarda oyuncu kulübünden ayrılır ve kadroya giremez. Yaz turnuvasına gidenler yeni sezona yorgun başlar.</div></div>
+      <div class="bd dim kucuk-yazi">Asya Milletler Kupası gibi sezon ortasındaki turnuvalarda oyuncu kulübünden ayrılır ve kadroya giremez. Yaz turnuvasına gidenler yeni sezona yorgun başlar.</div></div>
   </div>
   ${kar.issiz ? '' : `<div class="pnl"><div class="cap">👕 Kadromuzun milli oyuncuları <span>${milliler.length}</span></div>${milliler.length ? `<div class="tw"><table><tbody>${milliler.map(o => `<tr><td>${mevkiEt(o.mevki)}</td><td><b class="click" data-act="oyuncu" data-v="${o.id}">${esc(oyuncuAdi(o))}</b> ${sakatRozet(o)}</td><td>${bayrak(o.uyruk)} ${esc(uyrukBilgi(o.uyruk).ad)}</td><td class="c">${o.milliTurnuva ? `<span class="sakat-r">🏆 ${esc(o.milliTurnuva.ad)}</span>` : o.milliAra ? '<span class="sakat-r">🌍 milli takımda</span>' : cag.has(o.id) ? '<span class="dim">çağrılma adayı</span>' : ''}</td><td class="c dim">${o.milliMac || 0} milli maç (oyunda)</td></tr>`).join('')}</tbody></table></div>` : '<div class="bd dim">Kadronda şu an milli takıma çağrılacak seviyede oyuncu yok.</div>'}</div>`}
   ${gecmis.length ? `<div class="pnl"><div class="cap">📜 Geçmiş aralar</div><div class="tw"><table><tbody>${gecmis.slice(0, 8).map(p => `<tr><td>${ay(p.bas)} – ${ay(p.son)}</td><td class="c">${p.sayi} oyuncu çağrıldı</td><td>${(p.bizim || []).map(id => D.oyuncular[id]).filter(Boolean).map(o => esc(o.soyad)).join(', ') || '<span class="dim">bizden kimse yok</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`;
@@ -450,6 +450,7 @@ export function oyuncu(S, id, UI = {}) {
           <div><span>Boy / kilo</span><b>${o.boy} cm · ${o.kilo} kg</b></div></div></div></div>
         <div class="pnl"><div class="cap">Sözleşme</div><div class="bd"><div class="kv">
           <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>${o.sozlesme.sk ? `<div><span>Serbest kalma bedeli</span><b>${para(o.sozlesme.sk)}</b></div>` : ''}${o.sozlesme.prim ? `<div><span>Maç primi</span><b>${para(Math.round(o.sozlesme.maas * o.sozlesme.prim))}</b></div>` : ''}${o.satisPay && S.D.kulupler[o.satisPay.kulup] ? `<div><span>Sonraki satıştan pay</span><b>%${Math.round(o.satisPay.oran * 100)} · ${esc(S.D.kulupler[o.satisPay.kulup].kisa)}</b></div>` : ''}` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
+        ${gelisPaneli(S, o)}
         ${PE.gorusmePaneli(S, o, UI)}
         ${talimatPaneli(S, o)}
         ${muzakerePaneli(S, o)}
@@ -459,6 +460,36 @@ export function oyuncu(S, id, UI = {}) {
           return g || a || kr.length || sz?.mac?.[o.id] ? `<div class="pnl"><div class="cap">İstatistik</div><div class="tw"><table><tbody>${g || a || sz?.mac?.[o.id] ? `<tr><td><b>${sz.sezon}</b></td><td>${o.kulup ? tchip(k, true) : ''}</td><td class="c">${sz.mac?.[o.id] ?? 0} maç</td><td class="c">${g} gol</td><td class="c">${a} asist</td></tr>` : ''}${[...kr].reverse().map(x => `<tr><td>${x.s}-${String(x.s + 1).slice(2)}</td><td>${D.kulupler[x.k] ? tchip(D.kulupler[x.k], true) : ''}</td><td class="c">${x.m != null ? `${x.m} maç` : ''}</td><td class="c">${x.g} gol</td><td class="c">${x.a} asist</td></tr>`).join('')}</tbody></table></div></div>` : ''; })()}
       </div>
     </div>`;
+}
+
+/* ---------- Kulübe geliş (Emre, 25 Ara 2026: "kaça alınmış, bonservisine ne ödenmiş belli değil"): nereden, ne zaman, kaça,
+   taksitler ve sonraki satıştan pay. Oyunda yapılan transferde bedel kesin bilinir (o.defter); gerçek dünyadan gelen transferde
+   açık veride bedel yoktur, uydurulmaz: "bedel açıklanmadı" yazılır. */
+function gelisPaneli(S, o) {
+  const D = S.D; if (!o.kulup || !D) return '';
+  const ad = id => { const K = D.kulupler[id]; return K ? `<a class="gc-link" data-act="kulup" data-v="${K.id}">${esc(K.ad)}</a>` : ''; };
+  const sat = [];
+  let nereden = '', ne = '', bedel = null, gercek = false;
+  if (o.onceki) {
+    nereden = o.onceki.kulup ? ad(o.onceki.kulup) : o.onceki.durum === 'yurtdisi' ? TT('yurt dışından', 'from abroad') : TT('serbest oyuncu olarak', 'as a free agent');
+    ne = o.onceki.sezon ? TT(`${o.onceki.sezon} sezonu`, `${o.onceki.sezon} season`) : '';
+    bedel = o.defter && o.defter.bas === (o.geldi ?? o.onceki.sezon) ? o.defter.bedel : 0;
+  } else {
+    const ev = o.anahtar != null ? TV.olaylar(D).filter(x => x.k === o.anahtar && x.yeni === o.kulup).pop() : null;
+    const gs = gecmis(D, o).satir.filter(x => !x.oyun), son = gs[gs.length - 1];
+    if (ev) { gercek = true; nereden = ev.eski ? ad(ev.eski) : (son && son.kulup?.id !== o.kulup ? (son.kulup.id ? ad(son.kulup.id) : esc(son.kulup.ad)) : ''); ne = tarih(ev.t.slice(0, 10)); }
+    else if (son && son.kulup && son.kulup.id !== o.kulup) { gercek = true; nereden = son.kulup.id ? ad(son.kulup.id) : esc(son.kulup.ad); ne = ''; }
+  }
+  if (!nereden && !ne && bedel == null) return '';
+  if (nereden) sat.push(`<div><span>${ne || o.onceki ? TT('Nereden', 'From') : TT('Önceki kulübü', 'Previous club')}</span><b>${nereden}</b></div>`);
+  if (ne) sat.push(`<div><span>${TT('Ne zaman', 'When')}</span><b>${ne}</b></div>`);
+  if (bedel != null) sat.push(`<div><span>${TT('Bonservis', 'Transfer fee')}</span><b>${bedel > 0 ? para(bedel) : TT('bedelsiz', 'free transfer')}</b></div>`);
+  else if (gercek) sat.push(`<div><span>${TT('Bonservis', 'Transfer fee')}</span><b class="dim">${TT('açık veride yok (gerçek transfer, bedel açıklanmadı)', 'not in open data (real transfer, fee undisclosed)')}</b></div>`);
+  const tk = (D.taksitler || []).filter(x => x.pid === o.id && x.alici === o.kulup);
+  if (tk.length) sat.push(`<div><span>${TT('Kalan taksitler', 'Remaining instalments')}</span><b>${tk.map(x => `${x.sezon}: ${para(x.tutar)}`).join(' · ')}</b></div>`);
+  if (o.defter && o.defter.bedel > 0) sat.push(`<div><span>${TT('Defter değeri', 'Book value')}</span><b>${para(Math.round(o.defter.bedel * Math.max(0, o.defter.bas + o.defter.yil - (D.sezon || o.defter.bas)) / o.defter.yil))} <small class="dim">${TT(`(bedel ${o.defter.yil} yıla bölünür)`, `(fee spread over ${o.defter.yil} years)`)}</small></b></div>`);
+  if (o.satisPay && D.kulupler[o.satisPay.kulup]) sat.push(`<div><span>${TT('Sonraki satıştan pay', 'Sell-on clause')}</span><b>%${Math.round(o.satisPay.oran * 100)} · ${ad(o.satisPay.kulup)}</b></div>`);
+  return `<div class="pnl"><div class="cap">🔁 ${TT('Kulübe geliş', 'How he joined')}</div><div class="bd"><div class="kv">${sat.join('')}</div></div></div>`;
 }
 
 /* ---------- Oyuncu geçmişi: transferden önce nerelerde oynadı, neler yaptı (FM'deki "Geçmiş") ---------- */
@@ -540,7 +571,7 @@ export function hakkinda() {
    <p><b>Free Season</b> starts from the beginning of the season with the real fixture list; <b>Challenge Mode</b> starts from today's point in the real season (every result so far is real). In both, the world lives on and your career runs season after season: players age and develop, youngsters come through the academies, clubs' directors of football make transfers and loans, and real-world transfers, loans and departures go onto their agendas.</p>
    <p>In matches the referee and linesmen award fouls, cards, offsides, corners and penalties at close to real-world rates; <b>VAR</b> checks goals and penalties. A side shown a red card plays with ten; suspensions carry over in your career. Goal replays run at half your viewing speed, marked with a red <b class="r-ornek">R</b>.</p>
    <p>The chairman, the board and the director of football change the club's backroom staff (assistant manager, coach, fitness coach, physio, chief scout, director of football) based on results, budget and how the club is doing in the real world. From the <b>Job centre</b> you can apply to other clubs, resign or retire.</p>
-   <p><b>International breaks</b> follow the official international calendar; players are called up by their national teams. Summer tournaments and the Asian Cup run as news on their real dates. International scores are never invented.</p>
+   <p><b>International breaks</b> follow the official international calendar; players are called up by their national teams. Summer tournaments and the Asian Nations Cup run as news on their real dates. International scores are never invented.</p>
    <p>The <b>Real World</b> tab shows real results and tables with the game's derived club names.</p>
    <p>Your career moves day by day: <b>Continue</b> goes to the next event, <b>⏩ To match day</b> to match day. Messages arrive in your inbox from the board, the director of football, the medical team and players. The game writes the stories in the <b>News Centre</b> itself from events in the world (scores, runs, transfers, injuries); Real World news is produced from facts in open data. No text is taken from any news site. Accounts in the fans' corner are fictional.</p>
    <p><b>Substitutions</b> follow current rules: 5 in 90 minutes, in at most 3 windows (half time doesn't count); if a knockout tie goes to extra time each side gets +1 substitution and +1 window, and if it is still level there is a penalty shoot-out on the pitch. The optional <b>🤖 assistant substitutions</b> make changes based on fatigue, injury, match rating and score, both when watching and when playing with Kaptan Mecit.</p>
@@ -553,7 +584,7 @@ export function hakkinda() {
    <p><b>Serbest Sezon</b> gerçek fikstürle sezonun başından, <b>Challenge Modu</b> gerçek sezonun bugünkü noktasından (o ana kadarki bütün sonuçlar gerçek) başlar. İkisinde de dünya kendi yaşar ve kariyer sezonlar boyu sürer: oyuncular yaşlanır ve gelişir, altyapıdan gençler çıkar, transferleri ve kiralamaları kulüplerin sportif direktörleri yapar; gerçek dünyadaki transferler, kiralamalar ve ayrılıklar sportif direktörlerin gündemine girer.</p>
    <p>Maçlarda hakem ve yan hakemler faul, kart, ofsayt, korner ve penaltıyı gerçek maçlara yakın sıklıkta verir; <b>VAR</b> gol ve penaltı pozisyonlarını inceler. Kırmızı kart gören takım eksik kalır; kart cezaları kariyerde işler. Gol tekrarları izlediğin hızın yarısında, ekranda kırmızı <b>R</b> ile oynar.</p>
    <p>Kulübün teknik ekibini (yardımcı antrenör, antrenör, kondisyoner, fizyoterapist, baş scout, sportif direktör) başkan, yönetim ve sportif direktör; sonuçlara, bütçeye ve kulübün gerçek dünyadaki gidişatına göre değiştirir. <b>İş merkezi</b>nden başka kulüplere başvurabilir, istifa edebilir ya da emekli olabilirsin.</p>
-   <p><b>Milli aralar</b> uluslararası resmî takvime göre fikstüre işlenir; oyuncular milli takımlarına çağrılır. Yaz turnuvaları ve Asya Kupası gerçek tarihleriyle haber olarak akar. Milli maç skorları uydurulmaz.</p>
+   <p><b>Milli aralar</b> uluslararası resmî takvime göre fikstüre işlenir; oyuncular milli takımlarına çağrılır. Yaz turnuvaları ve Asya Milletler Kupası gerçek tarihleriyle haber olarak akar. Milli maç skorları uydurulmaz.</p>
    <p><b>Gerçek Dünya</b> sekmesi gerçek sonuçları ve puan durumlarını oyundaki türetilmiş kulüp adlarıyla gösterir.</p>
    <p>Kariyer gün gün ilerler: <b>Devam</b> bir sonraki olaya kadar, <b>⏩ Maça kadar</b> maç gününe kadar götürür. Gelen kutusuna yönetimden, sportif direktörden, sağlık ekibinden ve oyunculardan mesajlar düşer. <b>Haber Merkezi</b>'ndeki haberleri oyun, dünyadaki olaylardan (skorlar, seriler, transferler, sakatlıklar) kendisi yazar; Gerçek Dünya haberleri de açık verideki olgulardan üretilir. Hiçbir haber sitesinden metin alınmaz. Taraftar köşesindeki hesaplar kurmacadır.</p>
    <p><b>Oyuncu değişikliği</b> güncel kurallarla işler: 90 dakikada 5 hak, en fazla 3 arada (devre arası sayılmaz); eleme maçı uzatmaya giderse her takıma +1 hak ve +1 ara, eşitlik sürerse penaltılar sahada atılır. İsteğe bağlı <b>🤖 asistan değişikliği</b>, hem izlerken hem Kaptan Mecit ile oynarken yorgunluğa, sakatlığa, maç notuna ve skora bakarak değişiklik yapar.</p>

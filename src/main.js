@@ -1,4 +1,6 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
+import './core/depoKoru.js';   // localStorage dolunca ayar yazımları düşmesin (önce önbellekler boşaltılır)
+import { kkYaz, kkKesinti, kkTemizle, depoDurum } from './core/karaKutu.js';
 import './muzik/mranduv-fm.js';   // Mr. Anduv! FM (ortak radyo: emreanduv/kervan-yolu www/muzik/mranduv-fm.js)
 import { FM_LISTE } from './muzik/liste.js';
 import '@fontsource/nunito/latin-600.css';
@@ -177,7 +179,8 @@ function challengeTransfer() {
 }
 let kayitSirasi = Promise.resolve();
 /* iCloud eşitleme (iOS): son durumu oyuncunun kendi iCloud'una yaz; başka iPhone/iPad'de açılınca kaldığı yerden sorulur */
-function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup) return; try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
+/* maç sürerken bütün dünyayı sıkıştırıp iCloud'a yazmak bellek sıçratıyordu: maç bitince yazılır */
+function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup || document.getElementById('macKok')?.childElementCount) return; try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && S.kariyer?.kulup) kayitSirasi = kayitSirasi.then(() => bulutaYaz(true)); });
 async function bulutKontrol(elle = false) {
   if (!BL.bulutVar() || (UI.bulutSoruldu && !elle)) return; UI.bulutSoruldu = true;
@@ -369,6 +372,24 @@ GD.dunya = () => S.D;
 GD.transferler = () => S.D ? TV.olaylar(S.D, new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10)).reverse() : [];
 
 const macKok = document.createElement('div'); macKok.id = 'macKok'; document.body.appendChild(macKok);
+/* kara kutu: maç sürerken her 4 sn'de ekran, dakika ve devre arası durumu (core/karaKutu.js) */
+let kkDepo = null; depoDurum().then(d => { kkDepo = d; }).catch(() => {});
+setInterval(() => {
+  const m = macKok.childElementCount ? { dk: macKok.querySelector('.clk')?.textContent || '', devre: macKok.querySelector('.devre') ? !macKok.querySelector('.devre').hidden : false, gor: gorunumOku() } : null;
+  kkYaz({ e: UI.ekran, mac: m, depo: kkDepo, surum: RH.SURUM });
+}, 4000);
+function kesintiSor(den = 0) {
+  const k = kkKesinti(); if (!k) return;
+  if (UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
+  kkTemizle();
+  const dk = k.mac.devre ? TT('devre arasında', 'at half-time') : k.mac.dk ? TT(`${k.mac.dk} dakikada`, `at ${k.mac.dk}`) : TT('maç sırasında', 'during the match');
+  UI.kkIz = `iz: ekran ${k.e} · maç ${k.mac.dk || '?'}${k.mac.devre ? ' (devre arası)' : ''} · görünüm ${k.mac.gor} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
+  UI.modal = { tip: 'onay', is: 'kkRapor', baslik: TT('Maç yarıda kesildi', 'The match was cut short'),
+    metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin. Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.`,
+      `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again. Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.`),
+    tamam: TT('📨 Hata raporu gönder', '📨 Send error report') };
+  render();
+}
 /* kariyer taktiği: kayıtta durur, kadro değişince asistan boşlukları doldurur */
 function taktikAl() {
   const t = taktikHazirla(S.D, S.kariyer.kulup, S.kariyer.taktik);
@@ -799,6 +820,7 @@ const EYLEM = {
     else if (m.is === 'istifa') { if (istifaEt(S)) { postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT('İstifan kabul edildi', 'Resignation accepted'), metin: TT(`Yönetim istifanı kabul etti. ${S.D.kulupler[S.kariyer.issiz.eski].ad} ile yollarımız ayrıldı. Teşekkürler hocam.`, `The board has accepted your resignation. We part ways with ${AD(S.D.kulupler[S.kariyer.issiz.eski].ad)}. Thank you, boss.`), eylem: { act: 'nav', v: 'isler', etiket: TT('💼 İş merkezi', '💼 Job centre') } }); S.kariyer.degisti = true; dunyaKaydet(); git('isler'); } }
     else if (m.is === 'milliIstifa') { MT.gorevBirak(S.kariyer, S.kariyer.gun || '', 'istifa'); kariyerYaz(S.kariyer); git('millitakim', null, false); }
     else if (m.is === 'pkSil') { PK.paketSil(m.i); render(); }
+    else if (m.is === 'kkRapor') RH.bizeYaz(UI.kkIz || '');
     else if (m.is === 'verisil') { await RH.verileriSil(); await BL.bulutSil(); location.reload(); }
     else if (m.is === 'bulutYukle') await bulutYukle();
     else if (m.is === 'emekli') { if (emekliOl(S)) { S.kariyer.degisti = true; dunyaKaydet(); git('genel'); } }
@@ -1056,8 +1078,8 @@ const EYLEM = {
   edKmAl: () => { const m = document.getElementById('edKmMetin')?.value || ''; if (!m.trim()) { tost('Önce Kaptan Mecit paket metnini yapıştır'); return; } kmPaketiEkle(m); },
   pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
-  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
-  gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
+  dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (ilk) setTimeout(kesintiSor, 900); if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
+  gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); setTimeout(kesintiSor, 900); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
   ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
   ayUygula: () => {
