@@ -64,7 +64,6 @@ export function ayarlar(S, UI, dil) {
     ${sat('tema', '🎨 Tema', 'Otomatik: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.', b('tema', 'sistem', '🔁 Otomatik') + b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Yazıları ve ekranı büyütür: seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
-    ${sat('gorunum', '🏟️ Maç görünümü', `Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Otomatik cihaza bakar; bu cihazda ${cihazModern() ? 'Modern' : 'Klasik'}. Sonuçlar hepsinde aynı.${modernDustu() ? ' ⚠️ Bu cihazda 3B görünüm açılırken oyun kapandı; maçlar Klasik açılıyor. Yeniden denemek için Modern\'i seçip kaydet.' : ''}`, b('gorunum', 'oto', '🔁 Otomatik') + b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
     ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))
       + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', b('sese', '1', 'Açık') + b('sese', '0', 'Kapalı'))}
     ${window.GrafikAyar ? (() => { const G = window.GrafikAyar;
@@ -111,7 +110,9 @@ let _modern = null;
 const DUSTU = 'cbm.3bDustu';
 export function modernDustu() { try { return localStorage.getItem(DUSTU) === '1'; } catch { return false; } }
 export function modernDustuYaz(v) { try { if (v) localStorage.setItem(DUSTU, '1'); else localStorage.removeItem(DUSTU); } catch { /* */ } }
-export function gorunumOku() { const v = gorunumSecim(); if (v !== 'klasik' && modernDustu()) return 'klasik'; if (v !== 'oto') return v; if (_modern == null) _modern = cihazModern(); return _modern ? 'modern' : 'klasik'; }
+/* Modern (3B, Kaptan Mecit 3) görünümü kaldırıldı (Emre, 25 Ara 2026: iPhone'da maç sırasında oyun kapanıyordu; "modern seçeneğini kaldıralım,
+   klasikteki çizimleri moderndekine benzetelim"). Maçlar hep Klasik açılır; eski 'modern' seçimi okunmaz. */
+export function gorunumOku() { return 'klasik'; }
 export function gorunumKayitli() { try { return localStorage.getItem(GORUNUM) != null; } catch { return false; } }   // G157: bir kez seçildiyse bir daha sorulmaz
 export function gorunumYaz(v) { modernDustuYaz(0); try { localStorage.setItem(GORUNUM, v === 'modern' || v === 'klasik' ? v : 'oto'); } catch { /* */ } }
 export function gorunumSecimi(en = false) {

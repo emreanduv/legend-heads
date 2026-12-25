@@ -7,7 +7,6 @@ import { motorKur, L, WD, KALE_Y0, KALE_Y1 } from './motor.js';
 import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
-import { modernAc } from './modern.js';
 import { anlatimKur } from './anlatim.js';
 import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
@@ -93,7 +92,7 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
 function izlemeOku() { try { return localStorage.getItem('cbm-izleme') === 'onemli' ? 'onemli' : 'tam'; } catch (e) { return 'tam'; } }
 const izlemeYazi = (v, en) => v === 'onemli' ? (en ? '🎬 Highlights' : '🎬 Önemli anlar') : (en ? '🎬 Full match' : '🎬 Tam maç');
 function hizOku() { try { const v = +localStorage.getItem('cbm-hiz'); return [1, 2, 4].includes(v) ? v : 1; } catch (e) { return 1; } }
-export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null, moral = null, hava = null }) {
+export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0, mod = 'izle', benim = -1, uzatmaFark = null, bitince, cikis, gorunum = 'klasik', dil = 'tr', canli = null, moral = null, hava = null, basSaat = 20 }) {
   const TAKIM = [ev, dep];
   const KIT = formalar(ev, dep);
   const oyna = mod === 'oyna' && benim >= 0;
@@ -143,6 +142,9 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
 
   /* ---------- kamera ---------- */
   const cam = { tx: 52.5, ty: 30, yaw: 0.42, tilt: 0.6, R: 44 };
+  const ISIK = basSaat < 18 ? { ad: 'gunduz', gok: ['#3d7fd6', '#b9d6f2'], cim: ['#4a8f33', '#55a03b'], dis: '#3a6a2a', ufuk: 'rgba(255,255,255,.10)', ton: '', vinyet: 0.16 }
+    : basSaat < 20 ? { ad: 'gunbatimi', gok: ['#2b3a66', '#f08a4b'], cim: ['#41802e', '#4a8c34'], dis: '#30561f', ufuk: 'rgba(255,170,100,.22)', ton: 'rgba(255,140,60,.11)', vinyet: 0.24 }
+    : { ad: 'gece', gok: ['#050a1c', '#101a33'], cim: ['#3f7f2d', '#468a32'], dis: '#2d5a22', ufuk: 'rgba(255,245,220,.06)', ton: '', vinyet: 0.30 };
   let genis = 1;                                               // 1: bütün stadyum (açılış planı), 0: yayın kamerası
   function updCam() {
     const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw), ct = Math.cos(cam.tilt), s = Math.sin(cam.tilt);
@@ -225,7 +227,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   M.benim = oyna ? benim : -1;
   const players = M.players, ball = M.ball, ref = M.ref;
   /* Modern: aynı maç Kaptan Mecit 3'ün 3B stadyumunda çizilir (hazır olana kadar klasik görünüm) */
-  const MD = gorunum === 'modern' && typeof document !== 'undefined' ? modernAc({ kok: $('.mac'), M, KIT, TAKIM, dil, tekrarda: () => !!tekrar, hiz: () => paused ? 0 : tekrar ? speed * 0.5 : running && !M.devreArasi && !hizli ? (atla ? speed * ATLA_K : speed) : 1, ipucu: () => { let g = '1'; try { g = localStorage.getItem('cbm.ip.modern'); localStorage.setItem('cbm.ip.modern', '1'); } catch (e) { /* */ } if (!g) evt(dil === 'en' ? '🏟️ Modern view: the same match in the 3D stadium · 🎥 changes the camera' : '🏟️ Modern görünüm: aynı maç 3B stadyumda · 🎥 ile kamerayı değiştir'); } }) : null;
+  const MD = null;   // Modern (3B) görünüm kaldırıldı (Emre, 25 Ara 2026); maç hep Klasik çizilir
   const dirOf = t => M.sagaMi(t) ? 1 : -1;
   const inp = { k: new Set(), joy: null };
   let ctlT = 0;
@@ -414,11 +416,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function render(t) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, '#050a1c'); sky.addColorStop(1, '#101a33');   // KM3 gibi gece göğü
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, ISIK.gok[0]); sky.addColorStop(1, ISIK.gok[1]);   // maç saatine göre gök (KM3'teki gibi)
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    for (let gx = -60; gx < 160; gx += 10) for (let gy = -70; gy < 110; gy += 10) quad([[gx, gy], [gx + 10.05, gy], [gx + 10.05, gy + 10.05], [gx, gy + 10.05]], '#2d5a22');   // parça parça: kameranın arkasında kalan köşe tüm zemini silmesin
+    for (let gx = -60; gx < 160; gx += 10) for (let gy = -70; gy < 110; gy += 10) quad([[gx, gy], [gx + 10.05, gy], [gx + 10.05, gy + 10.05], [gx, gy + 10.05]], ISIK.dis);   // parça parça: kameranın arkasında kalan köşe tüm zemini silmesin
     const N = 18, x0 = -4, x1 = L + 4, sw = (x1 - x0) / N;
-    for (let i = 0; i < N; i++) quad([[x0 + i * sw, -4], [x0 + (i + 1) * sw, -4], [x0 + (i + 1) * sw, WD + 3], [x0 + i * sw, WD + 3]], i % 2 ? '#3f7f2d' : '#468a32');
+    for (let i = 0; i < N; i++) quad([[x0 + i * sw, -4], [x0 + (i + 1) * sw, -4], [x0 + (i + 1) * sw, WD + 3], [x0 + i * sw, WD + 3]], i % 2 ? ISIK.cim[0] : ISIK.cim[1]);
     ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(250,250,245,.88)';
     for (const pl of LINES) {
       let prev = P(pl[0][0], pl[0][1], 0);
@@ -435,8 +437,26 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     for (let s = 0; s < 2; s++) { const f = P(s === 0 ? -1 : L + 1, 34, 0); if (f) objs.push([f.d, 2, s, f]); }
     objs.sort((a, b) => b[0] - a[0]);
     for (const o of objs) { if (o[1] === 0) drawPlayer(o[2], o[3]); else if (o[1] === 1) drawBall(); else if (o[1] === 3) { drawPlayer(o[2], o[3]); drawFlag(o[2], o[3]); } else drawGoal(o[2]); }
-    const hz = ctx.createLinearGradient(0, 0, 0, H * 0.35); hz.addColorStop(0, 'rgba(255,245,220,.06)'); hz.addColorStop(1, 'rgba(255,245,220,0)');
+    const hz = ctx.createLinearGradient(0, 0, 0, H * 0.35); hz.addColorStop(0, ISIK.ufuk); hz.addColorStop(1, 'rgba(255,245,220,0)');
     ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H * 0.35);
+    isikCiz();
+  }
+  /* ---------- maç saati ışığı (Modern/KM3'ten; Emre, 25 Ara 2026: "klasikteki çizimleri moderndekine benzetelim"):
+     başlama saati 18'den önce gündüz, 18–19 gün batımı, 20 ve sonrası gece. Gecede dört köşe projektörünün ışık havuzu
+     çime düşer ve kenarlar kararır; gün batımında sıcak bir ton, gündüzde açık gök ve parlak çim. ---------- */
+  function isikCiz() {
+    if (ISIK.ad === 'gece') {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const [x, y] of [[-8, -10], [L + 8, -10], [-8, WD + 10], [L + 8, WD + 10]]) {
+        const f = P(x, y, 0), m = P(x < 0 ? 20 : L - 20, y < 0 ? 16 : WD - 16, 0); if (!f || !m) continue;
+        const r = Math.hypot(m.x - f.x, m.y - f.y) * 1.6, g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, r);
+        g.addColorStop(0, 'rgba(255,250,235,.10)'); g.addColorStop(1, 'rgba(255,250,235,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+    }
+    if (ISIK.ton) { ctx.fillStyle = ISIK.ton; ctx.fillRect(0, 0, W, H); }
+    const v = ctx.createRadialGradient(W / 2, H * 0.55, Math.min(W, H) * 0.35, W / 2, H * 0.55, Math.hypot(W, H) * 0.62);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${ISIK.vinyet})`); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
 
   /* ---------- hava (G131): yağmur çizgileri ya da kar taneleri ekranın önünde; ıslak zemin hafif koyulaşır ---------- */
@@ -457,7 +477,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     ctx.restore();
   }
   /* ---------- FM2010 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
-  let ikiB = (() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })();
+  let ikiB = (() => { try { const v = localStorage.getItem('cbm-2b'); if (v == null && localStorage.getItem('cbm.gorunum') === 'modern') return false; return v !== '0'; } catch (e) { return true; } })();   // Modern'i seçmiş oyuncu 3B'ye en yakın Yayın kamerasıyla başlar
   function render2B() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#1b3a1c'; ctx.fillRect(0, 0, W, H);
