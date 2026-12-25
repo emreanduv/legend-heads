@@ -80,12 +80,11 @@ export function menu(S, UI) {
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="challenge">🏆 Challenge Modu<small>Gerçek sezonun bugünkü noktasından devral: o ana kadarki bütün sonuçlar gerçek. Sonrası Serbest Sezon gibi sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="milli">🏳️ Milli Takım Kariyeri<small>Kulüpsüz başla, bir ülkenin teknik direktörü ol: elemeler, hazırlık maçları ve Dünya ve Avrupa Milletler Kupası gibi turnuvalar gerçek tarihlerinde.</small></button>
       <button class="btn buyuk mod-btn" data-act="nav" data-v="yol">🛣️ 1923 Yolu<small>Kulübünü seç, 1923 maçlık yolda dört kıtanın kulüplerini sırayla yen; rakipler yavaş yavaş güçlenir, 1923. maç final. İlk 38 maç ücretsiz.</small></button>
-      <button class="btn buyuk" data-act="nav" data-v="gercek">🌍 Gerçek Dünya</button>
       <button class="btn buyuk" data-act="nav" data-v="kayitlar">📂 Oyun yükle${UI?.kayitlar?.length ? ` <small>${UI.kayitlar.length} kayıt</small>` : ''}</button>
-      <button class="btn buyuk" data-act="nav" data-v="rehber">❓ Nasıl Oynanır</button>
-      <button class="btn buyuk" data-act="nav" data-v="hakkinda">ℹ️ Hakkında</button>
-      <button class="btn buyuk" data-act="paylas">📣 Arkadaşına öner</button>
-      ${window.Vitrin && Vitrin.liste().length ? `<button class="btn buyuk" data-act="vitrin" data-ceviri="yok">🎮 ${Vitrin.yazi('dugme')}</button>` : ''}
+      <div class="menu-alt"><button class="btn kucuk" data-act="nav" data-v="rehber">❓ Nasıl Oynanır</button>
+      <button class="btn kucuk" data-act="nav" data-v="hakkinda">ℹ️ Hakkında</button>
+      <button class="btn kucuk" data-act="paylas">📣 Arkadaşına öner</button>
+      ${window.Vitrin && Vitrin.liste().length ? `<button class="btn kucuk" data-act="vitrin" data-ceviri="yok">🎮 ${Vitrin.yazi('dugme')}</button>` : ''}</div>
       ${UI?.tamYok ? '<button class="btn gold buyuk" data-act="tamAc">★ Tam Sürüm</button>' : ''}
     </div>
     <p class="imza">Bir Mr. Anduv! yapımıdır.</p>

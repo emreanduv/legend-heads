@@ -521,8 +521,9 @@ function arac() {
 function baslik() {
   const kar = !!S.kariyer;
   const pn = kar ? okunmamis(S.kariyer) : 0;
-  const sekmeler = kar ? [['genel', '🏠 Genel Bakış'], ['posta', `📨 Gelen Kutusu${pn ? ` <span class="pill">${pn}</span>` : ''}`], ['kadro', '👕 Kadro'], ['taktik', '📋 Taktik'], ['sd', '🧑‍💼 Sportif Dir.'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Lig'], ['kupalar', '🏅 Kupalar'], ['haberler', '📰 Haberler'], ['transferler', '🔁 Transferler'], ['kulupler', '🛡️ Kulüpler'], ['gercek', '🌍 Gerçek Dünya']] : [['menu', '🏁 Ana Menü'], ['yeni', '👔 Yeni Kariyer'], ['gercek', '🌍 Gerçek Dünya']];
-  const cur = { macrapor: 'fikstur', maconu: 'genel', sezonsonu: 'genel', tarihce: 'lig', basin: 'genel', antrenman: 'taktik', oyuncu: kar && UI.p && S.D.oyuncular[UI.p] && S.D.oyuncular[UI.p].kulup === S.kariyer.kulup ? 'kadro' : 'kulupler', kulup: 'kulupler', hakkinda: kar ? '' : 'menu' }[UI.ekran] ?? (UI.ekran === 'kadro' && UI.p && UI.p !== S.kariyer?.kulup ? 'kulupler' : UI.ekran);
+  /* G157: kariyerde en çok 6 ana kapı; geri kalanı Kulüp ▾ ve Lig ▾ menülerinde (sd, kupalar, haberler, transferler, kulüpler, gerçek dünya) */
+  const sekmeler = kar ? [['genel', '🏠 Genel Bakış'], ['posta', `📨 Gelen Kutusu${pn ? ` <span class="pill">${pn}</span>` : ''}`], ['kadro', '👕 Kadro'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Lig']] : [['menu', '🏁 Ana Menü'], ['yeni', '👔 Yeni Kariyer'], ['gercek', '🌍 Gerçek Dünya']];
+  const cur = { sd: 'kadro', transferler: 'kadro', kupalar: 'lig', haberler: 'genel', gercek: kar ? 'lig' : 'gercek', macrapor: 'fikstur', maconu: 'genel', sezonsonu: 'genel', tarihce: 'lig', basin: 'genel', antrenman: 'taktik', oyuncu: kar && UI.p && S.D.oyuncular[UI.p] && S.D.oyuncular[UI.p].kulup === S.kariyer.kulup ? 'kadro' : 'kulupler', kulup: 'kulupler', hakkinda: kar ? '' : 'menu' }[UI.ekran] ?? (UI.ekran === 'kadro' && UI.p && UI.p !== S.kariyer?.kulup ? 'kulupler' : UI.ekran);
   const alt = kar ? `Menajer Merkezi · ${esc(S.kariyer.menajer)}` : 'Menajer Merkezi';
   return `<div class="hero${kar ? ' kar' : ''}">${MASCOT}<div class="ttl"><h1>Champion <em>Battle</em></h1><span class="sub">${alt}</span></div>
     <div class="hero-r"><span class="imza-k">Mr. Anduv!</span><b class="bigclk">${saat()}</b></div>
