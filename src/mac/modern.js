@@ -1,6 +1,7 @@
 /* Modern maç görünümü: maçı yine CBM'in motoru oynatır; Kaptan Mecit 3 (Godot web derlemesi, www/modern/) aynı maçı
    3B stadyumda, gerçek hareketli oyuncularla çizer. Köprü: iframe penceresine her karede durum yazılır (km3/motor/dis_mac.gd).
    3B hazır olana kadar ve açılamazsa (WebGL2 yok, dosya yok) klasik görünüm sürer. */
+import { kkIsaret } from '../core/karaKutu.js';
 const SAC = ['#2a1a10', '#1b120c', '#3b2414', '#5a3a1e', '#141010', '#6b4a2a', '#c9a46a'];
 
 /* varsayılan açı Menajer (FM2010'un 3B maç görünümü: yan tribünün yükseğinden çapraz, Emre Ara 2026); oyuncunun son seçtiği açı
@@ -23,6 +24,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     ifr.className = 'km3-ifr'; ifr.title = '3B stadyum'; ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
     ifr.src = `modern/index.html?cbm=1&dil=${dil === 'en' ? 'en' : 'tr'}`;
     kayip = false;
+    kkIsaret({ m3b: 'aciliyor' });
     kok.prepend(ifr);
   }
   function koru(w) {                                            // iframe'in penceresine bir kez: uyarıyı sustur, kaybı dinle
@@ -68,7 +70,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     }
     if (!hazir) {
       bekleme += dt;
-      if (w && w.__cbmHazir) { hazir = true; kok.classList.add('km3-hazir'); ipucu?.(); }
+      if (w && w.__cbmHazir) { hazir = true; kok.classList.add('km3-hazir'); ipucu?.(); kkIsaret({ m3b: 'acik' }); }
       else { if (bekleme > 25) kapat(); return false; }            // 25 sn'de açılmadıysa klasik görünümle sürer
     }
     if (!kuruldu) { w.__cbmKurulum = kurulum(); kuruldu = true; }
@@ -115,7 +117,7 @@ export function modernAc({ kok, M, KIT, TAKIM, dil = 'tr', ipucu = null, tekrard
     else if (tur === 'devre' || tur === 'bitti') bekleyen.push(['duduk', tur === 'bitti' ? 3 : 2]);
   }
   function kameraDegistir() { kamera = (kamera + 1) % KAM_SAY; try { localStorage.setItem('cbm-kamera', String(kamera)); } catch (e) { /* tarayıcı belleği yok */ } return ['Yayın', 'Tele', 'Dinamik', 'Saha kenarı', 'Yakın', 'Taktik', 'Menajer'][kamera]; }
-  function kapat() { kapali = true; kok.classList.remove('km3-hazir'); temizle(); }
+  function kapat() { kapali = true; kok.classList.remove('km3-hazir'); temizle(); kkIsaret({ m3b: null }); }
   function topEkran() { try { const t = ifr?.contentWindow?.__kmTop; return Array.isArray(t) ? t : null; } catch (e) { return null; } }   // KM3 topun ekrandaki yerini (0–1) yazar
   return { yayinla, olay, kameraDegistir, kapat, topEkran, get hazir() { return hazir && !kapali; } };
 }
