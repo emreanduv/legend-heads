@@ -832,7 +832,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const u = M.ucus;
     let atan = u && u.tip === 'sut' && u.from.team === t ? u.from : (M.son && M.son.team === t ? M.son : null);
     const kk = !atan;
-    let asist = u?.asist || (sonPasci && sonPasci.team === t && sonPasci !== atan && M.clock - sonPasT < 240 ? sonPasci : null);
+    let asist = u?.penalti ? null : u?.asist || (sonPasci && sonPasci.team === t && sonPasci !== atan && M.clock - sonPasT < 240 ? sonPasci : null);
     if (u && u.tip === 'sut' && !u.isabet) M.istat.isabet[t]++;
     if (u && u.tip === 'sut' && u.from.team === t && u.si != null) M.istat.sutlar[u.si][4] = 2;
     const g = { t, dk: dk(), ek: ek(), ad: kk ? 'Kendi kalesine' : atan.ad, id: atan?.o?.id, asist: kk ? null : asist?.ad, aid: kk ? null : asist?.o?.id ?? null, penalti: !!u?.penalti };

@@ -221,7 +221,8 @@ function dunyaKaydet(oto = true) {                           // dünya önce, ka
   if (S.kariyer.sezon?.tur === 'serbest') {
     S.kariyer.dunyaKayitli = true;
     const D = S.D, k = S.kariyer;
-    kayitSirasi = kayitSirasi.then(() => depoYaz('dunya', D)).then(() => kariyerYaz(k)).then(() => bulutaYaz()).catch(e => console.error('kayıt', e));
+    UI.kkKayit = (UI.kkKayit || 0) + 1;
+    kayitSirasi = kayitSirasi.then(() => depoYaz('dunya', D)).then(() => kariyerYaz(k)).then(() => bulutaYaz()).catch(e => console.error('kayıt', e)).finally(() => { UI.kkKayit = Math.max(0, (UI.kkKayit || 1) - 1); });
   } else {                                                    // Challenge dünyası tohumdan kurulur: sakatlıklar kariyerde saklanır
     S.kariyer.sakat = Object.fromEntries((S.D.sakatlar || []).map(id => [id, S.D.oyuncular[id]?.sakat]).filter(x => x[1]));
     kariyerYaz(S.kariyer);
@@ -378,14 +379,14 @@ const macKok = document.createElement('div'); macKok.id = 'macKok'; document.bod
 let kkDepo = null; depoDurum().then(d => { kkDepo = d; }).catch(() => {});
 setInterval(() => {
   const m = macKok.childElementCount ? { dk: macKok.querySelector('.clk')?.textContent || '', devre: macKok.querySelector('.devre') ? !macKok.querySelector('.devre').hidden : false, gor: gorunumOku() } : null;
-  kkYaz({ e: UI.ekran, mac: m, depo: kkDepo, surum: RH.SURUM });
+  kkYaz({ e: UI.ekran, mac: m || (UI.kkKayit && Date.now() - (UI.macBitti || 0) < 90000 ? { dk: 'MS', kayit: 1, gor: gorunumOku() } : null), depo: kkDepo, surum: RH.SURUM });
 }, 4000);
 function kesintiSor(den = 0) {
   const k = kkKesinti(); if (!k) return;
   if (UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
   kkTemizle();
-  const dk = k.mac.devre ? TT('devre arasında', 'at half-time') : k.mac.dk ? TT(`${k.mac.dk} dakikada`, `at ${k.mac.dk}`) : TT('maç sırasında', 'during the match');
-  UI.kkIz = `iz: ekran ${k.e} · maç ${k.mac.dk || '?'}${k.mac.devre ? ' (devre arası)' : ''} · görünüm ${k.mac.gor} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
+  const d = k.mac.dk, dk = k.mac.kayit ? TT('maç sonucu kaydedilirken', 'while saving the result') : k.mac.devre || d === 'İY' || d === 'HT' ? TT('devre arasında', 'at half-time') : d === 'MS' || d === 'FT' ? TT('maç bittikten sonra', 'after the final whistle') : d ? TT(`${d}. dakikada`, `at ${d}'`) : TT('maç sırasında', 'during the match');
+  UI.kkIz = `iz: ekran ${k.e} · maç ${k.mac.dk || '?'}${k.mac.devre ? ' (devre arası)' : ''}${k.mac.kayit ? ' (sonuç kaydı)' : ''} · görünüm ${k.mac.gor} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
   UI.modal = { tip: 'onay', is: 'kkRapor', baslik: TT('Maç yarıda kesildi', 'The match was cut short'),
     metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin. Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.`,
       `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again. Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.`),
@@ -1272,6 +1273,7 @@ const EYLEM = {
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
     const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
+      UI.macBitti = Date.now();                                // kara kutu: sonucun kaydı da izlenir
       yarismaGeri(null);                                       // Avrupa kupası listesi yalnız bu maç için
       if (S.kariyer.konusma) S.kariyer.konusma = null;          // takım konuşması yalnız bu maç için
       if (fikstur || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz

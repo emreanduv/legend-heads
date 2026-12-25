@@ -673,7 +673,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'tablo' && canliEl2) { canliAcik = !canliAcik; canliEl2.hidden = !canliAcik; try { localStorage.setItem('cbm-canli', canliAcik ? '1' : '0'); } catch (er) { /* */ } canliCiz(true); }
     else if (m === 'sonSekme') { sonSekme = +e.target.closest('[data-v]').dataset.v; const k = $('.son-oy'); if (k) k.outerHTML = sonOyuncular(); }
     else if (m === 'sonuc') sonucaGit();
-    else if (m === 'bitir') { kapat(); bitince?.(sonuc()); }
+    else if (m === 'bitir') { const so = sonuc(); kapat(); setTimeout(() => bitince?.(so), 450); }   // önce 3B görünüm (Godot belleği) boşalsın, sonra büyük kayıt: iPhone'da ikisi üst üste binince oyun kapanıyordu
     else if (m === 'cik') { kapat(); cikis?.(); }
     else if (m === 'degisiklik') degPanel();
     else if (m === 'asistan') { const a = !M.asistan[yonetici]; M.asistan[yonetici] = a; otoDegTercihiYaz(a); asistanDugme(); degCiz(); evt(a ? '🤖 Değişiklikleri artık yardımcı antrenör yapacak' : '🤖 Değişiklikler artık sende'); }
