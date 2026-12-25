@@ -18,5 +18,12 @@ export function kkTemizle() { onceki = null; }
 export async function depoDurum() {
   let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += k.length + (localStorage.getItem(k) || '').length; } } catch (e) { /* */ }
   let es = null; try { es = await navigator.storage?.estimate?.(); } catch (e) { /* */ }
-  return { ls: Math.round(ls / 1024), idb: es?.usage ? Math.round(es.usage / 1048576) : null };
+  // kayıt dağılımı (Emre, 25 Ara 2026: rapor IDB 611 MB dedi, neyin doldurduğu görünmüyordu): elle / sığmayan / otomatik / listede olmayan
+  let kyt = null;
+  try {
+    const { depoAnahtarlar, depoOku } = await import('./depo.js');
+    const an = await depoAnahtarlar(), l = (await depoOku('kayitlar')) || [], ad = new Set(l.map(x => 'yuva:' + x.id)), yv = an.filter(k => k.startsWith('yuva:'));
+    kyt = { an: an.length, el: l.filter(x => x.tur !== 'oto' && !x.fazla).length, fz: l.filter(x => x.tur !== 'oto' && x.fazla).length, oto: l.filter(x => x.tur === 'oto').length, art: yv.filter(k => !ad.has(k)).length };
+  } catch (e) { /* */ }
+  return { ls: Math.round(ls / 1024), idb: es?.usage ? Math.round(es.usage / 1048576) : null, kyt };
 }

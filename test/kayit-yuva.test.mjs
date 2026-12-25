@@ -1,7 +1,7 @@
 /* Kayıt yuvaları: 10 elle yuva + 3 otomatik; eski sınırsız kayıtlar en yeni 10'u yuvaya oturur, gerisi silinmeden "fazla" kalır. node test/kayit-yuva.test.mjs */
 /* en küçük IndexedDB taklidi (depo.js yazmayı doğrulasın diye) */
 const MEM = new Map();
-globalThis.indexedDB = { open() { const q = {}; const db = { transaction() { const t = {}; const store = { get: k => { const r = { result: MEM.get(k) }; return r; }, put: (v, k) => { MEM.set(k, v); return { result: k }; }, delete: k => { MEM.delete(k); return { result: undefined }; }, clear: () => { MEM.clear(); return {}; } };
+globalThis.indexedDB = { open() { const q = {}; const db = { transaction() { const t = {}; const store = { get: k => { const r = { result: MEM.get(k) }; return r; }, getAllKeys: () => ({ result: [...MEM.keys()] }), put: (v, k) => { MEM.set(k, v); return { result: k }; }, delete: k => { MEM.delete(k); return { result: undefined }; }, clear: () => { MEM.clear(); return {}; } };
   t.objectStore = () => store; setTimeout(() => t.oncomplete?.(), 0); return t; } }; setTimeout(() => { q.result = db; q.onsuccess?.(); }, 0); return q; } };
 const KY = await import('../src/core/kayitlar.js');
 const { depoYaz } = await import('../src/core/depo.js');
@@ -38,4 +38,14 @@ const g = await KY.yuvaYaz({ id: 'e0', ad: 'Eski 0', tur: 'el' }, P, meta); ok(g
 // otomatik kayıt 3 dosyada döner, yuvalara dokunmaz
 for (let i = 0; i < 5; i++) await KY.otoKaydet(P, meta);
 l = await KY.kayitListesi(); ok(l.filter(x => x.tur === 'oto').length === 3 && l.filter(x => x.tur === 'el' && x.yuva).length === 10, 'oto 3 dosya, yuvalar 10');
+// artık dosyalar (listede olmayan yuva:): okunabilen geri gelir ("sığmayan"), bozuk olan silinir; dosyası olmayan satır düşer
+await depoYaz('yuva:kayip', { format: 'cbm4-kayit', meta: { id: 'kayip', ad: 'Kayıp', tur: 'el', yuva: 4, zaman: '2026-03-01T00:00:00Z' }, kariyer: { x: 1 } });
+await depoYaz('yuva:bozuk', { yarim: true });
+l = await KY.kayitListesi(); l.push({ id: 'hayalet', ad: 'Hayalet', tur: 'el', yuva: null, fazla: true, zaman: '2026-03-02T00:00:00Z' });
+ok(await KY.artikTopla(l), 'artık tarama değişiklik bulmalı');
+ok(l.find(x => x.id === 'kayip')?.fazla && l.find(x => x.id === 'kayip').yuva === null, 'okunabilen artık kayıt sığmayan olarak geri gelmeli (yuvasını kapmaz)');
+ok(!MEM.has('yuva:bozuk'), 'bozuk artık dosya silinmeli');
+ok(!l.find(x => x.id === 'hayalet'), 'dosyası olmayan satır düşmeli');
+ok(l.filter(x => x.tur === 'el' && x.yuva).length === 10, 'yuvalar değişmez');
+ok(!(await KY.artikTopla(l)), 'ikinci tarama değişiklik bulmaz');
 console.log('kayıt yuvaları: tamam');
