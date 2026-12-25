@@ -11,17 +11,19 @@ export const TESIS = {
   antrenman: { ad: 'Antrenman tesisi', ikon: '🏋️', gun: 90, etki: 'Oyuncuların sezonluk gelişimi' },
   altyapi: { ad: 'Altyapı tesisi', ikon: '🌱', gun: 120, etki: 'Altyapıdan gelen gençlerin kalitesi ve sayısı' },
 };
+/* antrenman tesisinin bir seviyesi antrenörün bir puanı kadar etkili (25 Ara 2026, Emre onayı: €6,3 M'luk seviye %0,8 getiriyordu; artık ~%1,8) */
+export const TESIS_ADIM = 50;
 export const tesisSeviye = (K, tur) => K?.tesis?.[tur] ?? clamp(Math.round(3 + (K?.itibar ?? 50) / 7 + ((hash((K?.id || '') + tur) % 3) - 1)), 1, 18);
 export const tesisYazi = s => s >= 18 ? T('Dünya klası', 'World class') : s >= 15 ? T('Mükemmel', 'Excellent') : s >= 12 ? T('Çok iyi', 'Very good') : s >= 9 ? T('İyi', 'Good') : s >= 6 ? T('Orta', 'Average') : s >= 3 ? T('Zayıf', 'Poor') : T('Yetersiz', 'Inadequate');
 
 /* G139: bir sonraki seviyenin gerçek etkisi, evrim.js'deki formüllerle aynı hesap (değişirse ikisi birlikte değişir).
-   antrenman: gelişim çarpanı tf = 0.8 + antrenör/50 + (s-10)/120 → seviye başına tf'ye +1/120
+   antrenman: gelişim çarpanı tf = 0.8 + antrenör/50 + (s-10)/TESIS_ADIM → seviye başına tf'ye +1/TESIS_ADIM
    altyapı: genç yetenek ×(0.94 + s/170), potansiyel +0.9·(s-10); 15. seviyeden sonra yılda %50 şansla bir genç daha */
 export function tesisEtki(K, tur, s = tesisSeviye(K, tur)) {
   const yuz = x => (Math.round(x * 1000) / 10).toLocaleString(T('tr-TR', 'en-GB'));
   if (tur === 'antrenman') {
-    const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (s - 10) / 120;
-    return T(`27 yaş altı oyuncuların gelişimi +%${yuz(1 / 120 / tf)}`, `development of players under 27 +${yuz(1 / 120 / tf)}%`);
+    const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (s - 10) / TESIS_ADIM;
+    return T(`27 yaş altı oyuncuların gelişimi +%${yuz(1 / TESIS_ADIM / tf)}`, `development of players under 27 +${yuz(1 / TESIS_ADIM / tf)}%`);
   }
   const ek = s + 1 === 15 ? T(' · 15. seviye: her yaz %50 şansla bir genç daha', ' · level 15: 50% chance of an extra youngster every summer') : '';
   return T(`gelen gençlerin yeteneği +%${yuz((1 / 170) / (0.94 + s / 170))}, potansiyeli +0,9 puan${ek}`, `youth ability +${yuz((1 / 170) / (0.94 + s / 170))}%, potential +0.9${ek}`);

@@ -7,7 +7,7 @@ import { AGIRLIK, TUM, KALECI_OZ } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { altMi } from './altlig.js';
 import { tumKurallar } from './kural.js';
-import { tesisSeviye } from './tesis.js';
+import { tesisSeviye, TESIS_ADIM } from './tesis.js';
 
 const FIZIK = ['hiz', 'hzl', 'day', 'cev', 'zip', 'den'];
 const ZIHIN = ['krr', 'ons', 'poz', 'sgk', 'lid', 'tko', 'viz'];
@@ -47,7 +47,7 @@ export function ozAyarla(o, hedef, r) {
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
 export function gelisim(o, K, duzenli, r, mac = null) {
   const a = o.yas + (o.mevki === 'KL' ? -2 : 0), bosluk = Math.max(0, o.pa - o.ca);
-  const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (K ? (tesisSeviye(K, 'antrenman') - 10) / 120 : 0), pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
+  const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (K ? (tesisSeviye(K, 'antrenman') - 10) / TESIS_ADIM : 0), pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
   /* forma süresi: geçen sezon oynadığı maç sayısı (yoksa kadrodaki yeri). Genç oynadıkça gelişir. */
   const of = mac != null && a <= 23 ? (mac >= 25 ? 1.15 : mac >= 12 ? 1 : mac >= 4 ? 0.8 : 0.6) : duzenli ? 1 : a <= 21 ? 0.7 : 0.5;
   let d;
