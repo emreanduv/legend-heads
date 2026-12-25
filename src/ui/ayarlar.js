@@ -49,7 +49,7 @@ export function ayarDegerleri(S, dil) {
   const W = typeof window !== 'undefined' ? window : {}, SA = W.SesAyar, G = W.GrafikAyar, F = W.MrAnduvFM?.hazir?.() ? W.MrAnduvFM : null;
   const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
   return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0',
-    sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri uygula" her satırda aynı çalışır
+    sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri kaydet" her satırda aynı çalışır
     ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
@@ -70,7 +70,7 @@ export function ayarlar(S, UI, dil) {
     ${window.GrafikAyar ? (() => { const G = window.GrafikAyar;
       return sat('grafik', '🖼 Grafik', 'Otomatik cihaza göre seçer, takılırsa bir kademe iner. Düşük pil ve ısı için hafif çizer; Yüksek en keskin görüntü.', ['oto', 'dusuk', 'orta', 'yuksek'].map(v => b('grafik', v, v === 'oto' ? G.deger('oto') : G.etiket(v))).join('')); })() : ''}
     ${window.MrAnduvFM?.hazir() ? (() => { const F = window.MrAnduvFM, d = F.durum(), on = d.acik && d.mod === 'radyo';
-      return sat('fmses', '📻 Mr. Anduv! FM', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir. Aç/kapa hemen çalışır; ses düzeyi Uygula ile kaydedilir.', `<button class="sp ${on ? 'on' : ''}" data-act="fm">${on ? 'Açık' : 'Kapalı'}</button>` + (on ? '<button class="sp" data-act="fmSonraki">⏭︎ Sonraki şarkı</button>' : '') + b('fmses', '0.3', 'Kısık') + b('fmses', '0.55', 'Orta') + b('fmses', '0.85', 'Yüksek')); })() : ''}
+      return sat('fmses', '📻 Mr. Anduv! FM', 'Oynarken arkada Mr. Anduv! şarkıları çalsın (123 şarkı, internet gerekir). Üstteki 📻 FM düğmesiyle de açılır, ⏭︎ ile şarkı geçilir. Aç/kapa hemen çalışır; ses düzeyi Değişiklikleri kaydet ile kaydedilir.', `<button class="sp ${on ? 'on' : ''}" data-act="fm">${on ? 'Açık' : 'Kapalı'}</button>` + (on ? '<button class="sp" data-act="fmSonraki">⏭︎ Sonraki şarkı</button>' : '') + b('fmses', '0.3', 'Kısık') + b('fmses', '0.55', 'Orta') + b('fmses', '0.85', 'Yüksek')); })() : ''}
     ${UI.bulutVar ? sat('bulut', '☁️ iCloud eşitleme', 'Kariyerin kendi iCloud hesabına da kaydedilir; aynı Apple kimliğiyle açtığın başka iPhone ya da iPad\'de kaldığın yerden devam edersin. Bizim sunucumuza hiçbir şey gitmez.', b('bulut', '1', 'Açık') + b('bulut', '0', 'Kapalı')) : ''}
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'Kariyerin ilk 38 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
@@ -87,8 +87,8 @@ export function ayarlar(S, UI, dil) {
     ${sat('yaz', '✉️ Görüş ve öneri', 'Sürüm ve cihaz bilgisi hazır bir e-postayla bize yaz.', '<button class="sp" data-act="bizeYaz">Bize yaz</button>')}
     ${sat('sil', '🗑️ Verilerimi sil', UI.bulutVar ? 'Bu cihazdaki kariyerleri, kayıtları ve ayarları, iCloud\'daki kopyayla birlikte siler. Tam Sürüm satın alımın korunur.' : 'Bu cihazdaki kariyerleri, kayıtları ve ayarları siler. Tam Sürüm satın alımın korunur.', '<button class="sp kirmizi" data-act="verilerimiSil">Sil</button>')}
   </div></div>
-  <div class="ay-onay ${degisen.length ? 'var' : ''}"><span>${degisen.length ? `<b>${degisen.length}</b> değişiklik uygulanmadı` : 'Kaydedilmemiş değişiklik yok'}</span>
-    <button class="btn" data-act="ayVazgec" ${degisen.length ? '' : 'disabled'}>Vazgeç</button><button class="btn pri" data-act="ayUygula" ${degisen.length ? '' : 'disabled'}>✔ Değişiklikleri uygula</button></div>
+  <div class="ay-onay ${degisen.length ? 'var' : ''}"><span>${degisen.length ? `<b>${degisen.length}</b> değişiklik kaydedilmedi` : 'Kaydedilmemiş değişiklik yok'}</span>
+    <button class="btn" data-act="ayVazgec" ${degisen.length ? '' : 'disabled'}>Vazgeç</button><button class="btn pri" data-act="ayUygula" ${degisen.length ? '' : 'disabled'}>✔ Değişiklikleri kaydet</button></div>
   <p class="imza">Bir Mr. Anduv! yapımıdır.</p>`;
 }
 
