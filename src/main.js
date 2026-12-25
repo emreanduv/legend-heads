@@ -1,6 +1,6 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
 import './core/depoKoru.js';   // localStorage dolunca ayar yazımları düşmesin (önce önbellekler boşaltılır)
-import { kkYaz, kkKesinti, kkTemizle, depoDurum } from './core/karaKutu.js';
+import { kkYaz, kkIsaret, kkKesinti, kkTemizle, depoDurum } from './core/karaKutu.js';
 import './muzik/mranduv-fm.js';   // Mr. Anduv! FM (ortak radyo: emreanduv/kervan-yolu www/muzik/mranduv-fm.js)
 import { FM_LISTE } from './muzik/liste.js';
 import '@fontsource/nunito/latin-600.css';
@@ -43,7 +43,7 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumOku, gorunumYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumOku, gorunumYaz, modernDustuYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
 temaUygula(); olcekUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
@@ -389,12 +389,13 @@ function kesintiSor(den = 0) {
   const k = kkKesinti(); if (!k) return;
   if (UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
   kkTemizle();
-  const d = k.mac.dk, dk = k.mac.kayit ? TT('maç sonucu kaydedilirken', 'while saving the result') : k.mac.devre || d === 'İY' || d === 'HT' ? TT('devre arasında', 'at half-time') : d === 'MS' || d === 'FT' ? TT('maç bittikten sonra', 'after the final whistle') : d ? TT(`${d}. dakikada`, `at ${d}'`) : TT('maç sırasında', 'during the match');
-  if (k.mac.gor === 'modern') UI.kkKlasik = true;   // 3B görünümde kapandıysa bu oturumdaki maçlar klasik görünümle açılır (bellek)
-  UI.kkIz = `iz: ekran ${k.e} · maç ${k.mac.dk || '?'}${k.mac.devre ? ' (devre arası)' : ''}${k.mac.kayit ? ' (sonuç kaydı)' : ''} · görünüm ${k.mac.gor} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
+  const km = k.mac || {}, d = km.dk, dk = k.adim === 'hazirlik' && !k.mac ? TT('maça hazırlanırken (Maçı izle\'ye basıldıktan sonra)', 'while getting the match ready') : k.m3b === 'aciliyor' ? TT('3B maç görünümü açılırken', 'while the 3D match view was opening') : km.kayit ? TT('maç sonucu kaydedilirken', 'while saving the result') : km.devre || d === 'İY' || d === 'HT' ? TT('devre arasında', 'at half-time') : d === 'MS' || d === 'FT' ? TT('maç bittikten sonra', 'after the final whistle') : d ? TT(`${d}. dakikada`, `at ${d}'`) : TT('maç sırasında', 'during the match');
+  const uc = !!k.m3b || (k.mac || {}).gor === 'modern';     // 3B açılırken ya da 3B maçta kapandı
+  if (uc) { modernDustuYaz(1); UI.kkKlasik = true; }          // bu cihazda (ve bu oturumda) maçlar Klasik açılır: iOS belleği
+  UI.kkIz = `iz: ekran ${k.e} · maç ${km.dk || '?'}${km.devre ? ' (devre arası)' : ''}${km.kayit ? ' (sonuç kaydı)' : ''} · görünüm ${km.gor || '?'}${k.m3b ? ` · 3B ${k.m3b}` : ''}${k.adim ? ` · adım ${k.adim}` : ''} · depo LS ${k.depo?.ls ?? '?'} KB / IDB ${k.depo?.idb ?? '?'} MB · ${k.surum}`;
   UI.modal = { tip: 'onay', is: 'kkRapor', baslik: TT('Maç yarıda kesildi', 'The match was cut short'),
-    metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin. Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.${k.mac.gor === 'modern' ? ' Telefonun belleğini korumak için bu oturumdaki maçlar klasik görünümle açılacak; oyunu yeniden açınca Modern görünüm geri gelir.' : ''}`,
-      `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again. Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.${k.mac.gor === 'modern' ? ' To spare the phone\'s memory, matches in this session open in the classic view; Modern returns when you reopen the game.' : ''}`),
+    metin: TT(`Oyun ${dk} beklenmedik biçimde kapandı. Kariyerin maç gününden duruyor; maçı yeniden izleyebilirsin.${uc ? ' Bu cihazda 3B görünüm belleğe ağır geldi; maçlar bundan sonra Klasik görünümde açılacak (Ayarlar → Maç görünümü\'nden yeniden deneyebilirsin).' : ''} Sorunu bulmamız için kısa bir hata raporu gönderir misin? Raporda yalnız ekran, dakika ve depolama bilgisi var.`,
+      `The game closed unexpectedly ${dk}. Your career is safe on match day; you can watch the match again.${uc ? ' The 3D view was too heavy for this device; matches will now open in the Classic view (you can try again in Settings → Match view).' : ''} Would you send a short error report so we can find the cause? It only contains the screen, minute and storage figures.`),
     tamam: TT('📨 Hata raporu gönder', '📨 Send error report') };
   render();
 }
@@ -1259,6 +1260,7 @@ const EYLEM = {
       if (!D.kulupler[r] || r === S.kariyer.kulup) return;
       evId = S.kariyer.kulup; depId = r;
     }
+    kkIsaret({ adim: 'hazirlik' });                          // kara kutu: maç hazırlanıyor, maç ekranı açılana kadar (iOS bu arada kapatırsa görülsün)
     const benEv = evId === S.kariyer.kulup, ben = D.kulupler[S.kariyer.kulup], rakip = D.kulupler[benEv ? depId : evId];
     kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
     yarismaGeri(null);
@@ -1326,7 +1328,7 @@ const EYLEM = {
     };
     const hava = macHavasi(D, fikstur, evId, depId, S.kariyer.gun);              // G131: tarih, ülke ve maça göre (aynı maç hep aynı hava)
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
-      const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); return;
+      const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); kkIsaret({ adim: null }); return;
     }
     macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
