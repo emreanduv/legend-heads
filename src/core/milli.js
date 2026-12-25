@@ -1,8 +1,8 @@
 /* Milli takımlar (yönetilmez, gerçek takvime göre arka planda yaşar):
    - FIFA milli araları (2026-2030 resmî takvim; sonrası aynı düzenle tahmini) kulüp fikstürüne işlenir: aralarda lig maçı yoktur.
    - Oyuncular uyruklarına göre milli takımlarına çağrılır; aradan maç sayısı, yorgunluk ve bazen sakatlıkla döner.
-   - Yaz turnuvaları (Dünya Kupası, EURO, Afrika Milletler Kupası, Amerika Milletler Kupası, Gold Cup) ve kışın Asya Kupası gerçek tarihleriyle
-     haber olarak akar; turnuvaya giden oyuncu kulübünden ayrılır (Asya Kupası sezon ortasındadır), yazın gidenler yorgun başlar.
+   - Yaz turnuvaları (Dünya Milletler Kupası, Avrupa Milletler Kupası, Afrika Milletler Kupası, Amerika Milletler Kupası, Gold Cup) ve kışın Asya Milletler Kupası gerçek tarihleriyle
+     haber olarak akar; turnuvaya giden oyuncu kulübünden ayrılır (Asya Milletler Kupası sezon ortasındadır), yazın gidenler yorgun başlar.
    Milli maç skorları uydurulmaz: yalnız kendi oyuncularımızın forma giydiği ve döndüğü bilgisi işlenir. */
 import { rng, hash, clamp } from './rng.js';
 import { sakatla, sakatlikUret } from './saglik.js';
