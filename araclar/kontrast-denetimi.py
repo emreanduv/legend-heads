@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kontrast denetimi (Emre, Ara 2026: "beyaz zemine beyaz yazı gibi acemilikleri hayatımızdan çıkaralım").
 Sayfadaki her görünür yazının rengini, arkasındaki gerçek zemin rengiyle (yarı saydam katmanlar üst üste bindirilerek)
-karşılaştırır; G154 eşiğinin (normal yazı 4,5:1, büyük yazı 24px ya da kalın 18,66px üstü 3:1) altındaki her yazıyı listeler ve hata koduyla biter.
+karşılaştırır; WCAG kontrast oranı G154 eşiğinin (normal yazı 4,5:1, büyük yazı 24px ya da kalın 18,66px üstü 3:1) altındaki her yazıyı listeler ve hata koduyla biter.
 Zemini bir resim, tuval (3B maç) ya da iframe olan yazılar atlanır (renk ölçülemez).
 Kullanım: python3 araclar/kontrast-denetimi.py <adres> [--boyut 390x844] [--tema acik|koyu] [--tikla "seçici,seçici"] [--bekle ms]
 Bütün ürünlere kopyalanabilir; tek bağımlılık Playwright (Chrome)."""
