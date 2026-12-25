@@ -42,6 +42,12 @@ export function gecmis(D, o) {
     const K = D.kulupler[s.k];
     satir.push({ yil: `${s.s}/${String((+s.s || 0) + 1).slice(-2)}`, yb: +s.s, kulup: K ? { id: K.id, ad: K.ad, kisa: K.kisa, renk1: K.renk1, renk2: K.renk2 } : { ad: '—' }, mac: s.m, gol: s.g, asist: s.a, oyun: true });
   }
+  /* şu anki kulübü listede yoksa (gerçek transfer verisi bilgi kutusundan yeni, ya da oyunda bu sezon geldi) en alta eklenir */
+  const K = o.kulup && D.kulupler[o.kulup];
+  if (K && satir.length && satir[satir.length - 1].kulup?.id !== K.id) {
+    const yb = o.onceki?.sezon || D.sezon || new Date().getFullYear();
+    satir.push({ yil: `${yb}–`, yb, kulup: { id: K.id, ad: K.ad, kisa: K.kisa, renk1: K.renk1, renk2: K.renk2 }, mac: null, gol: null, oyun: true });
+  }
   return { satir, milli: x?.mi || null };
 }
 
