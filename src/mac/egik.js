@@ -489,6 +489,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function ikiBDugme() { for (const b of (kok.querySelectorAll?.('[data-m="b2"]') || [])) b.textContent = ikiB ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'; }
 
   /* ---------- HUD ---------- */
+  let clkT = 0;
   const clkEl = $('.clk'), hvEl = $('.hv'), s1 = $('.s1'), s2 = $('.s2'), tlf = $('.fill'), canliEl = $('.akisCanli');
   let lastMin = -1;
   function updHud(z) {
@@ -498,10 +499,17 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const yazi = M.bitti || M.penaltilar || M.devreArasi ? M.saatYazi() : m >= SIN ? `${SIN}:00 +${Math.floor((sn - SIN * 60) / 60)}:${ss((sn - SIN * 60) % 60)}` : `${m}:${ss(sn % 60)}`;
     if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
     if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); }
-    if (m !== lastMin || z || yazi !== clkEl.textContent) { lastMin = m; clkEl.textContent = yazi; clkEl.title = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); tlf.style.width = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100) + '%'; }
+    // G155: saniye hanesi hızlı oyunda her karede değişir; göz okuyamaz, DOM boşuna yorulur: dakika değişmedikçe en çok saniyede 5 kez
+    const simdi = performance.now(), saatVakti = simdi - clkT >= 200 || M.bitti || M.devreArasi || M.penaltilar;
+    if (m !== lastMin || z || (yazi !== clkEl.textContent && saatVakti)) { lastMin = m; clkT = simdi; clkEl.textContent = yazi;
+      // G155: başlık ve zaman çizgisi yalnız değişince yazılır (her saniye aynı değeri yazıp yeniden düzen tetikliyordu)
+      const bas = ['', 'İlk yarı', 'İkinci yarı', 'Uzatma · ilk yarı', 'Uzatma · ikinci yarı'][M.half] + (M.penaltilar ? ' · penaltılar' : ''); if (clkEl.title !== bas) clkEl.title = bas;
+      const gen = Math.min(100, M.clock / (M.uzatmaVar ? 7200 : 5400) * 100).toFixed(1) + '%'; if (tlf.style.width !== gen) tlf.style.width = gen; }
     if (hvEl && hvEl.dataset.t !== M.hava.tur) { const t = M.hava.tur; hvEl.dataset.t = t; hvEl.hidden = t === 'acik'; hvEl.textContent = HAVA_IKON[t]; hvEl.title = HAVA_AD[t][dil === 'en' ? 1 : 0]; }   // G131
-    s1.textContent = M.skor[0]; s2.textContent = M.skor[1];
-    if (M.penaltilar) { s1.textContent = `${M.skor[0]} (${M.penaltilar.gol[0]})`; s2.textContent = `(${M.penaltilar.gol[1]}) ${M.skor[1]}`; }
+    // G155: skor her karede yeniden yazılıyordu (saniyede 120 DOM değişikliği, 60 yeniden düzen); yalnız değişince yazılır
+    const y1 = M.penaltilar ? `${M.skor[0]} (${M.penaltilar.gol[0]})` : String(M.skor[0]), y2 = M.penaltilar ? `(${M.penaltilar.gol[1]}) ${M.skor[1]}` : String(M.skor[1]);
+    if (s1.textContent !== y1) s1.textContent = y1;
+    if (s2.textContent !== y2) s2.textContent = y2;
   }
 
   /* ---------- önemli anlar (FM2010'daki "Önemli anlar / Tam maç" seçimi): pozisyon yokken maç ekranda hızla akar,
