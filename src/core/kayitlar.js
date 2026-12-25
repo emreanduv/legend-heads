@@ -4,7 +4,7 @@
    - Dışa/içe aktarma: tek dosya (.cbm, gzip'li JSON); başka cihaza taşımak ya da yedek almak için.
    Her yuva tam anlık görüntüdür: kariyer + (Serbest'te) yaşayan dünya + (Challenge'da) kariyerin başladığı veri.
    Etkin oyun ayrıca her adımda kendiliğinden saklanır (sekme kapanırsa kaybolmasın); yuvalar bunun üstündeki kalıcı kayıtlardır. */
-import { depoOku, depoYaz, depoSil } from './depo.js';
+import { depoOku, depoYaz, depoSil, depoAnahtarlar } from './depo.js';
 
 export const OTO_SAYI = 3;
 export const YUVA_SAYI = 10;   // elle kayıt yuvası (FM gibi sınırlı; sınırsız kayıt cihazı doldurmasın, Emre 23 Ara 2026)
@@ -25,7 +25,29 @@ export function yuvalariDuzenle(l) {
   }
   return degisti;
 }
-export async function kayitListesi() { const l = (await depoOku(LISTE)) || []; if (yuvalariDuzenle(l)) await listeYaz(l); return l; }
+export async function kayitListesi() { const l = (await depoOku(LISTE)) || []; let d = yuvalariDuzenle(l); if (!tarandi) { tarandi = true; d = (await artikTopla(l)) || d; } if (d) await listeYaz(l); return l; }
+/* oturumda bir kez: listede olmayan "yuva:" dosyaları (yarım kalmış kayıt, liste yazılamamış) cihazda yer kaplıyor ama görünmüyordu.
+   Okunabilenler "yuvaya sığmayan" olarak listeye geri gelir (oyuncu görür, isterse siler); bozuk olanlar silinir. Dosyası olmayan
+   liste satırı da düşer. Hiçbir okunabilir kayıt kendiliğinden silinmez. */
+let tarandi = false;
+export async function artikTopla(l) {
+  let an; try { an = await depoAnahtarlar(); } catch (e) { return false; }
+  if (!an.length) return false;
+  const var_ = new Set(an), d0 = l.length; let d = false;
+  for (let i = l.length - 1; i >= 0; i--) if (!var_.has('yuva:' + l[i].id)) l.splice(i, 1);
+  if (l.length !== d0) d = true;
+  const bilinen = new Set(l.map(x => 'yuva:' + x.id));
+  for (const k of an) {
+    if (!k.startsWith('yuva:') || bilinen.has(k)) continue;
+    const y = await depoOku(k);
+    if (y?.format === FORMAT && y.meta && y.kariyer) {
+      const m = { ...y.meta, id: k.slice(5) };
+      if (m.tur !== 'oto') { m.yuva = null; m.fazla = true; }
+      l.push(m); d = true;
+    } else { await depoSil(k); }
+  }
+  return d;
+}
 async function listeYaz(l) { await depoYaz(LISTE, l); }
 export function bosYuva(l) { const dolu = new Set(l.filter(x => x.tur !== 'oto' && x.yuva).map(x => x.yuva)); for (let n = 1; n <= YUVA_SAYI; n++) if (!dolu.has(n)) return n; return null; }
 
