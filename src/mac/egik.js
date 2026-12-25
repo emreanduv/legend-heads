@@ -414,6 +414,53 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     for (let xx = 0; xx <= 2.01; xx += 0.5) { const X = x + (bx - x) * xx / 2; ln([X, y0, 0], [X, y0, h - (h * 0.2) * xx / 2], net, 0.02); ln([X, y1, 0], [X, y1, h - (h * 0.2) * xx / 2], net, 0.02); }
     ln([x, y0, 0], [x, y0, h], '#fff', 0.12); ln([x, y1, 0], [x, y1, h], '#fff', 0.12); ln([x, y0, h], [x, y1, h], '#fff', 0.12);
   }
+  /* ---------- saha kenarı (Emre, 25 Ara 2026: "köşe bayrakları, yedek kulübeleri, soyunma odasına giden tüneller"):
+     dört köşe bayrağı, karşı tarafta panoların önünde iki yedek kulübesi (ev solda, deplasman sağda) ve teknik alan
+     çizgileri, ortada soyunma odası tünelinin ağzı. Hepsi oyuncularla birlikte uzaklığa göre sıralanıp çizilir. ---------- */
+  const KENAR = [];
+  for (const [x, y] of [[0, 0], [L, 0], [0, WD], [L, WD]]) KENAR.push({ tip: 'korner', x, y });
+  for (const t of [0, 1]) KENAR.push({ tip: 'kulube', t, x0: t === 0 ? L / 2 - 15 : L / 2 + 5, x1: t === 0 ? L / 2 - 5 : L / 2 + 15 });
+  KENAR.push({ tip: 'tunel', x0: L / 2 - 2.2, x1: L / 2 + 2.2 });
+  const ciz = (pts, fill, kenar) => {
+    const q = pts.map(v => P(v[0], v[1], v[2] || 0)); if (q.some(v => !v)) return;
+    ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); for (let i = 1; i < q.length; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (kenar) { ctx.strokeStyle = kenar; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  function drawKenar(k) {
+    if (k.tip === 'korner') {
+      const a = P(k.x, k.y, 0), b = P(k.x, k.y, 1.5); if (!a || !b) return;
+      ctx.strokeStyle = '#f4f4ee'; ctx.lineWidth = Math.max(1, 0.05 * a.s); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      const d = k.x === 0 ? 0.55 : -0.55, sal = Math.sin(performance.now() / 260 + k.x + k.y) * 0.08;
+      ciz([[k.x, k.y, 1.5], [k.x + d, k.y + sal, 1.36], [k.x, k.y, 1.12]], '#f2c230', 'rgba(150,40,20,.7)');
+      return;
+    }
+    if (k.tip === 'kulube') {
+      const { x0, x1 } = k, yo = WD + 1.3, ya = WD + 2.6, h = 1.8, renk = KIT[k.t].shirt, yan = KIT[k.t].shorts;
+      // teknik alan: kulübenin bir metre önünden dokunma çizgisinin bir metre gerisine kesik beyaz çizgi
+      ctx.strokeStyle = 'rgba(250,250,245,.55)'; ctx.setLineDash([4, 4]);
+      { const q = [[x0 - 1, yo], [x0 - 1, WD + 0.6], [x1 + 1, WD + 0.6], [x1 + 1, yo]].map(v => P(v[0], v[1], 0)); if (!q.some(v => !v)) { ctx.lineWidth = Math.max(1, 0.08 * q[1].s); ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.stroke(); } }
+      ctx.setLineDash([]);
+      ciz([[x0, ya, 0], [x1, ya, 0], [x1, ya, h], [x0, ya, h]], '#1c2228');                                  // arka duvar
+      for (let i = 0; i < 8; i++) {                                                                       // koltuklar ve oturan yedekler
+        const x = x0 + 0.7 + i * (x1 - x0 - 1.4) / 7;
+        ciz([[x - 0.45, ya - 0.1, 0.5], [x + 0.45, ya - 0.1, 0.5], [x + 0.45, ya - 0.1, 1.05], [x - 0.45, ya - 0.1, 1.05]], renk);
+        if (i % 3 !== 2) { const g = P(x, ya - 0.35, 0.75), b2 = P(x, ya - 0.35, 1.25); if (g && b2) { ctx.fillStyle = yan; ctx.beginPath(); ctx.ellipse(g.x, (g.y + b2.y) / 2, Math.max(1.4, 0.2 * g.s), Math.max(1.6, Math.abs(g.y - b2.y) / 2), 0, 0, 6.283); ctx.fill(); ctx.fillStyle = '#d9a37c'; ctx.beginPath(); ctx.arc(b2.x, b2.y, Math.max(1.2, 0.13 * b2.s), 0, 6.283); ctx.fill(); } }
+      }
+      ciz([[x0, yo, h * 0.72], [x0, ya, h], [x0, ya, 0], [x0, yo, 0]], 'rgba(190,215,235,.22)', 'rgba(220,235,245,.5)');   // yan camlar
+      ciz([[x1, yo, h * 0.72], [x1, ya, h], [x1, ya, 0], [x1, yo, 0]], 'rgba(190,215,235,.22)', 'rgba(220,235,245,.5)');
+      ciz([[x0, yo, h * 0.72], [x1, yo, h * 0.72], [x1, ya, h], [x0, ya, h]], 'rgba(200,225,240,.30)', 'rgba(230,240,248,.65)');   // şeffaf çatı
+      { const a = P(x0, yo, h * 0.72), b = P(x1, yo, h * 0.72); if (a && b) { ctx.strokeStyle = renk; ctx.lineWidth = Math.max(1.5, 0.12 * a.s); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+      return;
+    }
+    // tünel: panoların önünde, iki yanı ev ve deplasman renginde, içi karanlık ağız; üstünde kısa sundurma
+    const { x0, x1 } = k, yo = WD + 1.0, ya = WD + 3.2, h = 2.5;
+    ciz([[x0 - 0.3, ya, 0], [x1 + 0.3, ya, 0], [x1 + 0.3, ya, h + 0.2], [x0 - 0.3, ya, h + 0.2]], '#0b0e12');            // karanlık iç
+    ciz([[x0, yo, 0], [x0, ya, 0], [x0, ya, h], [x0, yo, h]], KIT[0].shirt, 'rgba(0,0,0,.35)');
+    ciz([[x1, yo, 0], [x1, ya, 0], [x1, ya, h], [x1, yo, h]], KIT[1].shirt, 'rgba(0,0,0,.35)');
+    ciz([[x0, yo, h], [x1, yo, h], [x1, ya, h + 0.2], [x0, ya, h + 0.2]], '#3a4248', 'rgba(255,255,255,.25)');
+    { const a = P(x0, yo, h), b = P(x1, yo, h), c = P(x0, yo, 0), d2 = P(x1, yo, 0); if (a && b && c && d2) { ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, 0.07 * a.s); ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(d2.x, d2.y); ctx.stroke(); } }
+    ciz([[x0 - 1.2, yo - 0.2, 0], [x1 + 1.2, yo - 0.2, 0], [x1 + 0.4, ya, 0], [x0 - 0.4, ya, 0]], 'rgba(70,40,30,.35)');   // tünel önündeki halı
+  }
   function render(t) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     const sky = ctx.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, ISIK.gok[0]); sky.addColorStop(1, ISIK.gok[1]);   // maç saatine göre gök (KM3'teki gibi)
@@ -435,8 +482,9 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     for (const y of M.yan || []) { const f = P(y.x, y.y, 0); if (f) objs.push([f.d, 3, y, f]); }
     { const f = P(ball.x, ball.y, 0); if (f) objs.push([f.d - 0.3, 1, null, f]); }
     for (let s = 0; s < 2; s++) { const f = P(s === 0 ? -1 : L + 1, 34, 0); if (f) objs.push([f.d, 2, s, f]); }
+    for (const k of KENAR) { const f = P(k.tip === 'korner' ? k.x : (k.x0 + k.x1) / 2, k.tip === 'korner' ? k.y : WD + 2, 0); if (f) objs.push([f.d, 4, k, f]); }
     objs.sort((a, b) => b[0] - a[0]);
-    for (const o of objs) { if (o[1] === 0) drawPlayer(o[2], o[3]); else if (o[1] === 1) drawBall(); else if (o[1] === 3) { drawPlayer(o[2], o[3]); drawFlag(o[2], o[3]); } else drawGoal(o[2]); }
+    for (const o of objs) { if (o[1] === 0) drawPlayer(o[2], o[3]); else if (o[1] === 1) drawBall(); else if (o[1] === 3) { drawPlayer(o[2], o[3]); drawFlag(o[2], o[3]); } else if (o[1] === 4) drawKenar(o[2]); else drawGoal(o[2]); }
     const hz = ctx.createLinearGradient(0, 0, 0, H * 0.35); hz.addColorStop(0, ISIK.ufuk); hz.addColorStop(1, 'rgba(255,245,220,0)');
     ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H * 0.35);
     isikCiz();
