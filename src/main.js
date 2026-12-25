@@ -585,8 +585,10 @@ function kenarSekme() {
 }
 export function render() {
   ligSirasiAyarla(UI.ekran === 'yeni' && UI.yeniD ? UI.yeniD : S.D);   // lig listesi o anki dünyaya göre (eski kayıt 6, yeni kariyer 11 lig)
-  if (!dilSecildi() || !UI.dilSoruldu) { app.innerHTML = dilSecimi(dilSecildi() ? DIL.kod : null); return; }
-  if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern: yalnız ilk açılışta (G157 sadelik: bulunan sorulmaz); sonra Ayarlar'dan değişir. Dil her açılışta sorulur (stüdyo kuralı)
+  /* dil yalnız ilk açılışta sorulur (Emre, 25 Ara 2026, G157); sonra Ayarlar → Dil. Kayıtlı dil varsa ilk açılış işleri (iCloud, kesinti) yine çalışır */
+  if (!dilSecildi()) { app.innerHTML = dilSecimi(null); return; }
+  if (!UI.dilSoruldu) { EYLEM.dilSec(DIL.kod); return; }
+  if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern: yalnız ilk açılışta (G157 sadelik: bulunan sorulmaz); sonra Ayarlar'dan değişir. Dil de yalnız ilk açılışta sorulur
     if (!gorunumKayitli()) { app.innerHTML = gorunumSecimi(DIL.kod === 'en'); return; }
     UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); }, 0);
   }
