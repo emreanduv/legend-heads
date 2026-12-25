@@ -43,11 +43,12 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumOku, gorunumYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
 temaUygula(); olcekUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
 import { GD } from './ui/gercek.js';
+import { derbiMi, buyukler, ulkeKod } from './core/derbi.js';
 import { LIG_SIRASI } from './data/ligler.js';
 import { GERCEK_LIGLER, ligSirasiAyarla } from './data/kitalar.js';
 import { macAc } from './mac/egik.js';
@@ -255,8 +256,9 @@ function sonMacTarihi() {
   const sz = S.kariyer?.sezon; if (!sz) return '';
   return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => (m.zaman || '') > a ? m.zaman : a, '');
 }
+function sonMacim() { const sz = S.kariyer?.sezon; if (!sz) return null; return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => !a || (m.zaman || '') > (a.zaman || '') ? m : a, null); }
 function otoKontrol() {
-  const k = S.kariyer, sik = k.ayar?.oto || 'hafta', t = sik === 'mac' ? sonMacTarihi() : oyunTarihi();
+  const k = S.kariyer, sec = k.ayar?.oto || 'oto', sik = sec === 'oto' ? (buyukMac(sonMacim()) && sonMacTarihi() !== k.sonOto ? 'mac' : 'hafta') : sec, t = sik === 'mac' ? sonMacTarihi() : oyunTarihi();   // G163 Otomatik: haftada bir, büyük maçtan sonra hemen
   if (sik === 'mac' ? (!t || t === k.sonOto) : !KY.otoGerekli(sik, k.sonOto, t)) return;
   k.sonOto = t;
   kayitSirasi = kayitSirasi.then(async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); }).catch(e => console.error('otomatik kayıt', e));
@@ -614,9 +616,10 @@ export function render() {
   /* dil yalnız ilk açılışta sorulur (Emre, 25 Ara 2026, G157); sonra Ayarlar → Dil. Kayıtlı dil varsa ilk açılış işleri (iCloud, kesinti) yine çalışır */
   if (!dilSecildi()) { app.innerHTML = dilSecimi(null); return; }
   if (!UI.dilSoruldu) { EYLEM.dilSec(DIL.kod); return; }
-  if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern: yalnız ilk açılışta (G157 sadelik: bulunan sorulmaz); sonra Ayarlar'dan değişir. Dil de yalnız ilk açılışta sorulur
-    if (!gorunumKayitli()) { app.innerHTML = gorunumSecimi(DIL.kod === 'en'); return; }
-    UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); }, 0);
+  if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern / Otomatik: sorulmaz (G157, G163); sonra Ayarlar'dan değişir. Dil de yalnız ilk açılışta sorulur
+    /* G163: yeni oyuncuda Otomatik (cihaza göre Klasik/Modern), sorulmaz; seçileni bir kez söyler */
+    const ilkGorunum = !gorunumKayitli(); if (ilkGorunum) gorunumYaz('oto');
+    UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); if (ilkGorunum) tost(TT(`🏟️ Maç görünümü: Otomatik (bu cihazda ${gorunumOku() === 'modern' ? 'Modern' : 'Klasik'}) · Ayarlar'dan değişir`, `🏟️ Match view: Automatic (${gorunumOku() === 'modern' ? 'Modern' : 'Classic'} on this device) · change it in Settings`)); }, 0);
   }
   const menu = UI.ekran === 'menu';
   UI.tamYok = TAM.mobil() && !TAM.tamMi();
@@ -696,12 +699,19 @@ function ilerleGun(hedef) {
     if (dur === 'milli') { const x = MT.bekleyen(S, sezonBittiMi()); UI.bildirim = TT(`🌍 Milli maç günü: ${MT.ulkeAd(kar.milli.uy)} – ${MT.ulkeAd(x.rak)}. Takımın başına geç!`, `🌍 International match day: ${MT.ulkeAd(kar.milli.uy)} v ${MT.ulkeAd(x.rak)}. Take charge!`); git('millitakim'); return; }
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
     if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
-    if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = null; if ((kar.ayar?.basin || 'yardimci') === 'ben' && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
+    if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = null; if (basinBen(sm) && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
     if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
     render();
   } finally { ilerliyor = false; }
 }
 /* basın toplantısı aç */
+/* G163 Otomatik: derbi, büyük rakip ya da kupa maçında menajer kendisi, öbürlerinde yardımcısı (basın ve otomatik kayıt bunu kullanır) */
+function buyukMac(m) {
+  if (!m || !S.D || !S.kariyer) return false;
+  const ben = S.kariyer.kulup, rakip = m.ev === ben ? m.dep : m.ev;
+  return !!m.kupa || !!derbiMi(S.D, m.ev, m.dep) || buyukler(S.D, ulkeKod(S.D.kulupler[ben])).includes(rakip);
+}
+function basinBen(m) { const v = S.kariyer?.ayar?.basin || 'oto'; return v === 'ben' || (v === 'oto' && buyukMac(m)); }
 function basinAc(m, tur, bilgi = {}) {
   const ben = S.kariyer.kulup, s = seri(S.kariyer.sezon, ben, S.kariyer.sezon.ligler ? S.D.kulupler[ben].lig : null);
   const yildiz = S.D.kulupler[ben].oyuncular.map(id => S.D.oyuncular[id]).filter(o => o?.sakat).sort((a, b) => b.ca - a.ca)[0];
@@ -795,7 +805,7 @@ const EYLEM = {
       const t = SZ.tablo(sezon, false, lig).find(r => r.id === UI.yeniKulup);
       challenge = { devralma: ilk?.hafta ?? 1, baslangic: { sira: t?.sira ?? 0, puan: t?.p ?? 0, o: t?.o ?? 0 }, lig };
     }
-    S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'yardimci', oto: 'hafta' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
+    S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'oto', oto: 'oto' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
       sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
     menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
@@ -1301,7 +1311,7 @@ const EYLEM = {
       if (fikstur && S.kariyer.gun) {                          // maç sonu basın toplantısı
         const skorBen = benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]];
         const golcu = (sonuc.goller || []).filter(g => g.t === benIdx && g.id).map(g => D.oyuncular[g.id]?.soyad).filter(Boolean)[0];
-        if ((S.kariyer.ayar?.basin || 'yardimci') === 'ben') { basinAc(fikstur, 'sonra', { skorBen, skor: `${skorBen[0]}-${skorBen[1]}`, golcu }); kariyerYaz(S.kariyer); return; }
+        if (basinBen(fikstur)) { basinAc(fikstur, 'sonra', { skorBen, skor: `${skorBen[0]}-${skorBen[1]}`, golcu }); kariyerYaz(S.kariyer); return; }
         basinAsistanaBirak(fikstur, 'sonra', { skorBen, golcu });
       }
       puanBak(fikstur, sonuc, benEv);
