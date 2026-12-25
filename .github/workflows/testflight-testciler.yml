@@ -1,10 +1,6 @@
 name: TestFlight testçileri (tüm uygulamalar)
 on:
-  workflow_dispatch:
-    inputs:
-      testers:
-        description: "Virgülle ayrılmış e-postalar"
-        default: "emreanduv@hotmail.com,zeynepbayramcavus@icloud.com,mbayramcavus@icloud.com,mebayramcavus@icloud.com"
+  workflow_dispatch:   # test ekibi App Store Connect'ten okunur; adres girilmez (kayıtlar herkese açık)
 jobs:
   testers:
     runs-on: ubuntu-latest
@@ -16,5 +12,4 @@ jobs:
           ASC_KEY_ID: DJSHKK6T3P
           ASC_ISSUER_ID: f4943ef8-df6f-42c8-a561-58554097ea35
           P8: ${{ secrets.ASC_KEY_P8 }}
-          TESTERS: ${{ inputs.testers }}
         run: python3 araclar/testflight_testciler.py

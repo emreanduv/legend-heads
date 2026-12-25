@@ -1,8 +1,8 @@
 # Tüm App Store Connect uygulamalarına "Mr. Anduv! Testçiler" adlı harici TestFlight grubunu kurar,
 # testçileri ekler, en son derlemeyi gruba bağlar ve gerekirse Beta incelemesine gönderir.
 import os, time, json, sys, jwt, requests
+from test_ekibi import ekip, gizle
 KEY_ID=os.environ["ASC_KEY_ID"]; ISSUER=os.environ["ASC_ISSUER_ID"]; P8=os.environ["P8"]
-TESTERS=[e.strip() for e in os.environ.get("TESTERS","").split(",") if e.strip()]
 GROUP="Mr. Anduv! Testçiler"; GROUP2="Mr. Anduv! Dış Testçiler"; BASE="https://api.appstoreconnect.apple.com"
 def tok(): return jwt.encode({"iss":ISSUER,"iat":int(time.time()),"exp":int(time.time())+1100,"aud":"appstoreconnect-v1"},P8,algorithm="ES256",headers={"kid":KEY_ID,"typ":"JWT"})
 def api(m,path,body=None,params=None,ok=(200,201,204)):
@@ -20,6 +20,7 @@ def err(r):
     except Exception: return r.text[:200]
 # İnceleme iletişim bilgisi: Legend Heads'te girilen App Review bilgilerinden alınır
 contact={"contactFirstName":"Emre","contactLastName":"Anduv","contactEmail":"emreanduvart@gmail.com","contactPhone":None,"demoAccountRequired":False}
+TESTERS=ekip(lambda p: api("GET",p)[0])[0]
 apps,_=api("GET","/v1/apps",params={"limit":200})
 for a in apps["data"]:
     v,_=api("GET",f"/v1/apps/{a['id']}/appStoreVersions",params={"limit":5})
@@ -53,18 +54,18 @@ for a in apps["data"]:
         g=j["data"]
     gid=g["id"]
     # testçiler
-    for e in TESTERS:
+    for sira,e in enumerate(TESTERS,1):
         _,r=api("POST","/v1/betaTesters",{"data":{"type":"betaTesters","attributes":{"email":e},"relationships":{"betaGroups":{"data":[{"type":"betaGroups","id":gid}]}}}})
         if r.status_code>=300:
             ex,_=api("GET","/v1/betaTesters",params={"filter[email]":e,"filter[apps]":aid})
             ex2,_=api("GET",f"/v1/betaGroups/{gid}/betaTesters",params={"limit":200})
             if ex2 and any(t["attributes"].get("email","").lower()==e.lower() for t in ex2["data"]):
-                line.append(f"{e.split('@')[0]}:zaten-grupta"); continue
+                line.append(f"testçi{sira}:zaten-grupta"); continue
             if ex and ex["data"]:
                 _,r2=api("POST",f"/v1/betaGroups/{gid}/relationships/betaTesters",{"data":[{"type":"betaTesters","id":ex["data"][0]["id"]}]})
-                line.append(f"{e.split('@')[0]}:"+("ok" if r2.status_code<300 else "HATA "+err(r)+" / "+err(r2)))
-            else: line.append(f"{e.split('@')[0]}:HATA "+err(r))
-        else: line.append(f"{e.split('@')[0]}:ok")
+                line.append(f"testçi{sira}:"+("ok" if r2.status_code<300 else "HATA "+err(r)+" / "+err(r2)))
+            else: line.append(f"testçi{sira}:HATA "+err(r))
+        else: line.append(f"testçi{sira}:ok")
     # en son derleme
     son,_=api("GET","/v1/builds",params={"filter[app]":aid,"sort":"-uploadedDate","limit":1})
     if son and son["data"]:
@@ -85,5 +86,5 @@ for a in apps["data"]:
     else: line.append("durum:"+str(ext))
     summary.append(line)
 print("\n=== ÖZET ===")
-for l in summary: print(" | ".join(l))
+for l in summary: print(gizle(" | ".join(l)))
 print("telefon bulundu:", bool(contact["contactPhone"]))
