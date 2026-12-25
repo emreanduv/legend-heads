@@ -43,7 +43,7 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumSecimi, gorunumOku, gorunumYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
 temaUygula(); olcekUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
@@ -109,7 +109,7 @@ const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
 const UI = {
   ekran: 'menu', p: null, gecmis: [], ileri: [], menu: null,
-  yeniLig: 'tr', yeniKulup: null, menajerAd: '', grup: 'tum', sira: { a: 'mevki', y: 1 }, kLig: 'tr', yeniMod: 'serbest', tabloGercek: false,
+  yeniLig: 'tr', yeniKulup: null, menajerAd: (() => { try { return localStorage.getItem('cbm.menajerAd') || ''; } catch { return ''; } })(), grup: 'tum', sira: { a: 'mevki', y: 1 }, kLig: 'tr', yeniMod: 'serbest', tabloGercek: false,
 };
 
 /* ---------- Başlangıç ---------- */
@@ -586,7 +586,10 @@ function kenarSekme() {
 export function render() {
   ligSirasiAyarla(UI.ekran === 'yeni' && UI.yeniD ? UI.yeniD : S.D);   // lig listesi o anki dünyaya göre (eski kayıt 6, yeni kariyer 11 lig)
   if (!dilSecildi() || !UI.dilSoruldu) { app.innerHTML = dilSecimi(dilSecildi() ? DIL.kod : null); return; }
-  if (!UI.gorunumSoruldu) { app.innerHTML = gorunumSecimi(DIL.kod === 'en'); return; }   // sonra Klasik / Modern   // her açılışta önce dil sorulur, sonra ana ekran
+  if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern: yalnız ilk açılışta (G157 sadelik: bulunan sorulmaz); sonra Ayarlar'dan değişir. Dil her açılışta sorulur (stüdyo kuralı)
+    if (!gorunumKayitli()) { app.innerHTML = gorunumSecimi(DIL.kod === 'en'); return; }
+    UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); }, 0);
+  }
   const menu = UI.ekran === 'menu';
   UI.tamYok = TAM.mobil() && !TAM.tamMi();
   if (S.kariyer?.gun) iyilestir(S.D, S.kariyer.gun);                          // iyileşenler kadroya döner (oyun gününe göre)
@@ -741,8 +744,11 @@ const EYLEM = {
       UI.yeniKulup = (yer?.kulupler?.[0]) || UI.yeniD.ligler.tr.kulupler[0];
     }
     if (!UI.yeniKulup) return;
-    const ad = (UI.menajerAd || '').trim();
-    if (!ad) { UI.adUyari = true; render(); const i = app.querySelector('#menajerAd'); i?.scrollIntoView({ block: 'center' }); i?.focus(); return; }
+    /* G157: ad boşsa durdurmaz; son kullanılan ad ya da "Menajer" (Genel bakış'ta ✏️ ile değişir) */
+    let ad = (UI.menajerAd || '').trim();
+    if (!ad) { try { ad = (localStorage.getItem('cbm.menajerAd') || '').trim(); } catch { /* */ } }
+    if (!ad) ad = TT('Menajer', 'Manager');
+    UI.menajerAd = ad; UI.adUyari = false; try { localStorage.setItem('cbm.menajerAd', ad); } catch { /* */ }
     UI.adUyari = false;
     S.D = UI.yeniD; UI.yeniD = null; if (!S.D) return;
     const KY_ = UI.yeniKaynak || GV.enGuncel(); UI.yeniKaynak = null; kaynakYaz(KY_);
