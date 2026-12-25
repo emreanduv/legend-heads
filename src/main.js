@@ -437,8 +437,33 @@ const SON_EKRAN = 'cbm4.sonEkran';
 function sonEkranYaz() { try { localStorage.setItem(SON_EKRAN, JSON.stringify({ e: S.kariyer ? UI.ekran : 'menu', t: Date.now() })); } catch (e) { /* depo kapalı */ } }
 function sonEkranOku() { try { return JSON.parse(localStorage.getItem(SON_EKRAN) || 'null'); } catch (e) { return null; } }
 addEventListener('pagehide', sonEkranYaz); document.addEventListener('visibilitychange', () => { if (document.hidden) sonEkranYaz(); });
+function ayarKaydet(ciz = true) {
+    const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
+    if (deg('tema')) temaYaz(['koyu', 'acik', 'sistem'].includes(T.tema) ? T.tema : 'sistem');
+    if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
+    if (deg('gorunum')) gorunumYaz(T.gorunum);
+    if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
+    if (deg('olcek')) olcekYaz(T.olcek);
+    if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
+    if (deg('sese')) window.SesAyar?.ayarla('efekt', T.sese === '1');
+    if (deg('grafik')) window.GrafikAyar?.ayarla(T.grafik);
+    if (deg('fmses')) FM?.ses(+T.fmses);
+    if (S.kariyer) {
+      if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
+      if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };
+      if (deg('kadro')) S.kariyer.otoKadro = T.kadro === '1';
+      if (deg('basin') || deg('kayit') || deg('kadro')) kariyerYaz(S.kariyer);
+    }
+    if (deg('dil')) dilAyarla(T.dil);
+    UI.ayarTaslak = null; if (ciz) render(); tost(TT('✔ Ayarlar kaydedildi', '✔ Settings saved'));
+}
+function ayarDegisen() { const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod); return Object.keys(T).filter(k => T[k] != null && T[k] !== cur[k]); }
 function git(ekran, p = null, kayitla = true) {
-  if (ekran !== 'ayarlar') UI.ayarTaslak = null;   // uygulanmamış ayar taslağı ekrandan çıkınca bırakılır
+  /* G162 (Emre, 25 Ara 2026): kaydedilmemiş ayar değişikliği varken Ayarlar'dan çıkılırsa sorulur (Kaydet öne seçili) */
+  if (UI.ekran === 'ayarlar' && ekran !== 'ayarlar' && ayarDegisen().length) {
+    UI.modal = { tip: 'ayarSor', hedef: [ekran, p, kayitla], n: ayarDegisen().length }; render(); return;
+  }
+  if (ekran !== 'ayarlar') UI.ayarTaslak = null;
   if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
   UI.ekran = ekran; UI.p = p; UI.menu = null; UI.slot = null; UI.tut = null;
   sonEkranYaz();
@@ -1088,26 +1113,9 @@ const EYLEM = {
   gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); setTimeout(kesintiSor, 900); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
   ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
-  ayUygula: () => {
-    const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod), deg = k => T[k] != null && T[k] !== cur[k];
-    if (deg('tema')) temaYaz(['koyu', 'acik', 'sistem'].includes(T.tema) ? T.tema : 'sistem');
-    if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
-    if (deg('gorunum')) gorunumYaz(T.gorunum);
-    if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
-    if (deg('olcek')) olcekYaz(T.olcek);
-    if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
-    if (deg('sese')) window.SesAyar?.ayarla('efekt', T.sese === '1');
-    if (deg('grafik')) window.GrafikAyar?.ayarla(T.grafik);
-    if (deg('fmses')) FM?.ses(+T.fmses);
-    if (S.kariyer) {
-      if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
-      if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };
-      if (deg('kadro')) S.kariyer.otoKadro = T.kadro === '1';
-      if (deg('basin') || deg('kayit') || deg('kadro')) kariyerYaz(S.kariyer);
-    }
-    if (deg('dil')) dilAyarla(T.dil);
-    UI.ayarTaslak = null; render(); tost(TT('✔ Ayarlar kaydedildi', '✔ Settings saved'));
-  },
+  ayUygula: () => ayarKaydet(),
+  aySorKaydet: () => { const h = UI.modal?.hedef || ['menu']; UI.modal = null; ayarKaydet(false); git(...h); },
+  aySorAt: () => { const h = UI.modal?.hedef || ['menu']; UI.modal = null; UI.ayarTaslak = null; git(...h); },
   otoDevamAyar: v => { otoDevamYaz(+v); OTO.son = Date.now(); OTO.dur = false; render(); },
   temaSec: v => { temaYaz(v === 'koyu' ? 'koyu' : 'acik'); render(); },
   otoDevamDur: () => { OTO.dur = !OTO.dur; OTO.son = Date.now(); render(); },
