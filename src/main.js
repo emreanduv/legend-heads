@@ -279,7 +279,7 @@ async function yuvayaKaydet(id, ad, yuva) {
 function varsayilanAd() { const m = kayitMeta(); return `${S.D.kulupler[S.kariyer.kulup].kisa} ${m.sezon}${m.hafta ? ' · ' + m.hafta + '. hafta' : ''}`; }
 async function yuvaYukle(id) {
   const y = await KY.yuvaOku(id);
-  if (!y) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Bu kayıt okunamadı ya da bozulmuş.' }; render(); return; }
+  if (!y) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Bu kayıt okunamadı ya da bozulmuş. Kayıtlar ekranında otomatik kayıtlardan ya da başka bir yuvadan yükle.' }; render(); return; }
   await kayitSirasi;
   const k = y.kariyer; k.slot = y.meta.tur === 'oto' ? null : { id: y.meta.id, ad: y.meta.ad }; k.degisti = false;
   if (y.dunya) await depoYaz('dunya', y.dunya); else await depoSil('dunya');
@@ -983,8 +983,8 @@ const EYLEM = {
     if (UI.modal?.tip === 'tam') { if (UI.modal.bekle) return; UI.modal.bekle = true; UI.modal.mesaj = TT('Satın alımlar kontrol ediliyor…', 'Checking your purchases…'); render(); }
     const ok = await TAM.geriYukle();
     if (ok) { UI.modal = { tip: 'bilgi', baslik: TT('★ Tam Sürüm geri yüklendi', '★ Full Version restored'), metin: TT('Satın alımın bulundu; bütün sezonlar ve Challenge Modu açık.', 'Your purchase was found; every season and Challenge Mode are open.') }; render(); return; }
-    if (UI.modal?.tip === 'tam') { UI.modal.bekle = false; UI.modal.mesaj = TT('Geri yüklenecek satın alım bulunamadı.', 'No purchase found to restore.'); render(); }
-    else tost(TT('Geri yüklenecek satın alım bulunamadı.', 'No purchase found to restore.'));
+    if (UI.modal?.tip === 'tam') { UI.modal.bekle = false; UI.modal.mesaj = TT('Geri yüklenecek satın alım bulunamadı. Satın aldığın mağaza hesabıyla giriş yaptığını kontrol edip yeniden dene.', 'No purchase found to restore. Check you are signed in with the store account you bought it with, then try again.'); render(); }
+    else tost(TT('Geri yüklenecek satın alım bulunamadı. Satın aldığın mağaza hesabıyla giriş yaptığını kontrol et.', 'No purchase found to restore. Check you are signed in with the store account you bought it with.'));
   },
   sdYon: v => { const [a, b] = v.split(':'); S.kariyer.sd = { ...(S.kariyer.sd || YONERGE_VARSAYILAN), [a]: a === 'onay' ? b === '1' : b }; kariyerYaz(S.kariyer); render(); },
   onay: v => {                                                // bekleyen transfer: "evet:3" / "hayir:3"
@@ -1213,7 +1213,7 @@ const EYLEM = {
     kariyerYaz(kar); dunyaKaydet(); tost(`🌍 ${MT.ulkeAd(v)}`); render();
   },
   milliIstifa: () => { if (!S.kariyer?.milli) return; UI.modal = { tip: 'onay', baslik: TT('Milli takım görevini bırak?', 'Leave the national team job?'), metin: TT(`${MT.ulkeAd(S.kariyer.milli.uy)} milli takımındaki görevin sona erer. Kulüp görevin (varsa) sürer.`, `Your time as ${MT.ulkeAd(S.kariyer.milli.uy)} manager ends. Your club job (if any) continues.`), tamam: TT('Görevi bırak', 'Resign'), tehlike: true, is: 'milliIstifa' }; render(); },
-  milliKadro: v => { if (!MT.kadroDegis(S, v)) tost(TT('Kadro en çok 26 kişi', 'The squad is limited to 26')); kariyerYaz(S.kariyer); render(); },
+  milliKadro: v => { if (!MT.kadroDegis(S, v)) tost(TT('Kadro en çok 26 kişi · yenisini eklemek için önce birini çıkar', 'The squad is limited to 26 · remove a player first to add another')); kariyerYaz(S.kariyer); render(); },
   milliOto: () => { const m = S.kariyer?.milli; if (!m) return; m.oto = !m.oto; if (m.oto) MT.kadroKur(S); kariyerYaz(S.kariyer); render(); },
   milliDiz: v => { const m = S.kariyer?.milli; if (!m) return; m.taktik = { ...m.taktik, dizilis: v || null }; kariyerYaz(S.kariyer); render(); },
   milliZih: v => { const m = S.kariyer?.milli; if (!m) return; m.taktik = { ...m.taktik, zihniyet: v }; kariyerYaz(S.kariyer); render(); },
@@ -1370,7 +1370,7 @@ app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menaj
 function kmPaketiEkle(metin) {   // G17: Kaptan Mecit paketi → cbm-paket, dünyaya uygula
   try { const c = PK.kmdenCevir(metin, S.D); const p = PK.paketEkle(c.paket); PK.uygula(S.D, [p]); dunyaKaydet();
     tost(`📦 Kaptan Mecit paketi eklendi · ${c.kulup} kulüp, ${c.oyuncu} oyuncu, ${c.lig} lig${c.atlanan ? ` · eşleşmeyen ${c.atlanan}` : ''}`); }
-  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu metin okunamadı.' }; }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu metin okunamadı. Kaptan Mecit → Düzenle → Paket ver ile metni yeniden kopyalayıp eksiksiz yapıştır.' }; }
   render();
 }
 app.addEventListener('change', async e => {
@@ -1378,7 +1378,7 @@ app.addEventListener('change', async e => {
   try { const metin = await e.target.files[0].text();
     if (metin.includes(PK.KM_BAS)) { kmPaketiEkle(metin); return; }   // G17: Kaptan Mecit paketi (KMPAKET1)
     const p = PK.paketEkle(JSON.parse(metin)); const n = PK.uygula(S.D, [p]); dunyaKaydet(); tost(`📦 ${p.ad} eklendi · ${n.o} oyuncu, ${n.k} kulüp`); }
-  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu dosya okunamadı. Paketi Editör → Paketlerim → ⤓ ile yeniden indirip aç.' }; }
   render();
 });
 app.addEventListener('change', async e => {
@@ -1388,7 +1388,7 @@ app.addEventListener('change', async e => {
     const m = await KY.yuvaYaz({ ad: (y.meta?.ad || 'Kayıt') + ' (dosyadan)', tur: 'el' }, { kariyer: y.kariyer, dunya: y.dunya || null, kaynak: y.kaynak || null }, y.meta || {});
     if (m?.dolu) { UI.modal = { tip: 'bilgi', baslik: TT('Kayıt yuvaları dolu', 'Save slots full'), metin: TT(`${KY.YUVA_SAYI} yuvanın hepsi dolu. Kayıtlar ekranında birini sil, sonra dosyayı yeniden aç.`, `All ${KY.YUVA_SAYI} slots are full. Delete one on the Saves screen, then open the file again.`) }; render(); return; }
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
-  } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı.' }; render(); }
+  } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
 app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });

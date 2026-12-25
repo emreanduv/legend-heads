@@ -78,7 +78,7 @@ export function adayKurali(D, K, o) {
   const L = O.filter(x => kapsamda(x) && !x.kadroDisi).sort((a, b) => b.ca - a.ca);
   if (L.length < k.max) return { ok: true, bonus: 0 };
   const zayif = L[L.length - 1];
-  return o.ca > zayif.ca + 4 ? { ok: true, bonus: -3, neden: `${k.ad} dolu; gelirse ${zayif.soyad} listeden çıkar` } : { ok: false, neden: `${k.ad} dolu (${L.length}/${k.max})` };
+  return o.ca > zayif.ca + 4 ? { ok: true, bonus: -3, neden: `${k.ad} dolu; gelirse ${zayif.soyad} listeden çıkar` } : { ok: false, neden: `${k.ad} dolu (${L.length}/${k.max}); kaydetmek için listeden birini çıkar` };
 }
 
 /* gerçekten türeyen başlangıç kadroları gerçekte kurala uygundur: fazlalık çifte vatandaşlık, Cotonou anlaşması
