@@ -676,7 +676,7 @@ function duranTahtasi(S, UI, T, ilk) {
   const D = S.D, uyg = D.oyuncular[T[tip]];
   const tercih = tip === 'serbest' ? P.tercih || 'oto' : P.bolge ? 'cizili' : 'oto';
   const bolgeAcik = tip === 'korner' || tercih === 'orta';
-  const bolge = tip === 'serbest' && tercih === 'kisa' ? 'kisa' : P.bolge || null;
+  const bolge = tip === 'serbest' ? (tercih === 'kisa' ? 'kisa' : tercih === 'orta' ? P.bolge || null : null) : P.bolge || null;   // otomatik / doğrudan şutta eski ok ve koşu çizilmez
   const h = P.hedef && D.oyuncular[P.hedef];
   const sp = (act, v, on, a, title = '') => `<button class="sp ${on ? 'on' : ''}" data-act="${act}" data-v="${v}" ${title ? `title="${title}"` : ''} type="button">${a}</button>`;
   const sekme = sp('dtTip', 'korner', tip === 'korner', '⛳ Korner') + sp('dtTip', 'serbest', tip === 'serbest', '🎯 Serbest vuruş');
@@ -691,15 +691,15 @@ function duranTahtasi(S, UI, T, ilk) {
       <defs><marker id="dtUc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="dtUc2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f3d35a"/></marker></defs>
       <rect x="20.4" y="0" width="59.2" height="24.3" class="dt-c"/><rect x="36.5" y="0" width="27" height="8.1" class="dt-c"/><circle cx="50" cy="16.2" r=".7" class="dt-k"/><path d="M39.2 24.3 A13.5 13.5 0 0 0 60.8 24.3" class="dt-c"/><rect x="44.6" y="-1" width="10.8" height="2" class="dt-k"/><path d="M10 3 A2 2 0 0 0 12 1" class="dt-c"/>
       <circle cx="${ux}" cy="${uy}" r="2.6" class="dt-top"/>${ok}${kosu}</svg>${noktalar}
-      ${hedefNok && h ? `<span class="dt-ad" style="left:${dtX(hedefNok[2])}%;top:${dtY(hedefNok[3]) + 15}%">${esc(h.soyad)}</span>` : ''}</div>`;
+      ${hedefNok && h ? `<span class="dt-ad" style="left:${dtX(hedefNok[2])}%;top:${dtY(hedefNok[3]) + (hedefNok[3] > 34 ? -15 : 15)}%">${esc(h.soyad)}</span>` : ''}</div>`;
   const adaylar = ilk.filter(o => o.mevki !== 'KL' && o.id !== T[tip]);
   const hedefSec = `<label class="tk-g"><span>Hedef oyuncu</span><select data-dt="hedef"><option value="">${TT('Otomatik (kafası en iyi)', 'Automatic (best header)')}</option>${adaylar.map(o => `<option value="${o.id}" ${P.hedef === o.id ? 'selected' : ''}>${esc(oyuncuAdi(o))} · ${TT('kafa', 'heading')} ${o.oz?.kaf ?? '—'}</option>`).join('')}</select></label>`;
   const kosuSat = h && bolge && bolge !== 'kisa' && bolge !== 'yay' ? `<div class="row tk-z"><span class="dim">Koşu</span>${sp('dtKosu', 'yerinde', P.kosu !== 'gec', 'Bölgede bekler')}${sp('dtKosu', 'gec', P.kosu === 'gec', 'Geç koşu (yaydan)', 'Hedef oyuncu ceza yayında bekler, vuruştan hemen önce bölgeye koşar')}</div>` : '';
   const ozet = tip === 'korner'
     ? (bolge ? `${uyg ? esc(uyg.soyad) : 'Kullanan'} ${bolge === 'kisa' ? 'kısa oynar' : 'topu ' + DT_BOLGE.find(b => b[0] === bolge)[4] + ' gönderir'}${h ? ` · hedef ${esc(h.soyad)}` : ''}` : 'Otomatik: kullanan kafası en iyi oyuncuya ortalar.')
-    : ({ oto: 'Otomatik: kaleye yakınsa şut, uzaksa pas.', sut: `${uyg ? esc(uyg.soyad) : 'Kullanan'} 35 metre içinden doğrudan kaleye vurur.`, orta: `${uyg ? esc(uyg.soyad) : 'Kullanan'} ${(DT_BOLGE.find(b => b[0] === (bolge || 'nokta')) || [])[4]} ortalar, kafası iyi dört oyuncu ceza sahasına girer${h ? ` · hedef ${esc(h.soyad)}` : ''}.`, kisa: `Kısa pas${h ? ` ${esc(h.soyad)}'e` : ' yandaki oyuncuya'}; rakip yerleşmeden oyun kurulur.` })[tercih];
+    : ({ oto: 'Otomatik: kaleye yakınsa şut, uzaksa pas.', sut: `${uyg ? esc(uyg.soyad) : 'Kullanan'} 35 metre içinden doğrudan kaleye vurur.`, orta: `${uyg ? esc(uyg.soyad) : 'Kullanan'} ${(DT_BOLGE.find(b => b[0] === (bolge || 'nokta')) || [])[4]} ortalar, kafası iyi dört oyuncu ceza sahasına girer${h ? ` · hedef ${esc(h.soyad)}` : ''}.`, kisa: `Kısa pas${h ? ` · ${esc(h.soyad)}` : ' yandaki oyuncuya'}; rakip yerleşmeden oyun kurulur.` })[tercih];
   return `<div class="pnl dt"><div class="cap">📐 Duran top tahtası <span>Kullanan: ${uyg ? esc(uyg.soyad) : '—'} · Görevler'den değişir</span></div><div class="bd">
-    <div class="row tk-z">${sekme}${T.duran?.[tip] ? sp('dtSifirla', tip, false, '↺ Otomatiğe dön') : ''}</div>${tercihSat}
+    <div class="row tk-z">${sekme}${T.duran?.[tip] ? sp('dtSifirla', tip, false, '↺\uFE0E Otomatiğe dön') : ''}</div>${tercihSat}
     <div class="dt-gov">${tahta}<div class="dt-yan">${bolgeAcik ? `<p class="dim">Topun gideceği yere dokun.</p>` : ''}${tercih !== 'oto' && tercih !== 'sut' ? hedefSec : ''}${kosuSat}<p class="dt-ozet">${ozet}</p></div></div>
   </div></div>`;
 }

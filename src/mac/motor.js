@@ -673,12 +673,13 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     if (pl.bolge === 'kisa') {
       const [bx, by] = pl.nokta('kisa'), [wx, wy] = wld(t, bx, by);
       const k = pl.k || pl.h || enYakin(takim(t).filter(q => q !== p && !q.gk), wx, wy)[0]; if (!k) return false;
-      yaz(TR_EN(`Çalışılmış ${D.tip === 'korner' ? 'korner' : 'serbest vuruş'}: kısa pas ${k.ad}'e`, `Rehearsed ${D.tip === 'korner' ? 'corner' : 'free kick'}: short to ${k.ad}`));
+      yaz(TR_EN(`Çalışılmış ${D.tip === 'korner' ? 'korner' : 'serbest vuruş'}: kısa pas · ${k.ad}`, `Rehearsed ${D.tip === 'korner' ? 'corner' : 'free kick'}: short to ${k.ad}`));
       pasAt(p, k, k.x, k.y); return true;
     }
     if (!pl.bolge) return false;
     const [bx, by] = pl.nokta(pl.bolge), [wx, wy] = wld(t, bx, by);
-    const q = pl.h || enYakin(takim(t).filter(o => o !== p && !o.gk), wx, wy)[0]; if (!q) return false;
+    const yakin = takim(t).filter(o => o !== p && !o.gk && hyp(o.x - wx, o.y - wy) < 9);   // otomatik hedef: bölgeye 9 m'den yakınlar arasında kafası en iyi
+    const q = pl.h || yakin.sort((a, b) => b.a.kaf - a.a.kaf)[0] || enYakin(takim(t).filter(o => o !== p && !o.gk), wx, wy)[0]; if (!q) return false;
     const sap = Math.max(0.6, 2.4 - (p.a.ort + p.a.dur) * 0.9);   // iyi ortacı çizilen yere daha yakın atar
     pasAt(p, q, wx + R(-sap, sap), wy + R(-sap, sap), 'orta');
     const [tr, en] = BOLGE_AD[pl.bolge];
