@@ -43,7 +43,7 @@ import { dilBaslat, dilDegistir, DIL, dilSecildi, dilUygula } from './ui/ceviri.
 import * as TAM from './core/tamsurum.js';
 import * as BL from './core/bulut.js';
 import * as RH from './ui/rehber.js';
-import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumOku, gorunumYaz, modernDustuYaz, gorunumKayitli, cihazModern, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
+import { ayarlar as ayarlarEkran, ayarDegerleri, dilSecimi, gorunumOku, gorunumYaz, modernDustuYaz, gorunumKayitli, otoDevamOku, otoDevamYaz, temaUygula, temaYaz, olcekUygula, olcekYaz } from './ui/ayarlar.js';
 temaUygula(); olcekUygula();
 import { DILK, T as TT, A as AD, C as CC, gunAy } from './core/metin.js';
 DILK.en = DIL.kod === 'en';
@@ -626,14 +626,14 @@ export function render() {
   if (!UI.gorunumSoruldu) {   // sonra Klasik / Modern / Otomatik: sorulmaz (G157, G163); sonra Ayarlar'dan değişir. Dil de yalnız ilk açılışta sorulur
     /* G163: yeni oyuncuda Otomatik (cihaza göre Klasik/Modern), sorulmaz; seçileni bir kez söyler */
     const ilkGorunum = !gorunumKayitli();
-    /* yeni oyuncunun varsayılanları (Emre, 25 Ara 2026): Tema Aydınlık, Maç görünümü Modern (cihaz 3B'yi kaldırmıyorsa Klasik),
-       Grafik Yüksek. Otomatik devam Kapalı, Müzik ve efektler Açık, FM Orta zaten böyle. Eski oyuncunun seçimine dokunulmaz. */
+    /* yeni oyuncunun varsayılanları (Emre, 25 Ara 2026): Tema Aydınlık, Grafik Yüksek. Otomatik devam Kapalı, Müzik ve efektler Açık,
+       FM Orta zaten böyle. Maç görünümü hep Klasik (Modern kaldırıldı). Eski oyuncunun seçimine dokunulmaz. */
     if (ilkGorunum) {
-      gorunumYaz(cihazModern() ? 'modern' : 'klasik');
+      gorunumYaz('klasik');
       try { if (localStorage.getItem('cbm.tema') == null) temaYaz('acik'); } catch { /* */ }
       try { if (localStorage.getItem('mranduv_grafik') == null) window.GrafikAyar?.ayarla('yuksek'); } catch { /* */ }
     }
-    UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); if (ilkGorunum) tost(TT(`🏟️ Maç görünümü: ${gorunumOku() === 'modern' ? 'Modern' : 'Klasik'} · Ayarlar'dan değişir`, `🏟️ Match view: ${gorunumOku() === 'modern' ? 'Modern' : 'Classic'} · change it in Settings`)); }, 0);
+    UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); }, 0);
   }
   const menu = UI.ekran === 'menu';
   UI.tamYok = TAM.mobil() && !TAM.tamMi();
@@ -1337,7 +1337,7 @@ const EYLEM = {
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
       const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); kkIsaret({ adim: null }); return;
     }
-    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
+    macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, basSaat: +String(fikstur?.zaman || '').slice(11, 13) || 20, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
 };
 /* Maç içi canlı puan durumu (FM2010): lig maçında aynı günün öbür maçları maç başlarken oynatılır (gün bitince zaten
