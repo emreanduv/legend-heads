@@ -96,6 +96,7 @@ export function ayarlar(S, UI, dil) {
 /* maç görünümü: Klasik (bildiğin CBM) · Modern (aynı oyun, maçlar Kaptan Mecit 3'ün 3B stadyumunda); her açılışta dilden sonra sorulur */
 const GORUNUM = 'cbm.gorunum';
 export function gorunumOku() { try { return localStorage.getItem(GORUNUM) === 'modern' ? 'modern' : 'klasik'; } catch { return 'klasik'; } }
+export function gorunumKayitli() { try { return localStorage.getItem(GORUNUM) != null; } catch { return false; } }   // G157: bir kez seçildiyse bir daha sorulmaz
 export function gorunumYaz(v) { try { localStorage.setItem(GORUNUM, v === 'modern' ? 'modern' : 'klasik'); } catch { /* */ } }
 export function gorunumSecimi(en = false) {
   const g = gorunumOku();
