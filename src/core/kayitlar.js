@@ -68,7 +68,7 @@ export async function otoKaydet(paket, meta) {
 }
 
 /* otomatik kayıt zamanı geldi mi: oyun içi tarihe göre */
-export const OTO_SIKLIK = [['mac', 'Her maçtan sonra'], ['hafta', 'Haftada bir'], ['ay', 'Ayda bir'], ['kapali', 'Kapalı']];
+export const OTO_SIKLIK = [['oto', '🔁 Otomatik'], ['mac', 'Her maçtan sonra'], ['hafta', 'Haftada bir'], ['ay', 'Ayda bir'], ['kapali', 'Kapalı']];
 export function otoGerekli(siklik, sonTarih, tarih) {
   if (siklik === 'kapali' || !tarih) return false;
   if (siklik === 'mac' || !sonTarih) return true;

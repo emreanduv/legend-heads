@@ -48,9 +48,9 @@ export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
   const W = typeof window !== 'undefined' ? window : {}, SA = W.SesAyar, G = W.GrafikAyar, F = W.MrAnduvFM?.hazir?.() ? W.MrAnduvFM : null;
   const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumOku(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0',
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: gorunumSecim(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0',
     sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri kaydet" her satırda aynı çalışır
-    ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'yardimci', kayit: kar.ayar?.oto || 'hafta', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+    ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'oto', kayit: kar.ayar?.oto || 'oto', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
   const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
@@ -61,10 +61,10 @@ export function ayarlar(S, UI, dil) {
   return `<div class="ph"><h2>⚙️ Ayarlar</h2><span class="dim">Seçimlerini yap, sonra uygula</span></div>
   <div class="pnl"><div class="cap">🎮 Oyun</div><div class="bd ay">
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
-    ${sat('tema', '🎨 Tema', 'Sistem: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.', b('tema', 'sistem', '📱 Sistem') + b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
+    ${sat('tema', '🎨 Tema', 'Otomatik: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.', b('tema', 'sistem', '🔁 Otomatik') + b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
     ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Yazıları ve ekranı büyütür: seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
-    ${sat('gorunum', '🏟️ Maç görünümü', 'Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Sonuçlar ikisinde de aynı.', b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
+    ${sat('gorunum', '🏟️ Maç görünümü', `Klasik: bildiğin maç ekranı. Modern: aynı maç, Kaptan Mecit 3\'ün 3B stadyumunda, gerçek hareketli oyuncularla. Otomatik cihaza bakar; bu cihazda ${cihazModern() ? 'Modern' : 'Klasik'}. Sonuçlar hepsinde aynı.`, b('gorunum', 'oto', '🔁 Otomatik') + b('gorunum', 'klasik', 'Klasik') + b('gorunum', 'modern', 'Modern'))}
     ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))
       + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', b('sese', '1', 'Açık') + b('sese', '0', 'Kapalı'))}
     ${window.GrafikAyar ? (() => { const G = window.GrafikAyar;
@@ -75,8 +75,8 @@ export function ayarlar(S, UI, dil) {
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'Kariyerin ilk 38 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
   ${kar ? `<div class="pnl"><div class="cap">👔 Kariyer</div><div class="bd ay">
-    ${sat('basin', '🎙️ Basın toplantıları', 'Maç önü ve sonu toplantılarına kim katılsın?', b('basin', 'ben', 'Ben katılırım') + b('basin', 'yardimci', 'Yardımcım katılsın'))}
-    ${sat('kayit', '💾 Otomatik kayıt', 'Sırayla dönen otomatik kayıt dosyalarının sıklığı.', OTO_SIKLIK.map(([v, et]) => b('kayit', v, et)).join(''))}
+    ${sat('basin', '🎙️ Basın toplantıları', 'Maç önü ve sonu toplantılarına kim katılsın? Otomatik: derbi, büyük rakip ve kupa maçlarında sen, öbürlerinde yardımcın.', b('basin', 'oto', '🔁 Otomatik') + b('basin', 'ben', 'Ben katılırım') + b('basin', 'yardimci', 'Yardımcım katılsın'))}
+    ${sat('kayit', '💾 Otomatik kayıt', 'Sırayla dönen otomatik kayıt dosyalarının sıklığı. Otomatik: haftada bir, büyük maçtan hemen sonra.', OTO_SIKLIK.map(([v, et]) => b('kayit', v, et)).join(''))}
     ${sat('kadro', '🤖 Asistan kadroyu kursun', 'Açıkken yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kurar.', b('kadro', '1', 'Açık') + b('kadro', '0', 'Kapalı'))}
   </div></div>` : ''}
   <div class="pnl"><div class="cap">💬 Yardım ve destek</div><div class="bd ay">
@@ -95,9 +95,20 @@ export function ayarlar(S, UI, dil) {
 /* ilk açılış: dil seçimi */
 /* maç görünümü: Klasik (bildiğin CBM) · Modern (aynı oyun, maçlar Kaptan Mecit 3'ün 3B stadyumunda); her açılışta dilden sonra sorulur */
 const GORUNUM = 'cbm.gorunum';
-export function gorunumOku() { try { return localStorage.getItem(GORUNUM) === 'modern' ? 'modern' : 'klasik'; } catch { return 'klasik'; } }
+/* G163: Otomatik (yeni oyuncuda varsayılan) cihaza bakar: WebGL2 var, en az 4 GB bellek ve 4 çekirdek, "hareketi azalt" kapalıysa Modern, değilse Klasik */
+export function gorunumSecim() { try { const v = localStorage.getItem(GORUNUM); return v === 'modern' || v === 'klasik' ? v : 'oto'; } catch { return 'oto'; } }
+export function cihazModern() {
+  try {
+    if (typeof document === 'undefined') return false;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+    if ((navigator.deviceMemory ?? 4) < 4 || (navigator.hardwareConcurrency ?? 4) < 4) return false;
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch { return false; }
+}
+let _modern = null;
+export function gorunumOku() { const v = gorunumSecim(); if (v !== 'oto') return v; if (_modern == null) _modern = cihazModern(); return _modern ? 'modern' : 'klasik'; }
 export function gorunumKayitli() { try { return localStorage.getItem(GORUNUM) != null; } catch { return false; } }   // G157: bir kez seçildiyse bir daha sorulmaz
-export function gorunumYaz(v) { try { localStorage.setItem(GORUNUM, v === 'modern' ? 'modern' : 'klasik'); } catch { /* */ } }
+export function gorunumYaz(v) { try { localStorage.setItem(GORUNUM, v === 'modern' || v === 'klasik' ? v : 'oto'); } catch { /* */ } }
 export function gorunumSecimi(en = false) {
   const g = gorunumOku();
   const b = (v, bas, alt, ik) => `<button class="gor-s ${v}${g === v ? ' on' : ''}" data-act="gorunumSec" data-v="${v}"><i>${ik}</i><strong>${bas}</strong><small>${alt}</small></button>`;

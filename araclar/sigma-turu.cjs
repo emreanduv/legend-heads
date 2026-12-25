@@ -30,7 +30,7 @@ const OLC = () => {
     const olc = async ad => { const s = await p.evaluate(OLC); if (s.length) { toplam += s.length; console.log(`${w}x${h} · ${ad}`); s.slice(0, 8).forEach(x => console.log('   ', x)); } };
     await p.goto(ADRES); await p.waitForTimeout(2500); await olc('dil');
     await p.click('text=Türkçe'); await p.waitForTimeout(600); await olc('görünüm');
-    await p.click('[data-act=gorunumSec][data-v=klasik]'); await p.waitForTimeout(1000); await olc('hoş geldin'); await p.click('[data-act=mdKapat]').catch(()=>{}); await p.waitForTimeout(300);
+    if (await p.$('[data-act=gorunumSec]')) await p.click('[data-act=gorunumSec][data-v=klasik]'); await p.waitForTimeout(1000); await olc('hoş geldin'); await p.click('[data-act=mdKapat]').catch(()=>{}); await p.waitForTimeout(300);   // G163'ten sonra görünüm sorulmaz (Otomatik)
     await olc('ana menü');
     const ayar = await p.$('[data-act=ayarlar], [data-act=nav][data-v=ayarlar]'); if (ayar) { await ayar.click(); await p.waitForTimeout(700); await olc('ayarlar'); await p.goBack().catch(()=>{}); await p.click('[data-act=mdKapat]').catch(()=>{}); await p.waitForTimeout(400); }
     await p.click('[data-act=yeniMod][data-v=serbest]'); await p.waitForTimeout(2000); await olc('kulüp seç'); await p.click('[data-act=yeniKulup][data-v=tr-gs]'); await p.waitForTimeout(600); await olc('menajer adı');

@@ -25,7 +25,7 @@ export function kayitlar(S, UI) {
   const bos = n => `<tr class="kyt-bos"><td colspan="5"><span class="kyt-no">${n}</span><span class="dim">Boş yuva</span></td><td class="r kyt-is">${k ? `<button class="btn" data-act="yuvaSec" data-v="${n}">💾 Buraya kaydet</button>` : ''}</td></tr>`;
   const oto = l.filter(m => m.tur === 'oto').sort((a, b) => b.zaman.localeCompare(a.zaman));
   const aktif = k?.slot?.id;
-  const sik = k?.ayar?.oto || 'hafta';
+  const sik = k?.ayar?.oto || 'oto';
   const tablo = (rows, bos) => rows.length ? `<div class="tw"><table class="lt kyt"><thead><tr><th>Kayıt</th><th>Kulüp</th><th class="gizle-tel">Sezon</th><th class="gizle-tel">Oyun tarihi</th><th class="r">Kaydedildi</th><th></th></tr></thead><tbody>${rows.map(m => satir(m, aktif)).join('')}</tbody></table></div>` : `<div class="bd dim">${bos}</div>`;
   return `<div class="ph"><h2>💾 Oyun kayıtları</h2><span class="dim">${k ? `Etkin oyun: <b>${esc(k.slot?.ad || 'kaydedilmemiş kariyer')}</b>${k.degisti ? ' · <span class="kyt-uyari">kaydedilmemiş ilerleme var</span>' : ''}` : 'Etkin oyun yok'}</span></div>
   <div class="pnl"><div class="bd kyt-ust">
