@@ -664,3 +664,4 @@ html.o-w1440 .ms .stripe .clk{display:none}html.o-w1440 .ms .stripe>.cell.info:n
 html.o-w1180 .stripe .cell.info:nth-of-type(n+4){display:none}html.o-w1180 .music{display:none}
 html.o-w1100 .span2{grid-column:auto}
 .ts-etki{color:var(--green);font-weight:700;margin-top:2px}   /* G139: yükseltmenin sayıyla etkisi */
+.menu-alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.menu-alt .btn.kucuk{padding:8px 12px;font-size:14px;min-height:40px}
