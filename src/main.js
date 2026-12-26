@@ -62,6 +62,7 @@ import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
+import * as HZ from './core/hazirlik.js';
 import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -597,7 +598,7 @@ function govde() {
   const kar = S.kariyer;
   switch (UI.ekran) {
     case 'yeni': { if (UI.yeniMod === 'milli') return milliYeniEkran(UI.yeniD, UI); for (const l of GERCEK_LIGLER) if (!GM.durum[l]) GM.yukle(l); if (!AV.durum) AV.yukle(); return E.yeni({ D: UI.yeniD }, UI, UI.yeniMod === 'challenge' ? { veri: GM.oku(UI.yeniLig), durum: GM.durum[UI.yeniLig] } : null); }
-    case 'fikstur': return kar ? E.fikstur(S, UI) : E.menu(S, UI);
+    case 'fikstur': if (kar) HZ.hazirlikAl(S); return kar ? E.fikstur(S, UI) : E.menu(S, UI);
     case 'macrapor': return kar?.sezon ? E.macRapor(S, UI.p) : E.menu(S, UI);
     case 'genel': if (kar && !UI.rakip) rastgeleRakip(); return kar ? E.genel(S, UI, kar.sezon ? { sm: yeniMacGunu(), oynanabilir: SZ.oynanabilir(kar.sezon, yeniMacGunu()), bildirim: UI.bildirim, macGunu: macGunuMu(yeniMacGunu()) } : null) : E.menu(S, UI);
     case 'kadro': return kar || UI.p ? E.kadro(S, UI, UI.p || kar.kulup) : E.menu(S, UI);
@@ -1259,6 +1260,11 @@ const EYLEM = {
   progOto: () => { if (!gelisimAcik(S.kariyer)) return; const n = yardimciAyarla(S.D, S.kariyer); dunyaKaydet(); tost(n ? TT(`🧑‍🏫 ${n} oyuncu artık Otomatik: programı yardımcın seçiyor`, `🧑‍🏫 ${n} players now on automatic: your assistant picks their programme`) : TT('🧑‍🏫 Bütün oyuncular zaten Otomatik', '🧑‍🏫 All players are already on automatic')); render(); },
   antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
   basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },
+  hazTur: v => { const [id, t] = v.split(':'); if (HZ.hazTurSec(S, id, t)) { kariyerYaz(S.kariyer); render(); } },
+  hazSaha: v => { if (HZ.hazSaha(S, v)) { kariyerYaz(S.kariyer); render(); } },
+  hazSil: v => { if (HZ.hazSil(S, v)) { kariyerYaz(S.kariyer); render(); } },
+  hazEkle: () => { if (HZ.hazEkle(S)) { kariyerYaz(S.kariyer); render(); } },
+  hazOto: () => { if (HZ.hazOto(S)) { kariyerYaz(S.kariyer); render(); } },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
   basinAsistan: () => { if (!UI.basin) return; UI.basinSecim = UI.basin.sorular.map(q => asistanCevap(q)); EYLEM.basinBitir(); },
   basinBitir: () => {
@@ -1318,12 +1324,15 @@ const EYLEM = {
     const D = S.D; if (!S.kariyer) return;
     let [mod, hedef] = v.split(':'); const sz = S.kariyer.sezon;
     if (mod === 'oyna') mod = 'izle';                          // Kaptan Mecit modu ayrı oyun oldu: eski kısayol/kayıtlar izlemeye gider
-    let fikstur = null, evId, depId;
+    let fikstur = null, evId, depId, haz = null;
     if (hedef?.startsWith('@')) {                              // sezon maçı
       fikstur = sz?.maclar.find(m => m.id === hedef.slice(1));
       if (!fikstur || fikstur.s || !SZ.oynanabilir(sz, fikstur)) return;
       if (!macGunuMu(fikstur)) { UI.bildirim = `Maç günü henüz gelmedi (${gunYazi(gunAl(fikstur.zaman))}). Devam ile o güne ilerle.`; git('genel'); return; }
       evId = fikstur.ev; depId = fikstur.dep;
+    } else if (hedef?.startsWith('#')) {                       // sezon öncesi hazırlık maçı
+      haz = HZ.hazBugun(S.kariyer, HZ.hazirlikAl(S)); if (!haz || haz.id !== hedef.slice(1) || !D.kulupler[haz.rak]) return;
+      [evId, depId] = haz.ev ? [S.kariyer.kulup, haz.rak] : [haz.rak, S.kariyer.kulup];
     } else {                                                   // hazırlık maçı
       const r = hedef || UI.rakip || rastgeleRakip();
       if (!D.kulupler[r] || r === S.kariyer.kulup) return;
@@ -1352,7 +1361,7 @@ const EYLEM = {
       UI.macBitti = Date.now();                                // kara kutu: sonucun kaydı da izlenir
       yarismaGeri(null);                                       // Avrupa kupası listesi yalnız bu maç için
       if (S.kariyer.konusma) S.kariyer.konusma = null;          // takım konuşması yalnız bu maç için
-      if (fikstur || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz
+      if (fikstur || haz || !S.kariyer.gun) kondIsle(sonuc, benIdx, fikstur);   // gün gün takvimde hazırlık maçı zaman geçirmez, yormaz
       if (fikstur) {                                           // sakatlıklar ve oynanan maçlar
         const zaman = fikstur.zaman, r = rng((hash(fikstur.id) ^ 0x5a1) >>> 0), kul = [evK, depK];
         if (sonuc.sakatlar) for (const [t, id] of sonuc.sakatlar) { const o = D.oyuncular[id]; if (o) sakatla(D, o, sakatlikUret(o, r, kul[t], zaman)); }
@@ -1368,6 +1377,12 @@ const EYLEM = {
       if (fikstur) { const fm = sz.maclar.find(x => x.id === fikstur.id); if (fm) fm.rap = SZ.raporKur(sonuc); }   // fikstürden açılan maç raporu
       if (fikstur) SZ.sonucIsle(sz, D, fikstur.id, sonuc.skor, (sonuc.goller || []).map(g => ({ t: g.t, dk: g.dk, ek: g.ek, ad: g.ad, id: g.id ?? null, aid: g.aid ?? null, asist: g.asist ?? null, ...(g.penalti ? { pen: 1 } : {}) })));
       else S.kariyer.maclar = [...(S.kariyer.maclar || []), kayit].slice(-30);
+      if (haz) {                                               // hazırlık maçı: maç temposu, moral ve sakatlıklar
+        const r = rng((hash(haz.id) ^ 0x5a1) >>> 0), oyn = (sonuc.kond || []).filter(x => x[0] === benIdx).map(x => x[1]), sakat = (sonuc.sakatlar || []).filter(([t]) => t === benIdx).map(([, id]) => D.oyuncular[id]).filter(Boolean);
+        for (const o of sakat) sakatla(D, o, sakatlikUret(o, r, ben, haz.gun));
+        HZ.hazIsle(S, haz, kayit.skor, oyn.length ? oyn : benT.ilk11, (sonuc.goller || []).filter(g => g.t === benIdx && g.id).map(g => g.id));
+        UI.bildirim = TT(`Hazırlık maçı bitti: ${kayit.skor.join('-')}. Oynayanlar maç temposu kazandı.`, `Friendly over: ${kayit.skor.join('-')}. Those who played gained sharpness.`) + (sakat.length ? ` 🩹 ${sakat.map(o => o.soyad).join(', ')}` : '');
+      }
       if (fikstur && S.kariyer.gun) {                          // gelen kutusu, yönetim/taraftar/moral, taraftar köşesi
         const oynayan = (sonuc.kond || []).filter(x => x[0] === benIdx).map(x => x[1]);
         const yeniSakatlar = (sonuc.sakatlar || []).map(([, id]) => D.oyuncular[id]).filter(Boolean);

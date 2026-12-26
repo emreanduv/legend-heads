@@ -32,6 +32,7 @@ import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from 
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
+import { hazirlikGunluk } from './hazirlik.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
@@ -151,6 +152,7 @@ export function gunGec(S, hook = {}) {
     eylem: { act: 'nav', v: 'finans', etiket: T('🏟️ Tesisler', '🏟️ Facilities') } }); }
   { const u = sz.tur === 'serbest' && sozlesmeUyarisi(S, yarin); if (u) posta({ kat: 'sd', ...u }); }
   { const k = sz.tur === 'serbest' && kesifRaporu(S, yarin); if (k) posta({ kat: 'sd', ...k }); }
+  if (!kar.issiz) try { hazirlikGunluk(S, bugun, yarin, posta); } catch (e) { console.warn('hazirlik', e); }   // sezon öncesi hazırlık maçları
   // 2) sağlık: iyileşenler, antrenman sakatlıkları
   const kadro = () => D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const sakatOnce = kadro().filter(o => o.sakat);
@@ -374,7 +376,7 @@ export function yeniSezonTakvim(S, oz, tr) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
   kar.gun = gunEkle(gunAl(ilk), -8);
-  if (tr?.canli && D.pencere && D.pencere.bas < kar.gun) kar.gun = D.pencere.bas;   // canlı yaz dönemi: sezon 1 Temmuz'da, hazırlık ve transferlerle başlar kar.hd = { raporGun: kar.gun, uyari: null, istek: kar.hd?.istek || {} };
+  if (tr?.canli && D.pencere && D.pencere.bas < kar.gun) kar.gun = D.pencere.bas;   // canlı yaz dönemi: sezon 1 Temmuz'da, hazırlık ve transferlerle başlar
   const I = iliskiHazirla(kar, D);
   I.guven = clamp(Math.round(45 + (oz.benim.beklenti - oz.benim.sira) * 3 + (oz.benimKupa?.length ? 8 : 0) + (oz.kovuldu ? 15 : 0)), 35, 85);
   I.taraftar = clamp(Math.round(I.taraftar * 0.5 + 30), 30, 80);
