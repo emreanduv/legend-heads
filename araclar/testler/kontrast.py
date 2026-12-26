@@ -282,7 +282,7 @@ def sunucu():
 if __name__ == "__main__":
     v, adres = sunucu(); hata = 0; gorulen = set()
     ayar = [(adres, t, {"width": w, "height": h}, "tr") for t in ("acik", "koyu") for w, h in ((390, 844), (844, 390), (1366, 768))]
-    ayar += [(adres, "acik", {"width": 390, "height": 844}, "en"), (adres, "koyu", {"width": 1366, "height": 768}, "en")]
+    ayar += [(adres, "acik", {"width": 390, "height": 844}, "en"), (adres, "koyu", {"width": 1280, "height": 800}, "en")]
     if os.environ.get("YALNIZ"): ayar = [a for a in ayar if f"{a[1]}-{a[2]['width']}-{a[3]}" in os.environ["YALNIZ"].split(",")]
     try:
         with ThreadPoolExecutor(2) as h:
