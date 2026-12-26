@@ -13,35 +13,43 @@ export function dilYaz(d) { try { localStorage.setItem(ANAHTAR, d); } catch { /*
 export const DIL = { kod: dilOku() };
 
 const KENAR = /^([^\p{L}\p{N}€]*)(.*?)([^\p{L}\p{N}.!?)…%]*)$/u;
-const ATLA = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION']);
+const ATLA = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT']);
+const OZNITELIK = ['title', 'placeholder', 'aria-label', 'label'];   // label: optgroup
 const onbellek = new Map();
+let KENARLI = null;
 function cekirdekCevir(c, oz) {
   if (oz && EN_OZ[c]) return EN_OZ[c];
   if (EN[c] != null) return EN[c];
   if (onbellek.has(c)) return onbellek.get(c);
   let r = null;
-  for (const [re, f] of KALIP) { if (!f) continue; const m = c.match(re); if (m) { r = f(...m); break; } }
+  for (const [re, f] of KALIP) { if (!f) continue; const m = c.match(re); if (m) { r = f(...m); if (r != null) break; } }
   if (onbellek.size > 5000) onbellek.clear();
   onbellek.set(c, r); return r;
 }
 export function metinCevir(s, oz = false) {
   if (!s || DIL.kod === 'tr') return null;
+  const tam = s.trim(); if (!tam) return null;
+  if (!KENARLI) KENARLI = new Set(Object.keys(EN).filter(k => k.match(KENAR)?.[2] !== k));
+  if (KENARLI.has(tam)) return s.replace(tam, () => EN[tam]);   // simgesi ya da iki noktasıyla yazılmış anahtar: kenar kırpılırsa bulunmaz
   const m = s.match(KENAR); if (!m || !m[2]) return null;
-  const r = cekirdekCevir(m[2], oz); if (r == null || r === m[2]) return null;
+  const r = cekirdekCevir(m[2], oz);
+  if (r == null) { const t = tam !== m[2] ? cekirdekCevir(tam, oz) : null; return t == null || t === tam ? null : s.replace(tam, () => t); }
+  if (r === m[2]) return null;
   return m[1] + r + m[3];
 }
 function dugum(n) {
   if (n.nodeType === 3) {
-    const p = n.parentElement; if (!p || ATLA.has(p.tagName) || p.closest('[data-ceviri="yok"]')) return;
+    const p = n.parentElement; if (!p || ATLA.has(p.tagName) || (p.tagName === 'OPTION' && !p.hasAttribute('value'))   /* değeri yazısından okunan seçenek çevrilmez */ || p.closest('[data-ceviri="yok"]')) return;
+    if (p.tagName === 'B' && n.nodeValue.trim() === 'Gol') return;   // kalın yazılan "Gol" oyuncu soyadıdır
     const r = metinCevir(n.nodeValue, !!p.closest('.oz')); if (r != null && r !== n.nodeValue) n.nodeValue = r;
     return;
   }
   if (n.nodeType !== 1 || ATLA.has(n.tagName) && n.tagName !== 'INPUT') return;
-  for (const a of ['title', 'placeholder', 'aria-label']) { const v = n.getAttribute?.(a); if (v) { const r = metinCevir(v); if (r != null) n.setAttribute(a, r); } }
+  for (const a of OZNITELIK) { const v = n.getAttribute?.(a); if (v) { const r = metinCevir(v); if (r != null) n.setAttribute(a, r); } }
   if (n.tagName === 'INPUT') return;
   const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   let x; while ((x = w.nextNode())) {
-    if (x.nodeType === 1) { for (const a of ['title', 'placeholder', 'aria-label']) { const v = x.getAttribute(a); if (v) { const r = metinCevir(v); if (r != null) x.setAttribute(a, r); } } continue; }
+    if (x.nodeType === 1) { for (const a of OZNITELIK) { const v = x.getAttribute(a); if (v) { const r = metinCevir(v); if (r != null) x.setAttribute(a, r); } } continue; }
     dugum(x);
   }
 }
@@ -57,7 +65,7 @@ export function dilBaslat() {
       else for (const n of m.addedNodes) dugum(n);
     }
   });
-  gozcu.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['title', 'placeholder', 'aria-label'] });
+  gozcu.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: OZNITELIK });
 }
 export function dilDegistir(d) { dilYaz(d); location.reload(); }
 /* yeniden yüklemeden dil değiştir: gözcü açılır ya da kapanır; çağıran ekranı yeniden çizer */

@@ -725,7 +725,7 @@ export function tavsiyeDegerlendir(D, K, o, yon = YONERGE_VARSAYILAN, dz = null)
   if (ihtimal < 0.3) { puan -= 1.5; ekle('-', T(`Kulübümüzün itibarı onu ikna etmeye yetmeyebilir (gelme ihtimali düşük).`, `Our reputation may not be enough to persuade him (low chance he comes).`)); }
   else if (ihtimal > 0.7) ekle('+', T('Bize gelmeye sıcak bakar.', 'He would be keen to join us.'));
   const karar = engel ? 'red' : puan >= 0.5 ? 'liste' : 'red';
-  const ozet = engel || (karar === 'liste' ? T('Takip listesine aldım. Transfer döneminde ilk iş onunla ilgileneceğim.', 'Added to the shortlist. He will be my first priority in the window.') : T('Listeye almıyorum: ', 'Not adding him: ') + (g.filter(x => x.t === '-').map(x => { const m = x.m.replace(/\.$/, ''); return m[0].toLocaleLowerCase('tr') + m.slice(1); }).slice(0, 2).join('; ') || 'kadromuza katkısı yeterli görünmüyor') + '.');
+  const ozet = engel || (karar === 'liste' ? T('Takip listesine aldım. Transfer döneminde ilk iş onunla ilgileneceğim.', 'Added to the shortlist. He will be my first priority in the window.') : T('Listeye almıyorum: ', 'Not adding him: ') + (g.filter(x => x.t === '-').map(x => { const m = x.m.replace(/\.$/, ''); return T(m[0].toLocaleLowerCase('tr'), m[0].toLowerCase()) + m.slice(1); }).slice(0, 2).join('; ') || T('kadromuza katkısı yeterli görünmüyor', 'he would not add enough to our squad')) + '.');
   return { pid: o.id, karar, ozet, gerekce: g, ucret, maas, algi, ihtimal: Math.round(ihtimal * 100), tarih: D.sezon };
 }
 const para_ = v => v >= 1e6 ? '€' + (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' M' : v >= 1e4 ? '€' + Math.round(v / 1e3) + ' B' : '€' + Math.round(v).toLocaleString('tr-TR');

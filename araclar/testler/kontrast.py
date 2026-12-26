@@ -112,6 +112,12 @@ ETIKET = r"""async () => { const { DIZILIS } = await import('/src/core/taktik.js
     Y.forEach((A, i) => Y.forEach((B, j) => { if (j > i) for (const a of A) for (const b of B) { const x = Math.min(a.right, b.right) - Math.max(a.left, b.left), y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (x > 1 && y > 1) k.push(`${dz}: ${DIZILIS[dz][i][0]}/${DIZILIS[dz][j][0]} ${Math.round(x)}x${Math.round(y)} px üst üste`); } })); }
   T.dizilis = eski; CBM.render(); return k; }"""
 
+# İngilizce arayüzde Türkçe kalan yazı: adlarda geçmeyen günlük sözlerden biri görünürse hata (iki dilli dil seçimi ve ortak vitrin penceresi dışında).
+TURKCE = r"""() => { const k = /(^|[^\p{L}'’])(ve|ile|bir|bu|için|yok|maç|maçı|maçın|maçlar|oyuncu|oyuncusu|kulüp|kulüpler|takım|takımı|takımlar|sezon|sezonu|sonu|devre|uzatmalara|soyunma|sahada|çıkacak|girecek|kadro|yedek|yedekler|kupa|kupası|ligi|hafta|sakat|sözleşme|sözleşmesi|değil|sonra|önce|değişiklik|değişikliği|kaydet|gelen|giden|kiralık|asist|yıl|puan|bütçe|görüşme|beklenti|itibar|oynayamayacaklar|otomatik|cezalı|ceza|isabetli|elendi|yeniden)(?=$|[^\p{L}])/iu, o = new Set();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && k.test(t) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
+  return [...o]; }"""
+
 def kos(ayar):
     adres, tema, boy, dil = ayar; cikti = []; mac = {}
     with sync_playwright() as p:
@@ -128,6 +134,7 @@ def kos(ayar):
         def olc(ad, foto=False, kap=".content", az=0):
             """kap içindeki yazı sayısını döndürür; bulgu bütün sayfadan toplanır"""
             s = pg.evaluate(OLC, kap); cikti.append((ad, s["olculen"], s["sorun"]))
+            if dil == "en": cikti.append((ad, 0, pg.evaluate(TURKCE)))
             if foto: kare(ad)
             if SAY is not None: SAY.append((ad, s["icte"]))
             if METIN is not None: METIN.update(pg.evaluate("[...document.querySelectorAll('body *')].flatMap(e => /SCRIPT|STYLE/.test(e.tagName) || e.closest('svg[aria-hidden]') ? [] : [...e.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim()).map(n => e.tagName.toLowerCase() + (e.closest('[data-ceviri=yok]') ? '!' : '') + '\\t' + n.nodeValue.trim().replace(/\\s+/g, ' ')))"))
