@@ -46,7 +46,16 @@ export const evSahibi = i => zorluk(i) === 0 || (zorluk(i) === 1 && i % 2 === 0)
 export const macAdi = (i, en = false) => i >= TOPLAM - 1 ? 'Final · 1923/1923' : `${en ? 'Match' : 'Maç'} ${i + 1}/${TOPLAM}`;
 
 /* durum */
-export const yeni = ben => ({ ben, i: 0, son: [], oyn: 0, gal: 0 });
+export const yeni = (ben, tsdb = null) => ({ ben, ...(tsdb != null ? { t: tsdb } : {}), i: 0, son: [], oyn: 0, gal: 0 });
+/* kulüp numarası kadro verisi yenilenince kayar: yolun kulübü tsdb ile bulunur. Eski kayıtta tsdb yoksa bugünkü numaradan yazılır.
+   Dönen: kulüp bu dünyada var mı */
+export function esle(y, D) {
+  if (!y || !D) return false;
+  if (y.t == null) { const K = D.kulupler[y.ben]; if (K?.tsdb != null) { y.t = K.tsdb; yaz(y); } return !!K; }
+  if (D.kulupler[y.ben]?.tsdb === y.t) return true;
+  const e = Object.values(D.kulupler).find(K => K.tsdb === y.t); if (!e) return false;
+  y.ben = e.id; yaz(y); return true;
+}
 export const bitti = y => !!y && y.i >= TOPLAM;
 export function sinir(y) {                               // 38 kuralı: bir kez hesaplanır, sonra büyümez
   if (y.sinir38 == null) y.sinir38 = ADIM38 * Math.max(1, Math.ceil(y.i / ADIM38));

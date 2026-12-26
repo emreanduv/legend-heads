@@ -16,7 +16,7 @@ const c = PK.kmdenCevir('  paylaşılan: ' + km + '  ', D);
 console.log('içe aktarma:', c.kulup, 'kulüp,', c.oyuncu, 'oyuncu,', c.lig, 'lig, atlanan', c.atlanan);
 h(c.kulup === 1 && c.oyuncu === 1 && c.lig === 1 && c.atlanan === 2, 'sayılar');
 const p = c.paket;
-h(p.kulupler[K.id]?.ad === 'Deneme Spor' && p.kulupler[K.id].kisa === 'DNM' && p.kulupler[K.id].renk1 === '#112233' && !p.kulupler[K.id].renk2, 'kulüp alanları ' + JSON.stringify(p.kulupler[K.id]));
+h(p.kulupler[PK.kulupAnahtar(K)]?.ad === 'Deneme Spor' && p.kulupler[PK.kulupAnahtar(K)].kisa === 'DNM' && p.kulupler[PK.kulupAnahtar(K)].renk1 === '#112233' && !p.kulupler[PK.kulupAnahtar(K)].renk2, 'kulüp alanları ' + JSON.stringify(p.kulupler[PK.kulupAnahtar(K)]));
 const ok = p.oyuncular[o1.anahtar ?? o1.id];
 h(ok && ok.ad === 'Mehmet' && ok.soyad === 'Yıldırım', 'oyuncu adı bölünmedi ' + JSON.stringify(ok));
 h(p.ligler.tr === 'Benim Ligim' && !p.ligler.yok, 'lig');
@@ -37,13 +37,13 @@ h(K2.ad === 'Deneme Spor' && o1b.ad === 'Mehmet' && o1b.soyad === 'Yıldırım',
 // eski KM paketi (yalın kimlik): tek kulüpte o kulübe
 const c4 = PK.kmdenCevir('KMPAKET1 ' + JSON.stringify({ t: { [kmid]: { ad: 'Eski Biçim' } } }), D);
 const tekil = Object.values(D.kulupler).filter(x => x.id.replace(/^[a-z]+-/, '') === kmid).length === 1;
-h(!tekil || c4.paket.kulupler[K.id]?.ad === 'Eski Biçim', 'eski biçim tekil kimlik');
+h(!tekil || c4.paket.kulupler[PK.kulupAnahtar(K)]?.ad === 'Eski Biçim', 'eski biçim tekil kimlik');
 // bozuk metin
 let at = 0; for (const x of ['', 'merhaba', 'KMPAKET1 {bozuk', 'KMPAKET1 null']) { try { PK.kmdenCevir(x, D); } catch { at++; } }
 h(at === 4, 'bozuk metin kabul edildi');
 // zararlı içerik süzülür
 const c3 = PK.kmdenCevir('KMPAKET1 ' + JSON.stringify({ t: { [kmk]: { ad: '<script>x</script>'.repeat(9) } } }), D);
-h(!JSON.stringify(c3.paket).includes('<') && c3.paket.kulupler[K.id].ad.length <= 40, 'süzme');
+h(!JSON.stringify(c3.paket).includes('<') && c3.paket.kulupler[PK.kulupAnahtar(K)].ad.length <= 40, 'süzme');
 // gerçek KM verisi (varsa): KM kulüp kimliklerinin ve oyuncu adlarının bu dünyada karşılığı
 const kmVeri = process.env.KM_VERI || '../kaptan-mecit/km3/veri';
 if (fs.existsSync(kmVeri + '/takimlar.json')) {
