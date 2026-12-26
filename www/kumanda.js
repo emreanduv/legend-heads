@@ -31,6 +31,7 @@
   const VARSAYILAN = '#resumeBtn,#playBtn,#hOk,#sNo,#aOk,[data-rh=ok],#endBtns .btn,.chip:not([disabled]),.btn';
   function varsayilan(kap) {
     const l = dugmeler(kap);
+    if (kap.id === 'setOv' && l.some((x) => x.id === 'aOk')) return l[0];   // uzun Ayarlar: baştan başla
     for (const s of VARSAYILAN.split(',')) { const b = l.find((x) => x.matches(s)); if (b) return b; }
     return l[0] || null;
   }
@@ -44,12 +45,23 @@
   }
 
   /* ---------- odak ---------- */
-  function odakla(b) {
+  function odakla(b, yerinde) {
     document.querySelectorAll('.lh-odak').forEach((x) => x.classList.remove('lh-odak'));
     odak = b;
-    if (b && kumandaIzi) { b.classList.add('lh-odak'); try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* */ } }
+    if (b && kumandaIzi) { b.classList.add('lh-odak'); if (!yerinde) try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* */ } }
+  }
+  // uzun yazı (Nasıl Oynanır, Ayarlar): gidilecek düğme yoksa ya da odak ekran dışındaysa yukarı/aşağı sayfayı kaydırır
+  function kaydir(kap, yon) {
+    if (yon !== 'yukari' && yon !== 'asagi') return false;
+    const asagi = yon === 'asagi', el = [kap, ...kap.querySelectorAll('*')].find((x) => (asagi ? x.scrollHeight - x.clientHeight - x.scrollTop : x.scrollTop) > 4 && x.scrollHeight > x.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(x).overflowY));
+    if (!el) return false;
+    const k = el.getBoundingClientRect(), o = odak && odak.isConnected ? odak.getBoundingClientRect() : null, on = el.scrollTop;
+    if (o && (yon === 'asagi' ? o.top < k.bottom - 8 : o.bottom > k.top + 8) && !kaydir.zorla) return false;
+    el.scrollTop += (yon === 'asagi' ? 1 : -1) * el.clientHeight * 0.45;
+    return el.scrollTop !== on;
   }
   function odakTasi(kap, yon) {
+    kaydir.zorla = false; if (kaydir(kap, yon)) return;
     const l = dugmeler(kap);
     if (!odak || !l.includes(odak)) return odakla(varsayilan(kap));
     const r0 = odak.getBoundingClientRect(), x0 = r0.left + r0.width / 2, y0 = r0.top + r0.height / 2;
@@ -63,7 +75,7 @@
       const p = ana + yan * 2.2;
       if (p < enP) { enP = p; en = b; }
     }
-    if (en) odakla(en);
+    if (en) odakla(en); else { kaydir.zorla = true; kaydir(kap, yon); }
   }
 
   /* ---------- basışlar ---------- */
@@ -134,7 +146,7 @@
     KUM.super = mac && (h('asagi') || h('x') || (h('a') && h('b')));
     // menüdeyken odak düğmesi kaybolduysa (ekran yeniden çizildi) varsayılana dön
     const kap = aktifKap();
-    if (kap && kumandaIzi) { if (!odak || !odak.isConnected || !dugmeler(kap).includes(odak)) odakla(varsayilan(kap)); else if (!odak.classList.contains('lh-odak')) odakla(odak); }
+    if (kap && kumandaIzi) { if (!odak || !odak.isConnected || !dugmeler(kap).includes(odak)) odakla(varsayilan(kap), kap.id === 'howOv'); else if (!odak.classList.contains('lh-odak')) odakla(odak); }
     else if (!kap && odak) odakla(null);
     requestAnimationFrame(dongu);
   }

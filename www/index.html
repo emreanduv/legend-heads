@@ -334,7 +334,7 @@ const IPUCU={
   yildiz:['Yıldızlar','Kazan: 1 yıldız. İki farkla kazan: 2 yıldız. İki farkla ve gol yemeden kazan: 3 yıldız. Maçları haritadan tekrar oynayabilirsin.'],
   harita:['Efsaneler Yolu','Bir efsaneye dokun, alttan maçını seç. Bir efsanenin finalini kazanınca sıradaki açılır.'],
   mola:['Mola','Üstteki II düğmesi maçı durdurur. Molada Nasıl Oynanır ve Ayarlar da var.'],
-  kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀︎ ▶︎ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Bluetooth oyun kumandası ve klavye de çalışır.']
+  kumanda:['Klasik kumanda','Ayarlar → Klasik kumanda: ekranın altına (yan çevirince iki yanına) eski usul kumanda gelir. ◀︎ ▶︎ koş, ▲ ya da B zıpla, A vur, A ile B birlikte (ya da ▼) süper. MENÜ maçı durdurur. Klavye ve gerçek oyun kolu da çalışır: sol çubuk koş, A vur, B zıpla, X süper, Start mola.']
 };
 const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin','bereket','final','kumanda'];
 /* Kaptan Mecit içinde "Efsane Kafalar" modu olarak açılınca (km=1): puan/paylaş Kaptan Mecit'e gider, ana ekranda Kaptan Mecit'e dönüş düğmesi, yatay ekran */
@@ -1402,7 +1402,7 @@ function start(){
   const ready=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
   ready.catch(()=>{}).then(()=>{fg=buildFg(theme);});
 }
-window.__LH={live,pause,resume,show,startLevel,goMap,save:()=>SAVE,durdu:()=>paused,rhDur:()=>rhDur,rhAktif:()=>rhAktif,clearInput};
+window.__LH={live,pause,resume,show,startLevel,goMap,save:()=>SAVE,durdu:()=>paused,rhDur:()=>rhDur,rhAktif:()=>rhAktif,clearInput,kel:()=>({st:state,x:P.kel.x,y:P.kel.y})};
 start();
 })();
 </script>
