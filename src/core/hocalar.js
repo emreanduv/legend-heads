@@ -8,7 +8,7 @@ import { ayniSehir, iliskiHazirla } from './iliski.js';
 import { sirala } from './beklenti.js';
 import { seri } from './haberUret.js';
 import * as SZ from './sezon.js';
-import { T, A } from './metin.js';
+import { T, A, DILK } from './metin.js';
 
 export const ANLAYIS = {
   kontrol: { ad: ['Kontrollü oyun', 'Controlled game'], zihniyet: 'dengeli', pres: 'orta' },
@@ -73,16 +73,19 @@ export function hocaSozu(D, kar, m) {
 
 /* menajerin cevabı: aynı maçta bir kez. Saygı araları ısıtır; iğne taraftarı coşturur, yönetimi biraz gerer, arayı soğutur */
 export const CEVAP = [['saygi', '🤝', 'Saygılı cevap', 'Respectful reply'], ['igne', '🔥', 'İğneli cevap', 'Sharp reply'], ['sus', '🤐', 'Cevap verme', 'Say nothing']];
-export const cevapVerildi = (kar, m) => kar.hocaCevap?.mac === m.id ? kar.hocaCevap : null;
+/* cevap ve demeç iki dilde saklanır: dil sonradan değişirse ekranda o dil görünür (eski kayıtta düz yazı) */
+const ikiDil = f => { const e = DILK.en; try { DILK.en = false; const tr = f(); DILK.en = true; return { tr, en: f() }; } finally { DILK.en = e; } };
+const dilYazi = x => x && typeof x === 'object' ? (DILK.en ? x.en : x.tr) : x;
+export const cevapVerildi = (kar, m) => { const c = kar.hocaCevap; return c?.mac === m.id ? { ...c, metin: dilYazi(c.metin), soz: dilYazi(c.soz) } : null; };
 export function hocaCevap(D, kar, m, tur) {
   if (cevapVerildi(kar, m) || !CEVAP.some(c => c[0] === tur)) return null;
   const kid = m.ev === kar.kulup ? m.dep : m.ev, h = hocaAl(D, kar, kid); if (!h) return null;
-  const soz = hocaSozu(D, kar, m), I = iliskiHazirla(kar, D), x = { ...(kar.hocalar?.[kid] || {}) }, k = (v, a, b) => Math.max(a, Math.min(b, v)); let metin;
-  if (tur === 'saygi') { x.ara = k(h.ara + 1, -3, 3); I.guven = k(I.guven + 0.4, 0, 100); metin = T(`${h.ad} sözlerini duyunca teşekkür etti.`, `${h.ad} heard your words and thanked you.`); }
-  else if (tur === 'igne') { x.ara = k(h.ara - (h.huy === 'sakin' ? 1 : 2), -3, 3); I.taraftar = k(I.taraftar + 1, 0, 100); I.guven = k(I.guven - 0.4, 0, 100); metin = h.huy === 'sakin' ? T(`Taraftar cevabını sevdi. ${h.ad} gülüp geçti.`, `The fans loved your reply. ${h.ad} laughed it off.`) : T(`Taraftar cevabını sevdi. ${h.ad} bunu unutmayacak.`, `The fans loved your reply. ${h.ad} will not forget it.`); }
-  else metin = T('Cevap vermedin. Gündem maça döndü.', 'You said nothing. The focus is back on the match.');
+  const soz = ikiDil(() => hocaSozu(D, kar, m)), I = iliskiHazirla(kar, D), x = { ...(kar.hocalar?.[kid] || {}) }, k = (v, a, b) => Math.max(a, Math.min(b, v)); let metin;
+  if (tur === 'saygi') { x.ara = k(h.ara + 1, -3, 3); I.guven = k(I.guven + 0.4, 0, 100); metin = () => T(`${h.ad} sözlerini duyunca teşekkür etti.`, `${h.ad} heard your words and thanked you.`); }
+  else if (tur === 'igne') { x.ara = k(h.ara - (h.huy === 'sakin' ? 1 : 2), -3, 3); I.taraftar = k(I.taraftar + 1, 0, 100); I.guven = k(I.guven - 0.4, 0, 100); metin = () => h.huy === 'sakin' ? T(`Taraftar cevabını sevdi. ${h.ad} gülüp geçti.`, `The fans loved your reply. ${h.ad} laughed it off.`) : T(`Taraftar cevabını sevdi. ${h.ad} bunu unutmayacak.`, `The fans loved your reply. ${h.ad} will not forget it.`); }
+  else metin = () => T('Cevap vermedin. Gündem maça döndü.', 'You said nothing. The focus is back on the match.');
   if (tur !== 'sus') (kar.hocalar ||= {})[kid] = x;
-  return kar.hocaCevap = { mac: m.id, tur, metin, soz };
+  kar.hocaCevap = { mac: m.id, tur, metin: ikiDil(metin), soz }; return cevapVerildi(kar, m);
 }
 
 /* haftalık (Serbest Sezon, kendi ligimiz): beklentinin çok gerisinde kalan ve üst üste kazanamayan hoca görevden alınır; haftada en çok bir */
