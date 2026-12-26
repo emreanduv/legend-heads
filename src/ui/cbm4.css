@@ -688,3 +688,4 @@ html.o-w1100 .span2{grid-column:auto}
 .frame.ms .tk-guc{font-size:14px}
 @media (max-height:980px){.ms-m{padding-block:3px}.ms-gb{padding-block:4px 2px}.ms-grup{margin-top:2px}.ms-alt{padding-block:6px}.ms-alt .imza{margin-top:4px}}
 @media (max-height:860px){.ms-m{font-size:13.5px;padding-block:1px}.ms-logo{padding-block:8px 4px}.ms-logo .mascot{width:40px;height:40px}.ms-kim{display:none}}
+.pnl.hoca{margin-top:14px}.hoca blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid var(--red-z);font-size:17px;font-weight:600;font-style:italic}.hoca .row{gap:8px;flex-wrap:wrap}.hoca-c{font-weight:600;margin:6px 0 0}

@@ -20,6 +20,7 @@ import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
+import { hocalarHaftalik } from './hocalar.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
@@ -229,6 +230,7 @@ function haftalik(S, posta) {
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
+  for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });
   if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
   { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
     const oran = pid => top >= 6 ? Math.min(1, (sz.mac?.[pid] || 0) / top) : 1;          // sezonun başında kimse huzursuz olmaz

@@ -16,6 +16,7 @@ import { hash } from '../core/rng.js';
 import * as IS from '../core/istatistik.js';
 import * as DN from '../core/dinamik.js';
 import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
+import * as HC from '../core/hocalar.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli, tesisEtki } from '../core/tesis.js';
 import { masaustuMu } from './masaustu.js';
 import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul } from '../core/taktik.js';
@@ -529,7 +530,7 @@ export function kulup(S, id) {
   const yildizlar = [...O].sort((p, q) => q.ca - p.ca).slice(0, 6);
   return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
    <div class="grid g3">
-    <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>
+    <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>${(h => h ? hocaKv(h) : '')(S.kariyer && HC.hocaAl(D, S.kariyer, id))}
       <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button><button class="btn" data-act="duzenle" data-v="${id}" title="Kulübün ve oyuncularının adlarını editörde değiştir">✏️ Adları düzenle</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
     ${kulupSonMaclar(S, id)}<div class="pnl span2"><div class="cap">⭐ Öne çıkan oyuncular</div><div class="tw"><table><tbody>${yildizlar.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td>${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="r">${para(o.deger)}</td></tr>`).join('')}</tbody></table></div></div>
    </div>`;
@@ -733,6 +734,15 @@ function duranTahtasi(S, UI, T, ilk) {
   </div></div>`;
 }
 
+/* ---------- Rakip hoca ---------- */
+const hocaKv = h => `<div class="kv"><div><span>${TT('Hoca', 'Manager')}</span><b>${esc(h.ad)} (${h.yas})</b></div><div><span>${TT('Oyun anlayışı', 'Style')}</span><b>${esc(HC.anlayisYazi(h))}</b></div><div><span>${TT('Huyu', 'Temper')}</span><b>${esc(HC.huyYazi(h))}</b></div><div><span>${TT('Aranız', 'Your relationship')}</span><b>${esc(HC.araYazi(h))}</b></div></div>`;
+function hocaPanel(S, sm, rakip) {
+  const kar = S.kariyer, h = HC.hocaAl(S.D, kar, rakip.id); if (!h) return '';
+  const a = HC.aramizdaki(kar.sezon, kar.kulup, rakip.id), c = HC.cevapVerildi(kar, sm), soz = c?.soz || HC.hocaSozu(S.D, kar, sm);
+  return `<div class="pnl hoca"><div class="cap">🧑‍💼 ${TT('Rakip hoca', 'Rival manager')} <span>${a.G + a.B + a.M ? TT(`Bu sezon: ${a.G}G ${a.B}B ${a.M}M`, `This season: W${a.G} D${a.B} L${a.M}`) : TT('Bu sezon ilk maç', 'First meeting this season')}</span></div><div class="bd">${hocaKv(h)}
+    <blockquote>“${esc(soz)}”</blockquote>${c ? `<p class="hoca-c">${esc(c.metin)}</p>` : `<div class="row">${HC.CEVAP.map(([k, i, t, e]) => `<button class="btn" data-act="hocaCevap" data-v="${esc(sm.id)}:${k}">${i} ${TT(t, e)}</button>`).join('')}</div>`}</div></div>`;
+}
+
 /* ---------- Maç önü (Devam ile gelinir) ---------- */
 export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
   const D = S.D, sz = S.kariyer.sezon, ben = S.kariyer.kulup, t = SZ.tablo(sz);
@@ -753,6 +763,7 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
     <p class="merkez mo-son">Son kontrol: ilk 11'ini, yedeklerini ve görevleri aşağıdan gözden geçir. İstersen asistanın kadrosuyla çık.</p>
     ${macGunu ? '' : `<div class="bildirim">Maç günü ${esc(tarihSaat(sm.zaman))}. Kadronu ve taktiğini şimdiden hazırlayabilirsin; maç günü <b>Devam</b> seni buraya getirir.</div>`}
     <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div></div></div>
+  ${hocaPanel(S, sm, rakip)}
   <div class="mo-taktik">${taktik(S, UI, benT)}</div>
   <div class="grid2">${liste(rakip)}<div class="pnl"><div class="cap">Rakip analizi</div><div class="bd"><div class="kv"><div><span>Diziliş</span><b>${rakT.dizilis}</b></div><div><span>İlk 11 gücü</span><b>${yildizHtml(yildiz(guc(rakT), YREF))}</b></div><div><span>Form</span><b>${fm(satir(rakip.id).form)}</b></div><div><span>Sıra</span><b>${satir(rakip.id).sira ?? '-'}.</b></div></div></div></div></div>
   <div class="row merkez mo-alt" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>`;

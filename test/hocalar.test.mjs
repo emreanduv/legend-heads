@@ -1,0 +1,23 @@
+/* Rakip hocalar: hep aynı hoca, geçerli taktik, durumdan çıkan söz, tek cevap; bir sezonda makul sayıda değişiklik */
+import { dunyaUret } from '../src/core/dunya.js';
+import * as SZ from '../src/core/sezon.js';
+import { rng } from '../src/core/rng.js';
+import * as H from '../src/core/hocalar.js';
+import { DILK } from '../src/core/metin.js';
+const K = (await import('../src/data/turetilmis.js')).default, say = {}, sozler = new Set(); let degisim = 0, sezon = 0;
+const iste = (k, m) => { if (!k) throw new Error(m); };
+for (const [lig, sira] of [['tr', 8], ['tr', 3], ['en', 6], ['de', 5]]) {
+  const D = dunyaUret(11 + sezon, K), ben = D.ligler[lig].kulupler[sira], kar = { kulup: ben, moral: {}, iliski: { taraftar: 50, guven: 50 } }, sz = kar.sezon = SZ.serbestKur(D, lig, ben, 99 + sezon); sezon++;
+  for (const id of D.ligler[lig].kulupler) { const a = H.hocaAl(D, kar, id), b = H.hocaAl(D, kar, id); if (id === ben) { iste(a === null, 'kendi hocan sensin'); continue; }
+    iste(JSON.stringify(a) === JSON.stringify(b) && a.ad.length > 4, 'hoca sabit değil'); say[a.anlayis] = (say[a.anlayis] || 0) + 1;
+    const t = H.hocaTaktik(D, kar, id, { dizilis: '4-4-2', zihniyet: 'dengeli', pres: 'orta' }); iste(['savunma', 'dengeli', 'hucum'].includes(t.zihniyet) && ['dusuk', 'orta', 'yuksek'].includes(t.pres) && t.dizilis === '4-4-2', 'taktik bozuk'); }
+  const L = sz.maclar.filter(m => !m.kupa).sort((a, b) => a.zaman.localeCompare(b.zaman)), r = rng(7); let hafta = L[0].zaman.slice(0, 10), haber = 0;
+  for (const m of L) {
+    while (Date.parse(m.zaman.slice(0, 10)) - Date.parse(hafta) >= 7 * 864e5) { hafta = new Date(Date.parse(hafta) + 7 * 864e5).toISOString().slice(0, 10); const x = H.hocalarHaftalik(D, kar, hafta); iste(x.length <= 1, 'haftada birden çok'); for (const h of x) { haber++; iste(!/undefined|NaN/.test(h.baslik + h.metin), h.metin); if (haber === 1) console.log(h.baslik, '|', h.metin); } }
+    if (m.ev === ben || m.dep === ben) { const s = H.hocaSozu(D, kar, m); iste(s && s === H.hocaSozu(D, kar, m), 'söz sabit değil'); sozler.add(s); DILK.en = true; const e = H.hocaSozu(D, kar, m); DILK.en = false; iste(e && e !== s, 'İngilizcesi yok: ' + s);
+      const id = m.ev === ben ? m.dep : m.ev, once = H.hocaAl(D, kar, id).ara, c = H.hocaCevap(D, kar, m, 'igne'); iste(c && c.soz === s, 'cevap sözü değiştirdi'); iste(H.hocaAl(D, kar, id).ara <= once && H.hocaCevap(D, kar, m, 'saygi') === null, 'iki kez cevap'); }
+    m.s = SZ.hizliSkor(D, m.ev, m.dep, r);
+  }
+  degisim += haber; iste(haber <= L.length && haber <= 8, 'çok hoca değişti: ' + haber); JSON.stringify(kar.hocalar);
+}
+iste(sozler.size >= 8, 'sözler tekdüze'); console.log('hocalar tamam ·', sezon, 'sezonda', degisim, 'değişiklik ·', sozler.size, 'farklı söz ·', JSON.stringify(say));

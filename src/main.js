@@ -22,7 +22,7 @@ import './ui/cbm4.css';
 import './ui/koyu.css';
 import './mac/mac.css';
 
-import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla } from './core/dunya.js';
+import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla, kulupGucu } from './core/dunya.js';
 /* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
@@ -57,6 +57,7 @@ import { yatirimIste } from './core/tesis.js';
 import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
+import { hocaTaktik, hocaCevap } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -1060,6 +1061,7 @@ const EYLEM = {
     if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
     kariyerYaz(kar); render();
   },
+  hocaCevap: v => { const kar = S.kariyer, i = v.lastIndexOf(':'), m = kar?.sezon?.maclar.find(x => x.id === v.slice(0, i)); if (!m || m.s) return; if (hocaCevap(S.D, kar, m, v.slice(i + 1))) kariyerYaz(kar); render(); },
   soylentiCevap: v => {
     const [pid, tur] = v.split(':'), kar = S.kariyer; if (!kar) return;
     const m = soylentiCevap(kar, S.D, pid, tur);
@@ -1278,7 +1280,7 @@ const EYLEM = {
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
-    const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
+    const benT = taktikAl(), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
