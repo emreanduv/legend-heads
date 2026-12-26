@@ -27,6 +27,7 @@ const eski = a.kulup; a.kulup = D.ligler.tr.kulupler.find(x => x !== eski && x !
 const m = TK.takipHaftalik(D, kar); iste(m && m.oyuncular.length === 3 && m.metin.split('•').length === 4 && !TK.takipte(kar, d.id), 'haftalık haber: ' + m?.metin);
 iste(TK.takipHaftalik(D, kar) === null, 'aynı haber iki kez');
 a.kulup = null; DILK.en = true; const e = TK.takipHaftalik(D, kar); DILK.en = false; iste(/free transfer/.test(e.metin) && /1 update from/.test(e.baslik), 'İngilizce haber');
+{ b.kulup = null; b.durum = 'yurtdisi'; const y = TK.takipHaftalik(D, kar); iste(/yurt dışına gitti/.test(y.metin) && !/bonservis/.test(y.metin), 'yurt dışı: ' + y.metin); delete D.oyuncular[c.id]; const z = TK.takipHaftalik(D, kar); iste(/futbolu bıraktı/.test(z.metin) && !TK.takipte(kar, c.id), 'emekli sessizce düştü'); }
 JSON.parse(JSON.stringify(kar.takip));
 let n = 0; for (const o of hepsi) if (!TK.takipte(kar, o.id) && o.kulup !== ben) { const r = TK.takipDegis(D, kar, o.id); if (r === 'dolu') break; n++; }
 iste(Object.keys(kar.takip).length === TK.TAKIP_EN, 'sınır ' + Object.keys(kar.takip).length);

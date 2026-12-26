@@ -2,8 +2,8 @@
    kayda yalnız değişenler girer: kar.hocalar[kulüp] = { n: kaçıncı hoca, gun: göreve başladığı gün, ara: seninle arası −3…3 }.
    Anlayışı sahaya yansır (zihniyet, pres, takım talimatları). Serbest Sezon'da kötü giden hoca görevden alınır, yerine yenisi gelir. */
 import { hash, rng } from './rng.js';
-import { isimUret } from './dunya.js';
-import { UYRUK, LIG_UYRUK } from '../data/names/havuz.js';
+import { isimUret, YAKIN_HAVUZ } from './dunya.js';
+import { UYRUK, LIG_UYRUK, HOCA_YASAK } from '../data/names/havuz.js';
 import { ayniSehir, iliskiHazirla } from './iliski.js';
 import { sirala } from './beklenti.js';
 import { seri } from './haberUret.js';
@@ -20,14 +20,15 @@ export const ANLAYIS = {
 const PAY = ['kontrol', 'kontrol', 'kontrol', 'pres', 'pres', 'hucum', 'hucum', 'tedbir', 'tedbir', 'bekle'];
 export const HUY = { sakin: ['Sakin', 'Calm'], igneli: ['İğneleyici', 'Provocative'], saygili: ['Saygılı', 'Respectful'], gururlu: ['Gururlu', 'Proud'] };
 const HL = Object.keys(HUY);
-/* hocalar kulübün liginin yerlisidir */
-const yerli = lig => { const y = LIG_UYRUK[lig]?.yerli; return UYRUK[y] ? y : 'TR'; };
+/* hocalar kulübün ülkesinin yerlisidir: ikinci küme (en2) üst ligle aynı ülkedir, kupalardaki yabancı kulüplerin ülkesi kendi üstündedir */
+const yerli = K => { const y = K.lig === 'yd' ? K.ulke : (LIG_UYRUK[K.lig] || LIG_UYRUK[String(K.lig).slice(0, 2)])?.yerli; return UYRUK[y] ? y : UYRUK[YAKIN_HAVUZ[y]] ? YAKIN_HAVUZ[y] : 'EN'; };
+/* tanınmış bir hoca ya da oyuncunun adına denk gelen ad geçilir (HOCA_YASAK: yalnız özetler) */
+function hocaAdi(r, u) { let i; for (let k = 0; k < 40; k++) { i = isimUret(r, u, new Set()); if (!HOCA_YASAK.has(hash(`${i.ad} ${i.soyad}`))) break; } return i; }
 
 export function hocaAl(D, kar, kid) {
   const K = D.kulupler[kid]; if (!K || kid === kar?.kulup) return null;
   const x = kar?.hocalar?.[kid] || {}, n = x.n || 0, r = rng(hash(`hoca:${kid}:${n}`) >>> 0);
-  const u = yerli(K.lig);
-  let i; try { i = isimUret(r, u, new Set()); } catch { i = isimUret(r, 'TR', new Set()); }
+  const i = hocaAdi(r, yerli(K));
   return { kulup: kid, ad: `${i.ad} ${i.soyad}`, soyad: i.soyad, yas: 38 + Math.floor(r() * 27), anlayis: PAY[Math.floor(r() * PAY.length)], huy: HL[Math.floor(r() * HL.length)], n, gun: x.gun || null, ara: x.ara || 0 };
 }
 export const anlayisYazi = h => T(...ANLAYIS[h.anlayis].ad);
@@ -80,12 +81,13 @@ export function hocaCevap(D, kar, m, tur) {
 export function hocalarHaftalik(D, kar, gun) {
   const sz = kar.sezon; if (!sz || sz.tur !== 'serbest') return [];
   const tb = SZ.tablo(sz), bek = sirala(D, sz.lig).map(x => x.id), r = rng(hash('hocahafta' + kar.kulup + gun) >>> 0);
-  const son = Object.values(kar.hocalar || {}).filter(x => x.gun && x.gun >= `${+gun.slice(0, 4) - (gun.slice(5, 7) < '07' ? 1 : 0)}-07-01`).length;
-  if (son >= Math.round(bek.length * 0.25)) return [];
-  const aday = tb.filter(t => t.id !== kar.kulup && D.kulupler[t.id] && (t.o || 0) >= 7).map(t => ({ id: t.id, sira: t.sira, geri: t.sira - (bek.indexOf(t.id) + 1), se: seri(sz, t.id, sz.lig), gun: kar.hocalar?.[t.id]?.gun }))
+  const bas = `${+gun.slice(0, 4) - (gun.slice(5, 7) < '07' ? 1 : 0)}-07-01`;
+  const say = kar.hocaSay?.bas === bas ? kar.hocaSay : { bas, n: Object.values(kar.hocalar || {}).filter(x => x.gun && x.gun >= bas).length };   // bir kulüp sezonda iki kez hoca değiştirebilir: kulüpler değil değişiklikler sayılır
+  if (say.n >= Math.round(bek.length * 0.25)) return [];
+  const aday = tb.filter(t => t.id !== kar.kulup && D.kulupler[t.id] && (t.o || 0) >= 7).map(t => ({ id: t.id, sira: t.sira, geri: t.sira - (bek.indexOf(t.id) + 1), gun: kar.hocalar?.[t.id]?.gun })).map(x => ({ ...x, se: seri(sz, x.id, sz.lig, x.gun) }))
     .filter(x => !x.gun || Date.parse(gun) - Date.parse(x.gun) > 70 * 864e5).filter(x => (x.geri >= 5 && x.se.K >= 3) || x.se.K >= 7 || x.se.M >= 5).sort((a, b) => b.geri + b.se.K - a.geri - a.se.K)[0];
   if (!aday || r() > 0.55) return [];
-  const eski = hocaAl(D, kar, aday.id); (kar.hocalar ||= {})[aday.id] = { n: eski.n + 1, gun };
+  const eski = hocaAl(D, kar, aday.id); (kar.hocalar ||= {})[aday.id] = { n: eski.n + 1, gun }; say.n++; kar.hocaSay = say;
   const yeni = hocaAl(D, kar, aday.id), ad = A(D.kulupler[aday.id].ad);
   return [{ kat: 'lig', lig: sz.lig, onem: 2, k: [aday.id], anahtar: `hoca-${aday.id}-${gun}`, baslik: T(`${ad} hoca değiştirdi: ${yeni.ad} göreve başladı`, `${ad} change manager: ${yeni.ad} takes over`),
     metin: T(`${ad}, ${aday.se.K} maçtır kazanamayan ${eski.ad} ile yollarını ayırdı. Takım ligde ${aday.sira}. sırada. Yeni hoca ${yeni.ad} (${yeni.yas}), oyun anlayışı: ${anlayisYazi(yeni).toLocaleLowerCase('tr')}.`,

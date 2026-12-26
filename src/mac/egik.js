@@ -215,7 +215,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (tur === 'degisiklik' && $('.dgp')) degCiz(); if (tur && tur !== 'basla') KL?.guncelle(true);
   }
   /* maç istatistikleri penceresi: maç oynanırken açılınca oyun durur */
-  let miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
+  let miOnce = null, miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
   function miCiz() {
     const d = $('.mip'); if (!d) return;
     d.innerHTML = istatPencere({ s: M.sonuc(), adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], dil, esc, sekme: miSekme, takim: miTakim, dk: M.saatYazi(), talimat: yonetici >= 0 && takimlar && !M.bitti && !M.penaltilar ? () => talimatHtml({ M, t: yonetici, en: dil === 'en', esc }) : null });
@@ -223,17 +223,17 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function miAc(sek) {
     if (sek) miSekme = sek; else if (miSekme === 'talimat') miSekme = 'genel';
     if ($('.mip') || $('.dgp') || tekrar) return;
-    miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
+    miOnce = document.activeElement; miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
     const d = document.createElement('div'); d.className = 'mip'; $('.mac').appendChild(d); miCiz(); d.querySelector('[data-m=miKapat]')?.focus();
   }
-  function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; }
+  function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; (miOnce?.isConnected && miOnce !== document.body && miOnce.offsetParent ? miOnce : [...kok.querySelectorAll('[data-m=mi]')].find(b => b.offsetParent))?.focus(); miOnce = null; }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
   const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
   AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // anlatım satırı
   /* kulübe: bilgisayarda, kendi maçında; dar ekranda eski düzen */
   if (yonetici >= 0 && takimlar && !oyna && kok.appendChild) {
-    KL = kulubeKur({ kok, M, t: yonetici, dil, esc, renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], bilgi: m => evt(m),
+    KL = kulubeKur({ kok, M, t: yonetici, dil, esc, renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], bilgi: m => evt(m), degisti: () => zihTaze(),
       degisiklikAc: (cikan, giren) => {
         if (!running || M.bitti || M.penaltilar || tekrar) return;
         if (!$('.dgp')) { if (M.devreArasi) { $('.devre').hidden = true; degPanel(true); } else degPanel(); }
@@ -327,7 +327,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let sonSekme = yonetici >= 0 ? yonetici : 0;
   function sonSatirlar(t) {
     const say = (id, L) => L.filter(x => x === id).length;
-    const golId = M.goller.filter(g => g.t === t && g.ad !== 'Kendi kalesine').map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
+    const golId = M.goller.filter(g => g.t === t && !g.kk).map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
     const kart = id => { const k = M.kartlar.filter(x => x[0] === t && x[1] === id).map(x => x[2]); return k.includes('K') ? '🟥' : k.includes('S') ? '🟨' : ''; };
     const ols = (id, gir, cik) => `${'⚽'.repeat(say(id, golId))}${say(id, asId) ? '<i class="as">A' + (say(id, asId) > 1 ? say(id, asId) : '') + '</i>' : ''}${kart(id)}${gir != null ? `<i class="gir">▲${gir}'</i>` : ''}${cik != null ? `<i class="cik">▼${cik}'</i>` : ''}`;
     const D = (M.degisimler || []).map((d, i) => ({ d, o: (M.cikanlar?.[d[0]] || [])[(M.degisimler.slice(0, i).filter(x => x[0] === d[0])).length] })).filter(x => x.d[0] === t);
@@ -349,6 +349,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
         `<tr class="${x.k == null ? 'cikti' : ''}${x.sak ? ' sak' : ''}"><td class="mv">${esc(x.mv)}</td><td class="ad">${esc(x.ad)}${x.n === enIyi ? ' <i class="yz">★</i>' : ''}${x.sak ? ' ✚' : ''}</td><td class="ol">${x.ol}</td><td>${x.k == null ? '' : `<span class="kb"><b style="width:${x.k}%" class="${x.k < 70 ? 'd' : x.k < 82 ? 'o' : ''}"></b></span>${x.k}%`}</td><td class="nt ${x.n >= 7.5 ? 'cok' : x.n >= 6.8 ? 'iyi' : x.n < 6 ? 'zayif' : ''}">${x.n.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   /* ---------- devre arası ---------- */
+  /* kulübe panelinden de değişebilir: düğmeler hep M.T'yi gösterir */
+  function zihTaze() { for (const b of kok.querySelectorAll('.devre [data-m=zih]')) b.classList.toggle('on', b.dataset.v === M.T[yonetici].zihniyet); }
   function devreAc() {
     devreGosterildi = true;
     const s = M.sonuc(), g = s.goller;
@@ -776,7 +778,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'ikinciYari') { $('.devre').hidden = true; $('.dgp')?.remove(); if (paused) durdur(false); M.devreDevam(); updHud(true); }
     else if (m === 'dvDegis') { $('.devre').hidden = true; degPanel(true); }
     else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; (M.konusmaEtki ||= {})[yonetici] = k.etki; devreGosterildi = false; devreAc(); }
-    else if (m === 'zih') { M.T[yonetici].zihniyet = e.target.closest('[data-v]').dataset.v; devreGosterildi = false; devreAc(); }
+    else if (m === 'zih') { const v = e.target.closest('[data-v]').dataset.v; if (KL) KL.ver('zihniyet', v); else M.T[yonetici].zihniyet = v; zihTaze(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }
     else if (m === 'dgGir') { dgSecim.gir = +e.target.closest('[data-v]').dataset.v; degCiz(); }
@@ -811,7 +813,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function tusAsagi(e) {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape' && $('.mip')) { miKapat(); e.preventDefault(); return; }
-    if (k === 'p' && $('.mip')) return;
+    if ($('.mip')) {                                          // pencere açıkken klavye pencerede kalır: Tab son düğmeden başa döner, maç tuşları çalışmaz
+      const B = [...$('.mip').querySelectorAll('button,select')].filter(b => !b.disabled && b.offsetParent), i = B.indexOf(document.activeElement);
+      if (k === 'Tab' && B.length) { B[(i + (e.shiftKey ? -1 : 1) + B.length) % B.length].focus(); e.preventDefault(); }
+      return;
+    }
     if (k === 'p' || k === 'Escape') { durdur(); e.preventDefault(); return; }
     if (!oyna) return;
     if (ANA.includes(k) || 'wasd'.includes(k) && k.length === 1) { inp.k.add(k); e.preventDefault(); }

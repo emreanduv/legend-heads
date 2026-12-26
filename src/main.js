@@ -1249,7 +1249,7 @@ const EYLEM = {
   istSira: v => { UI.istSira = v; render(); },
   haberLig: v => { UI.haberLig = v; render(); },
   progY: v => { const [id, y] = v.split(':'), o = S.D.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, null, y)) { dunyaKaydet(); render(); app.querySelector(`[data-act=progY][data-v="${v}"]`)?.focus({ preventScroll: true }); } },
-  progOto: () => { if (!gelisimAcik(S.kariyer)) return; const n = yardimciAyarla(S.D, S.kariyer); dunyaKaydet(); tost(n ? TT(`🧑‍🏫 Yardımcın ${n} oyuncunun programını ayarladı`, `🧑‍🏫 Your assistant set programmes for ${n} players`) : TT('🧑‍🏫 Programlar zaten uygun', '🧑‍🏫 The programmes already look right')); render(); },
+  progOto: () => { if (!gelisimAcik(S.kariyer)) return; const n = yardimciAyarla(S.D, S.kariyer); dunyaKaydet(); tost(n ? TT(`🧑‍🏫 ${n} oyuncu artık Otomatik: programı yardımcın seçiyor`, `🧑‍🏫 ${n} players now on automatic: your assistant picks their programme`) : TT('🧑‍🏫 Bütün oyuncular zaten Otomatik', '🧑‍🏫 All players are already on automatic')); render(); },
   antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
   basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },

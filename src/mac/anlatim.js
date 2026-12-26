@@ -17,6 +17,10 @@ export function anlatimKur({ M, adlar, dil = 'tr' }) {
   function golCumlesi() {
     const g = M.goller[M.goller.length - 1]; if (!g) return null;
     const t = g.t, a = takimAd(t), r = takimAd(1 - t), ben = M.skor[t], o = M.skor[1 - t], n = g.id != null ? M.goller.filter(x => x.id === g.id).length : 0, gec = g.dk >= 80, O = [];
+    if (g.kk) {   // kendi kalesine: golcünün adı yok, talihsizlik rakibin
+      if (ben === o) return T(`${r} topu kendi ağlarına gönderdi, skor eşitlendi`, `${r} put it into their own net and it is level`);
+      return ben === o + 1 ? T(`Talihsiz an: ${r} kendi kalesine attı, ${a} öne geçti`, `A cruel moment: ${r} score an own goal and ${a} lead`) : ben > o ? T(`${r} kendi kalesine attı, fark ${ben - o} oldu`, `${r} score an own goal, the margin is now ${ben - o}`) : T(`${r} kendi kalesine attı, ${a} için umut doğdu`, `${r} score an own goal and give ${a} some hope`);
+    }
     if (n === 3) return T(`${g.ad} hat-trick yaptı!`, `A hat-trick for ${g.ad}!`);
     if (n > 3) return T(`${g.ad} bugün durdurulamıyor: ${n}. golü!`, `${g.ad} is unstoppable today: goal number ${n}!`);
     if (ben === o) O.push(gec ? T(`${a} son anlarda beraberliği yakaladı!`, `${a} are level, and so late in the game!`) : T(`${a} beraberliği yakaladı, her şey yeniden başlıyor`, `${a} are level, it is all to play for`));

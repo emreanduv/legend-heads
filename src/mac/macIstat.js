@@ -20,7 +20,7 @@ export function oyuncuTablo(L, { en, ad, mevki, not }) {
   return `<table class="oi"><thead><tr><th class="gv"></th><th class="ad">${en ? 'Player' : 'Oyuncu'}</th><th>${en ? 'Rat' : 'Not'}</th>${S.map(s => `<th class="k-${s[0]}" title="${en ? s[4] : s[3]}">${en ? s[2] : s[1]}</th>`).join('')}</tr></thead><tbody>${L.map(x =>
     `<tr${x.cikti ? ' class="cikti"' : ''}><td class="gv">${mevki(x)}</td><td class="ad">${ad(x)}</td><td class="nt">${not(x)}</td>${S.map(([k]) => `<td class="k-${k}">${huc(k, x.ist)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-export const sutunAciklama = en => SUTUN.filter(s => !['sut', 'pas', 'yuzde', 'faul'].includes(s[0])).map(s => `${en ? s[2] : s[1]}: ${(en ? s[4] : s[3]).toLocaleLowerCase(en ? 'en' : 'tr')}`).join(' · ');
+export const sutunAciklama = en => SUTUN.filter(s => !['sut', 'pas', 'yuzde', 'faul'].includes(s[0])).map(s => `<span class="k-${s[0]}">${en ? s[2] : s[1]}: ${(en ? s[4] : s[3]).toLocaleLowerCase(en ? 'en' : 'tr')}</span>`).join(' ');
 
 export function istatPencere({ s, adlar, renk, dil, esc, sekme = 'genel', takim = 0, dk = '', talimat = null }) {
   const en = dil === 'en', T = (a, b) => en ? b : a, [A, B] = adlar.map(esc);
@@ -30,14 +30,14 @@ export function istatPencere({ s, adlar, renk, dil, esc, sekme = 'genel', takim 
   if (sekme === 'talimat' && talimat) ic = talimat();
   else if (sekme === 'genel') {
     const f = [[T('Topla oynama', 'Possession'), ...s.topla, '%'], [T('Şut', 'Shots'), ...s.sut], [T('İsabetli şut', 'On target'), ...s.isabet], [T('Net fırsat', 'Clear chances'), ...s.net], [T('Gol beklentisi', 'Expected goals'), s.xg[0].toFixed(2), s.xg[1].toFixed(2)], [T('Kilit pas', 'Key passes'), ...s.kilit],
-      [T('Pas', 'Passes'), ...s.pas], [T('Pas isabeti', 'Pass accuracy'), yz(0), yz(1), '%'], [T('Top kapma', 'Tackles won'), ...s.topKapma], [T('Araya girme', 'Interceptions'), ...s.araya], [T('Korner', 'Corners'), ...s.korner], [T('Faul', 'Fouls'), ...s.faul], [T('Ofsayt', 'Offsides'), ...s.ofsayt]];
+      [T('Pas', 'Passes'), ...s.pas], [T('Pas isabeti', 'Pass accuracy'), yz(0), yz(1), '%'], [T('Top kapma', 'Tackles won'), ...s.topKapma], [T('Araya girme', 'Interceptions'), ...s.araya], [T('Korner', 'Corners'), ...s.korner], [T('Faul', 'Fouls'), ...s.faul], [T('Ofsayt', 'Offsides'), ...s.ofsayt], [T('Sarı kart', 'Yellow cards'), ...s.sari], [T('Kırmızı kart', 'Red cards'), ...s.kirmizi]];
     const yuz = (v, b) => b ? (en ? v + '%' : '%' + v) : v;
     const bolge = t => { const v = s.bolge[t], m = Math.max(...v); return `<div class="mi-bol"><b>${[A, B][t]}</b><div>${['Sol kanat', 'Merkez', 'Sağ kanat'].map((a, i) => `<span class="${m && v[i] === m ? 'cok' : ''}"><i style="--v:${v[i]}%;--r:${renk[t]}"></i>${T(a, ['Left', 'Centre', 'Right'][i])} ${yuz(v[i], 1)}</span>`).join('')}</div></div>`; };
     ic = `<div class="mi-gen">${f.map(([a, x, y, b]) => { const z = +x + +y; return `<div class="mi-s"><b>${yuz(x, b)}</b><span>${a}</span><b>${yuz(y, b)}</b><i style="--a:${z ? (x / z * 100).toFixed(0) : 50}%;--c0:${renk[0]};--c1:${renk[1]}"></i></div>`; }).join('')}</div>
       <h4>${T('Hücumlar nereden geliyor', 'Where the attacks come from')}</h4>${s.bolge.map((b, t) => b[0] + b[1] + b[2] ? bolge(t) : '').join('') || `<p>${T('Henüz iki takım da rakip kaleye yaklaşmadı.', 'Neither side has got near goal yet.')}</p>`}`;
   } else if (sekme === 'sut') {
     const isim = Object.fromEntries(s.oyist.map(x => [x.id, x.ad])), sh = s.sutlar, W = 210, H = 136, sx = x => 5 + x / 105 * (W - 10), sy = y => 5 + y / 68 * (H - 10);
-    const SON = [T('isabetsiz', 'off target'), T('isabetli', 'on target'), T('GOL', 'GOAL')];
+    const SON = [T('isabetsiz', 'off target'), T('isabetli', 'on target'), T('GOL', 'GOAL'), T('gol iptal (VAR)', 'disallowed (VAR)')];
     const nokta = ([t, rx, ry, g, son]) => { const x = sx(t ? 105 - rx : rx), y = sy(t ? 68 - ry : ry), r = 2.2 + Math.sqrt(g) * 6; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${renk[t]}" fill-opacity="${son ? 1 : .3}" stroke="${son === 2 ? '#ffd84d' : '#fff'}" stroke-width="${son === 2 ? 2 : .7}"/>`; };
     ic = `<svg viewBox="0 0 ${W} ${H}" class="mi-har" role="img" aria-label="${T('Şut haritası', 'Shot map')}"><rect x="5" y="5" width="${W - 10}" height="${H - 10}"/><path d="M${W / 2} 5V${H - 5}M5 ${sy(13.85)}H${sx(16.5)}V${sy(54.15)}H5M${W - 5} ${sy(13.85)}H${sx(88.5)}V${sy(54.15)}H${W - 5}"/><circle cx="${W / 2}" cy="${H / 2}" r="17"/><g>${sh.map(nokta).join('')}</g></svg>
       <p class="mi-not">${A} → · ← ${B} · ${T('büyük nokta: net fırsat, soluk: isabetsiz, sarı çember: gol', 'bigger dot: better chance, faded: off target, yellow ring: goal')}</p>
@@ -48,6 +48,6 @@ export function istatPencere({ s, adlar, renk, dil, esc, sekme = 'genel', takim 
     ic = `<div class="mi-tk">${[A, B].map((a, t) => `<button type="button" class="mbtn ${t === takim ? 'on' : ''}" data-m="miTakim" data-v="${t}" aria-pressed="${t === takim}">${a}</button>`).join('')}</div>
       <div class="mi-kay">${oyuncuTablo(L, { en, mevki: x => esc(x.rol), ad: x => `${esc(x.ad)}${x.not === en_ ? ' ★' : ''}${x.ist.gol ? ' ' + '⚽'.repeat(x.ist.gol) : ''}${x.ist.asist ? ` <small>A${x.ist.asist > 1 ? x.ist.asist : ''}</small>` : ''}`, not: x => `<b class="${x.not >= 7.5 ? 'cok' : x.not < 6 ? 'zayif' : ''}">${x.not.toFixed(1)}</b>` })}</div><p class="mi-not">${sutunAciklama(en)}</p>`;
   }
-  return `<div class="mi-ic" role="dialog" aria-label="${T('Maç istatistikleri', 'Match stats')}"><div class="mi-bas"><b>📈 ${A} ${(s.toplamSkor || s.skor).join('-')} ${B}</b><span>${esc(dk)}</span><button type="button" class="mbtn" data-m="miKapat">${T('Kapat', 'Close')}</button></div>
+  return `<div class="mi-ic" role="dialog" aria-modal="true" aria-label="${T('Maç istatistikleri', 'Match stats')}"><div class="mi-bas"><b>📈 ${A} ${(s.toplamSkor || s.skor).join('-')} ${B}</b><span>${esc(dk)}</span><button type="button" class="mbtn" data-m="miKapat">${T('Kapat', 'Close')}</button></div>
     <div class="mi-sek" role="tablist">${SEK.map(([v, a, b]) => `<button type="button" class="mbtn ${v === sekme ? 'on' : ''}" role="tab" aria-selected="${v === sekme}" data-m="miSekme" data-v="${v}">${T(a, b)}</button>`).join('')}</div><div class="mi-g">${ic}</div></div>`;
 }

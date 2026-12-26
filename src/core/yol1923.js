@@ -7,6 +7,7 @@
    Kayıt localStorage 'cbm.yol1923' ("Verilerimi sil" cbm* anahtarlarını siler; iCloud eşitlemesine girer). */
 import { kulupGucu } from './dunya.js';
 import { altMi } from './altlig.js';
+import { gomuluTsdb } from './gomulu.js';
 import { hash, rng } from './rng.js';
 
 export const TOPLAM = 1923;
@@ -47,10 +48,12 @@ export const macAdi = (i, en = false) => i >= TOPLAM - 1 ? 'Final · 1923/1923' 
 
 /* durum */
 export const yeni = (ben, tsdb = null) => ({ ben, ...(tsdb != null ? { t: tsdb } : {}), i: 0, son: [], oyn: 0, gal: 0 });
-/* kulüp numarası kadro verisi yenilenince kayar: yolun kulübü tsdb ile bulunur. Eski kayıtta tsdb yoksa bugünkü numaradan yazılır.
+/* kulüp numarası kadro verisi yenilenince kayar: yolun kulübü tsdb ile bulunur. Eski kayıtta tsdb yoksa
+   numara önce oyunun kendi verisinde aranır (gomulu.js); orada da yoksa bugünkü numara geçerlidir.
    Dönen: kulüp bu dünyada var mı */
 export function esle(y, D) {
   if (!y || !D) return false;
+  if (y.t == null) { const g = gomuluTsdb(y.ben); if (g != null) { y.t = g; yaz(y); } }
   if (y.t == null) { const K = D.kulupler[y.ben]; if (K?.tsdb != null) { y.t = K.tsdb; yaz(y); } return !!K; }
   if (D.kulupler[y.ben]?.tsdb === y.t) return true;
   const e = Object.values(D.kulupler).find(K => K.tsdb === y.t); if (!e) return false;

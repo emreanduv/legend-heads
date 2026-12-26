@@ -2,6 +2,7 @@
    Paket bir JSON dosyasıdır; dünyayı değiştirmez, yalnız üzerine uygulanır. Oyuncular kaynak anahtarıyla (yoksa kimliğiyle),
    kulüpler kimliğiyle eşleşir; böylece paket yeni sezonlarda ve veri güncellemelerinde de tutar.
    Biçim: { tur:'cbm-paket', surum:1, ad, yazar, aciklama, oyuncular:{ '<anahtar|id>':{ad,soyad} }, kulupler:{ '<id>':{ad,kisa,renk1,renk2,stad} }, ligler?:{ '<kod>': ad } } */
+import { gomuluTsdb } from './gomulu.js';
 const ANAHTAR = 'cbm.paketler';
 export const BOS = () => ({ tur: 'cbm-paket', surum: 1, ad: 'Benim paketim', yazar: '', aciklama: '', oyuncular: {}, kulupler: {}, ligler: {} });
 
@@ -31,7 +32,7 @@ export function suz(p) {
 export const kulupAnahtar = K => K.tsdb != null ? `t${K.tsdb}` : K.id;
 const _tsdb = new WeakMap();
 export function paketKulup(D, k) {
-  if (!/^t\d+$/.test(k)) return D.kulupler[k] || null;
+  if (!/^t\d+$/.test(k)) { const g = gomuluTsdb(k); if (g == null || D.kulupler[k]?.tsdb === g) return D.kulupler[k] || null; k = `t${g}`; }   // eski paketin numarası: önce oyunun kendi verisinde
   const n = Object.keys(D.kulupler).length; let h = _tsdb.get(D);
   if (!h || h.n !== n) _tsdb.set(D, h = { n, m: new Map(Object.values(D.kulupler).filter(K => K.tsdb != null).map(K => [`t${K.tsdb}`, K.id])) });
   return D.kulupler[h.m.get(k)] || null;
@@ -69,12 +70,13 @@ export function oyuncuDuzenle(D, oid, ad, soyad) {
 }
 export function kulupDuzenle(D, kid, alanlar) {
   const K = D.kulupler[kid]; if (!K) return false;
-  const L = paketleriOku(), p = kendiPaketim(L), anh = kulupAnahtar(K), x = { ...(p.kulupler[kid] || {}), ...(p.kulupler[anh] || {}) };
+  const L = paketleriOku(), p = kendiPaketim(L), anh = kulupAnahtar(K);
+  const eski = Object.keys(p.kulupler).filter(k => k !== anh && paketKulup(D, k)?.id === kid), x = Object.assign({}, ...eski.map(k => p.kulupler[k]), p.kulupler[anh]);   // aynı kulübün eski numarayla yazılmış düzenlemesi
   if (alanlar.ad != null && temiz(alanlar.ad)) x.ad = temiz(alanlar.ad);
   if (alanlar.kisa != null && temiz(alanlar.kisa, 4)) x.kisa = temiz(alanlar.kisa, 4).toLocaleUpperCase('tr');
   for (const r of ['renk1', 'renk2']) if (HEX.test(alanlar[r] || '')) x[r] = alanlar[r];
   if (alanlar.stad != null && temiz(alanlar.stad, 60)) x.stad = temiz(alanlar.stad, 60);
-  if (anh !== kid) delete p.kulupler[kid];
+  for (const k of eski) delete p.kulupler[k];
   p.kulupler[anh] = x; uygula(D, [{ oyuncular: {}, kulupler: { [anh]: x } }]);
   return paketleriYaz(L);
 }
