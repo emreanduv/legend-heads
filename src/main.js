@@ -438,7 +438,23 @@ const evUlke = () => { const l = S.kariyer && !S.kariyer.issiz ? S.D.kulupler[S.
 const sezonBittiMi = () => !!S.kariyer?.sezon && !S.kariyer.sezon.maclar.some(m => !m.s);   // bütün maçlar oynandı (kulüpsüzken de doğru)
 function yeniMacGunu() { const sz = S.kariyer?.sezon; return sz ? SZ.siradaki(sz) : null; }
 const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
-function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
+function yeniDunya(tohum = (Date.now() ^ (Math.random() * 2 ** 32)) >>> 0) { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret(tohum, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
+/* Yeni Kariyer ekranı açıkken güncel kadrolar indi: dünya aynı numarayla yeni kadrolardan kurulur; lig, kulüp, milli takım, yazılan ad ve sayfanın yeri kalır.
+   Seçilen kulüp ya da milli takım yeni kadrolarda yoksa seçim silinmez: bu kariyer ekrandaki kadrolarla başlar (dönen: false) */
+function yeniDunyaTazele() {
+  const D = UI.yeniD, kaynak = UI.yeniKaynak; UI.yeniD = null; if (UI.ekran !== 'yeni' || !D) return true;
+  yeniDunya(D.tohum);
+  const k = UI.yeniKulup && UI.yeniD.kulupler[UI.yeniKulup], uy = UI.yeniMilli;
+  if (!UI.yeniD.ligler[UI.yeniLig] || (UI.yeniKulup && !k) || (uy && UI.yeniMod === 'serbest' && k && !E.milliAcik(UI.yeniD, k).some(x => x.uy === uy))) { UI.yeniD = D; UI.yeniKaynak = kaynak; return false; }
+  if (UI.modal) return true;                                  // açık pencere bozulmasın: kapanınca zaten yeniden çizilir
+  const a = document.activeElement, id = app.contains(a) ? a.id : '', im = id === 'menajerAd' ? [a.selectionStart, a.selectionEnd] : null;
+  const y = scrollY, tw = [...app.querySelectorAll('.tw')].map(t => t.scrollTop);
+  render();
+  app.querySelectorAll('.tw').forEach((t, n) => { if (tw[n]) t.scrollTop = tw[n]; });
+  if (id) { const e = document.getElementById(id); e?.focus({ preventScroll: true }); if (im) e?.setSelectionRange(...im); }
+  scrollTo(0, y);
+  return true;
+}
 
 /* ---------- Gezinme ---------- */
 /* Kaldığın yerden: iPhone bellek sıkışınca (Modern maç, arka plan) web görünümünü yeniden yükler; oyun menüye düşmesin (Emre, 16 Ara 2026). */
@@ -1482,11 +1498,12 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
   /* haftalık güncel kadrolar: yeni veri geldiyse yeni kariyerler onunla kurulur (devam eden kariyer etkilenmez) */
   GV.internettenYenile().then(yeni => {
     if (!yeni) return;
-    UI.yeniD = null;
     if (!S.kariyer) S.D = dunyaUret(20261023, GV.enGuncel());
+    const oldu = yeniDunyaTazele();
     const t = GV.guncelTarih().split('-').reverse().join('.');
-    tost(TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`));
-    if (!S.kariyer && !UI.modal && ['menu', 'yeni'].includes(UI.ekran)) render();
+    tost(oldu ? TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`)
+      : TT(`📋 Yeni kadrolar indi (${t}) · seçimin korunsun diye bu kariyer ekrandaki kadrolarla başlar`, `📋 New squads arrived (${t}) · this career keeps the squads on screen so your choice stays`));
+    if (!S.kariyer && !UI.modal && UI.ekran === 'menu') render();
   });
 });
 ekipGmAyarla(l => GM.oku(l));
