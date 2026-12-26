@@ -46,7 +46,7 @@ html[data-tema="koyu"] .tv-d.red,html[data-tema="koyu"] .tk-aday .fo.kotu,html[d
 html[data-tema="koyu"] .sari-r{background:#3d3420;color:#efd27a}
 html[data-tema="koyu"] .ms-m.on{background:var(--cream-2);color:var(--ink)}
 html[data-tema="koyu"] .ms-kenar{background:linear-gradient(180deg,#14292a,#0f2021)}
-html[data-tema="koyu"] .tool{background:#132526}
+html[data-tema="koyu"] .tool{--teal:#132526;background:#132526}
 html[data-tema="koyu"] .badge{border-color:#1b2829}
 html[data-tema="koyu"] .imza{color:var(--ink-dim)}
 html[data-tema="koyu"] .menu-ekran .content{background:radial-gradient(900px 500px at 50% 0%,#223234,var(--cream))}
