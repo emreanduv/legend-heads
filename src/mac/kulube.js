@@ -27,8 +27,9 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   const sayiHtml = () => {
     const s = M.istat, tt = s.top[0] + s.top[1] || 1, pas = x => s.pas[x] ? Math.round(s.isabetliPas[x] / s.pas[x] * 100) : 0, f = [];
     f.push([T_('Topla oynama', 'Possession'), Math.round(s.top[t] / tt * 100), 100 - Math.round(s.top[t] / tt * 100), '%'], [T_('Şut', 'Shots'), s.sut[t], s.sut[r]], [T_('İsabetli şut', 'On target'), s.isabet[t], s.isabet[r]],
-      [T_('Gol beklentisi', 'Expected goals'), s.xg[t].toFixed(2), s.xg[r].toFixed(2)], [T_('Pas isabeti', 'Pass accuracy'), pas(t), pas(r), '%'], [T_('Korner', 'Corners'), s.korner[t], s.korner[r]], [T_('Faul', 'Fouls'), s.faul[t], s.faul[r]], [T_('Sarı kart', 'Yellow cards'), s.sari[t], s.sari[r]]);
+      [T_('Gol beklentisi', 'Expected goals'), s.xg[t].toFixed(2), s.xg[r].toFixed(2)], [T_('Kilit pas', 'Key passes'), s.kilit[t], s.kilit[r]], [T_('Pas isabeti', 'Pass accuracy'), pas(t), pas(r), '%'], [T_('Top kapma', 'Tackles won'), s.topKapma[t], s.topKapma[r]], [T_('Korner', 'Corners'), s.korner[t], s.korner[r]], [T_('Faul', 'Fouls'), s.faul[t], s.faul[r]], [T_('Sarı kart', 'Yellow cards'), s.sari[t], s.sari[r]]);
     return `<div class="kl-ad"><b>${esc(adlar[t])}</b><b>${esc(adlar[r])}</b></div>` + f.map(([a, x, y, b = '']) => { const z = +x + +y; return `<div class="kl-i"><div><b>${en ? x + b : b + x}</b><span>${a}</span><b>${en ? y + b : b + y}</b></div><i style="--a:${z ? (x / z * 100).toFixed(0) : 50}%;--c0:${renk[t]};--c1:${renk[r]}"></i></div>`; }).join('')
+      + `<button type="button" class="kl-tum" data-m="mi">📈 ${T_('Şut haritası ve oyuncu istatistikleri', 'Shot map and player stats')}</button>`
       + `<p>${T_('Rakip dizilişi', 'Their formation')}: <b>${esc(M.dz[r])}</b></p>`;
   };
   const anlatimHtml = () => `<ol>${M.olaylar.filter(o => o.tur).slice(-40).reverse().map(o => `<li class="${esc(o.tur)}" style="--tk:${o.t === 0 || o.t === 1 ? renk[o.t] : 'transparent'}"><b>${o.dk}${o.ek ? '+' + o.ek : ''}'</b><span>${esc(o.metin)}</span></li>`).join('')}</ol>`;

@@ -13,11 +13,28 @@ export function anlatimKur({ M, adlar, dil = 'tr' }) {
   const rel = (t, x, y) => (M.sagaMi(t) ? [x, y] : [L - x, WD - y]);
 
   /* motorun her olayından sonra: anlatım bir süre susar; önemli olaylardan sonra kısa bir tepki cümlesi gelir */
+  /* golün maçtaki anlamı: skordan, dakikadan ve golcünün bugünkü gollerinden çıkar */
+  function golCumlesi() {
+    const g = M.goller[M.goller.length - 1]; if (!g) return null;
+    const t = g.t, a = takimAd(t), r = takimAd(1 - t), ben = M.skor[t], o = M.skor[1 - t], n = g.id != null ? M.goller.filter(x => x.id === g.id).length : 0, gec = g.dk >= 80, O = [];
+    if (n === 3) return T(`${g.ad} hat-trick yaptı!`, `A hat-trick for ${g.ad}!`);
+    if (n > 3) return T(`${g.ad} bugün durdurulamıyor: ${n}. golü!`, `${g.ad} is unstoppable today: goal number ${n}!`);
+    if (ben === o) O.push(gec ? T(`${a} son anlarda beraberliği yakaladı!`, `${a} are level, and so late in the game!`) : T(`${a} beraberliği yakaladı, her şey yeniden başlıyor`, `${a} are level, it is all to play for`));
+    else if (ben === o + 1) {
+      if (o === 0) O.push(T(`${a} öne geçti, maçın kilidini ${g.ad} açtı`, `${a} lead, and it is ${g.ad} who breaks the deadlock`));
+      else { const once = M.goller.slice(0, -2), f = once.reduce((q, x) => q + (x.t === t ? 1 : -1), 0);
+        O.push(gec ? T(`${a} son dakikalarda öne geçti!`, `${a} take the lead in the closing stages!`) : f < 0 ? T(`${a} geriden gelip öne geçti!`, `${a} have come from behind to lead!`) : T(`${a} yeniden önde`, `${a} are back in front`)); }
+    } else if (ben > o) O.push(ben - o >= 4 ? T(`${r} dağıldı, fark ${ben - o} oldu`, `${r} have fallen apart, the margin is ${ben - o}`) : T(`${a} farkı ${ben - o} yaptı`, `${a} go ${ben - o} goals clear`));
+    else O.push(gec ? T(`${a} farkı ${o - ben} golle sınırladı, süre yeter mi?`, `${a} pull one back, is there time?`) : T(`${a} umutlandı: fark ${o - ben}`, `${a} have hope: ${o - ben} behind`));
+    if (n === 2) O.push(T(`${g.ad} için bu maçtaki ikinci gol`, `That is ${g.ad}'s second of the match`));
+    return sec(O);
+  }
   function olay(tur, takim) {
     sus = 3.2; bosluk = 0;
     const t = takim ?? null, ad = t != null ? takimAd(t) : '';
     const R = {
-      gol: [T('Tribünler ayağa kalktı!', 'The crowd is on its feet!'), T('Bu gol maçın havasını değiştirebilir', 'That goal could change the whole mood of the match'), T('Gol sevinci sürüyor, santra bekleniyor', 'The celebrations go on, the restart is waiting')],
+      gol: [tur === 'gol' && golCumlesi()],
+      kacti: [ad && M.skor[t] === M.skor[1 - t] && T(`${ad} öne geçme fırsatını kaçırdı`, `${ad} miss a chance to go in front`), ad && M.skor[t] < M.skor[1 - t] && T(`${ad} için kaçan bir fırsat daha`, `Another chance gone for ${ad}`), T('Kaleci topu oyuna sokmaya hazırlanıyor', 'The keeper gets ready to restart')],
       kurtaris: [T('Kaleci yerini çok iyi tuttu', 'The keeper was perfectly positioned'), T('Önemli bir kurtarış', 'An important save'), ad && T(`${ad} bu fırsatı değerlendiremedi`, `${ad} could not make it count`)],
       kirmizi: [T('Bu kart maçın dengesini değiştirir', 'That card changes the balance of the match'), T('Tribünlerden büyük tepki', 'A big reaction from the stands')],
       penalti: [T('Stadyumda nefesler tutuldu', 'The whole stadium holds its breath')],
@@ -40,6 +57,15 @@ export function anlatimKur({ M, adlar, dil = 'tr' }) {
       if (dk >= 62) { const y = saha.reduce((x, p) => (p.kond < x.kond ? p : x), saha[0]); O.push(bir('yorgun' + t, y && y.kond < 0.72, `${y?.ad} yorulmuş görünüyor, adımları ağırlaştı`, `${y?.ad} looks tired, his legs are heavy`)); }
       if (dk >= 25) { const y = saha.reduce((x, p) => (M.not(p) > M.not(x) ? p : x), saha[0]); O.push(bir('iyi' + t, y && M.not(y) >= 7.6, `${y?.ad} sahanın en iyilerinden`, `${y?.ad} is one of the best players on the pitch`)); }
     }
+    /* oyuncuların o ana kadarki sayıları */
+    for (const p of M.players) { const i = p.ist || {}, a = takimAd(p.team), id = p.o?.id ?? p.ad;
+      O.push(bir('kilit' + id, dk >= 25 && i.kilit >= 3, `${p.ad} oyunu kuruyor: ${i.kilit} kez arkadaşını şut pozisyonuna soktu`, `${p.ad} is pulling the strings: ${i.kilit} passes have led to shots`));
+      if (p.gk) O.push(bir('kurt' + id, i.kurt >= 4, `${p.ad} ${a} kalesinde devleşti: ${i.kurt} kurtarış`, `${p.ad} is having a fine day in the ${a} goal: ${i.kurt} saves`));
+      else { O.push(bir('ara' + id, i.ara >= 3, `${p.ad} pas yollarını kapatıyor: ${i.ara} kez araya girdi`, `${p.ad} keeps reading the play: ${i.ara} interceptions`));
+        O.push(bir('faul' + id, i.faul >= 3, `${p.ad} faullerine dikkat etmeli, bu ${i.faul}. faulü oldu`, `${p.ad} needs to be careful, that is ${i.faul} fouls now`));
+        O.push(bir('golsuz' + id, i.sut >= 4 && !M.goller.some(g => g.id === p.o?.id), `${p.ad} ${i.sut} şut çekti ama golü bulamadı`, `${p.ad} has had ${i.sut} shots without scoring`)); } }
+    for (const t of [0, 1]) { const b = M.istat.bolge[t], s = b[0] + b[1] + b[2], k = b[0] >= b[2] ? 0 : 2; if (dk >= 25 && s > 12)
+      O.push(bir('kanat' + t, b[k] / s >= 0.48, `${takimAd(t)} hücumlarını ${k ? 'sağ' : 'sol'} kanattan kuruyor`, `${takimAd(t)} are attacking mostly down the ${k ? 'right' : 'left'}`)); }
     O.push(bir('golsuz', dk >= 55 && M.skor[0] + M.skor[1] === 0, `${dk}. dakikayı geride bıraktık, gol sesi hâlâ yok`, `${dk} minutes gone and still no goal`));
     const x = O.filter(Boolean); if (!x.length) return null;
     const [k, m] = x[Math.floor(Math.random() * x.length)]; soylendi.add(k); return m;

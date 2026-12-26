@@ -12,6 +12,7 @@ import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
 import { DILK, T as TT } from '../core/metin.js';
+import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
 import { hash } from '../core/rng.js';
@@ -345,16 +346,19 @@ export function macRapor(S, id) {
   const I = R.i || {}, iki = (ad_, v, f = x => x) => v ? `<tr><td class="r"><b>${f(v[0])}</b></td><td class="c dim">${ad_}</td><td><b>${f(v[1])}</b></td></tr>` : '';
   const sari = [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'S').length), kirm = [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'K').length);
   const ist = `<div class="pnl"><div class="cap">📊 İstatistik</div><div class="tw"><table class="lt rapor-ist"><tbody>
-    ${iki('Topla oynama', I.topla, x => '%' + x)}${iki('Şut', I.sut)}${iki('İsabetli şut', I.isabet)}${iki('Gol beklentisi (xG)', I.xg, x => (+x).toFixed(2))}${iki('Pas', I.pas)}${iki('Korner', I.korner)}${iki('Faul', I.faul)}${iki('Ofsayt', I.ofsayt)}${iki('Sarı kart', sari)}${iki('Kırmızı kart', kirm)}</tbody></table></div></div>`;
+    ${iki('Topla oynama', I.topla, x => '%' + x)}${iki('Şut', I.sut)}${iki('İsabetli şut', I.isabet)}${iki('Gol beklentisi (xG)', I.xg, x => (+x).toFixed(2))}${iki('Net fırsat', I.net)}${iki('Kilit pas', I.kilit)}${iki('Pas', I.pas)}${iki('Kapılan top', I.topk)}${iki('Araya girme', I.ara)}${iki('Korner', I.korner)}${iki('Faul', I.faul)}${iki('Ofsayt', I.ofsayt)}${iki('Sarı kart', sari)}${iki('Kırmızı kart', kirm)}</tbody></table></div></div>`;
   const ms = o => MEVKI_SIRA.indexOf(o.mevki);
   const takimTablo = t => { const L = N.filter(x => x.t === t).sort((a, b) => (gir[a.pid] != null) - (gir[b.pid] != null) || ms(a.o) - ms(b.o));
     return `<div class="pnl"><div class="cap">${tchip(K[t], true)} <span>Oyuncu notları</span></div><div class="tw"><table class="lt rapor-not"><tbody>${L.map(x => `<tr class="${K[t].id === ben ? '' : ''}"><td>${mevkiEt(x.o.mevki)}</td><td>${oyLink(x.pid, `<b>${esc(oyuncuAdi(x.o))}</b>`)} ${'⚽'.repeat(gol[x.pid] || 0)}${'🅰️'.repeat(asist[x.pid] || 0)}${(kart[x.pid] || []).map(r => r === 'K' ? '🟥' : '🟨').join('')}${gir[x.pid] != null ? ` <span class="dim">↑${gir[x.pid]}'</span>` : ''}${cik[x.pid] != null ? ` <span class="dim">↓${cik[x.pid]}'</span>` : ''}${x === yildizO ? ' ⭐' : ''}</td><td class="r"><span class="mnot ${notRenk(x.n)}">${x.n.toFixed(1)}</span></td></tr>`).join('')}</tbody></table></div></div>`; };
+  const oi = new Map((R.o || []).map(istAc).map(x => [x.id, x]));
+  const istTablo = t => { const L = N.filter(x => x.t === t && oi.has(x.pid)).sort((a, b) => (gir[a.pid] != null) - (gir[b.pid] != null) || ms(a.o) - ms(b.o)).map(x => ({ ...x, ist: oi.get(x.pid).ist })); if (!L.length) return '';
+    return `<div class="pnl span2"><div class="cap">${tchip(K[t], true)} <span>${TT('Oyuncu istatistikleri', 'Player stats')}</span></div><div class="tw">${oyuncuTablo(L, { en: DILK.en, mevki: x => mevkiEt(x.o.mevki), ad: x => oyLink(x.pid, `<b>${esc(oyuncuAdi(x.o))}</b>`), not: x => `<span class="mnot ${notRenk(x.n)}">${x.n.toFixed(1)}</span>` }).replace('class="oi"', 'class="lt oi"')}</div><div class="bd dim kucuk-yazi">${sutunAciklama(DILK.en)}</div></div>`; };
   const olay = [...G.map(g => ({ dk: g.dk + (g.ek || 0) / 100, t: g.t, h: `⚽ <b>${g.id ? ad(g.id) : esc(g.ad || '')}</b>${g.aid ? ` <span class="dim">(${ad(g.aid)})</span>` : ''}`, y: dkY(g) })),
     ...(R.k || []).map(([t, pid, r, d]) => ({ dk: d, t, h: `${r === 'K' ? '🟥' : '🟨'} ${ad(pid)}`, y: `${d}'` })),
     ...(R.d || []).map(([t, o, i, d]) => ({ dk: d + 0.001, t, h: `🔁 <span class="dim">↓</span> ${ad(o)} <span class="dim">↑</span> ${ad(i)}`, y: `${d}'` }))].sort((a, b) => a.dk - b.dk);
   const akis = `<div class="pnl span2"><div class="cap">⏱ Maçın akışı</div><div class="bd rapor-akis">${olay.map(e => `<div class="ra-sat ${e.t ? 'dep' : 'ev'}"><span class="ra-dk">${e.y}</span><span class="ra-h">${e.h}</span></div>`).join('') || '<div class="dim">Kayda değer olay yok.</div>'}</div></div>`;
   return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="geri">◀︎ Geri</button></span></div>
-    <div class="grid rapor">${ust}${analizPaneli(m, R, K)}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${akis}</div>`;
+    <div class="grid rapor">${ust}${analizPaneli(m, R, K)}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${istTablo(0)}${istTablo(1)}${akis}</div>`;
 }
 
 /* maç analizi: xG, şut haritası ve analistin yorumu */
