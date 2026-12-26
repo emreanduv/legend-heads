@@ -26,3 +26,4 @@ kar.gun = gunEkle(ilk, 17); assert(HZ.hazBonus(kar, a) < y); kar.gun = gunEkle(i
 kar.sezon.tur = 'challenge'; assert.equal(HZ.hazirlikAl(S), null); kar.sezon.tur = 'serbest';
 DILK.en = true; for (const s of [0, 1, 2, 3]) assert(!/[ğışİ]/.test(HZ.hazSeviyeYazi(s))); DILK.en = false;
 console.log('hazırlık kampı tamam ·', H.L.map(m => m.tur + ' ' + m.s.join('-')).join(', '), '· hazır', hz + '/' + K.length);
+{ const { kulupEn } = await import('../src/ui/sozluk-en.js'); assert.equal(kulupEn('Sittard Yıldızları'), 'Sittard Stars'); assert.equal(kulupEn('Konya Yeşil-Beyaz'), 'Konya Green-White'); assert.equal(kulupEn('Yıldızları seyret'), null); }
