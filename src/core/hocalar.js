@@ -23,12 +23,20 @@ const HL = Object.keys(HUY);
 /* hocalar kulübün ülkesinin yerlisidir: ikinci küme (en2) üst ligle aynı ülkedir, kupalardaki yabancı kulüplerin ülkesi kendi üstündedir */
 const yerli = K => { const y = K.lig === 'yd' ? K.ulke : (LIG_UYRUK[K.lig] || LIG_UYRUK[String(K.lig).slice(0, 2)])?.yerli; return UYRUK[y] ? y : UYRUK[YAKIN_HAVUZ[y]] ? YAKIN_HAVUZ[y] : 'EN'; };
 /* tanınmış bir hoca ya da oyuncunun adına denk gelen ad geçilir (HOCA_YASAK: yalnız özetler) */
-function hocaAdi(r, u) { let i; for (let k = 0; k < 40; k++) { i = isimUret(r, u, new Set()); if (!HOCA_YASAK.has(hash(`${i.ad} ${i.soyad}`))) break; } return i; }
+const adOf = i => `${i.ad} ${i.soyad}`, tohum = (kid, n) => rng(hash(`hoca:${kid}:${n}`) >>> 0);
+function hocaAdi(r, u, olur) { let i; for (let k = 0; k < 120; k++) { i = isimUret(r, u, new Set()); if (!HOCA_YASAK.has(hash(adOf(i))) && olur(adOf(i))) break; } return i; }
+/* ad havuzu küçük ülkelerde iki kulübe aynı hoca düşmesin: ilk hocalar kulüp sırasıyla, ülke içinde tekrarsız dağıtılır (küme değişse de ad kalır) */
+const ILK = new WeakMap();
+function ilkAdlar(D) {
+  const say = Object.keys(D.kulupler).length; let c = ILK.get(D.kulupler); if (c?.say === say) return c;
+  c = { say, ad: {}, dolu: {} }; for (const kid in D.kulupler) { const u = yerli(D.kulupler[kid]), d = c.dolu[u] ??= new Set(), a = adOf(hocaAdi(tohum(kid, 0), u, x => !d.has(x))); d.add(a); c.ad[kid] = a; }
+  ILK.set(D.kulupler, c); return c;
+}
 
 export function hocaAl(D, kar, kid) {
   const K = D.kulupler[kid]; if (!K || kid === kar?.kulup) return null;
-  const x = kar?.hocalar?.[kid] || {}, n = x.n || 0, r = rng(hash(`hoca:${kid}:${n}`) >>> 0);
-  const i = hocaAdi(r, yerli(K));
+  const x = kar?.hocalar?.[kid] || {}, n = x.n || 0, r = tohum(kid, n), u = yerli(K), ilk = ilkAdlar(D);
+  const i = hocaAdi(r, u, n ? x => !ilk.dolu[u]?.has(x) : x => x === ilk.ad[kid]);
   return { kulup: kid, ad: `${i.ad} ${i.soyad}`, soyad: i.soyad, yas: 38 + Math.floor(r() * 27), anlayis: PAY[Math.floor(r() * PAY.length)], huy: HL[Math.floor(r() * HL.length)], n, gun: x.gun || null, ara: x.ara || 0 };
 }
 export const anlayisYazi = h => T(...ANLAYIS[h.anlayis].ad);
