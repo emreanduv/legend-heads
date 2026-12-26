@@ -3,7 +3,7 @@ import { oynayamaz } from '../core/kural.js';
 import { acikTeklifler } from '../core/teklif.js';
 import * as CAM from '../core/camia.js';
 import { duzenDurum } from '../core/duzen.js';
-import { esc, tchip, rozet, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
+import { esc, tchip, rozet, kartRenk, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
 import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.js';
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
@@ -432,7 +432,7 @@ export function oyuncu(S, id, UI = {}) {
   const ky = kisilikYorum(o.kisilik);
   const kom = k.oyuncular.map(x => D.oyuncular[x]).filter(Boolean).sort((p, q) => MEVKI_SIRA.indexOf(p.mevki) - MEVKI_SIRA.indexOf(q.mevki) || q.ca - p.ca);
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
-  return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">
+  return `<div class="okart-ust" style="${kartRenk(k)}">
       <div class="no">${o.no}</div>
       <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(uyrukBilgi(o.uyruk).ad)}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} milli maç${o.milliGol ? `, ${o.milliGol} gol` : ''}${o.milliSon ? ` · son çağrı ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
@@ -521,10 +521,10 @@ export function kulupler(S, UI) {
 }
 export function kulup(S, id) {
   const D = S.D, k = D.kulupler[id], b = beklenti(D, id);
-  if (k.hafif) return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div><div class="pnl"><div class="bd dim">Bu kulüp 2. ligde arka planda oynuyor. Üst lige çıkarsa kadrosu oluşur.</div></div>`;
+  if (k.hafif) return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div><div class="pnl"><div class="bd dim">Bu kulüp 2. ligde arka planda oynuyor. Üst lige çıkarsa kadrosu oluşur.</div></div>`;
   const O = k.oyuncular.map(x => D.oyuncular[x]);
   const yildizlar = [...O].sort((p, q) => q.ca - p.ca).slice(0, 6);
-  return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
+  return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
    <div class="grid g3">
     <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>
       <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button><button class="btn" data-act="duzenle" data-v="${id}" title="Kulübün ve oyuncularının adlarını editörde değiştir">✏️ Adları düzenle</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
@@ -605,17 +605,36 @@ export const taktikPills = (T, UI = {}) => {
 const dizilisPaneli = T => `<div class="pnl tk-dz"><div class="cap">📐 Diziliş <span>${DIZILIS_SIRA.length} diziliş · seçince asistan oyuncuları yeni yerlere dağıtır</span></div><div class="bd">
   ${DIZILIS_GRUP.map(([ad, l]) => `<div class="tk-dz-g"><span class="dim">${ad}</span><div>${l.map(d => `<button class="sp ${T.dizilis === d ? 'on' : ''}" data-act="dizilis" data-v="${d}">${d}</button>`).join('')}</div></div>`).join('')}</div></div>`;
 const uyumRenk = u => u >= 0.99 ? 'u4' : u >= 0.85 ? 'u3' : u >= 0.7 ? 'u2' : 'u1';
+/* Taktik tahtasındaki yerler (yüzde). Bir etiket sahanın 19'a 15'i kadar yer kaplar (.tk-yer): yakın düşen ikililer, araları açılana dek kısa yoldan itilir. */
+const TAHTA_EN = 19.4, TAHTA_BOY = 14.8;
+export function tahtaYerleri(DZ) {
+  const P = DZ.map(([, ileri, yan]) => [50 + (34 - yan) * 1.6, 92 - (ileri / 50) * 84]);
+  const sinirla = () => P.forEach(p => { p[0] = Math.max(9.8, Math.min(90.2, p[0])); p[1] = Math.max(8, Math.min(92, p[1])); });
+  sinirla();
+  for (let tur = 0, oynadi = true; oynadi && tur < 200; tur++) {
+    oynadi = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], ex = TAHTA_EN - Math.abs(dx), ey = TAHTA_BOY - Math.abs(dy);
+      if (ex < 0.05 || ey < 0.05) continue;
+      const e = ex <= ey ? 0 : 1, pay = (e ? ey : ex) / 2 * ((e ? dy : dx) < 0 ? -1 : 1);
+      P[i][e] -= pay; P[j][e] += pay; oynadi = true;
+    }
+    sinirla();
+  }
+  return P;
+}
 export function taktik(S, UI, T) {
   const D = S.D, k = D.kulupler[S.kariyer.kulup], DZ = DIZILIS[T.dizilis];
   const O = k.oyuncular.map(id => D.oyuncular[id]);
   const yerOf = id => T.ilk11.indexOf(id), yedekMi = id => T.yedek.includes(id);
   const sec = UI.slot, tut = UI.tut;                          // seçili yer (0–10 / 'y3') ya da önce seçilen oyuncu
   const secYer = Number.isInteger(sec) ? DZ[sec][0] : null;
+  const YER = tahtaYerleri(DZ);
   const chip = (id, i) => {
-    const o = D.oyuncular[id], yer = DZ[i][0], u = o ? uyum(o, yer) : 0;
-    const x = Math.max(9, Math.min(91, 50 + (34 - DZ[i][2]) * 1.6)), y = 92 - (DZ[i][1] / 50) * 84;   // merkezdeki ikilileri biraz aç
+    const o = D.oyuncular[id], yer = DZ[i][0], u = o ? uyum(o, yer) : 0, [x, y] = YER[i];
+    const isaret = o ? `${T.kaptan === id ? '©' : ''}${T.rol?.[id] ? '🧩' : ''}${talimatSay(T, id) ? '🎯' : ''}` : '';   // kaptan, rol, talimat: mevkinin yanında; yıldız satırı dar kalır
     return `<button class="tk-yer ${sec === i || (tut && tut === id) ? 'on' : ''} ${tut && tut !== id ? 'hedef' : ''}" style="left:${x}%;top:${y}%" data-act="slot" data-v="${i}" type="button">
-      <i class="${uyumRenk(u)}">${yer}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} · ${T.kaptan === id ? '©' : ''}${T.rol?.[id] ? '🧩' : ''}${talimatSay(T, id) ? '🎯' : ''}${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
+      <i class="${uyumRenk(u)}">${yer}${isaret ? `<span class="tk-im"> ${isaret}</span>` : ''}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} ${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
   };
   const sat = o => {
     const y = yerOf(o.id), ye = yedekMi(o.id), u = secYer ? uyum(o, secYer) : y >= 0 ? uyum(o, DZ[y][0]) : null;
@@ -904,10 +923,10 @@ export function finans(S) {
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
       ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}${h.gider.ceza ? sat('Disiplin cezaları', h.gider.ceza, true) : ''}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
-      <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : '#b83a2b'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
+      <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : 'var(--red)'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
       <p class="dim kucuk-yazi">Transfer satışları ve kupa ödülleri transfer bütçesine eklenir; bilet ve yayın gelirleri maaşları karşılar. Yönetim gelecek sezonun bütçesini lig sırasına ve kalan bütçeye göre belirler.</p></div></div>
     <div class="pnl"><div class="cap">Bütçe aktarımı</div><div class="bd">
-      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div>${S.kariyer?.ffp != null ? `<div><span>${TT('Kadro maliyeti (kıta sınırı %70)', 'Squad cost (continental limit 70%)')}</span><b style="color:${S.kariyer.ffp > 80 ? '#b83a2b' : S.kariyer.ffp > 70 ? '#b07a12' : 'var(--green)'}">%${S.kariyer.ffp}</b></div>` : ''}</div>
+      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div>${S.kariyer?.ffp != null ? `<div><span>${TT('Kadro maliyeti (kıta sınırı %70)', 'Squad cost (continental limit 70%)')}</span><b style="color:${S.kariyer.ffp > 80 ? 'var(--red)' : S.kariyer.ffp > 70 ? 'var(--orange)' : 'var(--green)'}">%${S.kariyer.ffp}</b></div>` : ''}</div>
       <p class="dim kucuk-yazi">Transfer bütçesinden 1 M €, maaş bütçesine haftalık ~19 bin € olarak geçer (yıllık karşılık).</p>
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
