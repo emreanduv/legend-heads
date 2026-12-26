@@ -21,6 +21,7 @@
   #bilgi kbd{background:#2b3a3c;border-radius:4px;padding:1px 6px;font-family:inherit}
   #VRButton{font-weight:700}
   #kapi{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#101718ee}#kapi[hidden]{display:none}#kapi div{display:grid;gap:18px;text-align:center}#kapi b{font-size:34px}#kapi button{font:800 30px system-ui,sans-serif;padding:22px 40px;border-radius:16px;border:0;background:var(--green);color:#fff;cursor:pointer}#kapi small{opacity:.75}
+  @media (max-aspect-ratio:11/10){body.mac #bilgi{display:none}}   /* dik ekranda pano buraya gelir; aynı bilgi menüde var */
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -316,10 +317,22 @@ izleYeniMac();                                                   // menünün ar
 /* ---------- 🧑‍💼 teknik alan panosu (izle modu): masanın sana bakan kenarında; kumanda ışınıyla ya da fareyle tıklanır ---------- */
 const panelC = document.createElement('canvas'); panelC.width = 1024; panelC.height = 560; const panelT = new THREE.CanvasTexture(panelC); panelT.colorSpace = THREE.SRGBColorSpace;
 const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34), new THREE.MeshBasicMaterial({ map: panelT, transparent: true }));
-panel.position.set(0.62, MASA_Y + 0.2, 0.86); panel.rotation.x = -0.55; panel.rotation.y = -0.25; masa.add(panel);
+masa.add(panel);
+/* Pano masanın sağ kenarında durur; dik ekranda (telefon, tablet) oraya sığmaz, sahanın altına, ortaya gelir */
+const panelKam = new THREE.PerspectiveCamera(60, 1, 0.02, 60); panelKam.position.set(0, 1.75, 1.35); panelKam.lookAt(0, MASA_Y, -0.9);
+function panelYerlestir() {
+  const oran = innerWidth / innerHeight;
+  if (renderer.xr.isPresenting || oran >= 1.1) { panel.position.set(0.62, MASA_Y + 0.2, 0.86); panel.rotation.set(-0.55, -0.25, 0); panel.scale.setScalar(1); return; }
+  panelKam.aspect = oran; panelKam.updateProjectionMatrix(); panelKam.updateMatrixWorld();
+  const boy = 2 * 0.7 * Math.tan(Math.PI / 6);                    // 0,7 m uzakta ekranın gördüğü yükseklik
+  panel.position.set(0, -0.5, 0.5).unproject(panelKam).sub(panelKam.position); panel.position.multiplyScalar(0.7 / panel.position.dot(panelKam.getWorldDirection(new THREE.Vector3()))).add(panelKam.position);
+  masa.updateWorldMatrix(true, false); masa.worldToLocal(panel.position); panel.quaternion.copy(panelKam.quaternion); panel.scale.setScalar(Math.min(boy * oran * 0.94 / 0.62, boy * 0.24 / 0.34));
+}
+panelYerlestir(); addEventListener('resize', panelYerlestir); for (const o of ['sessionstart', 'sessionend']) renderer.xr.addEventListener(o, panelYerlestir);
 let BTN = [];
 function panelCiz() {
   panel.visible = MOD === 'izle' && !!IZ && BASLADI;
+  document.body.classList.toggle('mac', panel.visible);
   if (!panel.visible) return;
   const g = panelC.getContext('2d'), M = IZ.M, T = M.T[0]; BTN = [];
   g.clearRect(0, 0, 1024, 560); g.fillStyle = '#f6efdfee'; g.beginPath(); g.roundRect(6, 6, 1012, 548, 26); g.fill();

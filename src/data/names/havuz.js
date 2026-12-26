@@ -1,6 +1,6 @@
 /* Kurmaca oyuncu adları için ad/soyad havuzları.
    Yalnız yaygın adlar ve soyadlar kullanılır; ünlü futbolculara özgü ayırt edici soyadlar havuza konmaz.
-   Üretilen ad-soyad YASAKLI listesindeki bir gerçek kişiyle aynıysa yeniden çekilir. */
+   Üretilen ad-soyad YASAKLI özetlerindeki bir gerçek kişiye denkse yeniden çekilir. */
 
 const S = s => s.trim().split(/\s*,\s*/).filter(Boolean);
 
@@ -184,41 +184,37 @@ export const LIG_UYRUK = {
   tn: { yerli: 'TN', oran: 0.88, yabanci: { DZ: 3, ML: 2, NG: 2, CM: 1, CI: 1, SN: 1 } },
 };
 
-/* Gerçek ünlü futbolcuların ad-soyadı: bu eşleşmeler hiçbir zaman üretilmez (benzerliği önlemek için). */
-export const YASAKLI = new Set(S(`
-  Mehmet Topal, Emre Belözoğlu, Hakan Şükür, Arda Turan, Burak Yılmaz, Cenk Tosun, Volkan Demirel, Selçuk İnan, Hamit Altıntop, Nihat Kahveci,
-  Rüştü Reçber, Tuncay Şanlı, Hasan Şaş, Alpay Özalan, Bülent Korkmaz, Ümit Davala, Okan Buruk, Sergen Yalçın, Tanju Çolak, Rıdvan Dilmen,
-  Oğuz Çetin, Feyyaz Uçar, Metin Tekin, Mustafa Denizli, Fatih Terim, Şenol Güneş, Ersun Yanal, Gökhan Gönül, Caner Erkin, Ozan Tufan,
-  Mert Günok, Uğurcan Çakır, Altay Bayındır, Kaan Ayhan, Merih Demiral, Ferdi Kadıoğlu, Zeki Çelik, Orkun Kökçü, Salih Özcan, İrfan Can Kahveci,
-  Kerem Aktürkoğlu, Barış Alper Yılmaz, Yunus Akgün, Arda Güler, Kenan Yıldız, Semih Kılıçsoy, Enes Ünal, Abdülkerim Bardakcı, Ahmetcan Kaplan, Mert Müldür,
-  Eren Elmalı, Ismail Yüksek, İsmail Yüksek, Bertuğ Yıldırım, Can Uzun, Oğuz Aydın, Yusuf Sarı, Emre Mor, Halil Dervişoğlu, Kerem Demirbay,
-  Harry Kane, Jack Grealish, Harry Maguire, Jordan Henderson, Jordan Pickford, Kyle Walker, Luke Shaw, Mason Mount, Declan Rice, Marcus Rashford,
-  Phil Foden, Bukayo Saka, Jude Bellingham, Cole Palmer, Raheem Sterling, John Stones, Kieran Trippier, Ben White, Aaron Ramsdale, Jack Wilshere,
-  Steven Gerrard, Frank Lampard, Wayne Rooney, David Beckham, Paul Scholes, Gary Neville, Rio Ferdinand, John Terry, Ashley Cole, Michael Owen,
-  Sergio Ramos, Carlos Puyol, Xavi Hernández, Andrés Iniesta, David Villa, Fernando Torres, David Silva, Iker Casillas, Pedro Rodríguez, Álvaro Morata,
-  Dani Carvajal, Rodrigo Hernández, Pablo Gavi, Marcos Llorente, Mikel Oyarzabal, Unai Simón, Dani Olmo, Ferran Torres, Nico Williams, Pedri González,
-  Daniel Carvajal, Jordi Alba, Sergio Busquets, Gerard Piqué, Raúl González, Fernando Hierro, Joan Capdevila, Jesús Navas, Santi Cazorla, Juan Mata,
-  Gianluigi Buffon, Andrea Pirlo, Francesco Totti, Alessandro Del Piero, Paolo Maldini, Fabio Cannavaro, Giorgio Chiellini, Leonardo Bonucci, Marco Verratti, Lorenzo Insigne,
-  Federico Chiesa, Nicolò Barella, Ciro Immobile, Gianluigi Donnarumma, Alessandro Bastoni, Lorenzo Pellegrini, Federico Dimarco, Sandro Tonali, Davide Frattesi, Giacomo Raspadori,
-  Andrea Belotti, Daniele De Rossi, Gennaro Gattuso, Christian Vieri, Filippo Inzaghi, Roberto Baggio, Marco Materazzi, Alessandro Nesta, Gianluca Zambrotta, Luca Toni,
-  Thomas Müller, Manuel Neuer, Toni Kroos, Mats Hummels, Philipp Lahm, Bastian Schweinsteiger, Mesut Özil, İlkay Gündoğan, Joshua Kimmich, Leon Goretzka,
-  Kai Havertz, Leroy Sané, Serge Gnabry, Marc-André ter Stegen, Antonio Rüdiger, Niklas Süle, Timo Werner, Julian Brandt, Florian Wirtz, Jamal Musiala,
-  Miroslav Klose, Michael Ballack, Oliver Kahn, Lukas Podolski, Per Mertesacker, Jérôme Boateng, Mario Götze, Marco Reus, Sami Khedira, Benedikt Höwedes,
-  Kylian Mbappé, Antoine Griezmann, Olivier Giroud, Hugo Lloris, Paul Pogba, N'Golo Kanté, Raphaël Varane, Karim Benzema, Ousmane Dembélé, Kingsley Coman,
-  Theo Hernández, Lucas Hernández, Jules Koundé, Dayot Upamecano, Aurélien Tchouaméni, Eduardo Camavinga, Adrien Rabiot, Mike Maignan, Thierry Henry, Zinedine Zidane,
-  Patrick Vieira, Robert Pirès, Claude Makélélé, Lilian Thuram, Marcel Desailly, Franck Ribéry, Benjamin Pavard, Lucas Digne, Randal Kolo Muani, Marcus Thuram,
-  Cristiano Ronaldo, Bruno Fernandes, Bernardo Silva, João Félix, Rúben Dias, João Cancelo, Diogo Jota, Rafael Leão, Pepe Ferreira, Nuno Mendes,
-  Vinícius Júnior, Gabriel Jesus, Lucas Paquetá, Richarlison Andrade, Casemiro Silva, Marquinhos Corrêa, Thiago Silva, Dani Alves, Gabriel Martinelli, Raphinha Dias,
-  Virgil van Dijk, Frenkie de Jong, Matthijs de Ligt, Memphis Depay, Daley Blind, Denzel Dumfries, Arjen Robben, Robin van Persie, Wesley Sneijder, Kevin De Bruyne,
-  Romelu Lukaku, Eden Hazard, Thibaut Courtois, Jan Vertonghen, Toby Alderweireld, Dries Mertens, Youri Tielemans, Leandro Trossard, Jérémy Doku, Axel Witsel,
-  Luka Modrić, Ivan Perišić, Mateo Kovačić, Marcelo Brozović, Joško Gvardiol, Ivan Rakitić, Dušan Vlahović, Aleksandar Mitrović, Sergej Milinković, Robert Lewandowski,
-  Wojciech Szczęsny, Piotr Zieliński, Christian Eriksen, Kasper Schmeichel, Erling Haaland, Martin Ødegaard, Alexander Isak, Zlatan Ibrahimović, Viktor Gyökeres, Son Heung-min,
-  Kim Min-jae, Takefusa Kubo, Kaoru Mitoma, Takumi Minamino, Wataru Endo, Sadio Mané, Kalidou Koulibaly, Édouard Mendy, Mohamed Salah, Achraf Hakimi,
-  Riyad Mahrez, Hakim Ziyech, Yassine Bounou, Victor Osimhen, Wilfred Ndidi, Kelechi Iheanacho, Thomas Partey, Mohammed Kudus, André Onana, Sébastien Haller,
-  Lionel Messi, Ángel Di María, Sergio Agüero, Lautaro Martínez, Julián Álvarez, Emiliano Martínez, Enzo Fernández, Alexis Mac Allister, Rodrigo De Paul, Paulo Dybala,
-  Luis Suárez, Edinson Cavani, Diego Godín, Federico Valverde, Darwin Núñez, Ronald Araújo, James Rodríguez, Radamel Falcao, Luis Díaz, Juan Cuadrado,
-  Christian Pulisic, Weston McKennie, Tyler Adams, Giorgi Mamardashvili, Khvicha Kvaratskhelia
-`));
+/* Üretilen adın denk gelmemesi gereken gerçek kişiler. Adlar burada yazmaz, yalnız özetleri durur (hash, 36 tabanı).
+   Eklemek için: node -e "import('./src/core/rng.js').then(m => console.log(m.hash('Ad Soyad').toString(36)))" */
+export const YASAKLI = new Set(`
+  54xja yo5l8 z44bs 1b2lq5 1g252v 1g992s 1i6gqd 1lwmso 1qelb3 1t5j8q 1xni0p 2584od
+  25f824 26r8vi 29fp74 2hjcwc 3ebcxw 3qdeuv 3wqa4x 3wz835 41z0nb 4ilpxu 4lzcvv 4sgqn5
+  5anlun 5aqq3v 5bowvp 5qrfg8 5sg8yw 5wvyja 617kvd 6cv4pg 6dj5j2 7f7ejk 8b4vrc 8b5t5u
+  8cv56k 8q1l6i 97j44v 9ayd56 9ltf6u 9wrulo a1s17k a2oqk9 a9brpc afjjbl aolfwf arlm6i
+  berltp bi6iz3 c8y050 d1ps7s d6ehc5 da2fbl dpjki4 e08k85 elcqz6 ev3hxd fiy9ja fl6ffu
+  flh4a7 fp9fck ft2p9h g7o1h8 ghs44b gkg3e7 gvnwlq gx72sq gyq1wh hjzy0z hw1xds hz56t0
+  i368ju i4ycw6 i5e5qz i5yfn9 j4218t jib9w4 jorc4n k7oloj kax3u1 kc314q l2vc58 l4c11l
+  lfgxho lva7tt m3ghdr makjz1 mm6sva moxvbj munehs nm94pd nrejjn ntha7s nuop0e oartqc
+  one0zy ow5pzc p1jryt q0mad1 q7rq1t qdlrk8 qqvewk qt76vf r2bvq4 rfg34i rh5gni rju32v
+  rq5h3v rukhs5 s39s3l s3xqk4 s7edkc sig8ga sr3nnh syegs8 t6n75t ta16d5 tiknla tjwz5y
+  tky1h6 tqhs3t tybqaz tzn5f4 u1yq9x ucza73 ufla48 uh53si vey7k7 vmo8x3 vulmn7 w87nij
+  wf6fnm wh651j wleu7b wx2w8h x2papx xcxzw4 xgctd3 xpds87 xyh9vj xyofna xyz604 xz4lil
+  yink17 yqrjk7 z096aq z8k1bs zbhshu zc00g5 zegh6d zls0hk zwjiak 101y4qy 103p1fi 108mwot
+  10tu974 11g6i05 11obmbi 11x6kgj 127p5sn 12f1hqn 12hefdq 12j08tm 12p3piu 12r5l8l 12t1g7b 12wmhl8
+  1365pt0 139h54c 13rj69a 13rudde 13yqmw1 13zxjt3 1406vy4 14h8uh1 14qexj1 15gy25r 16qqozg 16tx0po
+  16uvasb 1744rdk 17dab6m 17fdc33 17jslng 17timt2 17xhmnt 17y5o98 184v6wp 1887306 18jizf5 18krr9d
+  18m5jbi 18m8wtc 18oddrr 18t8vqt 194qvi6 195ctk3 19bdth5 19kvxm4 19l8h5f 19t6znn 19yk1uo 1a22m4l
+  1apbxqs 1arvs9x 1atjuhn 1bipzrf 1bkunbn 1bo6cgu 1bss2t5 1c32hgh 1cabej8 1ccv3mj 1cd5wli 1ce0sf7
+  1cg60h6 1ck1nio 1d2fei7 1dlustw 1dtt3fn 1e24i99 1e3ym0a 1e46b6w 1e583pt 1ew6z01 1f3ua1w 1f4iwyp
+  1fhqhvo 1fjl1qy 1fko86l 1fs6px1 1g497qj 1gk93zw 1gmo82w 1h4y2sg 1h7h4r7 1hhq5yl 1hw0bst 1hzw54u
+  1ib5x52 1igasth 1jkon3s 1jlkled 1jm5a1q 1jpufbm 1jqcx8m 1jstjte 1k0r3l8 1kfd9km 1kl46bq 1knp2xv
+  1kvp1kl 1kw2doe 1l8a07n 1l8ofkh 1lwch5z 1me4llk 1mun7l4 1n4f3tg 1nc5b7v 1nwp36l 1o91ui3 1of9xrc
+  1oswgwi 1ovtnf2 1pavara 1pcg9c2 1pctfhl 1pftncq 1pmbbb2 1pn96hz 1q134e4 1qhysda 1qm6rgz 1rfkl1v
+  1s5zhof 1ss1cli 1szsx1l 1t43erz 1tpi6ou 1udfzr6 1ue9mpx 1usjd9z 1uxwb2y 1v05saq 1v45bbi 1v6e0zg
+  1vc356f 1vhhs5a 1vhp6sh 1vhr8y5 1vl5rwx 1vsmlcp 1vxskrz 1vy2zoh 1w4tnur 1w55jao 1wlg9ha 1wo1j4s
+  1wqxsu8 1wrm7lv 1wtl5sq 1wv2n4z 1xbpjgm 1y1mw2h 1y1r1s8 1ygekpl 1yi2da7 1yj16ot 1ymu2uf 1ypulgm
+  1yscy85 1yu5y1m 1z06fq8
+`.trim().split(/\s+/).map(x => parseInt(x, 36)));
 
 /* Listede olmayan uyruklar: ISO kodundan bayrak ve Türkçe ülke adı (İngiltere ülkeleri özel). */
 const BK = { EN: ['İngiltere', '🏴󠁧󠁢󠁥󠁮󠁧󠁿'], SC: ['İskoçya', '🏴󠁧󠁢󠁳󠁣󠁴󠁿'], WL: ['Galler', '🏴󠁧󠁢󠁷󠁬󠁳󠁿'], NI: ['Kuzey İrlanda', '🇬🇧'] };

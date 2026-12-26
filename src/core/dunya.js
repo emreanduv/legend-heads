@@ -70,7 +70,7 @@ export function isimUret(r, uyruk, kullanilan) {
   for (let i = 0; i < 60; i++) {
     const d = DIL[r.pick(diller)];
     const ad = r.pick(d.ad), soyad = r.pick(d.soyad), tam = `${ad} ${soyad}`;
-    if (YASAKLI.has(tam) || kullanilan.has(tam)) continue;
+    if (YASAKLI.has(hash(tam)) || kullanilan.has(tam)) continue;
     kullanilan.add(tam);
     return { ad, soyad };
   }
