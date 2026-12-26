@@ -2,6 +2,7 @@
    Paket bir JSON dosyasıdır; dünyayı değiştirmez, yalnız üzerine uygulanır. Oyuncular kaynak anahtarıyla (yoksa kimliğiyle),
    kulüpler kimliğiyle eşleşir; böylece paket yeni sezonlarda ve veri güncellemelerinde de tutar.
    Biçim: { tur:'cbm-paket', surum:1, ad, yazar, aciklama, oyuncular:{ '<anahtar|id>':{ad,soyad} }, kulupler:{ '<id>':{ad,kisa,renk1,renk2,stad} }, ligler?:{ '<kod>': ad } } */
+import { gomuluTsdb } from './gomulu.js';
 const ANAHTAR = 'cbm.paketler';
 export const BOS = () => ({ tur: 'cbm-paket', surum: 1, ad: 'Benim paketim', yazar: '', aciklama: '', oyuncular: {}, kulupler: {}, ligler: {} });
 
@@ -26,6 +27,17 @@ export function suz(p) {
   return o;
 }
 
+/* Kulüp paketi anahtarı: numara (za-y07) kadro verisi yenilenince başka kulübe geçebilir; gerçek kulüp 't<tsdb>' ile yazılır.
+   Eski paketlerdeki numaralar okunmaya devam eder; o kulüp düzenlenince yeni anahtara taşınır. */
+export const kulupAnahtar = K => K.tsdb != null ? `t${K.tsdb}` : K.id;
+const _tsdb = new WeakMap();
+export function paketKulup(D, k) {
+  if (!/^t\d+$/.test(k)) { const g = gomuluTsdb(k); if (g == null || D.kulupler[k]?.tsdb === g) return D.kulupler[k] || null; k = `t${g}`; }   // eski paketin numarası: önce oyunun kendi verisinde
+  const n = Object.keys(D.kulupler).length; let h = _tsdb.get(D);
+  if (!h || h.n !== n) _tsdb.set(D, h = { n, m: new Map(Object.values(D.kulupler).filter(K => K.tsdb != null).map(K => [`t${K.tsdb}`, K.id])) });
+  return D.kulupler[h.m.get(k)] || null;
+}
+
 /* paketleri sırayla dünyaya uygula (sonraki öncekini ezer). Dönen: değişen oyuncu ve kulüp sayısı */
 export function uygula(D, paketler = paketleriOku()) {
   if (!D || !paketler.length) return { o: 0, k: 0 };
@@ -39,7 +51,7 @@ export function uygula(D, paketler = paketleriOku()) {
       if (v.ad != null) o.ad = v.ad; if (v.soyad != null) o.soyad = v.soyad; no++;
     }
     for (const [id, v] of Object.entries(p.kulupler)) {
-      const K = D.kulupler[id]; if (!K) continue;
+      const K = paketKulup(D, id); if (!K) continue;
       if (v.ad) K.ad = v.ad; if (v.kisa) K.kisa = v.kisa; if (v.renk1) K.renk1 = v.renk1; if (v.renk2) K.renk2 = v.renk2; if (v.stad && K.stad) K.stad.ad = v.stad; nk++;
     }
     for (const [kod, ad] of Object.entries(p.ligler || {})) if (D.ligler?.[kod] && ad) D.ligler[kod].ad = ad;
@@ -58,12 +70,14 @@ export function oyuncuDuzenle(D, oid, ad, soyad) {
 }
 export function kulupDuzenle(D, kid, alanlar) {
   const K = D.kulupler[kid]; if (!K) return false;
-  const L = paketleriOku(), p = kendiPaketim(L), x = { ...(p.kulupler[kid] || {}) };
+  const L = paketleriOku(), p = kendiPaketim(L), anh = kulupAnahtar(K);
+  const eski = Object.keys(p.kulupler).filter(k => k !== anh && paketKulup(D, k)?.id === kid), x = Object.assign({}, ...eski.map(k => p.kulupler[k]), p.kulupler[anh]);   // aynı kulübün eski numarayla yazılmış düzenlemesi
   if (alanlar.ad != null && temiz(alanlar.ad)) x.ad = temiz(alanlar.ad);
   if (alanlar.kisa != null && temiz(alanlar.kisa, 4)) x.kisa = temiz(alanlar.kisa, 4).toLocaleUpperCase('tr');
   for (const r of ['renk1', 'renk2']) if (HEX.test(alanlar[r] || '')) x[r] = alanlar[r];
   if (alanlar.stad != null && temiz(alanlar.stad, 60)) x.stad = temiz(alanlar.stad, 60);
-  p.kulupler[kid] = x; uygula(D, [{ oyuncular: {}, kulupler: { [kid]: x } }]);
+  for (const k of eski) delete p.kulupler[k];
+  p.kulupler[anh] = x; uygula(D, [{ oyuncular: {}, kulupler: { [anh]: x } }]);
   return paketleriYaz(L);
 }
 export function ligDuzenle(D, kod, ad) {
@@ -119,7 +133,7 @@ export function kmdenCevir(metin, D) {
     const K = e && typeof e === 'object' ? kmKulup(D, KK, k, e) : null; if (!K) { ka++; continue; }
     const x = {}; if (e.ad) x.ad = temiz(e.ad, 40); if (e.kisa) x.kisa = temiz(e.kisa, 4).toLocaleUpperCase('tr');
     const r1 = RENK(e.c1), r2 = RENK(e.c2); if (r1) x.renk1 = r1; if (r2) x.renk2 = r2;
-    if (Object.keys(x).length) p.kulupler[K.id] = x;
+    if (Object.keys(x).length) p.kulupler[kulupAnahtar(K)] = x;
     const os = (K.oyuncular || []).map(id => D.oyuncular[id]).filter(Boolean);
     for (const [ozg, y] of Object.entries(e.o || {})) {
       if (!y || !temiz(y.n)) continue;
@@ -134,7 +148,7 @@ export function kmdenCevir(metin, D) {
 export function kmPaketi(p, D) {
   const t = {}, l = {}, anahtardan = D.anahtar || {};
   for (const [id, v] of Object.entries(p.kulupler || {})) {
-    if (!D.kulupler[id]) continue; const e = t[kmAnahtar(D.kulupler[id])] ||= {};
+    const K = paketKulup(D, id); if (!K) continue; const e = t[kmAnahtar(K)] ||= {};
     if (v.ad) e.ad = v.ad; if (v.kisa) e.kisa = v.kisa; if (v.renk1) e.c1 = v.renk1; if (v.renk2) e.c2 = v.renk2;
   }
   for (const [k, v] of Object.entries(p.oyuncular || {})) {

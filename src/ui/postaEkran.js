@@ -1,6 +1,8 @@
 /* Gelen kutusu, Haber Merkezi, basın toplantısı, antrenman; Genel Bakış ve oyuncu sayfası panelleri (FM2010 menajer çizgisi) */
+import { T } from '../core/metin.js';
 import { esc, tchip } from './parca.js';
 import { GONDEREN, KATEGORI, okunmamis } from '../core/posta.js';
+import { kisiselAntrenman } from './antrenman.js';
 import { ANTRENMAN, antrenmanAl, moralAl, moralYazi, moralRenk, takimMorali, seviyeYazi, GORUSME, gorusmeBekle } from '../core/iliski.js';
 import { gunYazi, gunKisa } from '../core/takvim.js';
 import { etkiYazi } from '../core/basin.js';
@@ -18,8 +20,8 @@ function gezinti(L, sec, n) {
   const i = L.findIndex(p => p.id === sec.id), on = i > 0 ? L[i - 1] : null, so = i >= 0 && i < L.length - 1 ? L[i + 1] : null;
   const bekle = sec.zorunlu && !sec.cevaplandi;
   return `<div class="pst-gez">
-    <button class="btn" data-act="postaAc" data-v="${on ? esc(on.id) : ''}" ${on ? '' : 'disabled'} title="Önceki mesaj">◀︎</button>
-    <button class="btn" data-act="postaAc" data-v="${so ? esc(so.id) : ''}" ${so ? '' : 'disabled'} title="Sonraki mesaj">▶︎</button>
+    <button class="btn" data-act="postaAc" data-v="${on ? esc(on.id) : ''}" ${on ? '' : 'disabled'} title="${T('Önceki mesaj', 'Previous message')}" aria-label="${T('Önceki mesaj', 'Previous message')}">◀︎</button>
+    <button class="btn" data-act="postaAc" data-v="${so ? esc(so.id) : ''}" ${so ? '' : 'disabled'} title="${T('Sonraki mesaj', 'Next message')}" aria-label="${T('Sonraki mesaj', 'Next message')}">▶︎</button>
     <button class="btn pri pst-devam" data-act="devam" ${bekle ? 'disabled' : ''}>${bekle ? '❗ Önce yanıtla' : n ? `Sıradaki mesaj (${n}) ⏵︎` : 'Devam ⏵︎'}</button></div>`;
 }
 export function posta(S, UI) {
@@ -27,14 +29,14 @@ export function posta(S, UI) {
   const L = postaListe(kar, UI), sec = postaSecili(kar, UI);
   const n = okunmamis(kar);
   const satir = p => { const g = GONDEREN[p.kat] || GONDEREN.haber; return `<tr class="click pst ${p.okundu ? '' : 'okunmamis'} ${sec?.id === p.id ? 'me' : ''} ${p.onem >= 2 ? 'onemli' : ''}" data-act="postaAc" data-v="${p.id}">
-    <td class="c pst-z">${p.okundu ? '📨' : '✉️'}</td><td class="pst-b">${p.zorunlu && !p.cevaplandi ? '<b class="pst-z-r">❗ Yanıt bekliyor</b> ' : ''}${esc(p.baslik)}</td><td class="gizle-tel"><i class="pst-k k-${p.kat}">${g[1]} ${esc(g[0])}</i></td><td class="r pst-t">${gunKisa(p.gun)}</td></tr>`; };
+    <td class="c pst-z">${p.okundu ? '📨' : '✉️'}</td><td class="pst-b">${p.zorunlu && !p.cevaplandi ? '<b class="pst-z-r">❗ Yanıt bekliyor</b> ' : ''}${esc(p.baslik)}<span class="pst-alt">${g[1]} ${esc(g[0])}</span></td><td class="gizle-tel pst-g"><i class="pst-k k-${p.kat}">${g[1]} ${esc(g[0])}</i></td><td class="r pst-t">${gunKisa(p.gun)}</td></tr>`; };
   const oku = sec ? (() => { const g = GONDEREN[sec.kat] || GONDEREN.haber; return `<div class="pnl pst-oku"><div class="cap">${g[1]} ${esc(g[0])} <span>${gunYazi(sec.gun, true)}</span></div><div class="bd">
     <h3 class="pst-bas">${esc(sec.baslik)}</h3><div class="pst-metin">${metinHtml(sec.metin)}</div>
     ${sec.zorunlu ? (sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : '<div class="pst-cvp">❗ Bu mesaj yanıt bekliyor: devam etmeden önce bir seçim yap.</div>') : ''}
     ${sec.oyuncular?.length ? `<div class="row posta-oy">${sec.oyuncular.map(([id, ad]) => `<button class="btn ${id === sec.oyuncular[0][0] ? 'pri' : ''}" data-act="oyuncu" data-v="${esc(id)}">👤 ${esc(ad)}</button>`).join('')}</div>` : ''}
     ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}${gezinti(L, sec, n)}</div></div>`; })() : '';
   return `<div class="ph"><h2>📨 Gelen Kutusu${P.length ? `: <g>${P.length}</g> mesaj · <b class="pst-sayi">${n}</b> okunmamış` : ''}</h2><span class="r">${n ? '<button class="btn kucuk" data-act="postaHepsi">Hepsini okundu say</button>' : ''}</span></div>
-  ${P.length ? `<div class="pnl"><div class="tw pst-tw"><table class="lt pst-t"><thead><tr><th></th><th>Başlık</th><th class="gizle-tel">Gönderen</th><th class="r">Tarih</th></tr></thead><tbody>${L.map(satir).join('') || '<tr><td colspan="4" class="dim">Bu filtrede mesaj yok.</td></tr>'}</tbody></table></div></div>${oku}`
+  ${P.length ? `<div class="pst-iki"><div class="pnl"><div class="tw pst-tw"><table class="lt pst-t"><thead><tr><th></th><th>Başlık</th><th class="gizle-tel pst-g">Gönderen</th><th class="r">Tarih</th></tr></thead><tbody>${L.map(satir).join('') || '<tr><td colspan="4" class="dim">Bu filtrede mesaj yok.</td></tr>'}</tbody></table></div></div>${oku}</div>`
     : '<div class="pnl"><div class="bd dim">Gelen kutun boş. Devam ettikçe yönetimden, sportif direktörden, sağlık ekibinden ve oyunculardan mesajlar gelecek.</div></div>'}`;
 }
 export const postaPills = UI => KATEGORI.map(([k, a]) => `<button class="sp ${(UI.postaFiltre || '') === k ? 'on' : ''}" data-act="postaFiltre" data-v="${k}">${a}</button>`).join('');
@@ -89,6 +91,7 @@ export function antrenman(S, UI) {
   const basinAyar = kar.ayar?.basin || 'yardimci';
   return `<div class="ph"><h2>🏋️ Antrenman</h2><span class="r">Haftalık odak · takım morali <b>${moralYazi(takimMorali(kar, D))}</b> · kondisyon ortalaması <b>%${kondO}</b></span></div>
   <div class="ant-izgara">${Object.entries(ANTRENMAN).map(kart).join('')}</div>
+  ${kisiselAntrenman(S)}
   <div class="grid2">
     <div class="pnl"><div class="cap">😊 Oyuncu morali <span>düşükten yükseğe</span></div><div class="tw"><table class="lt dar-lt"><tbody>${O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td><b>${esc(o.soyad)}</b> <span class="dim">${o.mevki}</span></td><td class="r"><span class="mrl ${moralRenk(moralAl(kar, o.id))}">${moralYazi(moralAl(kar, o.id))}</span></td><td class="r dim">%${o.sakat ? '—' : Math.round(o.kondisyon ?? 100)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="pnl"><div class="cap">🎙️ Basın toplantıları</div><div class="bd"><p class="dim">Maç önü ve sonu toplantılarına kim katılsın?</p><div class="row">${[['ben', 'Ben katılırım'], ['asistan', 'Yardımcım katılsın']].map(([v, a]) => `<button class="sp ${basinAyar === v ? 'on' : ''}" data-act="basinAyar" data-v="${v}">${a}</button>`).join('')}</div></div></div>

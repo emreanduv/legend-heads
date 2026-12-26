@@ -8,6 +8,7 @@ import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
+import { kulubeKur } from './kulube.js';
 import { inkFor, chipZemin, acikYazi } from '../ui/parca.js';
 import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
@@ -130,7 +131,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     for (const k in yer) if (kok.style[k] !== yer[k]) kok.style[k] = yer[k];
   }
   oturt();
-  function resize() { oturt(); DPR = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); F = Math.max(W, H * 1.35) * 0.82; }
+  let KL = null;                                               // kulübe paneli (aşağıda kurulur)
+  function resize() { oturt(); KL?.yerlestir(); DPR = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); F = Math.max(W, H * 1.35) * 0.82; }
   /* telefon döndürülünce (iOS'ta 'resize' yeni boyuttan önce gelebiliyor) boyut gecikmeli ve her karede yeniden denetlenir */
   const resizeGec = () => { resize(); setTimeout(resize, 120); setTimeout(resize, 400); };
   window.addEventListener('resize', resizeGec); window.addEventListener('orientationchange', resizeGec); window.visualViewport?.addEventListener('resize', resizeGec); window.visualViewport?.addEventListener('scroll', oturt); resize();
@@ -208,12 +210,22 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     MD?.olay(tur, takim);
     if (tur === 'gol') tekrarIste = true;
     if (tur === 'sakat' && M.sonSakat?.team === yonetici && takimlar && yonetici >= 0 && !M.asistan[yonetici]) sakatPanelIste = true;
-    if (tur === 'degisiklik' && $('.dgp')) degCiz();
+    if (tur === 'degisiklik' && $('.dgp')) degCiz(); if (tur && tur !== 'basla') KL?.guncelle(true);
   }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
   const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
-  AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // FM tarzı anlatım satırı
+  AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // anlatım satırı
+  /* kulübe: bilgisayarda, kendi maçında; dar ekranda eski düzen */
+  if (yonetici >= 0 && takimlar && !oyna && kok.appendChild) {
+    KL = kulubeKur({ kok, M, t: yonetici, dil, esc, renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], bilgi: m => evt(m), degisti: () => zihTaze(),
+      degisiklikAc: (cikan, giren) => {
+        if (!running || M.bitti || M.penaltilar || tekrar) return;
+        if (!$('.dgp')) { if (M.devreArasi) { $('.devre').hidden = true; degPanel(true); } else degPanel(); }
+        const c = M.players.filter(p => p.team === yonetici).indexOf(cikan), g = giren ? M.yedek[yonetici].indexOf(giren) : -1;
+        dgSecim = { cik: c >= 0 ? c : null, gir: g >= 0 ? g : null }; degCiz();
+      } });
+  }
   function yorumYaz(t, takim) { if (hizli || !t) return; evEl.textContent = t; evEl.classList?.remove?.('goal', 'kart', 'kirmizi', 'var', 'ofsayt', 'penalti'); evEl.classList?.add?.('yorum'); evEl.style?.setProperty?.('--tk', takim === 0 || takim === 1 ? KIT[takim].shirt : 'transparent'); }
   if (typeof window !== 'undefined' && window.__CBM_TEST) window.__M = M;   // yalnız otomatik testler
   M.devreBekle = true;                                        // devre arası: menajer ekranı, değişiklik, taktik
@@ -281,7 +293,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     uygulaAnlik(tekrar.canli); M.poss = tekrar.poss; tekrar = null;
     $('.tekrar').hidden = true; $('.tekrar-r').hidden = true;
   }
-  /* ---------- devre arası oyuncu tablosu (FM2010'daki soyunma odası): her oyuncunun kondisyonu, morali ve devre notu.
+  /* ---------- devre arası oyuncu tablosu : her oyuncunun kondisyonu, morali ve devre notu.
      Moral kariyerdeki gerçek moraldir; takım konuşmasından sonra etkisi ok ile görünür. Kondisyon maçtaki gerçek yorgunluk. ---------- */
   const MORAL_Y = v => (dil === 'en' ? (v <= 5 ? 'Very poor' : v <= 8 ? 'Poor' : v <= 11 ? 'Okay' : v <= 14 ? 'Good' : v <= 17 ? 'Very good' : 'Superb') : (v <= 5 ? 'Çok kötü' : v <= 8 ? 'Kötü' : v <= 11 ? 'Vasat' : v <= 14 ? 'İyi' : v <= 17 ? 'Çok iyi' : 'Mükemmel'));
   function devreOyuncular() {
@@ -295,7 +307,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       return `<tr${p.sakat ? ' class="sak"' : ''}><td class="mv">${esc(p.o.mevki || '')}</td><td class="ad">${esc(p.ad)}${p.sakat ? ' ✚' : ''}</td><td><span class="kb"><b style="width:${k}%" class="${k < 70 ? 'd' : k < 82 ? 'o' : ''}"></b></span>${k}%</td><td class="ml ${mv <= 8 ? 'kotu' : mv <= 11 ? 'orta' : 'iyi'}">${MORAL_Y(mv)}${ok}</td><td class="nt ${n >= 7.5 ? 'cok' : n >= 6.8 ? 'iyi' : n < 6 ? 'zayif' : ''}">${n.toFixed(1)}</td></tr>`;
     }).join('')}</tbody></table></div>`;
   }
-  /* ---------- maç sonu oyuncu notları (FM2010 maç raporu): iki takımın da her oyuncusu, oyuna girip çıkanlar dahil;
+  /* ---------- maç sonu oyuncu notları : iki takımın da her oyuncusu, oyuna girip çıkanlar dahil;
      gol, asist, kart, giriş/çıkış dakikası, kondisyon ve maç notu. Menajerin takımı açık gelir, öbür takım sekmeyle ---------- */
   let sonSekme = yonetici >= 0 ? yonetici : 0;
   function sonSatirlar(t) {
@@ -322,6 +334,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
         `<tr class="${x.k == null ? 'cikti' : ''}${x.sak ? ' sak' : ''}"><td class="mv">${esc(x.mv)}</td><td class="ad">${esc(x.ad)}${x.n === enIyi ? ' <i class="yz">★</i>' : ''}${x.sak ? ' ✚' : ''}</td><td class="ol">${x.ol}</td><td>${x.k == null ? '' : `<span class="kb"><b style="width:${x.k}%" class="${x.k < 70 ? 'd' : x.k < 82 ? 'o' : ''}"></b></span>${x.k}%`}</td><td class="nt ${x.n >= 7.5 ? 'cok' : x.n >= 6.8 ? 'iyi' : x.n < 6 ? 'zayif' : ''}">${x.n.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   /* ---------- devre arası ---------- */
+  /* kulübe panelinden de değişebilir: düğmeler hep M.T'yi gösterir */
+  function zihTaze() { for (const b of kok.querySelectorAll('.devre [data-m=zih]')) b.classList.toggle('on', b.dataset.v === M.T[yonetici].zihniyet); }
   function devreAc() {
     devreGosterildi = true;
     const s = M.sonuc(), g = s.goller;
@@ -520,7 +534,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (!kar) ctx.stroke();
     ctx.restore();
   }
-  /* ---------- FM2010 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
+  /* ---------- 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
   let ikiB = (() => { try { const v = localStorage.getItem('cbm-2b'); if (v == null && localStorage.getItem('cbm.gorunum') === 'modern') return false; return v !== '0'; } catch (e) { return true; } })();   // Modern'i seçmiş oyuncu 3B'ye en yakın Yayın kamerasıyla başlar
   function render2B() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -558,11 +572,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let lastMin = -1;
   function updHud(z) {
     const m = Math.floor(M.clock / 60);
-    /* FM2010 saati: oyun sırasında dakika:saniye (52:31), uzatma dakikalarında 45:00 +1:23; devre arası, bitiş ve penaltıda kısa yazı */
+    /* saat: oyun sırasında dakika:saniye (52:31), uzatma dakikalarında 45:00 +1:23; devre arası, bitiş ve penaltıda kısa yazı */
     const SIN = [0, 45, 90, 105, 120][M.half] || 90, sn = Math.floor(M.clock), ss = x => String(x).padStart(2, '0');
     const yazi = M.bitti || M.penaltilar || M.devreArasi ? M.saatYazi() : m >= SIN ? `${SIN}:00 +${Math.floor((sn - SIN * 60) / 60)}:${ss((sn - SIN * 60) % 60)}` : `${m}:${ss(sn % 60)}`;
     if (m !== lastMin && canliEl) canliEl.innerHTML = akisGrafik({ akis: M.akisSimdi() }, KIT, [], { kucuk: true });   // canlı baskı şeridi, dakikada bir
-    if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); }
+    if (m !== lastMin || z) { cizgiIsaret(); canliCiz(z); KL?.guncelle(z); }
     // G155: saniye hanesi hızlı oyunda her karede değişir; göz okuyamaz, DOM boşuna yorulur: dakika değişmedikçe en çok saniyede 5 kez
     const simdi = performance.now(), saatVakti = simdi - clkT >= 200 || M.bitti || M.devreArasi || M.penaltilar;
     if (m !== lastMin || z || (yazi !== clkEl.textContent && saatVakti)) { lastMin = m; clkT = simdi; clkEl.textContent = yazi;
@@ -576,7 +590,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (s2.textContent !== y2) s2.textContent = y2;
   }
 
-  /* ---------- önemli anlar (FM2010'daki "Önemli anlar / Tam maç" seçimi): pozisyon yokken maç ekranda hızla akar,
+  /* ---------- önemli anlar : pozisyon yokken maç ekranda hızla akar,
      top son üçte bire girince, şut, korner, penaltı, tehlikeli serbest vuruş ve gol sevincinde seçilen hıza döner ---------- */
   const ATLA_K = 14, atlaEl = $('.atla-r');
   const ileri = (t, x) => (M.sagaMi(t) ? x : L - x);
@@ -591,14 +605,14 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const yeni = kritikT <= 0; if (yeni !== atla) { atla = yeni; if (atlaEl) atlaEl.hidden = !atla; }
   }
 
-  /* ---------- maç içi canlı puan durumu (FM2010'daki küçük tablo): aynı günün öbür maçlarının skorları gol dakikalarıyla
+  /* ---------- maç içi canlı puan durumu : aynı günün öbür maçlarının skorları gol dakikalarıyla
      maçın saatine göre işlenir (o maçlar gerçekte oynandı, sonuçları kayıtlı); sıralar gol oldukça değişir ---------- */
   const canliEl2 = $('.canli'); let canliAcik = false, canliDk = -1, canliKaydi = -1e9;
   canliEl2?.querySelector?.('.ck')?.addEventListener('scroll', () => { if (!canliOtoKaydir) canliKaydi = performance.now(); }, { passive: true });
   let canliOtoKaydir = false;
   /* panel düğme sırasının hemen altından başlar (dik ekranda düğmeler iki sıra olur; panel hiçbir düğmenin üstüne binmez) */
   function canliYerlestir() {
-    if (!canliEl2 || canliEl2.hidden) return;
+    if (!canliEl2 || canliEl2.hidden || KL?.acik()) return;
     const c = $('.ctrls')?.getBoundingClientRect?.(), k = kok.getBoundingClientRect?.();
     if (c && k) { const ust = c.bottom - k.top + 8; canliEl2.style.top = ust + 'px'; canliEl2.style.maxHeight = Math.max(150, k.height - ust - 150) + 'px'; }
   }
@@ -606,7 +620,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   if (canliEl2) { let v = null; try { v = localStorage.getItem('cbm-canli'); } catch (e) { /* */ } canliAcik = v ? v === '1' : (window.innerWidth || 0) >= 900; canliEl2.hidden = !canliAcik; }
   function canliSirala(T) { return Object.values(T).sort((a, b) => b.p - a.p || (b.a - b.y) - (a.a - a.y) || b.a - a.a || String(a.id).localeCompare(String(b.id))); }
   function canliCiz(zorla) {
-    if (!canli || !canliEl2 || !canliAcik) return;
+    if (!canli || !canliEl2 || !(canliAcik || KL?.acik())) return;
     canliYerlestir();
     const dk = Math.floor(M.clock / 60); if (!zorla && dk === canliDk) return; canliDk = dk;
     const T = {}; for (const id of canli.ids) T[id] = { id, o: 0, p: 0, a: 0, y: 0 };
@@ -631,7 +645,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     canliEl2.querySelector('.cd').innerHTML = skorlar.map(([e, a, b, d]) => `<span>${esc(canli.ad(e))} <b>${a}-${b}</b> ${esc(canli.ad(d))}</span>`).join('');
   }
 
-  /* ---------- zaman çizgisi: gol, kart ve oyuncu değişikliği dakikasında işaret (FM2010'daki alt çizgi gibi) ---------- */
+  /* ---------- zaman çizgisi: gol, kart ve oyuncu değişikliği dakikasında işaret  ---------- */
   const tlEl = $('.tl'); let isaretImza = '';
   function cizgiIsaret() {
     if (!tlEl || typeof document === 'undefined' || !tlEl.querySelectorAll || !tlEl.appendChild) return;
@@ -745,7 +759,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'ikinciYari') { $('.devre').hidden = true; $('.dgp')?.remove(); if (paused) durdur(false); M.devreDevam(); updHud(true); }
     else if (m === 'dvDegis') { $('.devre').hidden = true; degPanel(true); }
     else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; (M.konusmaEtki ||= {})[yonetici] = k.etki; devreGosterildi = false; devreAc(); }
-    else if (m === 'zih') { M.T[yonetici].zihniyet = e.target.closest('[data-v]').dataset.v; devreGosterildi = false; devreAc(); }
+    else if (m === 'zih') { const v = e.target.closest('[data-v]').dataset.v; if (KL) KL.ver('zihniyet', v); else M.T[yonetici].zihniyet = v; zihTaze(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }
     else if (m === 'dgGir') { dgSecim.gir = +e.target.closest('[data-v]').dataset.v; degCiz(); }
@@ -754,7 +768,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       if (cik && gir && M.degistir(t, cik, gir, true)) { dgSecim = { cik: null, gir: null }; degCiz(); }
     }
   }, sg);
-  /* ---------- oyuncu değişikliği paneli (FM gibi: 5 hak, 3 ara) ---------- */
+  /* ---------- oyuncu değişikliği paneli (5 hak, 3 ara) ---------- */
   let dgSecim = { cik: null, gir: null }, dgDurdurdu = false;
   const MVKSA = { KL: 'KL', SĞB: 'SĞB', STP: 'STP', SLB: 'SLB', DOS: 'DOS', MOS: 'MOS', SĞO: 'SĞO', SLO: 'SLO', OOS: 'OOS', SĞK: 'SĞK', SLK: 'SLK', SF: 'SF' };
   function degPanel(devre = false) {

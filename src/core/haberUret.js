@@ -29,8 +29,9 @@ const ligAd = (D, lk) => A(D.ligler[lk]?.ad) || '';
 const SY = n => DILK.en ? SAYI_EN(n) : sayiYazi(n);
 
 /* bir takımın ligdeki güncel serisi */
-export function seri(sz, id, lig) {
-  const L = sz.maclar.filter(m => !m.kupa && m.s && (m.ev === id || m.dep === id) && (!lig || !m.lig || m.lig === lig)).sort((a, b) => (b.zaman || '').localeCompare(a.zaman || ''));
+/* bas: yalnız o günden sonraki maçlar (yeni gelen hocanın serisi öncekinin maçlarını saymaz) */
+export function seri(sz, id, lig, bas = '') {
+  const L = sz.maclar.filter(m => !m.kupa && m.s && (!bas || (m.zaman || '').slice(0, 10) >= bas) && (m.ev === id || m.dep === id) && (!lig || !m.lig || m.lig === lig)).sort((a, b) => (b.zaman || '').localeCompare(a.zaman || ''));
   const r = L.map(m => { const [a, y] = m.ev === id ? m.s : [m.s[1], m.s[0]]; return a > y ? 'G' : a === y ? 'B' : 'M'; });
   const say = f => { let n = 0; for (const x of r) { if (!f(x)) break; n++; } return n; };
   return { G: say(x => x === 'G'), M: say(x => x === 'M'), Y: say(x => x !== 'M'), K: say(x => x !== 'G'), son: r[0] };

@@ -1,5 +1,7 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
 import './core/depoKoru.js';   // localStorage dolunca ayar yazımları düşmesin (önce önbellekler boşaltılır)
+import * as TKP from './core/takip.js';
+import * as PZ from './ui/pazar.js';
 import { kkYaz, kkIsaret, kkKesinti, kkTemizle, depoDurum } from './core/karaKutu.js';
 import './muzik/mranduv-fm.js';   // Mr. Anduv! FM (ortak radyo: emreanduv/kervan-yolu www/muzik/mranduv-fm.js)
 import { FM_LISTE } from './muzik/liste.js';
@@ -22,7 +24,7 @@ import './ui/cbm4.css';
 import './ui/koyu.css';
 import './mac/mac.css';
 
-import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla } from './core/dunya.js';
+import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla, kulupGucu } from './core/dunya.js';
 /* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
@@ -57,6 +59,7 @@ import { yatirimIste } from './core/tesis.js';
 import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
+import { hocaTaktik, hocaCevap } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -105,6 +108,7 @@ import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
 import { macHavasi } from './core/hava.js';
+import { progYaz, yardimciAyarla, gelisimAcik } from './core/gelisim.js';
 
 const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
@@ -326,7 +330,8 @@ const SONRA = {
     let kid = kulupEsle(D, k.kulup, UI.yeniD);
     if (!kid) {                                               // kulüp güncel kadrolarda yok: kariyerin kendi kadrolarıyla, ilk günkü dünyası kurulur
       UI.yeniKaynak = kaynakOku() || TURETILMIS; UI.yeniD = dunyaUret(D.tohum, UI.yeniKaynak); altLigKur(UI.yeniD);
-      kid = kulupEsle(D, k.kulup, UI.yeniD);
+      const A = D.kulupler[k.kulup], B = UI.yeniD.kulupler[k.kulup];          // aynı kadrolar: numara sabit; küme atlamış ya da adı değişmiş kulüp de bulunur
+      kid = B && (A.tsdb ?? null) === (B.tsdb ?? null) ? k.kulup : kulupEsle(D, k.kulup, UI.yeniD);
     }
     if (!kid) { UI.yeniD = null; tost(TT('Bu kulüple yeniden başlanamıyor. Yeni oyundan başka kulüp seçebilirsin.', 'This club cannot be restarted. Pick another club from New game.')); return; }
     UI.yeniKulup = kid; UI.yeniLig = UI.yeniD.kulupler[kid].lig.slice(0, 2);
@@ -565,6 +570,7 @@ function baslik() {
     <nav class="tabs">${sekmeler.map(t => `<button class="${cur === t[0] ? 'on' : ''}" data-act="nav" data-v="${t[0]}">${t[1]}</button>`).join('')}</nav></div>`;
 }
 function altSerit() {
+  const ms = MS.masaustuMu();                                 // bilgisayarda sol menü ve üst şerit aynı bilgiyi verir: yalnız ekrana özel düğmeler kalır
   let p = '', meta = '';
   if (UI.ekran === 'gercek') p = GD.pills();
   else if (UI.ekran === 'kadro') p = E.kadroPills(UI);
@@ -577,9 +583,10 @@ function altSerit() {
   else if (UI.ekran === 'lig' && S.kariyer?.sezon?.tur === 'challenge' && UI.kLig === S.kariyer.sezon.lig) p = E.ligPills(S.D, UI.kLig, 'kLig') + `<span class="sp ayrac">|</span><button class="sp ${UI.tabloGercek ? '' : 'on'}" data-act="tabloGercek" data-v="0">🏆 Challenge</button><button class="sp ${UI.tabloGercek ? 'on' : ''}" data-act="tabloGercek" data-v="1">🌍 Gerçek</button>`;
   else if (UI.ekran === 'kulupler' || UI.ekran === 'lig') p = E.ligPills(S.D, UI.kLig, 'kLig', false, ak => UI.ekran === 'kulupler' || !!S.kariyer?.sezon?.ligler?.[ak]);
   else if (UI.ekran === 'editor') p = E.ligPills(S.D, UI.edLig && S.D.ligler[UI.edLig] ? UI.edLig : (S.kariyer ? S.D.kulupler[S.kariyer.kulup].lig : 'tr'), 'edLig');
-  else if (S.kariyer) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
+  else if (S.kariyer && !ms) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
   if (S.kariyer) meta = `${esc(S.D.kulupler[S.kariyer.kulup].ad)} · <b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)}</b>${S.kariyer.gun ? ` · ${gunYazi(S.kariyer.gun)}` : ''}`;
   else meta = 'Kayıt bu cihazda tutulur';
+  if (ms) return p ? `<div class="subbar">${p}</div>` : '';
   return `<div class="subbar">${p}<span class="meta">${meta}</span></div>`;
 }
 
@@ -617,6 +624,7 @@ function govde() {
     case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
     case 'analist': return kar ? E.analist(S, UI) : E.menu(S, UI);
     case 'dinamik': return kar && !kar.issiz ? E.dinamikEkran(S, UI) : E.menu(S, UI);
+    case 'karsilastir': return kar ? PZ.karsilastir(S, UI) : E.menu(S, UI);
     case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
     case 'istatistik': return kar ? E.istatistik(S, UI) : E.menu(S, UI);
     case 'tarihce': return E.tarihce(S);
@@ -634,7 +642,7 @@ function govde() {
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
     case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
     case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); return E.macOnu(S, UI, sm, taktikAl(), rakipTaktik(S.D, rak), macGunuMu(sm)); }
-    case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !S.D.kulupler[UI.yol.ben]) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
+    case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !YOL.esle(UI.yol, S.D)) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
     default: return E.menu(S, UI);
   }
 }
@@ -930,7 +938,8 @@ const EYLEM = {
     UI.bildirim = `✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`; S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
   sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(); kaynakSil(); depoSil('dunya'); S.kariyer = null; UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
   grup: v => { UI.grup = v; render(); },
-  sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: ['ca', 'pa', 'deger', 'maas'].includes(v) ? -1 : 1 }; render(); },
+  kadroG: v => { UI.kadroG = v; render(); app.querySelector(`[data-act="kadroG"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: v.startsWith('oz:') || ['ca', 'pa', 'deger', 'maas', 'mac', 'gol', 'asist', 'sari', 'kir', 'form', 'milli', 'sk'].includes(v) ? -1 : 1 }; render(); },
   oyuncu: v => { if (UI.gorusme?.pid !== v) UI.gorusme = null; git('oyuncu', v); },
   kulup: v => git('kulup', v),
   macRapor: v => git('macrapor', v),
@@ -993,7 +1002,7 @@ const EYLEM = {
   yeniMod: v => { if (v === 'challenge' && !TAM.tamMi()) { tamAc('challenge'); return; } UI.yeniMod = v; if (v === 'challenge' && !GERCEK_LIGLER.includes(UI.yeniLig)) { UI.yeniLig = 'tr'; UI.yeniKulup = null; } git('yeni'); },
   tamAc: () => tamAc('menu'),
   /* 1923 Yolu (G151; Kaptan Mecit 1.8.0 ile aynı tarif, core/yol1923.js) */
-  yolBasla: () => { const id = UI.yolTakim; if (!S.D?.kulupler[id]) return; UI.yol = YOL.yeni(id); YOL.yaz(UI.yol); render(); },
+  yolBasla: () => { const id = UI.yolTakim; if (!S.D?.kulupler[id]) return; UI.yol = YOL.yeni(id, S.D.kulupler[id].tsdb); YOL.yaz(UI.yol); render(); },
   yolTam: () => tamAc('yol'),
   yolBirak: () => {
     const y = UI.yol; if (!y) return;
@@ -1001,7 +1010,7 @@ const EYLEM = {
     UI.yolOnay = false; UI.yol = null; YOL.yaz(null); render();
   },
   yolMac: v => {
-    const y = UI.yol, D = S.D; if (!y || YOL.bitti(y) || !D?.kulupler[y.ben]) return;
+    const y = UI.yol, D = S.D; if (!y || YOL.bitti(y) || !YOL.esle(y, D)) return;
     if (YOL.kilit(y, TAM.tamMi())) { tamAc('yol'); return; }
     const sonra = (skor, uz, rk) => {
       const pen = uz?.pen ? ` (${TT('pen.', 'pens')} ${uz.pen[0]}-${uz.pen[1]})` : uz?.uzatma ? ` (${TT('uz.', 'aet')})` : '';
@@ -1044,6 +1053,13 @@ const EYLEM = {
     dunyaKaydet(); render();
   },
   trSekme: v => { UI.trSekme = v; render(); },
+  pzSira: v => { const x = UI.pzS || { a: 'ca', y: -1 }; UI.pzS = x.a === v ? { a: v, y: -x.y } : { a: v, y: TKP.ilkYon(v) }; render(); },
+  pzDaha: () => { UI.pzN = (UI.pzN || 50) + 50; render(); },
+  pzTemizle: () => { UI.pzF = {}; UI.pzN = 50; render(); },
+  takip: v => { const r = TKP.takipDegis(S.D, S.kariyer, v); if (!r) return; if (r === 'dolu') tost(TT(`Takip listen dolu (${TKP.TAKIP_EN}). Önce birini çıkar.`, `Your shortlist is full (${TKP.TAKIP_EN}). Remove someone first.`)); else kariyerYaz(S.kariyer); render(); app.querySelector(`[data-act="takip"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  kars: v => { const K = UI.kars || []; UI.kars = K.includes(v) ? K.filter(x => x !== v) : [...K, v].slice(-2); render(); app.querySelector(`[data-act="kars"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  karsSil: () => { UI.kars = []; if (UI.ekran === 'karsilastir') git('transferler'); else render(); },
+  karsKadro: v => { const o = S.D.oyuncular[v], x = o && TKP.enIyim(S, o); if (!x) return; UI.kars = [v, x.id]; git('karsilastir'); },
   kupaSec: v => { UI.kupa = v; render(); },
   secSira: v => { UI.secSira = v; render(); },
   butceAktar: v => { const h = FN.butceAktar(S, +v); UI.bildirim = h || (+v > 0 ? '💶 1 M € maaş bütçesine aktarıldı.' : '💶 Maaş bütçesinden 1 M € transfer bütçesine aktarıldı.'); dunyaKaydet(); render(); },
@@ -1094,6 +1110,7 @@ const EYLEM = {
     if (kar.cikis.length > 30) kar.cikis = kar.cikis.slice(-30);
     kariyerYaz(kar); render();
   },
+  hocaCevap: v => { const kar = S.kariyer, i = v.lastIndexOf(':'), m = kar?.sezon?.maclar.find(x => x.id === v.slice(0, i)); if (!m || m.s) return; if (hocaCevap(S.D, kar, m, v.slice(i + 1))) kariyerYaz(kar); render(); },
   soylentiCevap: v => {
     const [pid, tur] = v.split(':'), kar = S.kariyer; if (!kar) return;
     const m = soylentiCevap(kar, S.D, pid, tur);
@@ -1231,6 +1248,8 @@ const EYLEM = {
   istLig: v => { UI.istLig = v; render(); },
   istSira: v => { UI.istSira = v; render(); },
   haberLig: v => { UI.haberLig = v; render(); },
+  progY: v => { const [id, y] = v.split(':'), o = S.D.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, null, y)) { dunyaKaydet(); render(); app.querySelector(`[data-act=progY][data-v="${v}"]`)?.focus({ preventScroll: true }); } },
+  progOto: () => { if (!gelisimAcik(S.kariyer)) return; const n = yardimciAyarla(S.D, S.kariyer); dunyaKaydet(); tost(n ? TT(`🧑‍🏫 ${n} oyuncu artık Otomatik: programı yardımcın seçiyor`, `🧑‍🏫 ${n} players now on automatic: your assistant picks their programme`) : TT('🧑‍🏫 Bütün oyuncular zaten Otomatik', '🧑‍🏫 All players are already on automatic')); render(); },
   antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
   basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
@@ -1312,7 +1331,7 @@ const EYLEM = {
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
-    const benT = taktikAl(), rakT = rakipTaktik(D, rakip.id);
+    const benT = taktikAl(), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
@@ -1414,7 +1433,12 @@ app.addEventListener('change', e => {
   if (to) { const [tur, hedef] = String(v).split(':'); if (TE.odakDegis(S, to, { tur, hedef, ad: tur === 'ulke' ? MT.ulkeAd(hedef) : undefined })) { UI.bildirim = 'Scoutun pazarı değişti; pazartesiden itibaren yeni pazarından rapor yazacak.'; kariyerYaz(S.kariyer); dunyaKaydet?.(); } render(); return; }
   if (f) { (UI.scF ||= {})[f] = v; UI.scN = 60; render(); } else if (g) { (UI.scG ||= {})[g] = v; if (g === 'tur') UI.scG.hedef = ''; render(); }
 });
+app.addEventListener('change', e => { const id = e.target.dataset?.prog, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-prog="${id}"]`)?.focus({ preventScroll: true }); } });   // kişisel antrenman programı
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
+app.addEventListener('change', e => { const a = e.target.dataset?.pzf; if (!a) return;   // oyuncu bul süzgeci: seçince hemen süzer
+  const F = UI.pzF ||= {}, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, m = a.match(/^oz(\d)([kv])$/);
+  if (m) { const x = ((F.oz ||= [])[m[1]] ||= ['', '']); x[m[2] === 'k' ? 0 : 1] = v; if (m[2] === 'k' && v && !x[1]) x[1] = '13'; for (let i = 0; i < 3; i++) F.oz[i] ||= ['', '']; } else F[a] = v;
+  UI.pzN = 50; render(); app.querySelector(`[data-pzf="${a}"]`)?.focus({ preventScroll: true }); });
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
 /* bozuk dosyada tarayıcının kendi İngilizce hatası ("Unexpected token…") yerine ne yapılacağını söyleyen yazı gösterilir */
@@ -1442,7 +1466,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) EYLEM.dizilis(e.target.value); const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
