@@ -392,7 +392,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const gk = players.find(o => o.gk && o.team !== t), gkUz = hyp(gk.x - hx, gk.y - hy);
       let ps = 0.8 + p.a.viz * 0.12 + p.a.pas * 0.06 - seriKontrol(p, hx, hy) * 0.55 - (gkUz < 9 ? 0.25 : 0) + (kosuyor ? 0.08 : -0.12);
       ps = clamp(ps, 0.03, 0.9);
-      S.push({ tip: 'ara', q, hx, hy, u: (ps * deger(t, hx, hy) * 1.05 - (1 - ps) * kayip(hx, hy) * 0.6) * (1 + zih(t) * 0.2) * (1 + tal(p, 'pas') * 0.25) });
+      S.push({ tip: 'ara', q, hx, hy, u: (ps * deger(t, hx, hy) * 1.05 - (1 - ps) * kayip(hx, hy) * 0.6) * (1 + Math.min(0, zih(t)) * 0.2) * (1 + tal(p, 'pas') * 0.25) });
     }
     // orta: kanattan ceza sahasına
     if (prx > 74 && (pry < 18 || pry > 50)) {
@@ -971,7 +971,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
           if (q === P || q.kosu > 0 || !(q.rol === 'SF' || q.rol === 'OOS' || q.hat === 'K2' || q.rol === 'SĞO' || q.rol === 'SLO' || q.dalan)) continue;
           const [qrx, qry] = rel(t, q.x, q.y);
           if (qrx < c.ol - 7 || qrx > c.ol) continue;
-          if (rnd() < 0.09 * (1 + q.a.tsz + q.a.ons * 0.5) * (1 + oy(1 - t, 'hat') * (prs(1 - t) > 0 ? 2.2 : 1.1)) * (1 + zih(t) * (zih(t) > 0 ? 0.8 : 0.3)) * (zih(1 - t) < 0 ? 0.55 : 1))   // öndeki hattın arkası koşu yoludur; hücumda koşu artar, savunmada kapanan takım yol vermez
+          if (rnd() < 0.09 * (1 + q.a.tsz + q.a.ons * 0.5) * (1 + oy(1 - t, 'hat') * (prs(1 - t) > 0 ? 2.2 : 1.1)) * (1 + zih(t) * (zih(t) > 0 ? 1.8 : 0.3)) * (zih(1 - t) < 0 ? 0.55 : 1))   // öndeki hattın arkası koşu yoludur; hücumda koşu artar, savunmada kapanan takım yol vermez
             { q.kosu = 1.7; q.kh = wld(t, Math.min(c.ol + 13, L - 4), qry + (34 - qry) * 0.4); }
         }
       }
