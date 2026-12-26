@@ -1502,7 +1502,7 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
     const oldu = yeniDunyaTazele();
     const t = GV.guncelTarih().split('-').reverse().join('.');
     tost(oldu ? TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`)
-      : TT(`📋 Yeni kadrolar indi (${t}) · seçimin korunsun diye bu kariyer ekrandaki kadrolarla başlar`, `📋 New squads arrived (${t}) · this career keeps the squads on screen so your choice stays`));
+      : TT('📋 Yeni kadrolar indi · bu kariyer ekrandaki kadroyla başlar', '📋 New squads are in · this career starts with the squads on screen'));
     if (!S.kariyer && !UI.modal && UI.ekran === 'menu') render();
   });
 });
