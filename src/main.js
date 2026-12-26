@@ -541,6 +541,7 @@ function baslik() {
     <nav class="tabs">${sekmeler.map(t => `<button class="${cur === t[0] ? 'on' : ''}" data-act="nav" data-v="${t[0]}">${t[1]}</button>`).join('')}</nav></div>`;
 }
 function altSerit() {
+  const ms = MS.masaustuMu();                                 // bilgisayarda sol menü ve üst şerit aynı bilgiyi verir: yalnız ekrana özel düğmeler kalır
   let p = '', meta = '';
   if (UI.ekran === 'gercek') p = GD.pills();
   else if (UI.ekran === 'kadro') p = E.kadroPills(UI);
@@ -553,9 +554,10 @@ function altSerit() {
   else if (UI.ekran === 'lig' && S.kariyer?.sezon?.tur === 'challenge' && UI.kLig === S.kariyer.sezon.lig) p = E.ligPills(S.D, UI.kLig, 'kLig') + `<span class="sp ayrac">|</span><button class="sp ${UI.tabloGercek ? '' : 'on'}" data-act="tabloGercek" data-v="0">🏆 Challenge</button><button class="sp ${UI.tabloGercek ? 'on' : ''}" data-act="tabloGercek" data-v="1">🌍 Gerçek</button>`;
   else if (UI.ekran === 'kulupler' || UI.ekran === 'lig') p = E.ligPills(S.D, UI.kLig, 'kLig', false, ak => UI.ekran === 'kulupler' || !!S.kariyer?.sezon?.ligler?.[ak]);
   else if (UI.ekran === 'editor') p = E.ligPills(S.D, UI.edLig && S.D.ligler[UI.edLig] ? UI.edLig : (S.kariyer ? S.D.kulupler[S.kariyer.kulup].lig : 'tr'), 'edLig');
-  else if (S.kariyer) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
+  else if (S.kariyer && !ms) p = [['genel', 'Genel bakış'], ['taktik', '📋 Taktik'], ['fikstur', '📅 Fikstür'], ['lig', '🏆 Puan durumu']].map(x => `<button class="sp ${UI.ekran === x[0] ? 'on' : ''}" data-act="nav" data-v="${x[0]}">${x[1]}</button>`).join('');
   if (S.kariyer) meta = `${esc(S.D.kulupler[S.kariyer.kulup].ad)} · <b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)}</b>${S.kariyer.gun ? ` · ${gunYazi(S.kariyer.gun)}` : ''}`;
   else meta = 'Kayıt bu cihazda tutulur';
+  if (ms) return p ? `<div class="subbar">${p}</div>` : '';
   return `<div class="subbar">${p}<span class="meta">${meta}</span></div>`;
 }
 
@@ -898,7 +900,8 @@ const EYLEM = {
     UI.bildirim = `✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`; S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
   sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(); kaynakSil(); depoSil('dunya'); S.kariyer = null; UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
   grup: v => { UI.grup = v; render(); },
-  sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: ['ca', 'pa', 'deger', 'maas'].includes(v) ? -1 : 1 }; render(); },
+  kadroG: v => { UI.kadroG = v; render(); app.querySelector(`[data-act="kadroG"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: v.startsWith('oz:') || ['ca', 'pa', 'deger', 'maas', 'mac', 'gol', 'asist', 'sari', 'kir', 'form', 'milli', 'sk'].includes(v) ? -1 : 1 }; render(); },
   oyuncu: v => { if (UI.gorusme?.pid !== v) UI.gorusme = null; git('oyuncu', v); },
   kulup: v => git('kulup', v),
   macRapor: v => git('macrapor', v),

@@ -189,6 +189,7 @@ function kaynakKulupleri(L, lk, r) {
     const guc = clamp(Math.round(9 - 5 * (unSira * (0.85 * w) + tabloSira * (1 - 0.85 * w))), 4, 9);
     const km = c.km && KM.find(k => k.id === c.id);
     if (km) return { ...km, guc, kaynak: c };
+    if (/ of /.test(c.sehir || '')) c = { ...c, sehir: c.sehir.replace(/^.* of /, '') };   // açık veri idari birimin İngilizce adını veriyor ("delegation of El Omrane")
     if (!c.sehir || c.sehir === 'Şehir') {                             // kaynakta şehir yoksa: ülkenin şehirlerinden kullanılmayan biri
       const kul = new Set(L.kulupler.map(x => x.sehir)), aday = (ALT_SEHIR[lk] || []).filter(s => !kul.has(s));
       c = { ...c, sehir: aday[hash(c.id) % Math.max(1, aday.length)] || LIG_EK[lk]?.ulke || L.ad };

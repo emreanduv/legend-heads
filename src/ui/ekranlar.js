@@ -1,6 +1,6 @@
 /* Ekranlar: her biri HTML döndürür. Olaylar data-act / data-v ile main.js'te işlenir. */
 import { programPaneli, okYazi } from './antrenman.js';
-import { sonDegisim } from '../core/gelisim.js';
+import { sonDegisim, OZ_EN } from '../core/gelisim.js';
 import { oynayamaz } from '../core/kural.js';
 import { acikTeklifler } from '../core/teklif.js';
 import * as CAM from '../core/camia.js';
@@ -401,14 +401,60 @@ const formYazi = o => { const f = formOrt(o); return f == null ? '<span class="f
 export function kadro(S, UI, kid) {
   const D = S.D, k = D.kulupler[kid], benim = S.kariyer && S.kariyer.kulup === kid;
   let O = k.oyuncular.map(id => D.oyuncular[id]).filter(o => UI.grup === 'tum' || MEVKI[o.mevki].grup === UI.grup);
-  const { a, y } = UI.sira;
+  let { a, y } = UI.sira;
   const mm = benim && masaustuMu();
+  const gor = mm ? UI.kadroG || 'genel' : 'genel';
   const deg = { form: o => formOrt(o) ?? 0, no: o => o.no, ad: o => o.soyad, mevki: o => MEVKI_SIRA.indexOf(o.mevki) * 1000 - o.ca, yas: o => o.yas, uyruk: o => uyrukBilgi(o.uyruk).ad, ca: o => o.ca, pa: o => o.pa, deger: o => o.deger, maas: o => o.sozlesme.maas, soz: o => o.sozlesme.bitis, kond: o => o.kondisyon ?? 100, moral: o => moralAl(S.kariyer, o.id) };
+  if (gor !== 'genel') return kadroGorunum(S, UI, k, O, gor, deg);
+  if (!deg[a]) a = 'mevki';                                    // başka görünümde seçilen sıralama bu tabloda yok
   O.sort((p, q) => { const x = deg[a](p), z = deg[a](q); return (x < z ? -1 : x > z ? 1 : 0) * y; });
   const th = (key, ad, cls = '') => `<th class="${cls} srt ${a === key ? (y > 0 ? 'asc' : 'desc') : ''}" data-act="sirala" data-v="${key}">${ad}</th>`;
   const rows = O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td class="c num">${o.no}</td><td>${mevkiEt(o.mevki)}${o.ikinci.length ? `<span class="faint ikinci gizle-tel"> ${o.ikinci.join(' ')}</span>` : ''}</td><td class="adk"><span class="tel-bayrak">${bayrak(o.uyruk)} </span><b>${esc(oyuncuAdi(o))}</b> ${sakatRozet(o)}${kdRozet(o)}</td><td class="c${benim ? ' gizle-tel' : ''}">${yasYazi(o)}</td>${benim ? `<td class="c">${o.kondisyon ?? 100}%</td><td class="c"><span class="mrl ${moralRenk(moralAl(S.kariyer, o.id))}">${moralYazi(moralAl(S.kariyer, o.id))}</span></td>` : ''}${mm ? `<td class="c num">${formYazi(o)}</td>` : ''}<td class="gizle-tel">${bayrak(o.uyruk)}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="gizle-tel">${yildizHtml(yildiz(o.pa, YREF), 'var(--green)')}</td><td class="r gizle-tel">${para(o.deger)}</td><td class="r gizle-tel">${haftalik(o.sozlesme.maas)}</td><td class="c gizle-tel">${o.sozlesme.bitis}</td></tr>`).join('');
-  return `<div class="ph"><h2>${benim ? '👕 Kadrom' : '👕 Kadro'} · <g>${esc(k.ad)}</g></h2><span class="r">${O.length} oyuncu · başlığa dokunarak sıralayın</span></div>
+  return `<div class="ph"><h2>${benim ? '👕 Kadrom' : '👕 Kadro'} · <g>${esc(k.ad)}</g></h2><span class="r">${mm ? kadroSekme('genel') : `${O.length} oyuncu · başlığa dokunarak sıralayın`}</span></div>
    <div class="pnl"><div class="tw"><table class="kadro"><thead><tr>${th('no', 'No', 'c')}${th('mevki', 'Mevki')}${th('ad', 'Oyuncu')}${th('yas', 'Yaş', benim ? 'c gizle-tel' : 'c')}${benim ? th('kond', 'Kond.', 'c') + th('moral', 'Moral', 'c') : ''}${mm ? th('form', 'Form', 'c') : ''}${th('uyruk', 'Uyr.', 'gizle-tel')}${th('ca', 'Yetenek')}${th('pa', 'Potansiyel', 'gizle-tel')}${th('deger', 'Değer', 'r gizle-tel')}${th('maas', 'Maaş', 'r gizle-tel')}${th('soz', 'Sözleşme', 'c gizle-tel')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+/* Kadro tablosunun masaüstü görünümleri: aynı oyuncular özelliklerine, istatistiklerine ya da sözleşmelerine göre yan yana */
+const KADRO_GOR = [['genel', 'Genel'], ['ozellik', 'Özellikler'], ['istat', 'İstatistik'], ['sozlesme', 'Sözleşme']];
+const kadroSekme = g => `<span class="kd-sek" role="group">${KADRO_GOR.map(([k, a]) => `<button class="sp ${g === k ? 'on' : ''}" aria-pressed="${g === k}" data-act="kadroG" data-v="${k}">${a}</button>`).join('')}</span>`;
+/* sütun başlığı kısaltmaları [Türkçe, İngilizce]; üstüne gelince tam adı çıkar */
+const OZ_KISA = { bit: ['Bit', 'Fin'], uzs: ['Uzş', 'Lon'], pas: ['Pas', 'Pas'], ort: ['Ort', 'Cro'], srm: ['Sür', 'Dri'], ilk: ['İlk', 'Fir'], tek: ['Tek', 'Tec'], kaf: ['Kaf', 'Hea'], mrk: ['Mar', 'Mar'], kap: ['Kap', 'Tck'], dur: ['Dur', 'Set'],
+  krr: ['Kar', 'Dec'], ons: ['Öns', 'Ant'], poz: ['Poz', 'Pos'], tsz: ['Tsz', 'OtB'], viz: ['Viz', 'Vis'], sgk: ['Soğ', 'Cmp'], cls: ['Çal', 'Wor'], tko: ['Tkm', 'Tea'], lid: ['Lid', 'Ldr'], agr: ['Agr', 'Agg'],
+  hiz: ['Hız', 'Pac'], hzl: ['Hzl', 'Acc'], day: ['Day', 'Sta'], guc: ['Güç', 'Str'], cev: ['Çev', 'Agi'], den: ['Den', 'Bal'], zip: ['Zıp', 'Jum'], ref: ['Ref', 'Ref'], elk: ['Elk', 'Han'], bir: ['Bir', '1v1'], hav: ['Hav', 'Aer'], cik: ['Çık', 'Rus'], ayk: ['Ayk', 'Kic'] };
+function kadroGorunum(S, UI, k, O, gor, deg) {
+  const sz = S.kariyer?.sezon, gun = S.kariyer?.gun, en = DILK.en ? 1 : 0;
+  const kart = sz && gor === 'istat' ? IS.kartSay(sz) : { sari: {}, kirmizi: {} };
+  const say = (h, o) => h?.[o.id] || 0, sf = v => v || '<span class="faint">0</span>';
+  const ozC = kk => ({ k: `oz:${kk}`, ad: OZ_KISA[kk][en], ip: en ? OZ_EN[kk] : OZ_AD[kk], v: o => o.oz[kk] ?? 0, h: (o, dg) => o.oz[kk] == null ? '—' : `<b class="rt ${ozRenk(o.oz[kk])}">${o.oz[kk]}</b>${dg[kk] ? `<i class="kd-ok ${dg[kk] > 0 ? 'u' : 'd'}">${dg[kk] > 0 ? '▲' : '▼'}</i>` : ''}` });
+  const st = {
+    mac: { k: 'mac', ad: 'Maç', v: o => say(sz?.mac, o), h: o => sf(say(sz?.mac, o)) },
+    gol: { k: 'gol', ad: 'Gol', v: o => say(sz?.gol, o), h: o => sf(say(sz?.gol, o)) },
+    asist: { k: 'asist', ad: 'Asist', v: o => say(sz?.asist, o), h: o => sf(say(sz?.asist, o)) },
+    sari: { k: 'sari', ad: 'Sarı kart', v: o => say(kart.sari, o), h: o => sf(say(kart.sari, o)) },
+    kir: { k: 'kir', ad: 'Kırmızı kart', v: o => say(kart.kirmizi, o), h: o => sf(say(kart.kirmizi, o)) },
+    form: { k: 'form', ad: 'Form', v: deg.form, h: formYazi },
+    kond: { k: 'kond', ad: 'Kond.', v: deg.kond, h: o => `${o.kondisyon ?? 100}%` },
+    moral: { k: 'moral', ad: 'Moral', v: deg.moral, h: o => `<span class="mrl ${moralRenk(moralAl(S.kariyer, o.id))}">${moralYazi(moralAl(S.kariyer, o.id))}</span>` },
+    milli: { k: 'milli', ad: 'Milli maç', v: o => o.milliMac || 0, h: o => sf(o.milliMac || 0) },
+    deger: { k: 'deger', ad: 'Değer', r: 1, v: deg.deger, h: o => para(o.deger) },
+    maas: { k: 'maas', ad: 'Maaş', r: 1, v: deg.maas, h: o => haftalik(o.sozlesme.maas) },
+    soz: { k: 'soz', ad: 'Bitiş', v: deg.soz, h: o => o.sozlesme.bitis <= S.D.sezon + 1 ? `<b class="kd-bit">${o.sozlesme.bitis}</b>` : o.sozlesme.bitis },
+    sk: { k: 'sk', ad: 'Serbest kalma bedeli', r: 1, v: o => o.sozlesme.sk || 0, h: o => o.sozlesme.sk ? para(o.sozlesme.sk) : '<span class="faint">—</span>' },
+    ca: { k: 'ca', ad: 'Yetenek', v: deg.ca, h: o => yildizHtml(yildiz(o.ca, YREF)) },
+    pa: { k: 'pa', ad: 'Potansiyel', v: deg.pa, h: o => yildizHtml(yildiz(o.pa, YREF), 'var(--green)') },
+  };
+  const kaleci = UI.grup === 'K';
+  const C = gor === 'ozellik' ? [...(kaleci ? OZELLIK.kaleci : OZELLIK.teknik), ...OZELLIK.zihinsel, ...OZELLIK.fiziksel].map(x => ozC(x[0]))
+    : (gor === 'istat' ? ['mac', 'gol', 'asist', 'sari', 'kir', 'form', 'kond', 'moral', 'milli'] : ['ca', 'pa', 'deger', 'maas', 'soz', 'sk']).map(x => st[x]);
+  const T = { no: deg.no, mevki: deg.mevki, ad: deg.ad, yas: deg.yas, ...Object.fromEntries(C.map(c => [c.k, c.v])) };
+  const a = T[UI.sira.a] ? UI.sira.a : 'mevki', y = T[UI.sira.a] ? UI.sira.y : 1;
+  O.sort((p, q) => { const x = T[a](p), z = T[a](q); return (x < z ? -1 : x > z ? 1 : 0) * y || deg.mevki(p) - deg.mevki(q); });
+  const th = (key, ad, cls = '', ip = '') => `<th class="${cls} srt ${a === key ? (y > 0 ? 'asc' : 'desc') : ''}" data-act="sirala" data-v="${key}"${ip ? ` title="${esc(ip)}" data-ceviri="yok"` : ''}>${ad}</th>`;
+  const satir = o => { const dg = gor === 'ozellik' && gun ? sonDegisim(o, gun) : {};
+    return `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td class="c num">${o.no}</td><td>${mevkiEt(o.mevki)}</td><td class="adk"><b title="${esc(oyuncuAdi(o))}">${esc(gor === 'ozellik' ? o.soyad || o.ad : oyuncuAdi(o))}</b> ${sakatRozet(o)}${kdRozet(o)}</td><td class="c">${yasYazi(o)}</td>${C.map(c => `<td class="${c.r ? 'r' : 'c'}">${c.h(o, dg)}</td>`).join('')}</tr>`; };
+  return `<div class="ph"><h2>👕 Kadrom · <g>${esc(k.ad)}</g></h2><span class="r">${kadroSekme(gor)}</span></div>
+   <div class="pnl"><div class="tw"><table class="kadro kd-${gor}"><thead><tr>${th('no', 'No', 'c')}${th('mevki', 'Mevki')}${th('ad', 'Oyuncu')}${th('yas', 'Yaş', 'c')}${C.map(c => th(c.k, c.ad, c.r ? 'r' : 'c', c.ip)).join('')}</tr></thead><tbody>${O.map(satir).join('')}</tbody></table></div></div>
+   ${gor === 'ozellik' ? `<p class="dim kd-not">${TT('Başlığın üstüne gelince özelliğin adı çıkar, tıklayınca ona göre sıralanır. ▲ ▼ son iki ayda gelişen ve gerileyen özellikler.', 'Hover over a heading to see the attribute, click to sort by it. ▲ ▼ mark attributes that rose or fell in the last two months.')}</p>` : ''}`;
 }
 
 /* ---------- Oyuncu kartı ---------- */
