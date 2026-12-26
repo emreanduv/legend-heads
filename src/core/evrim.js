@@ -8,6 +8,7 @@ import { LIG_SIRASI } from '../data/ligler.js';
 import { altMi } from './altlig.js';
 import { tumKurallar } from './kural.js';
 import { tesisSeviye, TESIS_ADIM } from './tesis.js';
+import { PROGRAM, progAl } from './gelisim.js';
 
 const FIZIK = ['hiz', 'hzl', 'day', 'cev', 'zip', 'den'];
 const ZIHIN = ['krr', 'ons', 'poz', 'sgk', 'lid', 'tko', 'viz'];
@@ -20,12 +21,14 @@ export function haber(D, h) { (D.haberler ||= []).unshift({ s: D.sezon, ...h });
 export function ozAyarla(o, hedef, r) {
   const w = AGIRLIK[o.mevki], KL = o.mevki === 'KL';
   const anahtarlar = TUM.filter(k => KL || !KALECI_OZ.includes(k));
+  const calisilan = o.prog ? PROGRAM[progAl(o).o].oz : [];             // kişisel antrenman programı yaz arasındaki gelişimi de yönlendirir
   for (let i = 0; i < 90; i++) {
     const ca = yetenekHesapla(o.oz, o.mevki);
     if (Math.abs(ca - hedef) <= 1) break;
     const art = ca < hedef;
     const agirlik = k => {
       let a = w[k] ?? (KALECI_OZ.includes(k) ? 0 : 0.4);
+      if (art && calisilan.includes(k)) a = Math.max(a, 1) * 2.5;
       if (art && o.yas >= 28 && FIZIK.includes(k)) a *= 0.1;          // 28'den sonra fizik artmaz
       if (art && o.yas <= 21 && ZIHIN.includes(k)) a *= 1.4;
       if (!art && o.yas >= 30 && FIZIK.includes(k)) a = Math.max(a, 1) * 3;
@@ -46,7 +49,7 @@ export function ozAyarla(o, hedef, r) {
 
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
 export function gelisim(o, K, duzenli, r, mac = null) {
-  const a = o.yas + (o.mevki === 'KL' ? -2 : 0), bosluk = Math.max(0, o.pa - o.ca);
+  const a = o.yas + (o.mevki === 'KL' ? -2 : 0), sg = o.sg || 0, bosluk = Math.max(0, o.pa - (o.ca - sg));   // sg: sezon içi antrenmanda değişen (gelisim.js); yıllık hesaptan düşülür
   const tf = 0.8 + (K?.ekip?.antrenor ?? 8) / 50 + (K ? (tesisSeviye(K, 'antrenman') - 10) / TESIS_ADIM : 0), pf = 0.75 + (o.kisilik?.pro ?? 11) / 40;
   /* forma süresi: geçen sezon oynadığı maç sayısı (yoksa kadrodaki yeri). Genç oynadıkça gelişir. */
   const of = mac != null && a <= 23 ? (mac >= 25 ? 1.15 : mac >= 12 ? 1 : mac >= 4 ? 0.8 : 0.6) : duzenli ? 1 : a <= 21 ? 0.7 : 0.5;
@@ -58,7 +61,9 @@ export function gelisim(o, K, duzenli, r, mac = null) {
   else if (a <= 34) d = -(3 + r() * 4.5) / Math.sqrt(pf);
   else d = -(5 + r() * 6);
   if (a <= 24 && r() < 0.04) d += 6 + r() * 10;                       // patlama
-  const hedef = clamp(Math.round(o.ca + d), 25, a <= 30 ? o.pa : o.ca);
+  let hedef = clamp(Math.round(o.ca - sg + d), 25, a <= 30 ? o.pa : o.ca);
+  if (sg > 0) hedef = Math.max(hedef, o.ca);                           // sezonda kazandığını yazın geri vermez
+  delete o.sg; delete o.gb; delete o.gs;
   if (hedef !== o.ca) ozAyarla(o, hedef, r);
 }
 

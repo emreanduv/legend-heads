@@ -1,6 +1,7 @@
 /* Gelen kutusu, Haber Merkezi, basın toplantısı, antrenman; Genel Bakış ve oyuncu sayfası panelleri (FM2010 menajer çizgisi) */
 import { esc, tchip } from './parca.js';
 import { GONDEREN, KATEGORI, okunmamis } from '../core/posta.js';
+import { kisiselAntrenman } from './antrenman.js';
 import { ANTRENMAN, antrenmanAl, moralAl, moralYazi, moralRenk, takimMorali, seviyeYazi, GORUSME, gorusmeBekle } from '../core/iliski.js';
 import { gunYazi, gunKisa } from '../core/takvim.js';
 import { etkiYazi } from '../core/basin.js';
@@ -89,6 +90,7 @@ export function antrenman(S, UI) {
   const basinAyar = kar.ayar?.basin || 'yardimci';
   return `<div class="ph"><h2>🏋️ Antrenman</h2><span class="r">Haftalık odak · takım morali <b>${moralYazi(takimMorali(kar, D))}</b> · kondisyon ortalaması <b>%${kondO}</b></span></div>
   <div class="ant-izgara">${Object.entries(ANTRENMAN).map(kart).join('')}</div>
+  ${kisiselAntrenman(S)}
   <div class="grid2">
     <div class="pnl"><div class="cap">😊 Oyuncu morali <span>düşükten yükseğe</span></div><div class="tw"><table class="lt dar-lt"><tbody>${O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td><b>${esc(o.soyad)}</b> <span class="dim">${o.mevki}</span></td><td class="r"><span class="mrl ${moralRenk(moralAl(kar, o.id))}">${moralYazi(moralAl(kar, o.id))}</span></td><td class="r dim">%${o.sakat ? '—' : Math.round(o.kondisyon ?? 100)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="pnl"><div class="cap">🎙️ Basın toplantıları</div><div class="bd"><p class="dim">Maç önü ve sonu toplantılarına kim katılsın?</p><div class="row">${[['ben', 'Ben katılırım'], ['asistan', 'Yardımcım katılsın']].map(([v, a]) => `<button class="sp ${basinAyar === v ? 'on' : ''}" data-act="basinAyar" data-v="${v}">${a}</button>`).join('')}</div></div></div>

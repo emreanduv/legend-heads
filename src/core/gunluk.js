@@ -20,7 +20,9 @@ import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
+import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
+import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
@@ -152,9 +154,10 @@ export function gunGec(S, hook = {}) {
   iyilestir(D, yarin);
   for (const o of sakatOnce) if (!o.sakat) posta({ kat: 'saglik', onem: 1, baslik: T(`${OT(o)} takıma döndü`, `${OT(o)} back in training`), metin: T(`${OT(o)} sakatlığını atlattı ve takımla çalışmalara başladı. Maç kadrosunda yer alabilir.`, `${OT(o)} has recovered from injury and is training with the squad. He is available for selection.`), ref: { oyuncu: o.id } });
   const A = ANTRENMAN[antrenmanAl(kar)], r = rng((hash(ben + yarin) ^ (sz.tohum || 7)) >>> 0);
+  const yog = o => YOGUN[sz.tur === 'serbest' ? progAl(o).y : 'normal'];   // kişisel antrenman yoğunluğu
   for (const o of kadro()) {
     if (o.sakat || oynayamaz(o)) continue;
-    if (r() < 0.0008 * A.risk * riskCarpani(D.kulupler[ben]) * (macRiski(o, 1) / 0.022)) {
+    if (r() < 0.0008 * A.risk * yog(o).risk * riskCarpani(D.kulupler[ben]) * (macRiski(o, 1) / 0.022)) {
       const s = sakatlikUret(o, r, D.kulupler[ben], yarin); sakatla(D, o, s);
       posta({ kat: 'saglik', onem: 2, baslik: T(`Antrenmanda sakatlık: ${OT(o)}`, `Training injury: ${OT(o)}`), metin: T(`${OT(o)} antrenmanda sakatlandı (${s.tur}). Sağlık ekibinin tahmini: ${donusYazi(s)} sahalardan uzak kalacak.`, `${OT(o)} was injured in training (${C(s.tur)}). The medical team expects him to be out for ${donusYazi(s)}.`), ref: { oyuncu: o.id } });
     }
@@ -162,7 +165,7 @@ export function gunGec(S, hook = {}) {
   // 3) kondisyon toparlanması (antrenman odağına göre)
   const KD = kar.kond ||= {};
   const ke = kondEk(D.kulupler[ben]);
-  for (const o of kadro()) { if (o.sakat) continue; const v = Math.min(100, Math.round((KD[o.id] ?? o.kondisyon ?? 100) + A.kond + ke)); KD[o.id] = v; o.kondisyon = v; }
+  for (const o of kadro()) { if (o.sakat) continue; const v = Math.min(100, Math.round((KD[o.id] ?? o.kondisyon ?? 100) + A.kond + ke + yog(o).kond)); KD[o.id] = v; o.kondisyon = v; }
   // 4) doğum günleri
   const ilk18 = new Set(kadro().sort((a, b) => b.ca - a.ca).slice(0, 18).map(o => o.id));
   for (const o of kadro()) if (ilk18.has(o.id) && o.dogum && o.dogum.slice(5) === yarin.slice(5)) { const yas = +yarin.slice(0, 4) - +o.dogum.slice(0, 4); posta({ kat: 'oyuncu', onem: 0, baslik: T(`${OT(o)} bugün ${yas} yaşında`, `${OT(o)} turns ${yas} today`), metin: T(`${OT(o)} bugün ${yas}. yaşını kutluyor. Takım arkadaşları soyunma odasında küçük bir kutlama hazırladı. 🎂`, `${OT(o)} celebrates his ${siraEn(yas)} birthday today. His team-mates threw a small party in the dressing room. 🎂`), ref: { oyuncu: o.id } }); moralEkle(kar, o.id, 0.5); }
@@ -230,6 +233,9 @@ function haftalik(S, posta) {
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
+  { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
+    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
+      baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
   for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });
   if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
   { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
@@ -272,6 +278,7 @@ function haftalik(S, posta) {
 function aylik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, I = kar.iliski;
   if (!SZ.siradaki(sz)) return;
+  { const gr = gelisimRaporu(D, kar, kar.gun); if (gr) posta(gr); }
   if (sz.tur === 'serbest') {
     const kov = gorevdenAlinmaKontrol(S);                       // yönetimin sabrı tükendiyse sezon ortasında görevden alma
     if (kov) { posta({ kat: 'yonetim', onem: 2, baslik: T('Görevden alındın', 'You have been sacked'), metin: T(`Başkan ve yönetim kurulu yollarımızı ayırma kararı aldı.\n\n${kov}\n\nİş merkezinden boş kulüplere başvurabilirsin; dünya akmaya devam ediyor.`, `The chairman and the board have decided to part ways with you.\n\n${kov}\n\nYou can apply for vacant jobs from the job centre; the world keeps turning.`), eylem: { act: 'nav', v: 'isler', etiket: T('💼 İş merkezi', '💼 Job centre') } }); return; }

@@ -1,4 +1,6 @@
 /* Ekranlar: her biri HTML döndürür. Olaylar data-act / data-v ile main.js'te işlenir. */
+import { programPaneli, okYazi } from './antrenman.js';
+import { sonDegisim } from '../core/gelisim.js';
 import { oynayamaz } from '../core/kural.js';
 import { acikTeklifler } from '../core/teklif.js';
 import * as CAM from '../core/camia.js';
@@ -431,8 +433,9 @@ export function oyuncu(S, id, UI = {}) {
   const k = D.kulupler[o.kulup] || { ad: o.durum === 'serbest' ? 'Serbest oyuncu' : 'Yurt dışı', kisa: '—', renk1: '#5b6770', renk2: '#d9d2c0', oyuncular: [o.id] };
   const gruplar = o.mevki === 'KL' ? [['Kalecilik', OZELLIK.kaleci], ['Zihinsel', OZELLIK.zihinsel], ['Fiziksel', OZELLIK.fiziksel]] : [['Teknik', OZELLIK.teknik], ['Zihinsel', OZELLIK.zihinsel], ['Fiziksel', OZELLIK.fiziksel]];
   const bil = MZ.bilinir(S, o);
+  const dg = bil && S.kariyer?.gun ? sonDegisim(o, S.kariyer.gun) : {};   // son iki ayda antrenmanda değişen özellikler
   const ozGos = kk => { if (bil) return `<b class="rt ${ozRenk(o.oz[kk])}">${o.oz[kk]}</b>`; const [a, b] = MZ.ozAralik(S, o, kk); return `<b class="rt aralik ${ozRenk(Math.round((a + b) / 2))}">${a}–${b}</b>`; };
-  const kol = ([b, L]) => `<div class="ozk"><div class="ozb">${b}</div>${L.map(([kk, ad]) => `<div class="oz"><span>${ad}</span>${ozGos(kk)}</div>`).join('')}</div>`;
+  const kol = ([b, L]) => `<div class="ozk"><div class="ozb">${b}</div>${L.map(([kk, ad]) => `<div class="oz"><span>${ad}${dg[kk] ? okYazi(dg[kk]) : ''}</span>${ozGos(kk)}</div>`).join('')}</div>`;
   const ky = kisilikYorum(o.kisilik);
   const kom = k.oyuncular.map(x => D.oyuncular[x]).filter(Boolean).sort((p, q) => MEVKI_SIRA.indexOf(p.mevki) - MEVKI_SIRA.indexOf(q.mevki) || q.ca - p.ca);
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
@@ -453,6 +456,7 @@ export function oyuncu(S, id, UI = {}) {
           <div><span>Boy / kilo</span><b>${o.boy} cm · ${o.kilo} kg</b></div></div></div></div>
         <div class="pnl"><div class="cap">Sözleşme</div><div class="bd"><div class="kv">
           <div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div>${o.kulup ? `<div><span>Maaş</span><b>${haftalik(o.sozlesme.maas)}</b></div><div><span>Bitiş</span><b>30 Haziran ${o.sozlesme.bitis}</b></div>${o.sozlesme.sk ? `<div><span>Serbest kalma bedeli</span><b>${para(o.sozlesme.sk)}</b></div>` : ''}${o.sozlesme.prim ? `<div><span>Maç primi</span><b>${para(Math.round(o.sozlesme.maas * o.sozlesme.prim))}</b></div>` : ''}${o.satisPay && S.D.kulupler[o.satisPay.kulup] ? `<div><span>Sonraki satıştan pay</span><b>%${Math.round(o.satisPay.oran * 100)} · ${esc(S.D.kulupler[o.satisPay.kulup].kisa)}</b></div>` : ''}` : `<div><span>Durum</span><b>${o.durum === 'serbest' ? 'Sözleşmesi yok' : 'Bizim liglerin dışında'}</b></div>`}</div></div></div>
+        ${programPaneli(S, o)}
         ${gelisPaneli(S, o)}
         ${PE.gorusmePaneli(S, o, UI)}
         ${talimatPaneli(S, o)}

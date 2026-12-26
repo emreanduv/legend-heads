@@ -106,6 +106,7 @@ import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
 import { macHavasi } from './core/hava.js';
+import { progYaz, yardimciAyarla, gelisimAcik } from './core/gelisim.js';
 
 const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
@@ -1199,6 +1200,8 @@ const EYLEM = {
   istLig: v => { UI.istLig = v; render(); },
   istSira: v => { UI.istSira = v; render(); },
   haberLig: v => { UI.haberLig = v; render(); },
+  progY: v => { const [id, y] = v.split(':'), o = S.D.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, null, y)) { dunyaKaydet(); render(); app.querySelector(`[data-act=progY][data-v="${v}"]`)?.focus({ preventScroll: true }); } },
+  progOto: () => { if (!gelisimAcik(S.kariyer)) return; const n = yardimciAyarla(S.D, S.kariyer); dunyaKaydet(); tost(n ? TT(`🧑‍🏫 Yardımcın ${n} oyuncunun programını ayarladı`, `🧑‍🏫 Your assistant set programmes for ${n} players`) : TT('🧑‍🏫 Programlar zaten uygun', '🧑‍🏫 The programmes already look right')); render(); },
   antrenman: v => { if (!ANTRENMAN[v]) return; S.kariyer.antrenman = v; kariyerYaz(S.kariyer); render(); },
   basinAyar: v => { S.kariyer.ayar = { ...S.kariyer.ayar, basin: v }; kariyerYaz(S.kariyer); render(); },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
@@ -1382,6 +1385,7 @@ app.addEventListener('change', e => {
   if (to) { const [tur, hedef] = String(v).split(':'); if (TE.odakDegis(S, to, { tur, hedef, ad: tur === 'ulke' ? MT.ulkeAd(hedef) : undefined })) { UI.bildirim = 'Scoutun pazarı değişti; pazartesiden itibaren yeni pazarından rapor yazacak.'; kariyerYaz(S.kariyer); dunyaKaydet?.(); } render(); return; }
   if (f) { (UI.scF ||= {})[f] = v; UI.scN = 60; render(); } else if (g) { (UI.scG ||= {})[g] = v; if (g === 'tur') UI.scG.hedef = ''; render(); }
 });
+app.addEventListener('change', e => { const id = e.target.dataset?.prog, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-prog="${id}"]`)?.focus({ preventScroll: true }); } });   // kişisel antrenman programı
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
@@ -1410,7 +1414,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) EYLEM.dizilis(e.target.value); const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
