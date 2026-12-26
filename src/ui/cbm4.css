@@ -186,7 +186,7 @@ table.dar .yildiz{font-size:15px;letter-spacing:0}
 .tk-aday .fo{font:700 12px var(--f-num);padding:1px 5px;border-radius:3px;background:#e9e3d2;color:#5b5440}.tk-aday .fo.iyi{background:#cfe9c9;color:#1f5a2a}.tk-aday .fo.kotu{background:#f3d0cc;color:#8a1b14}
 @media (max-width:600px){.tk-sec{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:78vh;border-radius:14px 14px 0 0}.tk-aday .yildiz{font-size:11px;letter-spacing:-1px}.tk-aday{gap:5px;padding:9px 4px}.tk-aday .kd{min-width:30px;font-size:12px}}
 /* araç çubuğu açılır menüsü: kaydırılan çubuğun dışına taşsın */
-.ddm.sabit{position:fixed;z-index:90}
+.ddm.sabit{position:fixed;z-index:90;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}.ddm.sabit button{flex:none}
 /* maç önü */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
 .mo-b{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:700;color:var(--ink-dim)}

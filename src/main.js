@@ -24,7 +24,7 @@ import './ui/cbm4.css';
 import './ui/koyu.css';
 import './mac/mac.css';
 
-import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla, kulupGucu } from './core/dunya.js';
+import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla, kulupGucu } from './core/dunya.js';
 /* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
@@ -325,8 +325,16 @@ const SONRA = {
   menu: () => git('menu'),
   yeniden: () => {
     const k = S.kariyer; if (!k) return;
-    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.yeniLig = S.D.kulupler[k.kulup].lig.slice(0, 2); UI.yeniKulup = k.kulup; UI.menajerAd = k.menajer;
-    const ayar = k.ayar; UI.yeniD = null; yeniDunya(); EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
+    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.menajerAd = k.menajer;
+    const ayar = k.ayar, D = S.D; UI.yeniD = null; yeniDunya();
+    let kid = kulupEsle(D, k.kulup, UI.yeniD);
+    if (!kid) {                                               // kulüp güncel kadrolarda yok: kariyerin kendi kadrolarıyla, ilk günkü dünyası kurulur
+      UI.yeniKaynak = kaynakOku() || TURETILMIS; UI.yeniD = dunyaUret(D.tohum, UI.yeniKaynak); altLigKur(UI.yeniD);
+      kid = kulupEsle(D, k.kulup, UI.yeniD);
+    }
+    if (!kid) { UI.yeniD = null; tost(TT('Bu kulüple yeniden başlanamıyor. Yeni oyundan başka kulüp seçebilirsin.', 'This club cannot be restarted. Pick another club from New game.')); return; }
+    UI.yeniKulup = kid; UI.yeniLig = UI.yeniD.kulupler[kid].lig.slice(0, 2);
+    EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
     tost('🔄 Kariyer baştan başladı');
   },
 };
@@ -442,7 +450,24 @@ const evUlke = () => { const l = S.kariyer && !S.kariyer.issiz ? S.D.kulupler[S.
 const sezonBittiMi = () => !!S.kariyer?.sezon && !S.kariyer.sezon.maclar.some(m => !m.s);   // bütün maçlar oynandı (kulüpsüzken de doğru)
 function yeniMacGunu() { const sz = S.kariyer?.sezon; return sz ? SZ.siradaki(sz) : null; }
 const macGunuMu = m => !m || !S.kariyer?.gun || gunAl(m.zaman) <= S.kariyer.gun;
-function yeniDunya() { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret((Date.now() ^ (Math.random() * 2 ** 32)) >>> 0, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
+function yeniDunya(tohum = (Date.now() ^ (Math.random() * 2 ** 32)) >>> 0) { if (!UI.yeniD) { UI.yeniKaynak = GV.enGuncel(); UI.yeniD = dunyaUret(tohum, UI.yeniKaynak); altLigKur(UI.yeniD); } }   // yeni kariyer: en güncel kadrolar
+/* Yeni Kariyer ekranı açıkken güncel kadrolar indi: dünya aynı numarayla yeni kadrolardan kurulur; lig, kulüp, milli takım, yazılan ad ve sayfanın yeri kalır.
+   Seçilen kulüp ya da milli takım yeni kadrolarda yoksa seçim silinmez: bu kariyer ekrandaki kadrolarla başlar (dönen: false) */
+function yeniDunyaTazele() {
+  const D = UI.yeniD, kaynak = UI.yeniKaynak; UI.yeniD = null; if (UI.ekran !== 'yeni' || !D) return true;
+  yeniDunya(D.tohum);
+  const kid = UI.yeniKulup && kulupEsle(D, UI.yeniKulup, UI.yeniD), k = kid && UI.yeniD.kulupler[kid], uy = UI.yeniMilli;   // numara değil kulüp aranır
+  if (!UI.yeniD.ligler[UI.yeniLig] || (UI.yeniKulup && !k) || (uy && UI.yeniMod === 'serbest' && k && !E.milliAcik(UI.yeniD, k).some(x => x.uy === uy))) { UI.yeniD = D; UI.yeniKaynak = kaynak; return false; }
+  if (k) { if (D.kulupler[UI.yeniKulup].lig === UI.yeniLig) UI.yeniLig = k.lig; UI.yeniKulup = kid; }
+  if (UI.modal) return true;                                  // açık pencere bozulmasın: kapanınca zaten yeniden çizilir
+  const a = document.activeElement, id = app.contains(a) ? a.id : '', im = id === 'menajerAd' ? [a.selectionStart, a.selectionEnd] : null;
+  const y = scrollY, tw = [...app.querySelectorAll('.tw')].map(t => t.scrollTop);
+  render();
+  app.querySelectorAll('.tw').forEach((t, n) => { if (tw[n]) t.scrollTop = tw[n]; });
+  if (id) { const e = document.getElementById(id); e?.focus({ preventScroll: true }); if (im) e?.setSelectionRange(...im); }
+  scrollTo(0, y);
+  return true;
+}
 
 /* ---------- Gezinme ---------- */
 /* Kaldığın yerden: iPhone bellek sıkışınca (Modern maç, arka plan) web görünümünü yeniden yükler; oyun menüye düşmesin (Emre, 16 Ara 2026). */
@@ -528,8 +553,9 @@ if (FM) FM.kur({ taban: 'data:application/json;charset=utf-8,' + encodeURICompon
 function arac() {
   const kar = !!S.kariyer;
   const dd = (k, cls = '') => { const m = MENULER[k]; const acik = k === 'oyun' || kar; return `<div class="dd ${k === 'oyun' ? 'r' : ''}"><button class="tb ${cls}" data-act="menu" data-v="${k}" ${acik ? '' : 'disabled'}>${m[0]} ▾</button>${UI.menu === k ? `<div class="ddm">${m[1].filter(i => kar || !i[3]).map(i => `<button data-act="${i[0]}" data-v="${i[1]}">${i[2]}</button>`).join('')}</div>` : ''}</div>`; };
-  return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
-    ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${fmDugme()}${dd('oyun', 'or')}</div>`;
+  /* telefonda çubuk sığmaz: soldaki düğmeler (.cb-sol) yana kayar, FM ve CBM menüsü (.cb-sag) sağda hep görünür. Geniş ekranda sarmalayıcılar yok hükmündedir (display:contents) */
+  return `<div class="tool"><div class="cb-kap"><div class="cb-sol"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
+    ${dd('kulup')}${dd('lig')}</div></div><span class="bosluk"></span><div class="cb-sag">${fmDugme()}${dd('oyun', 'or')}</div></div>`;
 }
 function baslik() {
   const kar = !!S.kariyer;
@@ -655,6 +681,7 @@ export function render() {
     app.innerHTML = `<div class="frame ms${menu ? ' menu-ekran' : ''}">${kn}<div class="ms-ana">${serit()}${arac()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div></div>${KE.pencere(UI)}`;
   } else app.innerHTML = `<div class="frame${menu ? ' menu-ekran' : ''}">${serit()}${arac()}${baslik()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div>${KE.pencere(UI)}`;
   MS.sonrasi(app, UI);
+  { const tl = app.querySelector('.cb-sol'); if (tl) { const x = tlSol, yap = () => { tl.scrollLeft = x; cubukOk(tl); }; yap(); requestAnimationFrame(() => { yap(); menuKonum(); }); } }   // her çizimde çubuk başa dönmesin; İngilizcede yazılar çizimden sonra çevrilir, genişlik değişir: bir kare sonra yeniden
   menuKonum();
   { const sb = app.querySelector('.subbar'), on = sb?.querySelector('.sp.on');   // seçili lig/sekme şeritte görünür kalsın (11 lig telefona sığmaz)
     if (on && sb.scrollWidth > sb.clientWidth) { const x = on.offsetLeft - sb.offsetLeft, w = on.offsetWidth; if (x < sb.scrollLeft || x + w > sb.scrollLeft + sb.clientWidth) sb.scrollLeft = Math.max(0, x - (sb.clientWidth - w) / 2); } }
@@ -662,6 +689,11 @@ export function render() {
   if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
     const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
     if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start', inline: 'nearest' }); }
+}
+let tlSol = 0;
+function cubukOk(tl = app.querySelector('.cb-sol')) {            // üst çubukta kayacak yer kaldıysa o yanda ‹ › işareti çıkar
+  if (!tl) return; const k = tl.scrollWidth - tl.clientWidth;
+  tl.parentElement.classList.toggle('sol', tl.scrollLeft > 4); tl.parentElement.classList.toggle('sag', k - tl.scrollLeft > 4);
 }
 function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
   const m = app.querySelector('.ddm'); if (!m) return;
@@ -671,13 +703,15 @@ function menuKonum() {                                       // açılır menü 
   if (m.parentElement !== app) app.appendChild(m);
   const b = dugme.getBoundingClientRect(); m.classList.add('sabit');
   m.style.top = `${b.bottom + 6}px`; m.style.left = `${Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8))}px`; m.style.right = 'auto';
+  m.style.maxHeight = `${Math.max(140, innerHeight - b.bottom - 14)}px`;   // yan tutulan telefonda alttaki seçenekler ekran dışında kalıyordu: menü kendi içinde kayar
 }
 addEventListener('scroll', menuKonum, { passive: true });
-addEventListener('resize', menuKonum);
+addEventListener('resize', () => { cubukOk(); menuKonum(); });
+document.fonts?.ready.then(() => cubukOk());
 { const yanaKaymaz = () => { if (scrollX) scrollTo(0, scrollY); };   // Android: döndürme/yazı boyutu sonrası belge yana kaymış kalmasın
   addEventListener('resize', yanaKaymaz); addEventListener('orientationchange', () => setTimeout(yanaKaymaz, 300)); addEventListener('scroll', yanaKaymaz, { passive: true }); }
 let msSon = null; addEventListener('resize', () => { const m = MS.masaustuMu(); if (msSon !== null && m !== msSon && !macKok.childElementCount) render(); msSon = m; });
-app.addEventListener('scroll', menuKonum, { capture: true, passive: true });
+app.addEventListener('scroll', e => { if (e.target.classList?.contains('cb-sol')) { tlSol = e.target.scrollLeft; cubukOk(e.target); } menuKonum(); }, { capture: true, passive: true });
 
 const oyuncuAdiKisa = pid => { const o = S.D.oyuncular[pid]; return o ? `${o.ad} ${o.soyad}`.trim() : ''; };
 function kisPenceresi(kaydet = true) {                       // 2 Ocak: kış transfer dönemi (gün gün takvimde gunGec çağırır)
@@ -1505,11 +1539,12 @@ kariyerAc().catch(e => { console.error(e); S.kariyer = null; S.D = null; }).fina
   /* haftalık güncel kadrolar: yeni veri geldiyse yeni kariyerler onunla kurulur (devam eden kariyer etkilenmez) */
   GV.internettenYenile().then(yeni => {
     if (!yeni) return;
-    UI.yeniD = null;
     if (!S.kariyer) S.D = dunyaUret(20261023, GV.enGuncel());
+    const oldu = yeniDunyaTazele();
     const t = GV.guncelTarih().split('-').reverse().join('.');
-    tost(TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`));
-    if (!S.kariyer && !UI.modal && ['menu', 'yeni'].includes(UI.ekran)) render();
+    tost(oldu ? TT(`📋 Kadrolar güncellendi (${t}) · yeni kariyerlerde geçerli`, `📋 Squads updated (${t}) · applies to new careers`)
+      : TT('📋 Yeni kadrolar indi · bu kariyer ekrandaki kadroyla başlar', '📋 New squads are in · this career starts with the squads on screen'));
+    if (!S.kariyer && !UI.modal && UI.ekran === 'menu') render();
   });
 });
 ekipGmAyarla(l => GM.oku(l));

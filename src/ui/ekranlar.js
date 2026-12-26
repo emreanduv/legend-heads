@@ -97,6 +97,8 @@ export function menu(S, UI) {
 }
 
 /* ---------- Yeni kariyer ---------- */
+const baslangicItibari = k => Math.max(10, Math.min(90, Math.round(30 + (k.itibar ?? 50) * 0.4)));
+export const milliAcik = (D, k) => MT.teklifListesi(D, null, baslangicItibari(k), yerliKod(k.lig)).acik;   // o kulüple birlikte alınabilecek milli takımlar
 export function yeni(S, UI, ch = null) {
   const D = S.D, lig = ch || !D.ligler[UI.yeniLig] ? UI.yeniLig.slice(0, 2) : UI.yeniLig, sec = UI.yeniKulup;
   let sira = sirala(D, lig), tGercek = null;
@@ -121,7 +123,7 @@ export function yeni(S, UI, ch = null) {
       ${ch?.veri ? (() => { const g = SZ.challengeKur(D, lig, sec, ch.veri); return g ? `<div class="challenge-kutu"><b>🏆 Görev</b><span>${g.devralma}. haftadan devralıyorsun · takım şu an <b>${g.baslangic.sira}.</b> sırada, <b>${g.baslangic.puan}</b> puan (${g.baslangic.o} maç)</span><span class="dim">Gerçek kulübün kalan maçlarını sen oynarsın; sezon sonunda gerçekle karşılaştırılırsın.</span></div>` : '<div class="challenge-kutu">Bu kulübün gerçek sezonda oynanacak maçı kalmadı.</div>'; })() : ''}
       <label class="alan${UI.adUyari ? ' hata' : ''}"><span>Menajer adı</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd)}" placeholder="Adınız ve soyadınız" autocomplete="name">${UI.adUyari ? '<small class="ad-uyari">Göreve başlamadan önce adını yaz: yönetim, basın ve oyuncular seni bu adla tanıyacak.</small>' : ''}</label>
       ${ch ? '' : (() => {                                     // isteğe bağlı: kulüple birlikte bir milli takım
-        const it = Math.max(10, Math.min(90, Math.round(30 + (k.itibar ?? 50) * 0.4))), ev = yerliKod(k.lig), L = MT.teklifListesi(D, null, it, ev).acik;
+        const it = baslangicItibari(k), L = milliAcik(D, k);
         if (UI.yeniMilli && !L.some(x => x.uy === UI.yeniMilli)) UI.yeniMilli = '';
         const en = DILK.en;
         return `<label class="alan"><span>${en ? '🌍 Also manage a national team' : '🌍 Milli takım da yönet'} <small class="dim">(${en ? `optional · your reputation ${it}` : `isteğe bağlı · itibarın ${it}`})</small></span><select id="yeniMilli"><option value="">${en ? 'No, club only' : 'Yok, yalnız kulüp'}</option>${L.map(x => `<option value="${x.uy}" ${UI.yeniMilli === x.uy ? 'selected' : ''}>${MT.ulkeBayrak(x.uy)} ${esc(MT.ulkeAd(x.uy))} (${en ? 'rank' : 'güç sırası'} ${x.sira}.)</option>`).join('')}</select><small class="dim">${en ? 'Stronger nations make offers as your reputation grows. You can also pick one later under Club → 🌍 National team.' : 'Daha güçlü ülkeler itibarın yükseldikçe teklif eder. Sonradan Kulüp → 🌍 Milli takım ekranından da seçebilirsin.'}</small></label>`; })()}

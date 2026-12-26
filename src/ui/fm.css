@@ -43,6 +43,7 @@ button{font:inherit;color:inherit}
 /* ARAÇ ÇUBUĞU */
 .tool{display:flex;align-items:center;gap:8px;background:var(--teal);padding:8px 16px;flex-wrap:wrap;position:relative;z-index:30}
 .tb{background:linear-gradient(180deg,#fffaf0,#eee2cb);border:1px solid #c9b894;border-radius:7px;padding:6px 14px;font-weight:800;font-size:17px;color:var(--ink);cursor:pointer;box-shadow:0 2px 0 #0004;white-space:nowrap}
+.cb-kap,.cb-sol,.cb-sag{display:contents}
 .tb:hover{filter:brightness(1.05)} .tb:disabled{background:#d6d9d4;border-color:#b9bdb7;color:#50584f;cursor:default;box-shadow:none}
 .tb.or{background:linear-gradient(180deg,#b8540f,#98430e);border-color:#8f3f0f;color:#fff;font-style:italic}
 .dd{position:relative}
@@ -50,6 +51,7 @@ button{font:inherit;color:inherit}
 .dd.r .ddm{left:auto;right:0}
 .ddm button{text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;font-weight:700;cursor:pointer}
 .ddm button:hover{background:var(--mint)}
+@media (max-width:960px),(pointer:coarse){.ddm button{min-height:44px}}
 .ddm .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);padding:6px 10px 2px;font-weight:800}
 .search{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border-radius:18px;padding:5px 14px;min-width:min(260px,100%);border:1px solid #c9b894}
 .search input[type=text]{border:0;outline:0;padding:0;border-radius:0;font:inherit;font-size:17px;font-weight:700;width:100%;background:transparent;color:var(--ink)}
@@ -190,8 +192,7 @@ tr.z-rel td:first-child{box-shadow:inset 4px 0 var(--red)}
 @media (max-width:600px){
   .stripe .now{padding:6px 12px;gap:8px}.stripe .now .d{font-size:17px}.clk{font-size:17px}.stat{font-size:11px;padding:3px 8px}
   .devam{font-size:20px;padding:6px;gap:8px}.devam .ar{font-size:22px}
-  .tool{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;gap:6px;scrollbar-width:none}
-  .tool::-webkit-scrollbar{display:none}
+  .tool{padding-inline:12px;gap:6px}
   .tool .search{display:none}
   .tb{font-size:14px;padding:5px 9px;flex:none}
   .hero{padding:8px 12px 0;column-gap:12px}.mascot{width:52px;height:52px;margin-top:0}
@@ -211,3 +212,16 @@ tr.z-rel td:first-child{box-shadow:inset 4px 0 var(--red)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .gdt{font-weight:700;overflow-wrap:anywhere}.lt .gdt{white-space:nowrap}.gdm{width:100%;table-layout:fixed;min-width:0!important}.gdm td{white-space:normal!important}.gdm td:nth-child(2){width:96px}.gdm .gdt{overflow-wrap:normal}@media(max-width:560px){.gdm td{font-size:14px;padding:6px 4px}.gdm td:nth-child(2){width:78px}.gdm .scr{font-size:16px;min-width:0;padding:2px 6px}}
 .devam .dv-n{font-size:15px;font-weight:800;background:#c8102e;color:#fff;border-radius:999px;padding:2px 9px;letter-spacing:0}
+
+/* telefonda üst çubuk: soldaki düğmeler yana kayar (‹ › kayacak yer olduğunu gösterir), FM ve CBM menüsü sağda hep görünür; düğmeler en az 44 px */
+@media (max-width:960px){
+  .tool{flex-wrap:nowrap;padding-block:3px}.tool .bosluk{display:none}
+  .cb-kap{display:block;position:relative;flex:1 1 0;min-width:0}
+  .cb-sol{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.cb-sol::-webkit-scrollbar{display:none}
+  .cb-sag{display:flex;align-items:center;gap:6px;flex:none}
+  .cb-kap::before,.cb-kap::after{position:absolute;top:0;bottom:0;width:34px;display:none;align-items:center;color:#fff;font:900 24px/1 var(--f-num);pointer-events:none;z-index:1}
+  .cb-kap::before{content:'‹';left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--teal) 45%,transparent)}
+  .cb-kap::after{content:'›';right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--teal) 45%,transparent)}
+  .cb-kap.sol::before,.cb-kap.sag::after{display:flex}
+}
+@media (max-width:960px),(pointer:coarse){.tool .tb{min-width:44px;min-height:44px;flex:none}}

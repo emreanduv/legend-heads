@@ -288,6 +288,13 @@ export function mevkiDuzelt(D, kaynak) {
   return n;
 }
 
+/* Aynı kulübün başka bir dünyadaki kimliği. Kulüp numaraları (za-y07) kadro verisi yenilenince kayar ve başka kulübe geçebilir:
+   gerçek kulüpler tsdb ile, türetilmiş 2. lig kulüpleri lig ve adla aranır. Yoksa null; numaraya hiç güvenilmez. */
+export function kulupEsle(D, id, Y) {
+  const K = D?.kulupler?.[id]; if (!K || !Y) return null;
+  const e = Object.values(Y.kulupler).find(x => K.tsdb != null ? x.tsdb === K.tsdb : x.tsdb == null && x.lig === K.lig && x.ad === K.ad && x.sehir === K.sehir);
+  return e ? e.id : null;
+}
 /* ---------- Dünya ---------- */
 export function dunyaUret(tohum = Date.now() >>> 0, kaynak = null) {
   const r = rng(tohum >>> 0);
