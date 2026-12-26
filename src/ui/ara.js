@@ -11,7 +11,7 @@ import * as MT from '../core/millitakim.js';
 import { hash } from '../core/rng.js';
 
 /* gerçek adla arama: veride gerçek ad yok, yalnız sözcüklerinin özeti (o.ara). Aynı sadeleştirme ve FNV, kadro_turet.py ile birebir:
-   "Merih Demiral" ya da yalnız "demiral" yazınca oyundaki türetilmiş adıyla bulunur. */
+   Ad soyad ya da yalnız soyad yazınca oyundaki türetilmiş adıyla bulunur. */
 const katlaG = s => String(s || '').replace(/İ/g, 'i').replace(/I/g, 'i').replace(/ı/g, 'i').toLowerCase().replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/đ/g, 'd').replace(/ł/g, 'l').replace(/æ/g, 'ae').replace(/œ/g, 'oe')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(t => t.length >= 2);
 const gercekUyar = (o, H) => H.length && Array.isArray(o.ara) && H.every(h => o.ara.includes(h));
