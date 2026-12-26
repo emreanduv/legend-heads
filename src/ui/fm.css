@@ -83,7 +83,7 @@ button{font:inherit;color:inherit}
 .subbar{display:flex;align-items:center;gap:8px;padding:10px 20px;background:var(--cream);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .sp{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:5px 16px;font-size:17px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sp:hover{border-color:var(--green)}
-.sp.on{border:2px solid var(--green);color:var(--green-bg);padding:4px 15px;background:#f3faf3}
+.sp.on{border:2px solid var(--green);color:var(--green);padding:4px 15px;background:#f3faf3}
 .subbar .meta{margin-left:auto;font-size:15px;font-weight:700;color:var(--ink-dim)}
 .subbar .meta b{color:var(--red-bg)}
 

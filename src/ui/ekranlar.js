@@ -605,17 +605,36 @@ export const taktikPills = (T, UI = {}) => {
 const dizilisPaneli = T => `<div class="pnl tk-dz"><div class="cap">📐 Diziliş <span>${DIZILIS_SIRA.length} diziliş · seçince asistan oyuncuları yeni yerlere dağıtır</span></div><div class="bd">
   ${DIZILIS_GRUP.map(([ad, l]) => `<div class="tk-dz-g"><span class="dim">${ad}</span><div>${l.map(d => `<button class="sp ${T.dizilis === d ? 'on' : ''}" data-act="dizilis" data-v="${d}">${d}</button>`).join('')}</div></div>`).join('')}</div></div>`;
 const uyumRenk = u => u >= 0.99 ? 'u4' : u >= 0.85 ? 'u3' : u >= 0.7 ? 'u2' : 'u1';
+/* Taktik tahtasındaki yerler (yüzde). Bir etiket sahanın 19'a 15'i kadar yer kaplar (.tk-yer): yakın düşen ikililer, araları açılana dek kısa yoldan itilir. */
+const TAHTA_EN = 19.4, TAHTA_BOY = 14.8;
+export function tahtaYerleri(DZ) {
+  const P = DZ.map(([, ileri, yan]) => [50 + (34 - yan) * 1.6, 92 - (ileri / 50) * 84]);
+  const sinirla = () => P.forEach(p => { p[0] = Math.max(9.8, Math.min(90.2, p[0])); p[1] = Math.max(8, Math.min(92, p[1])); });
+  sinirla();
+  for (let tur = 0, oynadi = true; oynadi && tur < 200; tur++) {
+    oynadi = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], ex = TAHTA_EN - Math.abs(dx), ey = TAHTA_BOY - Math.abs(dy);
+      if (ex < 0.05 || ey < 0.05) continue;
+      const e = ex <= ey ? 0 : 1, pay = (e ? ey : ex) / 2 * ((e ? dy : dx) < 0 ? -1 : 1);
+      P[i][e] -= pay; P[j][e] += pay; oynadi = true;
+    }
+    sinirla();
+  }
+  return P;
+}
 export function taktik(S, UI, T) {
   const D = S.D, k = D.kulupler[S.kariyer.kulup], DZ = DIZILIS[T.dizilis];
   const O = k.oyuncular.map(id => D.oyuncular[id]);
   const yerOf = id => T.ilk11.indexOf(id), yedekMi = id => T.yedek.includes(id);
   const sec = UI.slot, tut = UI.tut;                          // seçili yer (0–10 / 'y3') ya da önce seçilen oyuncu
   const secYer = Number.isInteger(sec) ? DZ[sec][0] : null;
+  const YER = tahtaYerleri(DZ);
   const chip = (id, i) => {
-    const o = D.oyuncular[id], yer = DZ[i][0], u = o ? uyum(o, yer) : 0;
-    const x = Math.max(9, Math.min(91, 50 + (34 - DZ[i][2]) * 1.6)), y = 92 - (DZ[i][1] / 50) * 84;   // merkezdeki ikilileri biraz aç
+    const o = D.oyuncular[id], yer = DZ[i][0], u = o ? uyum(o, yer) : 0, [x, y] = YER[i];
+    const isaret = o ? `${T.kaptan === id ? '©' : ''}${T.rol?.[id] ? '🧩' : ''}${talimatSay(T, id) ? '🎯' : ''}` : '';   // kaptan, rol, talimat: mevkinin yanında; yıldız satırı dar kalır
     return `<button class="tk-yer ${sec === i || (tut && tut === id) ? 'on' : ''} ${tut && tut !== id ? 'hedef' : ''}" style="left:${x}%;top:${y}%" data-act="slot" data-v="${i}" type="button">
-      <i class="${uyumRenk(u)}">${yer}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} · ${T.kaptan === id ? '©' : ''}${T.rol?.[id] ? '🧩' : ''}${talimatSay(T, id) ? '🎯' : ''}${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
+      <i class="${uyumRenk(u)}">${yer}${isaret ? `<span class="tk-im"> ${isaret}</span>` : ''}</i><b>${o ? esc(o.soyad) : '—'}</b>${o ? `<small>${o.no} ${yildizHtml(yildiz(o.ca, YREF))}</small>` : ''}</button>`;
   };
   const sat = o => {
     const y = yerOf(o.id), ye = yedekMi(o.id), u = secYer ? uyum(o, secYer) : y >= 0 ? uyum(o, DZ[y][0]) : null;

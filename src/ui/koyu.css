@@ -56,7 +56,7 @@ html[data-tema="koyu"] .pst td,html[data-tema="koyu"] .hb p,html[data-tema="koyu
 html[data-tema="koyu"] .pst.okunmamis td{color:var(--ink)}
 html[data-tema="koyu"] .pst-k.k-oyuncu{background:#33284a;color:#d6c3f2}
 html[data-tema="koyu"] .pst-k.k-basin,html[data-tema="koyu"] .pst-k.k-haber{background:#2c3e40;color:var(--ink)}
-html[data-tema="koyu"] .scr{color:#1b1b1b}
+html[data-tema="koyu"] .scr:not(.canli){color:#1b1b1b}
 
 html[data-tema="koyu"] .alan .ad-uyari{color:#ff9a8a}
 html[data-tema="koyu"] .ant-k.on{background:linear-gradient(180deg,#244636,var(--paper))}
