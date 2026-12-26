@@ -665,3 +665,26 @@ html.o-w1180 .stripe .cell.info:nth-of-type(n+4){display:none}html.o-w1180 .musi
 html.o-w1100 .span2{grid-column:auto}
 .ts-etki{color:var(--green);font-weight:700;margin-top:2px}   /* G139: yükseltmenin sayıyla etkisi */
 .menu-alt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.menu-alt .btn.kucuk{padding:8px 12px;font-size:14px;min-height:40px}
+
+/* ---------- MENAJER MASASI: bilgisayarda saha ve kadro yan yana, sık tablo ---------- */
+.frame.ms .kadro td,.frame.ms .kadro th{padding:3px 7px}
+.frame.ms .kadro td{font-size:14px}
+.frame.ms .kadro .yildiz{font-size:13px;letter-spacing:0}
+.frame.ms .ph .r .btn+.btn{margin-left:8px}
+.mm-dz{display:flex;align-items:center;gap:8px;font-weight:800}
+.mm-dz select{font:700 16px var(--f-num);padding:6px 10px;border:1px solid #c9b894;border-radius:8px;background:#fff;color:var(--ink)}
+.tk.mm{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}
+.tk.mm .tk-yer b{font-size:12.5px}
+.tk.mm .tk-tab td.ad{max-width:150px;white-space:nowrap}
+.mm-k{display:block;width:44px;height:5px;border-radius:3px;background:#10261ad9;overflow:hidden;margin-top:2px}
+.mm-k i{display:block;height:100%;padding:0!important;border-radius:3px;box-shadow:none!important}
+.mm-k i.iyi{background:#8fe08a}.mm-k i.orta{background:#f3d35a}.mm-k i.kotu{background:#ff8d7a}
+.mm-hat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 10px;font-weight:800;font-size:13px;text-align:center}
+.mm-hat>div{background:var(--mint);border-radius:6px;padding:4px;display:flex;flex-direction:column}
+.tk.mm .tk-tab td,.tk.mm .tk-tab th{padding-inline:4px}
+.tk.mm .tk-tab .mv{min-width:34px;font-size:13px}
+.tk.mm .tk-tab td.ad{max-width:128px}
+.frame.ms .tk-ust{gap:10px 12px}.frame.ms .tk-ust .sp{font-size:15px;padding:5px 11px}
+.frame.ms .tk-guc{font-size:14px}
+@media (max-height:980px){.ms-m{padding-block:3px}.ms-gb{padding-block:4px 2px}.ms-grup{margin-top:2px}.ms-alt{padding-block:6px}.ms-alt .imza{margin-top:4px}}
+@media (max-height:860px){.ms-m{font-size:13.5px;padding-block:1px}.ms-logo{padding-block:8px 4px}.ms-logo .mascot{width:40px;height:40px}.ms-kim{display:none}}

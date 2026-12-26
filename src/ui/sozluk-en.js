@@ -646,3 +646,5 @@ KALIP.unshift(
 );
 const kuralEn = s => ({ 'Yabancı sınırı dolu': 'Foreign limit full' }[s] ?? s);
 function KALIP_TEK(s) { if (EN[s] != null) return EN[s]; for (const [re, f] of KALIP) { const m = s.match(re); if (m) { const r = f(...m); if (r != null) return r; } } return s; }
+/* menajer masası (bilgisayar) */
+Object.assign(EN, { 'Ekip': 'Team', 'Gözlemci': 'Scouting' });
