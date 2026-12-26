@@ -41,9 +41,9 @@ export function yatirimIste(kar, D, tur, gun) {
   if (kar.tesisIs) return { tamam: false, metin: T('Süren bir inşaat var; yönetim önce onun bitmesini bekliyor.', 'There is already a project under way; the board wants it finished first.') };
   if (kar.tesisSezon === D.sezon) return { tamam: false, metin: T('Bu sezon yönetimden zaten bir tesis yatırımı istedin. Gelecek sezon yeniden konuşabilirsin.', 'You have already asked the board for a facilities investment this season. You can raise it again next season.') };
   if (s >= 20) return { tamam: false, metin: T('Tesis zaten en üst seviyede.', 'The facility is already at the top level.') };
+  if (guven < 45) { kar.tesisSezon = D.sezon; return { tamam: false, metin: T('Yönetim: "Önce sahada sonuç görmek istiyoruz. Şu an böyle bir harcamayı onaylayamayız." Birkaç iyi sonuçla güveni artırıp gelecek sezon yeniden iste.', 'The board: "We want to see results on the pitch first. We cannot approve that kind of spending right now." Win their trust with results and ask again next season.') }; }
+  if (K.butce < bedel) return { tamam: false, metin: T(`Yönetim: "Fikir güzel ama transfer bütçemiz bu yatırımı (${Math.round(bedel / 1e5) / 10} milyon €) karşılamıyor." Oyuncu satıp bütçeyi açınca bu sezon yeniden isteyebilirsin.`, `The board: "A good idea, but our transfer budget cannot cover it (€${Math.round(bedel / 1e5) / 10}m)." Sell players to free up budget and you can ask again this season.`) };
   kar.tesisSezon = D.sezon;
-  if (guven < 45) return { tamam: false, metin: T('Yönetim: "Önce sahada sonuç görmek istiyoruz. Şu an böyle bir harcamayı onaylayamayız."', 'The board: "We want to see results on the pitch first. We cannot approve that kind of spending right now."') };
-  if (K.butce < bedel) return { tamam: false, metin: T(`Yönetim: "Fikir güzel ama transfer bütçemiz bu yatırımı (${Math.round(bedel / 1e5) / 10} milyon €) karşılamıyor."`, `The board: "A good idea, but our transfer budget cannot cover it (€${Math.round(bedel / 1e5) / 10}m)."`) };
   K.butce -= bedel;
   const bitis = new Date(Date.parse(gun + 'T12:00:00Z') + X.gun * 864e5).toISOString().slice(0, 10);
   kar.tesisIs = { tur, bitis, bedel };

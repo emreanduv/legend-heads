@@ -111,12 +111,12 @@ export async function dosyaOku(file) {
   const buf = new Uint8Array(await file.arrayBuffer());
   let metin;
   if (buf[0] === 0x1f && buf[1] === 0x8b) {
-    if (typeof DecompressionStream === 'undefined') throw new Error('Bu tarayıcı sıkıştırılmış kayıt dosyasını açamıyor.');
+    if (typeof DecompressionStream === 'undefined') throw new Error('Bu tarayıcı sıkıştırılmış kayıt dosyasını açamıyor. Dosyayı oyunun telefon ya da bilgisayar uygulamasında aç.');
     const s = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
     metin = await new Response(s).text();
   } else metin = new TextDecoder().decode(buf);
   const y = JSON.parse(metin);
-  if (y?.format !== FORMAT || !y.kariyer) throw new Error('Bu bir Champion Battle kayıt dosyası değil.');
+  if (y?.format !== FORMAT || !y.kariyer) throw new Error('Bu bir Champion Battle kayıt dosyası değil. Kayıtlar ekranındaki ⤓ düğmesiyle indirilmiş .cbm dosyasını seç.');
   return y;
 }
 export function dosyaAdi(meta) {

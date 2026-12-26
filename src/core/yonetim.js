@@ -74,7 +74,7 @@ export function toplanti(S, k) {
   kar.kurulToplanti = { gun: bugunK(S), k, kabul, oylar, veto };
   let metin;
   if (!kabul) metin = veto ? T(`Başkan ${B.ad} öneriyi oylamaya bile sunmadı: "${k === 'kredi' ? 'Bu kulüp borçla yönetilmez.' : 'Şu an önceliğimiz bu değil.'}"`, `Chairman ${B.ad} would not even put it to a vote: "${k === 'kredi' ? 'This club is not run on debt.' : 'This is not our priority right now.'}"`)
-    : !kasa && O.bedel ? T(`Kurul öneriyi reddetti (${evet} evet, ${hayir} hayır). Mali işler: "Kasada ${paraYazi(O.bedel)} yok."`, `The board voted it down (${evet} for, ${hayir} against). Finance: "We do not have ${paraYazi(O.bedel)}."`)
+    : !kasa && O.bedel ? T(`Kurul öneriyi reddetti (${evet} evet, ${hayir} hayır). Mali işler: "Kasada ${paraYazi(O.bedel)} yok; önce oyuncu satışıyla kasayı doldurmak gerekiyor."`, `The board voted it down (${evet} for, ${hayir} against). Finance: "We do not have ${paraYazi(O.bedel)}; we need player sales to fill the coffers first."`)
     : T(`Kurul öneriyi reddetti (${evet} evet, ${hayir} hayır).`, `The board voted it down (${evet} for, ${hayir} against).`);
   else {
     const I = isler(K);

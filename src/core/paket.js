@@ -15,7 +15,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const temiz = (s, n = 40) => String(s ?? '').replace(/[<>]/g, '').trim().slice(0, n);
 /* dışarıdan gelen paketi süz: yalnız bilinen alanlar, kısa metinler, geçerli renkler */
 export function suz(p) {
-  if (!gecerli(p)) throw new Error('Bu dosya bir Champion Battle veri paketi değil.');
+  if (!gecerli(p)) throw new Error('Bu dosya bir Champion Battle veri paketi değil. Editör → Paketlerim → ⤓ ile indirilmiş .cbmpaket dosyasını seç.');
   const o = BOS(); o.ad = temiz(p.ad, 60) || 'Paket'; o.yazar = temiz(p.yazar, 60); o.aciklama = temiz(p.aciklama, 400);
   for (const [k, v] of Object.entries(p.oyuncular).slice(0, 20000)) { if (!v) continue; const ad = temiz(v.ad), soyad = temiz(v.soyad); if (ad || soyad) o.oyuncular[temiz(k, 40)] = { ad, soyad }; }
   for (const [k, v] of Object.entries(p.kulupler).slice(0, 2000)) { if (!v) continue; const x = {};
@@ -110,9 +110,9 @@ function kmKulup(D, KK, k, e) {
 
 export function kmdenCevir(metin, D) {
   const m = String(metin || ''), i = m.indexOf(KM_BAS);
-  if (i < 0) throw new Error('Bu metin bir Kaptan Mecit paketi değil (KMPAKET1 ile başlamalı).');
+  if (i < 0) throw new Error('Bu metin bir Kaptan Mecit paketi değil (KMPAKET1 ile başlamalı). Kaptan Mecit → Düzenle → Paket ver ile metni yeniden kopyala.');
   let j; try { j = JSON.parse(m.slice(i + KM_BAS.length).trim()); } catch { throw new Error('Kaptan Mecit paketi bozuk: metnin tamamını kopyaladığından emin ol.'); }
-  if (!j || typeof j !== 'object') throw new Error('Kaptan Mecit paketi boş.');
+  if (!j || typeof j !== 'object') throw new Error('Kaptan Mecit paketi boş. Kaptan Mecit\'te en az bir kulüp düzenleyip paketi yeniden ver.');
   const p = BOS(); p.ad = 'Kaptan Mecit paketi'; p.aciklama = 'Kaptan Mecit düzenleme modundan (KMPAKET1)';
   const KK = kmKulupleri(D); let es = 0, ka = 0;
   for (const [k, e] of Object.entries(j.t || {}).slice(0, 2000)) {
