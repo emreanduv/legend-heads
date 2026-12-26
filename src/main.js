@@ -524,8 +524,9 @@ if (FM) FM.kur({ taban: 'data:application/json;charset=utf-8,' + encodeURICompon
 function arac() {
   const kar = !!S.kariyer;
   const dd = (k, cls = '') => { const m = MENULER[k]; const acik = k === 'oyun' || kar; return `<div class="dd ${k === 'oyun' ? 'r' : ''}"><button class="tb ${cls}" data-act="menu" data-v="${k}" ${acik ? '' : 'disabled'}>${m[0]} ▾</button>${UI.menu === k ? `<div class="ddm">${m[1].filter(i => kar || !i[3]).map(i => `<button data-act="${i[0]}" data-v="${i[1]}">${i[2]}</button>`).join('')}</div>` : ''}</div>`; };
-  return `<div class="tool"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
-    ${dd('kulup')}${dd('lig')}<span class="bosluk"></span>${fmDugme()}${dd('oyun', 'or')}</div>`;
+  /* telefonda çubuk sığmaz: soldaki düğmeler (.cb-sol) yana kayar, FM ve CBM menüsü (.cb-sag) sağda hep görünür. Geniş ekranda sarmalayıcılar yok hükmündedir (display:contents) */
+  return `<div class="tool"><div class="cb-kap"><div class="cb-sol"><button class="tb" data-act="geri" ${UI.gecmis.length ? '' : 'disabled'}>◀︎ Geri</button>${UI.ileri.length ? '<button class="tb" data-act="ileri">İleri ▶︎</button>' : ''}<button class="tb" data-act="nav" data-v="${kar ? 'genel' : 'menu'}" aria-label="Ana sayfa">🏠</button>${kar ? '<button class="tb" data-act="nav" data-v="ara" aria-label="Ara" title="Ara">🔎</button>' : ''}
+    ${dd('kulup')}${dd('lig')}</div></div><span class="bosluk"></span><div class="cb-sag">${fmDugme()}${dd('oyun', 'or')}</div></div>`;
 }
 function baslik() {
   const kar = !!S.kariyer;
@@ -648,6 +649,7 @@ export function render() {
     app.innerHTML = `<div class="frame ms${menu ? ' menu-ekran' : ''}">${kn}<div class="ms-ana">${serit()}${arac()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div></div>${KE.pencere(UI)}`;
   } else app.innerHTML = `<div class="frame${menu ? ' menu-ekran' : ''}">${serit()}${arac()}${baslik()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div>${KE.pencere(UI)}`;
   MS.sonrasi(app, UI);
+  { const tl = app.querySelector('.cb-sol'); if (tl) { const x = tlSol, yap = () => { tl.scrollLeft = x; cubukOk(tl); }; yap(); requestAnimationFrame(() => { yap(); menuKonum(); }); } }   // her çizimde çubuk başa dönmesin; İngilizcede yazılar çizimden sonra çevrilir, genişlik değişir: bir kare sonra yeniden
   menuKonum();
   { const sb = app.querySelector('.subbar'), on = sb?.querySelector('.sp.on');   // seçili lig/sekme şeritte görünür kalsın (11 lig telefona sığmaz)
     if (on && sb.scrollWidth > sb.clientWidth) { const x = on.offsetLeft - sb.offsetLeft, w = on.offsetWidth; if (x < sb.scrollLeft || x + w > sb.scrollLeft + sb.clientWidth) sb.scrollLeft = Math.max(0, x - (sb.clientWidth - w) / 2); } }
@@ -655,6 +657,11 @@ export function render() {
   if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
     const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
     if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start', inline: 'nearest' }); }
+}
+let tlSol = 0;
+function cubukOk(tl = app.querySelector('.cb-sol')) {            // üst çubukta kayacak yer kaldıysa o yanda ‹ › işareti çıkar
+  if (!tl) return; const k = tl.scrollWidth - tl.clientWidth;
+  tl.parentElement.classList.toggle('sol', tl.scrollLeft > 4); tl.parentElement.classList.toggle('sag', k - tl.scrollLeft > 4);
 }
 function menuKonum() {                                       // açılır menü kaydırılan araç çubuğunda kesilmesin: düğmeye sabitlenir
   const m = app.querySelector('.ddm'); if (!m) return;
@@ -664,13 +671,15 @@ function menuKonum() {                                       // açılır menü 
   if (m.parentElement !== app) app.appendChild(m);
   const b = dugme.getBoundingClientRect(); m.classList.add('sabit');
   m.style.top = `${b.bottom + 6}px`; m.style.left = `${Math.max(8, Math.min(b.left, innerWidth - m.offsetWidth - 8))}px`; m.style.right = 'auto';
+  m.style.maxHeight = `${Math.max(140, innerHeight - b.bottom - 14)}px`;   // yan tutulan telefonda alttaki seçenekler ekran dışında kalıyordu: menü kendi içinde kayar
 }
 addEventListener('scroll', menuKonum, { passive: true });
-addEventListener('resize', menuKonum);
+addEventListener('resize', () => { cubukOk(); menuKonum(); });
+document.fonts?.ready.then(() => cubukOk());
 { const yanaKaymaz = () => { if (scrollX) scrollTo(0, scrollY); };   // Android: döndürme/yazı boyutu sonrası belge yana kaymış kalmasın
   addEventListener('resize', yanaKaymaz); addEventListener('orientationchange', () => setTimeout(yanaKaymaz, 300)); addEventListener('scroll', yanaKaymaz, { passive: true }); }
 let msSon = null; addEventListener('resize', () => { const m = MS.masaustuMu(); if (msSon !== null && m !== msSon && !macKok.childElementCount) render(); msSon = m; });
-app.addEventListener('scroll', menuKonum, { capture: true, passive: true });
+app.addEventListener('scroll', e => { if (e.target.classList?.contains('cb-sol')) { tlSol = e.target.scrollLeft; cubukOk(e.target); } menuKonum(); }, { capture: true, passive: true });
 
 const oyuncuAdiKisa = pid => { const o = S.D.oyuncular[pid]; return o ? `${o.ad} ${o.soyad}`.trim() : ''; };
 function kisPenceresi(kaydet = true) {                       // 2 Ocak: kış transfer dönemi (gün gün takvimde gunGec çağırır)
