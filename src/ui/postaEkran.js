@@ -1,4 +1,5 @@
 /* Gelen kutusu, Haber Merkezi, basın toplantısı, antrenman; Genel Bakış ve oyuncu sayfası panelleri (FM2010 menajer çizgisi) */
+import { T } from '../core/metin.js';
 import { esc, tchip } from './parca.js';
 import { GONDEREN, KATEGORI, okunmamis } from '../core/posta.js';
 import { kisiselAntrenman } from './antrenman.js';
@@ -19,8 +20,8 @@ function gezinti(L, sec, n) {
   const i = L.findIndex(p => p.id === sec.id), on = i > 0 ? L[i - 1] : null, so = i >= 0 && i < L.length - 1 ? L[i + 1] : null;
   const bekle = sec.zorunlu && !sec.cevaplandi;
   return `<div class="pst-gez">
-    <button class="btn" data-act="postaAc" data-v="${on ? esc(on.id) : ''}" ${on ? '' : 'disabled'} title="Önceki mesaj">◀︎</button>
-    <button class="btn" data-act="postaAc" data-v="${so ? esc(so.id) : ''}" ${so ? '' : 'disabled'} title="Sonraki mesaj">▶︎</button>
+    <button class="btn" data-act="postaAc" data-v="${on ? esc(on.id) : ''}" ${on ? '' : 'disabled'} title="${T('Önceki mesaj', 'Previous message')}" aria-label="${T('Önceki mesaj', 'Previous message')}">◀︎</button>
+    <button class="btn" data-act="postaAc" data-v="${so ? esc(so.id) : ''}" ${so ? '' : 'disabled'} title="${T('Sonraki mesaj', 'Next message')}" aria-label="${T('Sonraki mesaj', 'Next message')}">▶︎</button>
     <button class="btn pri pst-devam" data-act="devam" ${bekle ? 'disabled' : ''}>${bekle ? '❗ Önce yanıtla' : n ? `Sıradaki mesaj (${n}) ⏵︎` : 'Devam ⏵︎'}</button></div>`;
 }
 export function posta(S, UI) {

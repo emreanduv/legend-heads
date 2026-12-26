@@ -27,3 +27,7 @@ for (const [lig, sira] of [['tr', 8], ['tr', 3], ['en', 6], ['de', 5]]) {
   const id = D.ligler.en.kulupler[3], a = H.hocaAl(D, {}, id).ad; D.kulupler[id].lig = 'en2'; iste(H.hocaAl(D, {}, id).ad === a, 'küme düşünce hocanın adı değişti');
   D.kulupler.x = { id: 'x', lig: 'yd', ulke: 'HU', ad: 'X' }; iste(H.hocaAl(D, {}, 'x').ad, 'yabancı kupa kulübü'); console.log(n, 'hoca adı tarandı'); }
 iste(sozler.size >= 8, 'sözler tekdüze'); console.log('hocalar tamam ·', sezon, 'sezonda', degisim, 'değişiklik ·', sozler.size, 'farklı söz ·', JSON.stringify(say));
+{ /* cevap iki dilde saklanır: dil değişince ekrandaki yazı da değişir */
+  const { DILK } = await import('../src/core/metin.js'), kar = { hocaCevap: { mac: 'x', tur: 'sus', metin: { tr: 'bir', en: 'one' }, soz: 'eski' } }, e = DILK.en;
+  DILK.en = false; if (H.cevapVerildi(kar, { id: 'x' }).metin !== 'bir') throw new Error('hoca cevabı TR'); DILK.en = true; const c = H.cevapVerildi(kar, { id: 'x' }); if (c.metin !== 'one' || c.soz !== 'eski') throw new Error('hoca cevabı EN'); DILK.en = e;
+}
