@@ -1258,7 +1258,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const kac = Math.max(0, Math.min(kalan - yedekte, araKaldi <= 1 ? kalan - yedekte : esik === 58 || esik === 91 ? 2 : 1, 3));
       if (!kac) continue;
       const plan = degisiklikPlani(t, kac);
-      for (const x of plan) M.degistir(t, x.aday, x.giren, false, menajer ? '🤖 asistan · ' + x.neden : '');
+      for (const x of plan) M.degistir(t, x.aday, x.giren, false, menajer ? TR_EN('🤖 asistan · ', '🤖 assistant · ') + x.neden : '');
       if (plan.length) rolleriAta(t, M.dz[t]);                  // girenler doğal yerlerine
     }
   }
@@ -1268,7 +1268,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const menajer = (M.izleyici && t === M.yonetici) || t === M.benim;
       if ((menajer ? !M.asistan[t] : M.degisiklik[t].elle) || !M.degistirebilir(t)) continue;
       const plan = degisiklikPlani(t, Math.min(kac, M.kalanHak(t) - (M.half >= 3 ? 0 : 1)));
-      for (const x of plan) M.degistir(t, x.aday, x.giren, false, menajer ? '🤖 asistan · ' + x.neden : '');
+      for (const x of plan) M.degistir(t, x.aday, x.giren, false, menajer ? TR_EN('🤖 asistan · ', '🤖 assistant · ') + x.neden : '');
       if (plan.length) rolleriAta(t, M.dz[t]);
     }
   }
@@ -1332,7 +1332,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const plan = taktikPlani(t); if (!plan) return;
     if (rnd() > 0.45 + (T[t].yardimci ?? 10) * 0.03) return;   // yardımcı antrenörün maçı okuması: zayıf yardımcı geç kalır
     const [dz, neden, zh] = plan;
-    if (M.dizilisDegis(t, dz, neden, menajer ? '🤖 asistan · ' : '') && zh) T[t].zihniyet = zh;
+    if (M.dizilisDegis(t, dz, neden, menajer ? TR_EN('🤖 asistan · ', '🤖 assistant · ') : '') && zh) T[t].zihniyet = zh;
   }
   M.rolleriAta = rolleriAta;
   M.taktikPlani = taktikPlani; M.degisiklikPlani = degisiklikPlani;   // kulübedeki öneriler için (yalnız okur, maçı değiştirmez)

@@ -217,3 +217,10 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 .kl-ic ol{list-style:none;margin:0;padding:0}.kl-ic li{display:grid;grid-template-columns:44px 1fr;padding:5px 0 5px 8px;border-left:4px solid var(--tk);border-bottom:1px solid #222a30}.kl-ic li b{color:#b9c1c8}.kl-ic li.gol{background:#3b3413}.kl-ic li.gol span{font-weight:700;color:#ffe48a}
 .klb .canli{position:static;width:auto;max-height:none!important;border:0;background:none;padding:0;font-size:15px;box-shadow:none}
 .klb .canli[hidden]{display:flex!important;flex-direction:column}.klb .canli .ck,.klb .canli .cd{max-height:none}
+/* oyunun genel tablo renkleri (açık satır, açık başlık) panele sızmasın: panel iki temada da koyudur */
+.klb table,.klb thead,.klb tbody,.klb tbody tr:nth-child(n),.klb tbody tr:nth-child(n) td:nth-child(n),.klb thead tr th:nth-child(n){background:none}
+.klb .kl-ic tbody tr:nth-child(n) td:nth-child(n){color:#e8ecef;border-color:#222a30}.klb .kl-ic tbody tr:nth-child(n) td:first-child{color:#b9c1c8}
+.klb .kl-ic tbody tr:nth-child(n) td.iyi{color:#8be596}.klb .kl-ic tbody tr:nth-child(n) td.kotu{color:#ffb0a4}.klb .kl-ic thead tr th:nth-child(n){color:#aab3bb;border:0}
+.klb .kl-ic tbody tr[data-k]:hover td:nth-child(n){background:#20282f}
+.klb .canli tbody tr.ben:nth-child(n) td:nth-child(n){background:#3b3413;color:#fff}.klb .canli tbody tr:nth-child(n) td:nth-child(n){color:#e8ecef;border-color:#222a30}
+.klb .canli tbody tr:nth-child(n) td.ok.y{color:#8be596}.klb .canli tbody tr:nth-child(n) td.ok.a{color:#ffb0a4}.klb .canli thead tr th:nth-child(n){background:#12171b;color:#aab3bb}
