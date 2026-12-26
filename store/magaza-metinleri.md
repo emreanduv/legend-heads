@@ -3,7 +3,7 @@
 ## Temel bilgiler
 - Uygulama adı: **Legend Heads** (App Store'da ad alınmışsa yedek: **Legend Heads: Efsane Kafalar**)
 - Paket / Bundle ID: `com.anduv.legendheads`
-- Kategori: Oyun → Spor (alt tür: kafa topu, arcade)
+- Kategori: Oyun → Spor (alt tür: büyük kafalı futbol, arcade)
 - Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); reklamsız. Tam Sürüm kilidi henüz kodda yok, gelene kadar oyun tamamen açık (Gelişim Defteri G70 ⏳).
 - Yaş sınıflandırması: Şiddet yok, çizgi film tarzı komik çarpışmalar. Beklenen: Google Play IARC 3+ / PEGI 3, Apple 4+
 - Veri toplama: Yok (ilerleme yalnızca cihazda saklanır; Ayarlar → Verilerimi sil ile silinir)
@@ -14,16 +14,16 @@
 ---
 
 **Kısa açıklama (Google Play, en fazla 80 karakter)**
-Kafa topu oyunu: Keloğlan, Zeus'tan Tepegöz'e 11 efsaneye karşı 1'e 1 futbol!
+Kafa futbolu oyunu: Keloğlan, Zeus'tan Tepegöz'e 11 efsaneye karşı 1'e 1 futbol!
 
 **Alt başlık (App Store, en fazla 30 karakter)**
 Keloğlan efsanelere karşı
 
 **Tanıtım metni (App Store, en fazla 170 karakter)**
-Keloğlan sahada! Dünya turundan sonra yurduna dönüyor: Şahmeran, Köroğlu, Deli Dumrul ve Tepegöz. 11 efsane, 55 kafa topu maçı. Reklamsız.
+Keloğlan sahada! Dünya turundan sonra yurduna dönüyor: Şahmeran, Köroğlu, Deli Dumrul ve Tepegöz. 11 efsane, 55 büyük kafalı futbol maçı. Reklamsız.
 
 **Uzun açıklama**
-Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Legend Heads, 1'e 1 oynanan hızlı bir kafa topu (head ball) futbol oyunu: Olimpos'tan Valhalla'ya dünya turu, sonra yurda dönüş: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul ve mağarasında Tepegöz. On bir efsanevi stadyumda 1923 maç seni bekliyor.
+Anadolu'nun kel kahramanı Keloğlan, dünyanın efsanelerine meydan okuyor! Legend Heads, 1'e 1 oynanan hızlı bir büyük kafalı futbol oyunu: Olimpos'tan Valhalla'ya dünya turu, sonra yurda dönüş: Tarsus'ta Şahmeran, Çamlıbel'de Köroğlu, kuru çayın köprüsünde Deli Dumrul ve mağarasında Tepegöz. On bir efsanevi stadyumda 1923 maç seni bekliyor.
 
 Koş, zıpla, kafayı vur, şutu çak! Süper barın dolunca Keloğlan'ın kafası parlar: KEL PARILTISI ile top altın bir mermi gibi kaleye uçar. Rakiplerin de boş durmaz. Zeus şimşek gibi zikzak çizen şutlar atar, Poseidon dev dalgalar gönderir, Anubis lanetli toplar fırlatır, Tepegöz kaya gibi vurur.
 
@@ -43,7 +43,7 @@ Gökten güçlendirmeler yağar:
 Kısa oturumlar için ideal: bir maç bir dakika sürer.
 
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
-kafa topu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,head ball,soccer,arcade
+kafa futbolu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,big head,soccer,arcade
 
 **Sürüm 1.4.2 notları (emojisiz)**
 - Stadyum panoları yenilendi: her pano bir Mr. Anduv! oyununun afişi; dakikada bir bütün panolarda ortak imza anı.
