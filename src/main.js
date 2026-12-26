@@ -65,6 +65,7 @@ import * as AG from './core/agabey.js';
 import * as HZ from './core/hazirlik.js';
 import { yedekOto, yedekSec } from './core/yedek.js';
 import { yedekEkran } from './ui/yedek.js';
+import { geriCagir } from './core/kiralik.js';
 import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -1269,6 +1270,7 @@ const EYLEM = {
   hazEkle: () => { if (HZ.hazEkle(S)) { kariyerYaz(S.kariyer); render(); } },
   ydOto: v => { if (yedekOto(S.D, S.kariyer, v === '1')) { kariyerYaz(S.kariyer); render(); } },
   ydSec: v => { if (yedekSec(S.D, S.kariyer, v)) { kariyerYaz(S.kariyer); render(); app.querySelector(`[data-act=ydSec][data-v="${v}"]`)?.focus({ preventScroll: true }); } },
+  kirGeri: id => { const o = S.D.oyuncular[id]; if (geriCagir(S.D, S.kariyer, id)) { dunyaKaydet(); tost(TT(`${o.soyad || o.ad} kadroya döndü.`, `${o.soyad || o.ad} is back in the squad.`)); render(); } },
   hazOto: () => { if (HZ.hazOto(S)) { kariyerYaz(S.kariyer); render(); } },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
   basinAsistan: () => { if (!UI.basin) return; UI.basinSecim = UI.basin.sorular.map(q => asistanCevap(q)); EYLEM.basinBitir(); },
