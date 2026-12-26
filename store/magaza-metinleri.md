@@ -14,7 +14,7 @@
 ---
 
 **Kısa açıklama (Google Play, en fazla 80 karakter)**
-Büyük kafalı futbol oyunu: Keloğlan, Zeus'tan Tepegöz'e 11 efsaneye karşı 1'e 1 futbol!
+Kafa futbolu oyunu: Keloğlan, Zeus'tan Tepegöz'e 11 efsaneye karşı 1'e 1 futbol!
 
 **Alt başlık (App Store, en fazla 30 karakter)**
 Keloğlan efsanelere karşı
@@ -43,7 +43,7 @@ Gökten güçlendirmeler yağar:
 Kısa oturumlar için ideal: bir maç bir dakika sürer.
 
 **Anahtar kelimeler (App Store, en fazla 100 karakter)**
-büyük kafalı futbol,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,big head football,soccer,arcade
+kafa futbolu,keloğlan,futbol,efsane,mitoloji,köroğlu,şahmeran,tepegöz,big head,soccer,arcade
 
 **Sürüm 1.4.2 notları (emojisiz)**
 - Stadyum panoları yenilendi: her pano bir Mr. Anduv! oyununun afişi; dakikada bir bütün panolarda ortak imza anı.
