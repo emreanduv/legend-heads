@@ -97,6 +97,8 @@ function degistir(o, k, d, gun, hiz = 1) {
   if (o.ca > o.pa) o.pa = o.ca; o.zirve = Math.max(o.zirve ?? o.ca, o.ca); o.sg = (o.sg || 0) + (o.ca - once) / hiz;
   (o.gd ||= []).unshift({ g: gun, k, d }); if (o.gd.length > 12) o.gd.length = 12;
 }
+/* ağabeylik gibi antrenman dışı kazanımlar da aynı deftere yazılır */
+export const ozArtir = (o, k, gun) => degistir(o, k, 1, gun);
 export const gelisimAcik = kar => kar?.sezon?.tur === 'serbest' && !kar.issiz;
 
 /* pazartesileri: her oyuncu bir hafta çalışır. Dönen: bu hafta değişenler ve öğrenilen mevkiler */

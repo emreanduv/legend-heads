@@ -61,6 +61,7 @@ import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
+import * as AG from './core/agabey.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
@@ -1238,6 +1239,11 @@ const EYLEM = {
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
   istSek: v => { UI.istSek = v; render(); },
+  /* ağabeylik: gencin satırı açılır, ağabey seçilir; Otomatik'te çiftleri yardımcı kurar */
+  agGenc: v => { UI.agGenc = UI.agGenc === v ? null : v; render(); },
+  agEsle: v => { const [b, g] = v.split('|'); if (!AG.eslestir(S.kariyer, S.D, b, g)) return; AG.agabeyAl(S.kariyer).oto = false; UI.agGenc = null; kariyerYaz(S.kariyer); render(); },
+  agAyir: v => { AG.agabeyAl(S.kariyer).oto = false; AG.ayir(S.kariyer, v); kariyerYaz(S.kariyer); render(); },
+  agOto: () => { const A = AG.agabeyAl(S.kariyer); A.oto = !A.oto; if (A.oto) AG.otomatikEsle(S.kariyer, S.D); kariyerYaz(S.kariyer); render(); },
   toplanti: v => {
     const kar = S.kariyer; if (!kar) return;
     const L = SZ.benimMaclar(kar.sezon).filter(m => m.s && m.benim).slice(-5), puan = L.reduce((t, m) => { const [a, y] = m.ev === kar.kulup ? m.s : [m.s[1], m.s[0]]; return t + (a > y ? 3 : a === y ? 1 : 0); }, 0);

@@ -20,6 +20,7 @@ import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
+import { agabeyHaftalik } from './agabey.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
 import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
@@ -233,6 +234,7 @@ function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
+  for (const m of agabeyHaftalik(D, kar, g)) posta(m);
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
     for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
