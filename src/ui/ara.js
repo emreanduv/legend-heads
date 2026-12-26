@@ -26,7 +26,7 @@ function indeks(D) {
 }
 const tarihK = g => g ? new Date(g + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 const DAR = () => typeof window !== 'undefined' && window.innerWidth < 600;
-const kulupHucre = (D, o) => { const k = D.kulupler[o.kulup]; return k ? `<span class="click" data-act="kulup" data-v="${k.id}" title="${esc(k.ad)}">${tchip(k, DAR())}</span>` : `<span class="dim">${o.durum === 'serbest' ? T('serbest', 'free agent') : '—'}</span>`; };
+const kulupHucre = (D, o) => { const k = D.kulupler[o.kulup]; return k ? `<span class="click" data-act="kulup" data-v="${k.id}" title="${esc(k.ad)}">${tchip(k, DAR())}</span>` : `<span class="dim">${o.durum === 'serbest' ? T('serbest', 'free agent') : o.durum === 'yurtdisi' ? T('yurt dışı', 'abroad') : '—'}</span>`; };
 const oySatir = (D, o, ek = '') => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${MEVKI[o.mevki]?.kisa || o.mevki}</td><td class="ad">${MT.ulkeBayrak(o.uyruk)} <b>${esc(`${o.ad} ${o.soyad}`.trim())}</b></td><td class="c">${o.yas}</td><td>${kulupHucre(D, o)}</td><td class="r">${ek || para(o.deger)}</td></tr>`;
 
 /* hızlı arama sonuçları (yazdıkça yalnız bu kısım yenilenir) */
