@@ -1408,7 +1408,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) EYLEM.dizilis(e.target.value); const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
