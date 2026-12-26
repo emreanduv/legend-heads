@@ -23,6 +23,7 @@ for (const [lig, sira] of [['tr', 8], ['tr', 3], ['en', 6], ['de', 5]]) {
 /* hoca ülkesinin yerlisi: ikinci küme ve küme değiştirme adı değiştirmez; hiçbir hoca yasaklı ada denk gelmez */
 { const { altLigKur } = await import('../src/core/altlig.js'), { HOCA_YASAK, DIL } = await import('../src/data/names/havuz.js'), { hash } = await import('../src/core/rng.js'), D = dunyaUret(5, K); altLigKur(D); let n = 0;
   for (const k of Object.values(D.kulupler)) for (const s of [0, 1, 2]) { const h = H.hocaAl(D, { hocalar: { [k.id]: { n: s } } }, k.id); n++; iste(!HOCA_YASAK.has(hash(h.ad)), 'tanınmış kişi adı: ' + k.id); if (!k.lig.startsWith('tr')) iste(!(DIL.tr.ad.includes(h.ad.split(' ')[0]) && DIL.tr.soyad.includes(h.soyad)), 'yabancı kulüpte Türk hoca: ' + k.id); }
+  { const g = {}; for (const k of Object.values(D.kulupler)) { const x = k.lig + H.hocaAl(D, {}, k.id).ad; iste(!g[x], 'aynı ligde iki hoca aynı adı taşıyor: ' + k.id + ' ' + g[x]); g[x] = k.id; } }
   const id = D.ligler.en.kulupler[3], a = H.hocaAl(D, {}, id).ad; D.kulupler[id].lig = 'en2'; iste(H.hocaAl(D, {}, id).ad === a, 'küme düşünce hocanın adı değişti');
   D.kulupler.x = { id: 'x', lig: 'yd', ulke: 'HU', ad: 'X' }; iste(H.hocaAl(D, {}, 'x').ad, 'yabancı kupa kulübü'); console.log(n, 'hoca adı tarandı'); }
 iste(sozler.size >= 8, 'sözler tekdüze'); console.log('hocalar tamam ·', sezon, 'sezonda', degisim, 'değişiklik ·', sozler.size, 'farklı söz ·', JSON.stringify(say));
