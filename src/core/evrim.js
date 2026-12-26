@@ -47,6 +47,7 @@ export function ozAyarla(o, hedef, r) {
   o.zirve = Math.max(o.zirve ?? o.ca, o.ca);
 }
 
+export const YEDEK_PAY = 0.55;   // yedek maçının A takım maçına göre gelişim payı
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
 export function gelisim(o, K, duzenli, r, mac = null) {
   const a = o.yas + (o.mevki === 'KL' ? -2 : 0), sg = o.sg || 0, bosluk = Math.max(0, o.pa - (o.ca - sg));   // sg: sezon içi antrenmanda değişen (gelisim.js); yıllık hesaptan düşülür
@@ -141,7 +142,9 @@ export function yasla(D, r) {
     const seviye = kulupGucu(D, K.id);
     for (const o of O) {
       o.yas = yasHesapla(o.dogum, D.sezon) ?? o.yas + 1;
-      const son = o.kariyer?.[o.kariyer.length - 1], mac = son && son.s === D.sezon - 1 ? son.m : null;
+      const son = o.kariyer?.[o.kariyer.length - 1], ym = o.ym?.s === D.sezon - 1 ? Math.round(o.ym.m * YEDEK_PAY) : 0,
+        mac = son && son.s === D.sezon - 1 ? son.m + ym : ym || null;   // yedek takım maçları da süre sayılır
+      delete o.ym;
       gelisim(o, K, duzenli.has(o.id), r, mac);
       if (emekliOlur(o, r, seviye)) {
         K.oyuncular = K.oyuncular.filter(id => id !== o.id);

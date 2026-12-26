@@ -543,7 +543,7 @@ Object.assign(EN, {
   // maç ekranı
   'Uzatmalara gidiliyor': 'Going to extra time', 'Sahada · çıkacak': 'On the pitch · coming off', 'Yedekler · girecek': 'Bench · coming on', 'Değişikliği yap': 'Make the change', 'Maça dön': 'Back to the match',
   'TEKRAR · AĞIR ÇEKİM': 'REPLAY · SLOW MOTION', 'TEKRAR': 'REPLAY', 'Maçı bitir': 'End match', '(penaltı)': '(pen)', 'penaltılar': 'penalties',
-  'Soyunma odası: maç önü konuşman': 'Dressing room: your pre-match talk', 'Soyunma odası': 'Dressing room',
+  'Soyunma odası: maç önü konuşman': 'Dressing room: your pre-match talk', 'Soyunma odası': 'Dressing room', '🌱 Yedek takım': '🌱 Reserves', 'Yedek takım': 'Reserves',
   // sezon sonu
   'Sezon sonu': 'End of season', 'Sezon sonu ve yeni sezon': 'End of season and new season', 'Sezon tamamlandı.': 'The season is complete.', 'Kupa şampiyonları': 'Cup winners', 'Şampiyon': 'Champions', 'Düşen': 'Relegated', 'Çıkan': 'Promoted',
   'Gol kralı': 'Top scorer', 'Asist kralı': 'Most assists', 'Gol krallığı': 'Top scorers', 'Asist krallığı': 'Most assists', 'Gelen iş teklifleri:': 'Job offers received:', 'Seni isteyen kulüpler:': 'Clubs that want you:',

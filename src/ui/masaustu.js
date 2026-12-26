@@ -11,7 +11,7 @@ export function masaustuMu() {
 const GRUP_KARIYER = [
   ['Kulüp', [['genel', '🏠', 'Genel bakış'], ['posta', '📨', 'Gelen kutusu'], ['kadro', '👕', 'Kadro'], ['taktik', '📋', 'Taktik'], ['antrenman', '🏋️', 'Antrenman'], ['sd', '🧑‍💼', 'Sportif direktör']]],
   ['Müsabaka', [['fikstur', '📅', 'Fikstür'], ['lig', '🏆', 'Puan durumu'], ['kupalar', '🏅', 'Kupalar'], ['transferler', '🔁', 'Transferler'], ['kulupler', '🛡️', 'Kulüpler']]],
-  ['Ekip', [['scout', '🔭', 'Gözlemci'], ['dinamik', '🤝', 'Soyunma odası'], ['teknikEkip', '🧢', 'Teknik ekip']]],
+  ['Ekip', [['scout', '🔭', 'Gözlemci'], ['dinamik', '🤝', 'Soyunma odası'], ['yedek', '🌱', 'Yedek takım'], ['teknikEkip', '🧢', 'Teknik ekip']]],
   ['Dünya', [['haberler', '📰', 'Haberler'], ['milli', '🌍', 'Milli aralar'], ['gercek', '🌐', 'Gerçek Dünya'], ['tarihce', '📜', 'Tarihçe']]],
   ['Kariyer', [['isler', '💼', 'İş merkezi'], ['kayitlar', '📂', 'Kayıtlar'], ['editor', '🛠️', 'Editör'], ['ayarlar', '⚙️', 'Ayarlar'], ['rehber', '❓', 'Nasıl Oynanır'], ['hakkinda', 'ℹ️', 'Hakkında']]],
 ];

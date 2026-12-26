@@ -33,6 +33,7 @@ import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
 import { hazirlikGunluk } from './hazirlik.js';
+import { yedekHaftalik, yedekPosta, yedekOran } from './yedek.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
@@ -238,9 +239,10 @@ function haftalik(S, posta) {
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
   for (const m of agabeyHaftalik(D, kar, g)) posta(m);
+  try { for (const m of yedekPosta(D, kar, yedekHaftalik(D, kar, g))) posta(m); } catch (e) { console.warn('yedek', e); }   // yedek takım: pazartesi maçı
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
-    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
+    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim + yedekOran(kar, pid)) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
       metin: x.sil ? T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} artık şunu yapmıyor: ${alYazi(x.alis)}.`, `Boss, the work has paid off. ${OT(x.o)} no longer does this: ${alYazi(x.alis)}.`) : T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} için yeni alışkanlık: ${alYazi(x.alis)}. Maçlarda göreceksiniz.`, `Boss, the work has paid off. New habit for ${OT(x.o)}: ${alYazi(x.alis)}. You will see it in matches.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } });
     else if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
       baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
