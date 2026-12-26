@@ -9,6 +9,7 @@ import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
 import { kulubeKur } from './kulube.js';
+import { istatPencere } from './macIstat.js';
 import { inkFor, chipZemin, acikYazi } from '../ui/parca.js';
 import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
@@ -102,7 +103,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div><div class="hv" hidden></div>
         <div class="t" style="background:${chipZemin(KIT[0].shirt)};color:${yaziRengi(chipZemin(KIT[0].shirt))}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
         <div class="t" style="background:${chipZemin(KIT[1].shirt)};color:${yaziRengi(chipZemin(KIT[1].shirt))}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
-      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button>${gorunum === 'modern' ? '' : `<button class="mbtn" data-m="b2" type="button" title="2B saha / yayın kamerası">${(() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })() ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'}</button>`}<button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
+      <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}<button class="mbtn" data-m="mi" type="button" aria-label="Maç istatistikleri" title="Maç istatistikleri">📈</button>${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button>${gorunum === 'modern' ? '' : `<button class="mbtn" data-m="b2" type="button" title="2B saha / yayın kamerası">${(() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })() ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'}</button>`}<button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
       <div class="strip">Maç başlamak üzere</div></div>
@@ -212,6 +213,18 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (tur === 'sakat' && M.sonSakat?.team === yonetici && takimlar && yonetici >= 0 && !M.asistan[yonetici]) sakatPanelIste = true;
     if (tur === 'degisiklik' && $('.dgp')) degCiz(); if (tur && tur !== 'basla') KL?.guncelle(true);
   }
+  /* maç istatistikleri penceresi: maç oynanırken açılınca oyun durur */
+  let miOnce = null, miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
+  function miCiz() {
+    const d = $('.mip'); if (!d) return;
+    d.innerHTML = istatPencere({ s: M.sonuc(), adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], dil, esc, sekme: miSekme, takim: miTakim, dk: M.saatYazi() });
+  }
+  function miAc() {
+    if ($('.mip') || $('.dgp') || tekrar) return;
+    miOnce = document.activeElement; miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
+    const d = document.createElement('div'); d.className = 'mip'; $('.mac').appendChild(d); miCiz(); d.querySelector('[data-m=miKapat]')?.focus();
+  }
+  function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; (miOnce?.isConnected && miOnce !== document.body && miOnce.offsetParent ? miOnce : [...kok.querySelectorAll('[data-m=mi]')].find(b => b.offsetParent))?.focus(); miOnce = null; }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
   const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
@@ -312,7 +325,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let sonSekme = yonetici >= 0 ? yonetici : 0;
   function sonSatirlar(t) {
     const say = (id, L) => L.filter(x => x === id).length;
-    const golId = M.goller.filter(g => g.t === t && g.ad !== 'Kendi kalesine').map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
+    const golId = M.goller.filter(g => g.t === t && !g.kk).map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
     const kart = id => { const k = M.kartlar.filter(x => x[0] === t && x[1] === id).map(x => x[2]); return k.includes('K') ? '🟥' : k.includes('S') ? '🟨' : ''; };
     const ols = (id, gir, cik) => `${'⚽'.repeat(say(id, golId))}${say(id, asId) ? '<i class="as">A' + (say(id, asId) > 1 ? say(id, asId) : '') + '</i>' : ''}${kart(id)}${gir != null ? `<i class="gir">▲${gir}'</i>` : ''}${cik != null ? `<i class="cik">▼${cik}'</i>` : ''}`;
     const D = (M.degisimler || []).map((d, i) => ({ d, o: (M.cikanlar?.[d[0]] || [])[(M.degisimler.slice(0, i).filter(x => x[0] === d[0])).length] })).filter(x => x.d[0] === t);
@@ -350,7 +363,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       ${devreOyuncular()}
       ${zih}
       ${yonetici >= 0 && takimlar && !uz ? `<div class="dv-zih dv-konus"><span>Konuşma</span>${M.konusuldu?.[yonetici] ? `<em>“${esc(M.konusmaTepki || '')}”</em>` : [['ovgu', '👏 Harika gidiyorsunuz'], ['elestiri', '😠 Bu oyun yetmez!'], ['sakin', '🧠 Sakin kalın, plana sadık'], ['yok', '🤐 Sessiz']].map(([v, a]) => `<button class="mbtn" data-m="konus" data-v="${v}" type="button">${a}</button>`).join('')}</div>` : ''}
-      <div class="row">${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶︎ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
+      <div class="row"><button class="mbtn" data-m="mi" type="button">📈 Maç istatistikleri</button>${yonetici >= 0 && takimlar ? '<button class="mbtn" data-m="dvDegis" type="button">🔁 Oyuncu değişikliği</button>' : ''}<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn big" data-m="ikinciYari" type="button">▶︎ ${uz ? 'Uzatmaları başlat' : 'İkinci yarıyı başlat'}</button></div>
       <div class="dv-not">${uz ? `2×15 dakika uzatma: her takıma +1 değişiklik hakkı (toplam ${M.hak.sayi}) ve +1 değişiklik arası. Eşitlik bozulmazsa penaltılar.` : `İkinci yarıda takımlar taraf değiştirir. Devre arasındaki değişiklikler ${M.hak.ara} değişiklik arasından sayılmaz.`} Kalan hak: <b>${M.kalanHak(yonetici)}</b>.</div></div>`;
     if (!(yonetici >= 0 && takimlar)) d.querySelector('.as-ov')?.remove(); else asistanDugme();
     d.hidden = false;
@@ -371,7 +384,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben[0].ad)}</b> (${ben[1].toFixed(1)})</div>` : ''}
       ${sonOyuncular()}
-      <div class="row"><button class="mbtn big" data-m="bitir" type="button">Devam</button></div><div class="sig">Bir Mr. Anduv! yapımıdır.</div>`;
+      <div class="row"><button class="mbtn" data-m="mi" type="button">📈 Maç istatistikleri</button><button class="mbtn big" data-m="bitir" type="button">Devam</button></div><div class="sig">Bir Mr. Anduv! yapımıdır.</div>`;
     $('.ov').hidden = false;
   }
 
@@ -743,6 +756,9 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
     if (m === 'basla') startMatch();
     else if (m === 'dur') durdur();
+    else if (m === 'mi') miAc();
+    else if (m === 'miKapat') miKapat();
+    else if (m === 'miSekme' || m === 'miTakim') { const v = e.target.closest('[data-v]').dataset.v; if (m === 'miSekme') miSekme = v; else miTakim = +v; miCiz(); $(`.mip [data-m=${m}].on`)?.focus(); }
     else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
     else if (m === 'b2') { ikiB = !ikiB; try { localStorage.setItem('cbm-2b', ikiB ? '1' : '0'); } catch (er) { /* */ } ikiBDugme(); evt(ikiB ? (dil === 'en' ? '🗺 2D pitch: the whole match from above' : '🗺 2B saha: bütün maç üstten') : (dil === 'en' ? '🎥 Broadcast camera' : '🎥 Yayın kamerası')); }
     else if (m === 'ses') { SES.ac(!SES.acik); if (SES.acik && running && !paused && !hizli) SES.baslat(); sesDugme(); }
@@ -793,6 +809,12 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   const ANA = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
   function tusAsagi(e) {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'Escape' && $('.mip')) { miKapat(); e.preventDefault(); return; }
+    if ($('.mip')) {                                          // pencere açıkken klavye pencerede kalır: Tab son düğmeden başa döner, maç tuşları çalışmaz
+      const B = [...$('.mip').querySelectorAll('button,select')].filter(b => !b.disabled && b.offsetParent), i = B.indexOf(document.activeElement);
+      if (k === 'Tab' && B.length) { B[(i + (e.shiftKey ? -1 : 1) + B.length) % B.length].focus(); e.preventDefault(); }
+      return;
+    }
     if (k === 'p' || k === 'Escape') { durdur(); e.preventDefault(); return; }
     if (!oyna) return;
     if (ANA.includes(k) || 'wasd'.includes(k) && k.length === 1) { inp.k.add(k); e.preventDefault(); }

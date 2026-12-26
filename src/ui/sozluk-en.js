@@ -650,3 +650,4 @@ function KALIP_TEK(s) { if (EN[s] != null) return EN[s]; for (const [re, f] of K
 /* menajer masası (bilgisayar) */
 Object.assign(EN, { 'Ekip': 'Team', 'Gözlemci': 'Scouting' });
 Object.assign(EN, { 'Genel': 'General', 'Milli maç': 'Caps', '⚽ Maç': '⚽ Matches' });
+Object.assign(EN, { 'Maç istatistikleri': 'Match stats', 'Net fırsat': 'Clear chances', 'Kilit pas': 'Key passes', 'Kapılan top': 'Tackles won', 'Araya girme': 'Interceptions' });
