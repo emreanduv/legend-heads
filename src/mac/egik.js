@@ -10,6 +10,7 @@ import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
 import { kulubeKur } from './kulube.js';
 import { istatPencere } from './macIstat.js';
+import { talimatHtml, talimatVer } from './talimatPencere.js';
 import { inkFor, chipZemin, acikYazi } from '../ui/parca.js';
 import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
@@ -217,9 +218,10 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
   function miCiz() {
     const d = $('.mip'); if (!d) return;
-    d.innerHTML = istatPencere({ s: M.sonuc(), adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], dil, esc, sekme: miSekme, takim: miTakim, dk: M.saatYazi() });
+    d.innerHTML = istatPencere({ s: M.sonuc(), adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], dil, esc, sekme: miSekme, takim: miTakim, dk: M.saatYazi(), talimat: yonetici >= 0 && takimlar && !M.bitti && !M.penaltilar ? () => talimatHtml({ M, t: yonetici, en: dil === 'en', esc }) : null });
   }
-  function miAc() {
+  function miAc(sek) {
+    if (sek) miSekme = sek; else if (miSekme === 'talimat') miSekme = 'genel';
     if ($('.mip') || $('.dgp') || tekrar) return;
     miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
     const d = document.createElement('div'); d.className = 'mip'; $('.mac').appendChild(d); miCiz(); d.querySelector('[data-m=miKapat]')?.focus();
@@ -754,7 +756,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
     if (m === 'basla') startMatch();
     else if (m === 'dur') durdur();
-    else if (m === 'mi') miAc();
+    else if (m === 'mi') miAc(e.target.closest('[data-m]').dataset.v);
+    else if (m === 'miTal') { const v = e.target.closest('[data-v]').dataset.v, g = $('.mi-g'), y = g?.scrollTop || 0; if (talimatVer(M.T[yonetici], v)) KL?.talimatOlc?.(); miCiz(); $('.mi-g').scrollTop = y; $(`.mip [data-m=miTal][data-v="${v}"]`)?.focus({ preventScroll: true }); }
     else if (m === 'miKapat') miKapat();
     else if (m === 'miSekme' || m === 'miTakim') { const v = e.target.closest('[data-v]').dataset.v; if (m === 'miSekme') miSekme = v; else miTakim = +v; miCiz(); $(`.mip [data-m=${m}].on`)?.focus(); }
     else if (m === 'kamera' && MD) evt('🎥 ' + MD.kameraDegistir());
