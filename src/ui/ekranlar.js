@@ -22,7 +22,7 @@ import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
 import * as HC from '../core/hocalar.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli, tesisEtki } from '../core/tesis.js';
 import { masaustuMu } from './masaustu.js';
-import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul, OYUN, OZEL } from '../core/taktik.js';
+import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul, OYUN, OZEL, oyunAl } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
@@ -68,8 +68,9 @@ function tesisPaneli(S, K) {
 export const UI_TESIS = { metin: '' };
 
 /* takım talimatları: tempo, genişlik, savunma hattı, pas tarzı; seçilenin ne yaptığı altında yazar */
-const oyunPaneli = T => `<div class="pnl ot-p"><div class="cap">📋 ${TT('Takım talimatları', 'Team instructions')} <span>${TT('maçta uygulanır, maç içinde de değişir', 'used in matches, and you can change them during play')}</span></div><div class="bd ot">${OYUN.map(([k, a, b, s, se, n, ne]) => { const v = T.oyun?.[k] || 0;
-  return `<div class="ot-s"><b>${TT(a, b)}</b><div class="tl-b">${s.map((x, i) => `<button class="sp ${v === i - 1 ? 'on' : ''}" aria-pressed="${v === i - 1}" data-act="oyunTal" data-v="${k}:${i - 1}">${TT(x, se[i])}</button>`).join('')}</div><small>${TT(n[v + 1], ne[v + 1])}</small></div>`; }).join('')}</div></div>`;
+const oyunPaneli = (S, T) => { const oto = !T.oyun, o = oyunAl(T, oto ? HC.siradakiFark(S.D, S.kariyer) : 0);
+  return `<div class="pnl ot-p"><div class="cap">📋 ${TT('Takım talimatları', 'Team instructions')} <span><button class="sp ${oto ? 'on' : ''}" aria-pressed="${oto}" data-act="oyunTal" data-v="oto:0" title="${TT('Yardımcın sıradaki rakibe göre seçer', 'Your assistant chooses to suit the next opponent')}">🧑‍🏫 ${TT('Otomatik', 'Automatic')}</button></span></div><div class="bd ot" data-ceviri="yok">${OYUN.map(([k, a, b, s, se, n, ne]) => { const v = o[k] || 0;
+  return `<div class="ot-s"><b>${TT(a, b)}</b><div class="tl-b">${s.map((x, i) => `<button class="sp ${v !== i - 1 ? '' : oto ? 'sc' : 'on'}" aria-pressed="${!oto && v === i - 1}" data-act="oyunTal" data-v="${k}:${i - 1}">${TT(x, se[i])}</button>`).join('')}</div><small>${TT(n[v + 1], ne[v + 1])}</small></div>`; }).join('')}</div></div>`; };
 /* hocanın takım talimatları kısa yazıyla */
 const oyunYazi = o => OYUN.filter(([k]) => o?.[k]).map(([k, a, b, s, se]) => `${TT(a, b).replace(/^\S+ /, '')}: ${TT(s[o[k] + 1], se[o[k] + 1])}`).join(' · ');
 /* maç önü: rakibin ilk 11'ine özel talimat */
@@ -749,7 +750,7 @@ export function taktik(S, UI, T) {
   <div class="tk-ust">${mm ? dizilisListe(T) : ''}<div class="row tk-z"><span class="dim">Zihniyet</span>${ZIHNIYET.map(([v, a]) => `<button class="sp ${T.zihniyet === v ? 'on' : ''}" data-act="zihniyet" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="row tk-z"><span class="dim">Pres</span>${PRES.map(([v, a]) => `<button class="sp ${T.pres === v ? 'on' : ''}" data-act="pres" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="tk-guc">İlk 11 gücü ${yildizHtml(yildiz(guc, YREF))}</div></div>
-  ${mm ? oyunPaneli(T) : dizilisPaneli(T)}
+  ${mm ? oyunPaneli(S, T) : dizilisPaneli(T)}
   <div class="tk${mm ? ' mm' : ''}">
     <div class="tk-sol">
       <div class="pnl"><div class="cap">Saha <span>${esc(ipucu)}</span></div>
@@ -761,7 +762,7 @@ export function taktik(S, UI, T) {
       ${duranTahtasi(S, UI, T, ilk)}
     </div>
     <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th>${mm ? '' : '<th class="c gizle-tel">Yaş</th>'}<th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c">Kond.</th>${mm ? '<th class="c">Moral</th><th class="c">Form</th>' : ''}</tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
-  </div>${mm ? '' : oyunPaneli(T)}${secici}`;
+  </div>${mm ? '' : oyunPaneli(S, T)}${secici}`;
 }
 
 /* ---------- Duran top tahtası (G130): korner ve serbest vuruş planı, maçta uygulanır ---------- */

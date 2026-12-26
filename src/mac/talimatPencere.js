@@ -12,7 +12,7 @@ export function talimatHtml({ M, t, en, esc }) {
     + OYUN.map(([k, a, b, s, se, n, ne]) => { const v = T.oyun?.[k] || 0; return satir(L(a, b), (en ? se : s).map((x, i) => dg(`oyun:${k}:${i - 1}`, x, v === i - 1)).join(''), v ? (en ? ne : n)[v + 1] : ''); }).join('');
   const rakip = M.players.filter(p => p.team !== t && !p.gk && p.o).sort((a, b) => S.indexOf(b.rol) - S.indexOf(a.rol)).map(p => { const z = T.ozel?.[p.o.id] || {};
     return `<div class="mt-r"><span><i>${esc(p.rol)}</i>${esc(p.ad)}${p.sari ? ' 🟨' : ''} <small>${M.not(p).toFixed(1)}</small></span><div>${OZEL.map(([k, i, a, b]) => dg(`ozel:${p.o.id}:${k}`, `${i}<em>${L(a, b)}</em>`, !!z[k], L(a, b))).join('')}</div></div>`; }).join('');
-  return `<div class="mt"><div>${takim}</div><div><h4>${L('Rakibe özel', 'Opposition instructions')}</h4>${rakip}<p class="mi-not">${OZEL.map(([, i, a, b]) => `${i} ${L(a, b)}`).join(' · ')}</p></div></div>
+  return `<div class="mt" data-ceviri="yok"><div>${takim}</div><div><h4>${L('Rakibe özel', 'Opposition instructions')}</h4>${rakip}<p class="mi-not">${OZEL.map(([, i, a, b]) => `${i} ${L(a, b)}`).join(' · ')}</p></div></div>
     <p class="mi-not">${L('Buradaki seçimler yalnız bu maç için geçerlidir. Kalıcı taktiğin Taktik ekranında durur.', 'Choices here apply to this match only. Your permanent tactics are on the Tactics screen.')}</p>`;
 }
 /* true: bir şey değişti */

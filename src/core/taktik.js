@@ -62,7 +62,12 @@ export const OYUN = [
   ['pas', '🦶 Pas tarzı', '🦶 Passing', ['Kısa', 'Karışık', 'Doğrudan'], ['Short', 'Mixed', 'Direct'],
     ['Yakındaki arkadaşa güvenli pas.', 'Duruma göre.', 'Top hemen ileri gider; daha çok kayıp, daha hızlı hücum.'], ['Safe passes to the nearest man.', 'Depends on the situation.', 'The ball goes forward at once: more losses, faster attacks.']],
 ];
-export const oyunAyarla = (T, k, v) => { const o = { ...(T.oyun || {}) }; if (v) o[k] = v; else delete o[k]; return { ...T, oyun: o }; };
+/* Otomatik: T.oyun yoksa yardımcı antrenör rakibe göre seçer (fark = rakibin gücü − bizimki). Güçlü rakibe karşı topu çabuk ileri oynar ve
+   takımı dinlendirir; zayıf rakibe karşı topu tutar, sahayı açar. */
+export const oyunOner = (fark = 0) => fark >= 6 ? { pas: 1, tempo: -1 } : fark <= -6 ? { pas: -1, genis: 1 } : {};
+export const oyunAl = (T, fark = 0) => T?.oyun || oyunOner(fark);
+/* k 'oto' ise Otomatik'e döner; taban: Otomatik'ten elle ayara geçerken başlanacak seçimler */
+export const oyunAyarla = (T, k, v, taban = {}) => { if (k === 'oto') return { ...T, oyun: null }; const o = { ...(T.oyun || taban) }; if (v) o[k] = v; else delete o[k]; return { ...T, oyun: o }; };
 /* rakibe özel talimat (T.ozel[rakip oyuncu id]): yakın markaj, üstüne bas, sert gir */
 export const OZEL = [['mark', '👤', 'Yakın markaj', 'Tight marking'], ['bas', '🏃', 'Üstüne bas', 'Close down'], ['sert', '🦵', 'Sert gir', 'Hard tackling']];
 export const ozelAyarla = (T, id, k) => { const z = { ...(T.ozel || {}) }, o = { ...(z[id] || {}) }; if (o[k]) delete o[k]; else o[k] = 1; if (Object.keys(o).length) z[id] = o; else delete z[id]; return { ...T, ozel: z }; };

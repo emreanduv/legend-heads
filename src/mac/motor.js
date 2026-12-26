@@ -276,7 +276,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const z = zih(t), pr = prs(t), h = oy(t, 'hat') * 3.5;     // savunma hattı 3,5 m önde / derinde; derin hatta orta saha yerinde kalır, iki hat arası dolar
       const dl = att ? clamp(bx - 30 + z * 4 + h, 18, 52 + h) : clamp(bx - 24 + pr * 4 + z * 2 + h, 8, 40 + h);
       /* zihniyetin getirisi ve bedeli: savunmada hatlar iç içe, forvet geride (az yer, az çıkış); hücumda orta saha önde kalır, arkası boşalır */
-      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 15.5 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z < 0 ? -7 : z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
+      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z < 0 ? -7 : z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
     }
   }
   function sekil(p) {
@@ -670,7 +670,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   function mudahale(o, p, arkadan) {
     const faul = (0.09 + o.a.agr * 0.05 - o.a.kap * 0.035 + (arkadan ? 0.12 : 0)) * (ceza(p.team, p.x, p.y) ? 0.3 : 1) * (ozel(o.team, p, 'sert') ? 1.6 : 1);
     if (rnd() < faul) { if (faulVer(o, p, arkadan)) return; }
-    const kazan = clamp(0.48 + o.a.kap * 0.3 + o.a.guc * 0.06 - p.a.srm * 0.3 - p.a.den * 0.06 - (arkadan ? 0.22 : 0) + (ozel(o.team, p, 'sert') ? 0.07 : 0), 0.1, 0.88);
+    const kazan = clamp(0.48 + o.a.kap * 0.3 + o.a.guc * 0.06 - p.a.srm * 0.3 - p.a.den * 0.06 - (arkadan ? 0.22 : 0) + (ozel(o.team, p, 'sert') ? 0.07 : 0) + (zih(o.team) < 0 && rel(o.team, p.x, p.y)[0] < 40 ? 0.08 : 0), 0.1, 0.88);
     M.istat.dbg.mud = (M.istat.dbg.mud || 0) + 1; say(o, 'mud');
     if (rnd() < kazan) {
       M.istat.dbg.mudK = (M.istat.dbg.mudK || 0) + 1; say(o, 'top'); M.istat.topKapma[o.team]++;
@@ -965,7 +965,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
           if (q === P || q.kosu > 0 || !(q.rol === 'SF' || q.rol === 'OOS' || q.hat === 'K2' || q.rol === 'SĞO' || q.rol === 'SLO' || q.dalan)) continue;
           const [qrx, qry] = rel(t, q.x, q.y);
           if (qrx < c.ol - 7 || qrx > c.ol) continue;
-          if (rnd() < 0.09 * (1 + q.a.tsz + q.a.ons * 0.5) * (1 + oy(1 - t, 'hat') * 0.7))   // öndeki hattın arkası koşu yoludur
+          if (rnd() < 0.09 * (1 + q.a.tsz + q.a.ons * 0.5) * (1 + oy(1 - t, 'hat') * 0.7) * (1 + zih(t) * (zih(t) > 0 ? 0.8 : 0.3)) * (zih(1 - t) < 0 ? 0.55 : 1))   // öndeki hattın arkası koşu yoludur; hücumda koşu artar, savunmada kapanan takım yol vermez
             { q.kosu = 1.7; q.kh = wld(t, Math.min(c.ol + 13, L - 4), qry + (34 - qry) * 0.4); }
         }
       }

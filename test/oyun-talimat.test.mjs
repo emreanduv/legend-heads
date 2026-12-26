@@ -4,7 +4,7 @@ import { dunyaUret } from '../src/core/dunya.js';
 import { ilk11 } from '../src/core/kadro.js';
 import { motorKur } from '../src/mac/motor.js';
 import { rng } from '../src/core/rng.js';
-import { OYUN, OZEL, oyunAyarla, ozelAyarla } from '../src/core/taktik.js';
+import { OYUN, OZEL, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from '../src/core/taktik.js';
 import { ANLAYIS } from '../src/core/hocalar.js';
 import { talimatHtml, talimatVer } from '../src/mac/talimatPencere.js';
 const D = dunyaUret(7, (await import('../src/data/turetilmis.js')).default), L = D.ligler.tr.kulupler;
@@ -20,6 +20,7 @@ assert.ok(kisa.pas > dogru.pas, 'kısa pas daha çok pas getirmeli');
 assert.ok(sakin.kond > hizli.kond + 0.02, 'yüksek tempo daha çok yormalı');
 // ayar işlevleri
 let T = oyunAyarla({ zihniyet: 'dengeli' }, 'tempo', 1); assert.equal(T.oyun.tempo, 1); T = oyunAyarla(T, 'tempo', 0); assert.deepEqual(T.oyun, {});
+{ assert.deepEqual([oyunOner(0), oyunAl({}, 9), oyunAl({ oyun: {} }, 9)], [{}, { pas: 1, tempo: -1 }, {}], 'Otomatik'); const a = oyunAyarla({ oyun: null }, 'hat', 1, oyunOner(-9)); assert.deepEqual(a.oyun, { pas: -1, genis: 1, hat: 1 }, 'elle ayara geçiş'); assert.equal(oyunAyarla(a, 'oto', 0).oyun, null); }
 T = ozelAyarla(T, 'x', 'mark'); assert.deepEqual(T.ozel, { x: { mark: 1 } }); T = ozelAyarla(T, 'x', 'mark'); assert.deepEqual(T.ozel, {});
 for (const [k, , , s, se, a, ae] of OYUN) assert.ok(s.length === 3 && se.length === 3 && a.length === 3 && ae.length === 3, k);
 for (const a of Object.values(ANLAYIS)) for (const [k, v] of Object.entries(a.oyun || {})) assert.ok(OYUN.some(o => o[0] === k) && Math.abs(v) === 1, 'hoca talimatı ' + k);

@@ -59,9 +59,9 @@ import { yatirimIste } from './core/tesis.js';
 import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
-import { hocaTaktik, hocaCevap } from './core/hocalar.js';
+import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoDegTercihi } from './mac/tercih.js';
@@ -1298,7 +1298,7 @@ const EYLEM = {
   },
   talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
   rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
-  oyunTal: v => { const [k, d] = v.split(':'); taktikDegis(T => oyunAyarla(T, k, +d)); },
+  oyunTal: v => { const [k, d] = v.split(':'); taktikDegis(T => oyunAyarla(T, k, +d, oyunOner(siradakiFark(S.D, S.kariyer)))); },
   ozelTal: v => { const [id, k] = v.split(':'); taktikDegis(T => ozelAyarla(T, id, k)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
   dtTip: v => { UI.dtTip = v; render(); },
@@ -1334,7 +1334,7 @@ const EYLEM = {
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = taktikAl(), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
-    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: t.oyun || {}, ozel: t.ozel || {} }; };
+    const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
