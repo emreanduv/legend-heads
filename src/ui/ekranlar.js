@@ -3,7 +3,7 @@ import { oynayamaz } from '../core/kural.js';
 import { acikTeklifler } from '../core/teklif.js';
 import * as CAM from '../core/camia.js';
 import { duzenDurum } from '../core/duzen.js';
-import { esc, tchip, rozet, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
+import { esc, tchip, rozet, kartRenk, para, haftalik, yildizHtml, ozRenk, tarih, MASCOT } from './parca.js';
 import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.js';
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
@@ -432,7 +432,7 @@ export function oyuncu(S, id, UI = {}) {
   const ky = kisilikYorum(o.kisilik);
   const kom = k.oyuncular.map(x => D.oyuncular[x]).filter(Boolean).sort((p, q) => MEVKI_SIRA.indexOf(p.mevki) - MEVKI_SIRA.indexOf(q.mevki) || q.ca - p.ca);
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
-  return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">
+  return `<div class="okart-ust" style="${kartRenk(k)}">
       <div class="no">${o.no}</div>
       <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(uyrukBilgi(o.uyruk).ad)}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} milli maç${o.milliGol ? `, ${o.milliGol} gol` : ''}${o.milliSon ? ` · son çağrı ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
       <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
@@ -521,10 +521,10 @@ export function kulupler(S, UI) {
 }
 export function kulup(S, id) {
   const D = S.D, k = D.kulupler[id], b = beklenti(D, id);
-  if (k.hafif) return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div><div class="pnl"><div class="bd dim">Bu kulüp 2. ligde arka planda oynuyor. Üst lige çıkarsa kadrosu oluşur.</div></div>`;
+  if (k.hafif) return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div><div class="pnl"><div class="bd dim">Bu kulüp 2. ligde arka planda oynuyor. Üst lige çıkarsa kadrosu oluşur.</div></div>`;
   const O = k.oyuncular.map(x => D.oyuncular[x]);
   const yildizlar = [...O].sort((p, q) => q.ca - p.ca).slice(0, 6);
-  return `<div class="okart-ust" style="--k1:${k.renk1};--k2:${k.renk2}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
+  return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
    <div class="grid g3">
     <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>
       <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button><button class="btn" data-act="duzenle" data-v="${id}" title="Kulübün ve oyuncularının adlarını editörde değiştir">✏️ Adları düzenle</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
@@ -904,10 +904,10 @@ export function finans(S) {
     <div class="pnl"><div class="cap">Giderler</div><div class="tw"><table class="lt fin-t"><colgroup><col><col style="width:96px"></colgroup><tbody>
       ${sat(`Maaşlar (${h.hafta} hafta × ${haftalik(h.haftalik)})`, h.gider.maas, true)}${h.gider.prim ? sat('Maç primleri', h.gider.prim, true) : ''}${sat('Transfer alımları ve imza paraları', h.gider.alim, true)}${h.gider.ceza ? sat('Disiplin cezaları', h.gider.ceza, true) : ''}
       <tr class="toplam"><td><b>Toplam</b></td><td class="r"><b>−${para(top(h.gider))}</b></td></tr></tbody></table></div>
-      <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : '#b83a2b'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
+      <div class="bd"><div class="kv"><div><span>Sezon dengesi</span><b style="color:${h.net >= 0 ? 'var(--green)' : 'var(--red)'}">${h.net < 0 ? '−' : ''}${para(Math.abs(h.net))}</b></div></div>
       <p class="dim kucuk-yazi">Transfer satışları ve kupa ödülleri transfer bütçesine eklenir; bilet ve yayın gelirleri maaşları karşılar. Yönetim gelecek sezonun bütçesini lig sırasına ve kalan bütçeye göre belirler.</p></div></div>
     <div class="pnl"><div class="cap">Bütçe aktarımı</div><div class="bd">
-      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div>${S.kariyer?.ffp != null ? `<div><span>${TT('Kadro maliyeti (kıta sınırı %70)', 'Squad cost (continental limit 70%)')}</span><b style="color:${S.kariyer.ffp > 80 ? '#b83a2b' : S.kariyer.ffp > 70 ? '#b07a12' : 'var(--green)'}">%${S.kariyer.ffp}</b></div>` : ''}</div>
+      <div class="kv"><div><span>Transfer bütçesi</span><b>${para(K.butce)}</b></div><div><span>Maaş bütçesi</span><b>${haftalik(K.maasButcesi)}</b></div><div><span>Ödenen maaş</span><b>${haftalik(h.haftalik)}</b></div>${S.kariyer?.ffp != null ? `<div><span>${TT('Kadro maliyeti (kıta sınırı %70)', 'Squad cost (continental limit 70%)')}</span><b style="color:${S.kariyer.ffp > 80 ? 'var(--red)' : S.kariyer.ffp > 70 ? 'var(--orange)' : 'var(--green)'}">%${S.kariyer.ffp}</b></div>` : ''}</div>
       <p class="dim kucuk-yazi">Transfer bütçesinden 1 M €, maaş bütçesine haftalık ~19 bin € olarak geçer (yıllık karşılık).</p>
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">

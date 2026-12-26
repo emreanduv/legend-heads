@@ -1,0 +1,23 @@
+name: Okunurluk (G154)
+# Her yazı zeminine göre ölçülür: menüler, kariyer ekranları ve maç sırası; aydınlık ve koyu tema. Mağaza derlemesi ya da yükleme yapmaz.
+on:
+  pull_request:
+    paths: ['src/**', 'public/**', 'index.html', 'package*.json', 'araclar/testler/kontrast.py', '.github/workflows/okunurluk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: okunurluk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  olc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: python3 -m pip install --quiet --break-system-packages playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 araclar/testler/kontrast.py

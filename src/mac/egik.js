@@ -8,6 +8,7 @@ import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
+import { inkFor, chipZemin, acikYazi } from '../ui/parca.js';
 import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -33,7 +34,7 @@ function adPool() {
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const fark = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
 const parlak = h => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000; };
-const yaziRengi = h => parlak(h) > 150 ? '#14171b' : '#ffffff';
+const yaziRengi = inkFor;   // G154: takım rengi üstünde kontrastı yüksek olan (siyah/beyaz)
 const koyu = (h, k = .55) => '#' + rgb(h).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
 function formalar(ev, dep) {
   const f = (s, o) => ({ shirt: s, shorts: fark(s, o) < 40 ? koyu(s) : o, sock: s });
@@ -81,7 +82,7 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
       svg += `<circle cx="${x(i).toFixed(1)}" cy="${yy(cv)}" r="4.2" fill="${g.t ? r1 : r0}" stroke="#fff" stroke-width="1.4"/>`;
     }
     svg += `<text x="0" y="${y0 - 3}" fill="#c9cfc6" font-size="11" font-weight="600">xG yarışı</text>`;
-    svg += `<text x="${W}" y="${y0 - 3}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${r0}">${esc(adlar[0])} ${son[0].toFixed(2)}</tspan><tspan fill="#c9cfc6"> · </tspan><tspan fill="${r1}">${son[1].toFixed(2)} ${esc(adlar[1])}</tspan></text>`;
+    svg += `<text x="${W}" y="${y0 - 3}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${acikYazi(r0)}">${esc(adlar[0])} ${son[0].toFixed(2)}</tspan><tspan fill="#c9cfc6"> · </tspan><tspan fill="${acikYazi(r1)}">${son[1].toFixed(2)} ${esc(adlar[1])}</tspan></text>`;
     const etk = [[0, "1'"], [A.findIndex(a => a[0] === 2), "46'"], [n - 1, A[n - 1][1] + "'"]].filter(([i]) => i > 0 || i === 0);
     for (const [i, t] of etk) svg += `<text x="${Math.min(W - 12, x(i)).toFixed(1)}" y="${H - 4}" fill="#8f978d" font-size="10" text-anchor="${i === 0 ? 'start' : 'middle'}">${t}</text>`;
   }
@@ -103,8 +104,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     <canvas></canvas><div class="vig"></div>
     <div class="top">
       <div class="skorK"><div class="skor" aria-label="Skor"><div class="clk">0'</div><div class="hv" hidden></div>
-        <div class="t" style="background:${KIT[0].shirt};color:${yaziRengi(KIT[0].shirt)}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
-        <div class="t" style="background:${KIT[1].shirt};color:${yaziRengi(KIT[1].shirt)}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
+        <div class="t" style="background:${chipZemin(KIT[0].shirt)};color:${yaziRengi(chipZemin(KIT[0].shirt))}"><b>${esc(ev.kisa)}</b><span class="s1">0</span></div>
+        <div class="t" style="background:${chipZemin(KIT[1].shirt)};color:${yaziRengi(chipZemin(KIT[1].shirt))}"><span class="s2">0</span><b>${esc(dep.kisa)}</b></div></div><div class="akisCanli" title="Maçın akışı: üstte ${esc(ev.kisa)}, altta ${esc(dep.kisa)} baskısı"></div></div>
       <div class="ctrls">${oyna ? '' : `<button class="mbtn" data-m="hiz" type="button">Hız x${hizOku()}</button><button class="mbtn" data-m="izleme" type="button" title="Tam maç / yalnız önemli anlar">${izlemeYazi(izlemeOku(), dil === 'en')}</button><button class="mbtn" data-m="sonuc" type="button">Sonuca git</button>`}${yonetici >= 0 && takimlar ? '<button class="mbtn deg" data-m="degisiklik" type="button">🔁 Değişiklik</button><button class="mbtn as-d" data-m="asistan" type="button">🤖</button>' : ''}${canli ? '<button class="mbtn" data-m="tablo" type="button" aria-label="Canlı puan durumu" title="Canlı puan durumu">📊</button>' : ''}${gorunum === 'modern' ? '<button class="mbtn km3-kam" data-m="kamera" type="button" aria-label="Kamera">🎥</button>' : ''}<button class="mbtn ses-d" data-m="ses" type="button" aria-label="Tribün sesi">🔊</button>${gorunum === 'modern' ? '' : `<button class="mbtn" data-m="b2" type="button" title="2B saha / yayın kamerası">${(() => { try { return localStorage.getItem('cbm-2b') !== '0'; } catch (e) { return true; } })() ? (dil === 'en' ? '🎥 3D' : '🎥 Yayın') : '🗺 2B'}</button>`}<button class="mbtn" data-m="dur" type="button">Duraklat</button></div>
     </div>
     <div class="bot"><div class="tl"><div class="fill"></div><span style="left:6px">BŞ</span><span style="left:calc(50% - 8px)">İY</span><span style="right:6px">MS</span></div>
@@ -771,7 +772,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function degCiz() {
     const d = $('.dgp'); if (!d) return;
     const t = yonetici, sahada = M.players.filter(p => p.team === t), yedek = M.yedek[t], dg = M.degisiklik[t];
-    const kond = k => `<span class="kd" style="--k:${Math.round(k * 100)}%;--r:${k > 0.75 ? '#4fb15c' : k > 0.55 ? '#e9b949' : '#d33a2e'}">${Math.round(k * 100)}%</span>`;
+    const kond = k => `<span class="kd" style="--k:${Math.round(k * 100)}%;--r:${k > 0.75 ? '#2b7d36' : k > 0.55 ? '#8c6a0c' : '#b5342a'}">${Math.round(k * 100)}%</span>`;
     const yildiz = ca => '★'.repeat(Math.max(1, Math.min(5, Math.round(ca / 34))));
     const sakatlar = sahada.filter(p => p.sakat);
     d.innerHTML = `<div class="dg-ic">${sakatlar.length ? `<div class="dg-sakat">🩹 ${sakatlar.map(p => esc(p.ad)).join(', ')} sakatlandı${M.degistirebilir(t) ? ' — değiştirmen gerekiyor' : '; değişiklik hakkın kalmadığı için sahada topallayarak devam ediyor'}.</div>` : ''}<div class="dg-bas"><b>🔁 Oyuncu değişikliği</b><span>${M.degistirebilir(t) ? `Kalan hak <b>${M.kalanHak(t)}</b>/${M.hak.sayi} · ara <b>${M.kalanAra(t)}</b>/${M.hak.ara}${M.uzatmaVar ? ' · uzatma +1' : uzatmaFark != null ? ' · uzatmada +1' : ''}` : 'Değişiklik hakkı kalmadı'}</span></div>
