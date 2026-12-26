@@ -1367,10 +1367,12 @@ app.addEventListener('change', e => {
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
+/* bozuk dosyada tarayıcının kendi İngilizce hatası ("Unexpected token…") yerine ne yapılacağını söyleyen yazı gösterilir */
+const hataYazi = err => (err instanceof SyntaxError || err instanceof TypeError ? '' : err?.message);
 function kmPaketiEkle(metin) {   // G17: Kaptan Mecit paketi → cbm-paket, dünyaya uygula
   try { const c = PK.kmdenCevir(metin, S.D); const p = PK.paketEkle(c.paket); PK.uygula(S.D, [p]); dunyaKaydet();
     tost(`📦 Kaptan Mecit paketi eklendi · ${c.kulup} kulüp, ${c.oyuncu} oyuncu, ${c.lig} lig${c.atlanan ? ` · eşleşmeyen ${c.atlanan}` : ''}`); }
-  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu metin okunamadı. Kaptan Mecit → Düzenle → Paket ver ile metni yeniden kopyalayıp eksiksiz yapıştır.' }; }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: hataYazi(err) || 'Bu metin okunamadı. Kaptan Mecit → Düzenle → Paket ver ile metni yeniden kopyalayıp eksiksiz yapıştır.' }; }
   render();
 }
 app.addEventListener('change', async e => {
@@ -1378,7 +1380,7 @@ app.addEventListener('change', async e => {
   try { const metin = await e.target.files[0].text();
     if (metin.includes(PK.KM_BAS)) { kmPaketiEkle(metin); return; }   // G17: Kaptan Mecit paketi (KMPAKET1)
     const p = PK.paketEkle(JSON.parse(metin)); const n = PK.uygula(S.D, [p]); dunyaKaydet(); tost(`📦 ${p.ad} eklendi · ${n.o} oyuncu, ${n.k} kulüp`); }
-  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: err.message || 'Bu dosya okunamadı. Paketi Editör → Paketlerim → ⤓ ile yeniden indirip aç.' }; }
+  catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Paket açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Paketi Editör → Paketlerim → ⤓ ile yeniden indirip aç.' }; }
   render();
 });
 app.addEventListener('change', async e => {
@@ -1388,7 +1390,7 @@ app.addEventListener('change', async e => {
     const m = await KY.yuvaYaz({ ad: (y.meta?.ad || 'Kayıt') + ' (dosyadan)', tur: 'el' }, { kariyer: y.kariyer, dunya: y.dunya || null, kaynak: y.kaynak || null }, y.meta || {});
     if (m?.dolu) { UI.modal = { tip: 'bilgi', baslik: TT('Kayıt yuvaları dolu', 'Save slots full'), metin: TT(`${KY.YUVA_SAYI} yuvanın hepsi dolu. Kayıtlar ekranında birini sil, sonra dosyayı yeniden aç.`, `All ${KY.YUVA_SAYI} slots are full. Delete one on the Saves screen, then open the file again.`) }; render(); return; }
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); render();
-  } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: err.message || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
+  } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
 app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
