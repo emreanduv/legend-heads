@@ -211,7 +211,7 @@ const t = (tr, en) => DIL === 'en' ? en : tr;
 /* menü durumu (aşağıda kullanılır; burada tanımlı ki çerçeve erken yüklenirse hata olmasın) */
 let SILONAY = false, MENU = true, BASLADI = false, SAYFA = oku('cbmvr.ogretici') ? null : 0, LIGLER_IZ = null, sonDurum = '';
 const SEC = (() => { try { const v = JSON.parse(oku('cbmvr.secim')); if (v?.izle && v?.oyna) return v; } catch { /* */ } return { mod: 'izle', izle: { lig: 0, ev: 0, dep: 1 }, oyna: { lig: 0, ev: 0, dep: 1 } }; })();
-/* ---------- 🔓 Tam Sürüm (Meta Horizon Store uygulama içi satın alma, tek seferlik): Türkiye ligi ücretsiz, diğer 5 lig Tam Sürüm'de.
+/* ---------- 🔓 Tam Sürüm (Meta Horizon Store uygulama içi satın alma, tek seferlik): Türkiye ligi ücretsiz, diğer ligler Tam Sürüm'de.
    Mağaza dışında (tarayıcıdan açılan web sürümü) her şey açık — telefon sürümlerindeki kuralın aynısı. ---------- */
 const TAM_SKU = 'cbmvr_tamsurum', MAGAZA = 'getDigitalGoodsService' in window, UCRETSIZ_LIG = 'tr';
 let TAM = !MAGAZA || oku('cbmvr.tam') === '1', TAM_FIYAT = null, DG = null, ALINIYOR = false;
@@ -363,7 +363,7 @@ function secim() { const S = SEC.izle, L = ligListe(), lig = L[S.lig % Math.max(
 function satirSar(g, metin, x, y, gen, sat) { for (const par of metin.split('\n')) { let s = ''; for (const k of par.split(' ')) { const d = s ? s + ' ' + k : k; if (g.measureText(d).width > gen && s) { g.fillText(s, x, y); y += sat; s = k; } else s = d; } g.fillText(s, x, y); y += sat * 1.25; } return y; }
 const SAYFALAR = () => [
   [t('Maket saha', 'Tabletop pitch'), t('Saha önündeki masanın üstünde: sen ayaktasın, maç masada oynanır. Masanın etrafında yürüyebilir, eğilip yakından bakabilirsin.\nSol Y: bu menüyü aç / kapat.\nSol kavrama: sahayı kendine doğru çevir.\nMenüde seçim: kumanda ışınını bir düğmeye tut, tetiğe bas (ya da elinle çimdikle).', 'The match is played on the table in front of you. Walk around it, lean in for a closer look.\nLeft Y: open / close this menu.\nLeft grip: turn the pitch around.\nIn menus: point the controller ray at a button and pull the trigger (or pinch with your hand).')],
-  [t('👁 Maçı izle', '👁 Watch & manage'), t('Champion maç motoru: dört kıtanın liglerinden kulüpler, gerçek dizilişler. Ev sahibi senin takımın.\nMasanın kenarındaki teknik alan panosundan zihniyet, diziliş ve oyuncu değişikliği yap.\nSağ A: hız ×1 / ×2 / ×4.', 'Champion match engine: clubs from leagues on four continents with real formations. The home side is yours.\nUse the technical area board at the table edge for mentality, formation and substitutions.\nRight A: speed ×1 / ×2 / ×4.')],
+  [t('👁 Maçı izle', '👁 Watch & manage'), t('Champion maç motoru: altı kıtanın liglerinden kulüpler, gerçek dizilişler. Ev sahibi senin takımın.\nMasanın kenarındaki teknik alan panosundan zihniyet, diziliş ve oyuncu değişikliği yap.\nSağ A: hız ×1 / ×2 / ×4.', 'Champion match engine: clubs from leagues on six continents with real formations. The home side is yours.\nUse the technical area board at the table edge for mentality, formation and substitutions.\nRight A: speed ×1 / ×2 / ×4.')],
 ];
 function menuCiz() {
   menu.visible = MENU; if (!MENU) return;
@@ -412,7 +412,7 @@ function menuCiz() {
   dug(706, 672, 136, 96, Ses.acik ? '🔊' : '🔇', Ses.acik ? 'on' : '', 'ses');
   dug(854, 672, 136, 96, DIL === 'tr' ? 'EN' : 'TR', '', 'dil');
   g.fillStyle = '#7a8284'; g.font = '22px system-ui, sans-serif'; g.textAlign = 'center';
-  g.fillText(kilitli(lig) ? t('Türkiye ligi ücretsiz · diğer 5 lig tek seferlik Tam Sürüm ile açılır', 'Turkey league is free · the other 5 leagues unlock with a one-time Full Version')
+  g.fillText(kilitli(lig) ? t('Türkiye ligi ücretsiz · diğer ligler tek seferlik Tam Sürüm ile açılır', 'Turkey league is free · the other leagues unlock with a one-time Full Version')
     : t('Sol Y: menü · sol kavrama: sahayı çevir', 'Left Y: menu · left grip: turn the pitch'), MW / 2, 786);
   menuT.needsUpdate = true;
 }
