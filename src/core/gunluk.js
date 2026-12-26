@@ -21,6 +21,7 @@ import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
 import { agabeyHaftalik } from './agabey.js';
+import { alYazi } from './aliskanlik.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
 import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
@@ -237,7 +238,9 @@ function haftalik(S, posta) {
   for (const m of agabeyHaftalik(D, kar, g)) posta(m);
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
-    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
+    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
+      metin: x.sil ? T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} artık şunu yapmıyor: ${alYazi(x.alis)}.`, `Boss, the work has paid off. ${OT(x.o)} no longer does this: ${alYazi(x.alis)}.`) : T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} için yeni alışkanlık: ${alYazi(x.alis)}. Maçlarda göreceksiniz.`, `Boss, the work has paid off. New habit for ${OT(x.o)}: ${alYazi(x.alis)}. You will see it in matches.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } });
+    else if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
       baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
   { const tk = takipHaftalik(D, kar); if (tk) posta(tk); }
   for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });

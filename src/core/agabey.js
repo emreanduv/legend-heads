@@ -8,6 +8,7 @@ import { MEVKI, OZ_AD } from '../data/ozellikler.js';
 import { clamp, hash } from './rng.js';
 import { T } from './metin.js';
 import { ek } from './dil.js';
+import { alisAl, alisEkle, alYazi } from './aliskanlik.js';
 
 export const EN_COK = 3, SURE = 16;
 const ad = o => `${o.ad} ${o.soyad}`.trim(), kis = (o, k) => o.kisilik?.[k] ?? 11, HUY = ['pro', 'hir', 'bsk', 'ozg'], ZIHIN = ['krr', 'ons', 'poz', 'lid', 'tko'];
@@ -70,7 +71,8 @@ export function agabeyHaftalik(D, kar, gun) {
     if (c.h < SURE) return true;
     const z = ZIHIN.map(k => [k, (b.oz?.[k] ?? 10) - (g.oz?.[k] ?? 10)]).filter(([, f]) => f >= 3).sort((x, y) => y[1] - x[1])[0];
     if (z && g.ca < g.pa) ozArtir(g, z[0], gun); else if (z) z.length = 0;
-    const D1 = Object.entries(c.dg).filter(([, d]) => d).map(([k, d]) => `${T(...HUY_AD[k])} ${d > 0 ? '▲' : '▼'}`); if (z?.length) D1.push(`${T(OZ_AD[z[0]], OZ_EN[z[0]] || z[0])} +1`);
+    const D1 = Object.entries(c.dg).filter(([, d]) => d).map(([k, d]) => `${T(...HUY_AD[k])} ${d > 0 ? '▲' : '▼'}`); const al = katki(b, g) > 0 && alisAl(b).find(k => alisEkle(g, k)); if (al) D1.push(alYazi(al));   // ağabeyinden bir alışkanlık kapar
+    if (z?.length) D1.push(`${T(OZ_AD[z[0]], OZ_EN[z[0]] || z[0])} +1`);
     P.push({ kat: 'oyuncu', onem: 1, baslik: T(`${ad(b)}, ${ek(ad(g), 'e')} ağabeylik görevini tamamladı`, `${ad(b)} has finished mentoring ${ad(g)}`), metin: T(`Hocam, dört aylık çalışma bitti. ${D1.length ? `${ad(g)} için görülen değişim: ${D1.join(', ')}.` : 'Belirgin bir değişim olmadı.'}`, `Boss, the four months are up. ${D1.length ? `Changes seen in ${ad(g)}: ${D1.join(', ')}.` : 'There was no clear change.'}`), ref: { oyuncu: g.id }, eylem });
     return false;
   });

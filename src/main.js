@@ -62,6 +62,7 @@ import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
+import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
@@ -1442,6 +1443,7 @@ app.addEventListener('change', e => {
   if (f) { (UI.scF ||= {})[f] = v; UI.scN = 60; render(); } else if (g) { (UI.scG ||= {})[g] = v; if (g === 'tur') UI.scG.hedef = ''; render(); }
 });
 app.addEventListener('change', e => { const id = e.target.dataset?.prog, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-prog="${id}"]`)?.focus({ preventScroll: true }); } });   // kişisel antrenman programı
+app.addEventListener('change', e => { const id = e.target.dataset?.alis, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && alisOgret(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-alis="${id}"]`)?.focus({ preventScroll: true }); } });   // alışkanlık çalışması
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
 app.addEventListener('change', e => { const a = e.target.dataset?.pzf; if (!a) return;   // oyuncu bul süzgeci: seçince hemen süzer
   const F = UI.pzF ||= {}, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, m = a.match(/^oz(\d)([kv])$/);

@@ -3,6 +3,7 @@ import { esc } from './parca.js';
 import { MEVKI, MEVKI_SIRA, OZ_AD } from '../data/ozellikler.js';
 import { T, C } from '../core/metin.js';
 import * as SZ from '../core/sezon.js';
+import { alisAl, alYazi, ogretilebilir, alisYuzde } from '../core/aliskanlik.js';
 import { PROGRAM, YOGUN, yazi, programlar, yeniMevkiler, progAl, ilerleme, sonDegisim, durum, gelisimAcik, OZ_EN } from '../core/gelisim.js';
 
 const ozAd = k => T(OZ_AD[k], OZ_EN[k]);
@@ -24,8 +25,13 @@ export function kisiselAntrenman(S) {
     <table class="ka-t"><thead><tr><th>${T('Oyuncu', 'Player')}</th><th>${T('Durum', 'Status')}</th><th>${T('Program', 'Programme')}</th><th>${T('Yoğunluk', 'Intensity')}</th><th>${T('Sıradaki', 'Next up')}</th><th>${T('Son iki ay', 'Last two months')}</th></tr></thead><tbody>${O.map(o => { const [r, y] = durum(o, K, oranAl(S, o));
       return `<tr><td class="ka-ad click" data-act="oyuncu" data-v="${o.id}"><b>${esc(o.soyad)}</b> <span class="dim">${C(o.mevki)} · ${o.yas}</span></td><td class="ka-du">${o.sakat ? `<span class="mrl kotu">🩹 ${T('Sakat', 'Injured')}</span>` : `<span class="mrl ${r}">${y}</span>`}<span class="dim"> ${T(`%${o.kondisyon ?? 100}`, `${o.kondisyon ?? 100}%`)}</span></td><td class="ka-p">${secim(o)}</td><td class="ka-y">${yogun(o)}</td><td class="ka-i">${cubuk(o)}</td><td class="ka-s">${degisen(o, kar.gun) || '<span class="dim">—</span>'}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
+/* alışkanlıklar: elindekiler, çalışılan ve öğretilebilecekler */
+const alisSatir = o => { if (o.mevki === 'KL') return ''; const L = alisAl(o), Y = ogretilebilir(o), a = o.alo, sil = a?.k[0] === '-';
+  return `<div class="ka-al" data-ceviri="yok"><b>${T('Alışkanlıklar', 'Habits')}</b> <span>${L.map(alYazi).join(' · ') || T('Belirgin bir alışkanlığı yok', 'No particular habits')}</span>
+    <select class="ka-sec" data-alis="${o.id}" aria-label="${T('Alışkanlık çalışması', 'Habit training')}: ${esc(o.soyad)}"><option value="">${T('Alışkanlık çalışması yok', 'No habit training')}</option>${Y.length || a && !sil ? `<optgroup label="${T('Öğret', 'Teach')}">${(a && !sil && !Y.includes(a.k) ? [a.k, ...Y] : Y).map(k => `<option value="${k}" ${a?.k === k ? 'selected' : ''}>${alYazi(k)}</option>`).join('')}</optgroup>` : ''}${L.length ? `<optgroup label="${T('Bıraktır', 'Unlearn')}">${L.map(k => `<option value="-${k}" ${a?.k === '-' + k ? 'selected' : ''}>${T('Bıraksın', 'Stop')}: ${alYazi(k)}</option>`).join('')}</optgroup>` : ''}</select>
+    ${a ? `<span class="ka-il"><small>${T('Çalışma', 'Progress')} ${T(`%${alisYuzde(o)}`, `${alisYuzde(o)}%`)}</small><span class="trk"><i style="width:${alisYuzde(o)}%"></i></span></span>` : ''}</div>`; };
 export function programPaneli(S, o) {
   const kar = S.kariyer; if (!gelisimAcik(kar) || o.kulup !== kar.kulup || !o.oz) return '';
   const [r, y] = durum(o, S.D.kulupler[kar.kulup], oranAl(S, o)), d = degisen(o, kar.gun);
-  return `<div class="pnl ka-o"><div class="cap">🏋️ ${T('Kişisel antrenman', 'Individual training')} <span><b class="mrl ${r}">${y}</b></span></div><div class="bd"><div class="row">${secim(o)}${yogun(o)}</div><div class="ka-alt">${cubuk(o)}${d ? `<span>${d}</span>` : ''}</div></div></div>`;
+  return `<div class="pnl ka-o"><div class="cap">🏋️ ${T('Kişisel antrenman', 'Individual training')} <span><b class="mrl ${r}">${y}</b></span></div><div class="bd"><div class="row">${secim(o)}${yogun(o)}</div><div class="ka-alt">${cubuk(o)}${d ? `<span>${d}</span>` : ''}</div>${alisSatir(o)}</div></div>`;
 }

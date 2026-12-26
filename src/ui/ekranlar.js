@@ -19,6 +19,7 @@ import { hash } from '../core/rng.js';
 import * as IS from '../core/istatistik.js';
 import * as DN from '../core/dinamik.js';
 import * as AG from '../core/agabey.js';
+import { alisAl, alYazi } from '../core/aliskanlik.js';
 import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
 import * as HC from '../core/hocalar.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli, tesisEtki } from '../core/tesis.js';
@@ -512,7 +513,7 @@ export function oyuncu(S, id, UI = {}) {
       <div class="pnl ozler"><div class="cap">Özellikler <span>${S.kariyer && o.kulup !== S.kariyer.kulup ? `<b class="bilgi b${Math.min(4, Math.floor(MZ.bilgiYuzde(S, o) / 25))}">Bilgi %${MZ.bilgiYuzde(S, o)}</b> · ` : ''}${bil ? '1–20' : 'tahmini'}</span></div>${bil ? scoutPaneli(S, o) : ''}<div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>
       <div class="okart-sag">
         <div class="pnl"><div class="cap">Değerlendirme</div><div class="bd">
-          <div class="kv"><div><span>Mevcut yetenek</span><b>${yildizHtml(yildiz(o.ca, YREF))}</b></div><div><span>Potansiyel</span><b>${bil ? yildizHtml(yildiz(o.pa, YREF), 'var(--green)') : '<span class="dim">bilinmiyor</span>'}</b></div><div><span>Kişilik</span><b>${ky}</b></div></div>
+          <div class="kv"><div><span>Mevcut yetenek</span><b>${yildizHtml(yildiz(o.ca, YREF))}</b></div><div><span>Potansiyel</span><b>${bil ? yildizHtml(yildiz(o.pa, YREF), 'var(--green)') : '<span class="dim">bilinmiyor</span>'}</b></div><div><span>Kişilik</span><b>${ky}</b></div>${bil && o.mevki !== 'KL' && !(S.kariyer && o.kulup === S.kariyer.kulup && gelisimAcik(S.kariyer)) && alisAl(o).length ? `<div data-ceviri="yok"><span>${TT('Alışkanlıklar', 'Habits')}</span><b>${alisAl(o).map(alYazi).join(' · ')}</b></div>` : ''}</div>
           <div class="row mevkiler">${sahaMini(o)}<div><div><b>${MEVKI[o.mevki].ad}</b></div>${o.ikinci.map(m => `<div class="dim">${MEVKI[m].ad}</div>`).join('')}<div class="dim" style="margin-top:6px">Ayak: <b>${o.ayak}</b></div></div></div>
         </div></div>
         <div class="pnl"><div class="cap">Kişisel bilgiler</div><div class="bd"><div class="kv">
