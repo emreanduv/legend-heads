@@ -1,5 +1,7 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
 import './core/depoKoru.js';   // localStorage dolunca ayar yazımları düşmesin (önce önbellekler boşaltılır)
+import * as TKP from './core/takip.js';
+import * as PZ from './ui/pazar.js';
 import { kkYaz, kkIsaret, kkKesinti, kkTemizle, depoDurum } from './core/karaKutu.js';
 import './muzik/mranduv-fm.js';   // Mr. Anduv! FM (ortak radyo: emreanduv/kervan-yolu www/muzik/mranduv-fm.js)
 import { FM_LISTE } from './muzik/liste.js';
@@ -595,6 +597,7 @@ function govde() {
     case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
     case 'analist': return kar ? E.analist(S, UI) : E.menu(S, UI);
     case 'dinamik': return kar && !kar.issiz ? E.dinamikEkran(S, UI) : E.menu(S, UI);
+    case 'karsilastir': return kar ? PZ.karsilastir(S, UI) : E.menu(S, UI);
     case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
     case 'istatistik': return kar ? E.istatistik(S, UI) : E.menu(S, UI);
     case 'tarihce': return E.tarihce(S);
@@ -1015,6 +1018,13 @@ const EYLEM = {
     dunyaKaydet(); render();
   },
   trSekme: v => { UI.trSekme = v; render(); },
+  pzSira: v => { const x = UI.pzS || { a: 'ca', y: -1 }; UI.pzS = x.a === v ? { a: v, y: -x.y } : { a: v, y: TKP.ilkYon(v) }; render(); },
+  pzDaha: () => { UI.pzN = (UI.pzN || 50) + 50; render(); },
+  pzTemizle: () => { UI.pzF = {}; UI.pzN = 50; render(); },
+  takip: v => { const r = TKP.takipDegis(S.D, S.kariyer, v); if (!r) return; if (r === 'dolu') tost(TT(`Takip listen dolu (${TKP.TAKIP_EN}). Önce birini çıkar.`, `Your shortlist is full (${TKP.TAKIP_EN}). Remove someone first.`)); else kariyerYaz(S.kariyer); render(); app.querySelector(`[data-act="takip"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  kars: v => { const K = UI.kars || []; UI.kars = K.includes(v) ? K.filter(x => x !== v) : [...K, v].slice(-2); render(); app.querySelector(`[data-act="kars"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  karsSil: () => { UI.kars = []; if (UI.ekran === 'karsilastir') git('transferler'); else render(); },
+  karsKadro: v => { const o = S.D.oyuncular[v], x = o && TKP.enIyim(S, o); if (!x) return; UI.kars = [v, x.id]; git('karsilastir'); },
   kupaSec: v => { UI.kupa = v; render(); },
   secSira: v => { UI.secSira = v; render(); },
   butceAktar: v => { const h = FN.butceAktar(S, +v); UI.bildirim = h || (+v > 0 ? '💶 1 M € maaş bütçesine aktarıldı.' : '💶 Maaş bütçesinden 1 M € transfer bütçesine aktarıldı.'); dunyaKaydet(); render(); },
@@ -1390,6 +1400,10 @@ app.addEventListener('change', e => {
 });
 app.addEventListener('change', e => { const id = e.target.dataset?.prog, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-prog="${id}"]`)?.focus({ preventScroll: true }); } });   // kişisel antrenman programı
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
+app.addEventListener('change', e => { const a = e.target.dataset?.pzf; if (!a) return;   // oyuncu bul süzgeci: seçince hemen süzer
+  const F = UI.pzF ||= {}, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, m = a.match(/^oz(\d)([kv])$/);
+  if (m) { const x = ((F.oz ||= [])[m[1]] ||= ['', '']); x[m[2] === 'k' ? 0 : 1] = v; if (m[2] === 'k' && v && !x[1]) x[1] = '13'; for (let i = 0; i < 3; i++) F.oz[i] ||= ['', '']; } else F[a] = v;
+  UI.pzN = 50; render(); app.querySelector(`[data-pzf="${a}"]`)?.focus({ preventScroll: true }); });
 app.addEventListener('change', e => { const a = e.target.dataset?.araf; if (!a) return; (UI.araF ||= {})[a] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; });
 app.addEventListener('input', e => { if (e.target.id === 'menajerAd') { UI.menajerAd = e.target.value; if (UI.adUyari && e.target.value.trim()) { UI.adUyari = false; e.target.closest('.alan')?.classList.remove('hata'); e.target.parentElement.querySelector('.ad-uyari')?.remove(); } } });
 /* bozuk dosyada tarayıcının kendi İngilizce hatası ("Unexpected token…") yerine ne yapılacağını söyleyen yazı gösterilir */

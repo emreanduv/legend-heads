@@ -23,6 +23,7 @@ import { dinamikHaftalik } from './dinamik.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
 import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
+import { takipHaftalik } from './takip.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
 import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
@@ -236,6 +237,7 @@ function haftalik(S, posta) {
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
     for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
       baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
+  { const tk = takipHaftalik(D, kar); if (tk) posta(tk); }
   for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });
   if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
   { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;

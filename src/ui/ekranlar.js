@@ -35,13 +35,14 @@ import * as MZ from '../core/muzakere.js';
 import * as FN from '../core/finans.js';
 import { kupaBilgi, asamaAdi, ligAsamasiTablo, ULUSAL, AVRUPA, KITA } from '../core/kupa.js';
 import * as PE from './postaEkran.js';
+import * as PZ from './pazar.js';
 export const yarisma = m => m.kupa ? `<span class="yr ${m.kupa}">${esc(kupaBilgi(m.kupa).kisa)}</span>` : '<span class="yr lig">Lig</span>';
 const uzYazi = (m, ters = false) => { if (!m.uz) return ''; const f = x => ters ? `${x[1]}-${x[0]}` : `${x[0]}-${x[1]}`; return m.uz.pen ? ` <span class="dim">(pen ${f(m.uz.pen)})</span>` : ` <span class="dim">(uz. ${f(m.uz.toplam)})</span>`; };
 export const kdRozet = o => o?.kadroDisi ? '<span class="kd-r" title="Lig kuralı: kontenjan dışında, oynayamaz">🚫 Kadro dışı</span>' : '';
 export const sakatRozet = o => (o?.sakat ? `<span class="sakat-r" title="${esc(o.sakat.tur)} · dönüş ${tarihKisa(o.sakat.bitis)}">🩹 ${donusYazi(o.sakat)}</span>` : '') + (o?.ceza > 0 ? `<span class="sakat-r ceza-r" title="Kart cezalı: oynayamaz">🟥 ${o.ceza} maç ceza</span>` : '') + (o?.sariSay ? `<span class="sari-r" title="Bu sezon gördüğü sarı kart">🟨${o.sariSay}</span>` : '');
 const tarihKisa = d => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 
-const YREF = 170;                                   // 5 yıldızın karşılığı olan yetenek
+export const YREF = 170;                                   // 5 yıldızın karşılığı olan yetenek
 export const bayrak = u => u ? `<span class="bayrak" title="${esc(uyrukBilgi(u).ad)}">${uyrukBilgi(u).b}</span>` : '';
 const mevkiEt = m => `<span class="mv g-${MEVKI[m].grup}">${m}</span>`;
 const yasYazi = o => `${o.yas}`;
@@ -488,7 +489,7 @@ export function oyuncu(S, id, UI = {}) {
   return `<div class="okart-ust" style="${kartRenk(k)}">
       <div class="no">${o.no}</div>
       <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(uyrukBilgi(o.uyruk).ad)}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} milli maç${o.milliGol ? `, ${o.milliGol} gol` : ''}${o.milliSon ? ` · son çağrı ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
-      <div class="gezin"><button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
+      <div class="gezin">${S.kariyer && !S.kariyer.issiz && o.kulup !== S.kariyer.kulup ? `${PZ.takipDugme(S, o, true)}<button class="tb" data-act="karsKadro" data-v="${o.id}" data-ceviri="yok">⚖️ ${TT('Kadromla karşılaştır', 'Compare with my squad')}</button>` : ''}<button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">
       <div class="pnl ozler"><div class="cap">Özellikler <span>${S.kariyer && o.kulup !== S.kariyer.kulup ? `<b class="bilgi b${Math.min(4, Math.floor(MZ.bilgiYuzde(S, o) / 25))}">Bilgi %${MZ.bilgiYuzde(S, o)}</b> · ` : ''}${bil ? '1–20' : 'tahmini'}</span></div>${bil ? scoutPaneli(S, o) : ''}<div class="ozg">${gruplar.map(kol).join('')}</div>${bil ? '' : gozlemSatiri(S, o)}</div>
@@ -903,9 +904,13 @@ export function sdEkran(S, UI) {
 }
 
 /* ---------- Transferler ve haberler ---------- */
-export const trPills = (UI, S) => [['kulubum', 'Kulübüm'], ['lig', 'Lig'], ['tum', 'Tüm dünya'], ['gercek', '🌍 Gerçekten yansıyan']].map(([k, a]) => `<button class="sp ${(UI.trSekme || 'kulubum') === k ? 'on' : ''}" data-act="trSekme" data-v="${k}">${a}</button>`).join('');
+const trSekme = (UI, S) => UI.trSekme || (S.kariyer?.sezon?.tur === 'challenge' ? 'kulubum' : 'bul');
+export const trPills = (UI, S) => [['bul', TT('🔍 Oyuncu bul', '🔍 Find players')], ['takip', TT('⭐ Takip listem', '⭐ My shortlist')], ['kulubum', 'Kulübüm'], ['lig', 'Lig'], ['tum', 'Tüm dünya'], ['gercek', '🌍 Gerçekten yansıyan']].map(([k, a]) => `<button class="sp ${trSekme(UI, S) === k ? 'on' : ''}" data-act="trSekme" data-v="${k}">${a}</button>`).join('');
 export function transferler(S, UI) {
-  const D = S.D, kar = S.kariyer, sek = UI.trSekme || 'kulubum', ben = kar.kulup, lig = D.kulupler[ben].lig;
+  const sek = trSekme(UI, S);
+  if (sek === 'bul') return PZ.oyuncuBul(S, UI);
+  if (sek === 'takip') return PZ.takipListem(S, UI);
+  const D = S.D, kar = S.kariyer, ben = kar.kulup, lig = D.kulupler[ben].lig;
   const yer = id => id === 'yurtdisi' ? '<span class="dim">🌐 Yurt dışı</span>' : id === 'serbest' ? '<span class="dim">Serbest</span>' : D.kulupler[id] ? `<span class="gizle-tel">${tchip(D.kulupler[id])}</span><span class="tel">${tchip(D.kulupler[id], true)}</span>` : '';
   const challenge = kar.sezon?.tur === 'challenge';
   let H = (D.haberler || []).filter(h => h.tur === 'transfer' || h.tur === 'serbest');
