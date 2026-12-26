@@ -17,6 +17,22 @@ export function chipZemin(hex) {
   return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
 }
 export function inkFor(hex) { const L = _L(hex); return (L + 0.05) / 0.0573 >= 1.05 / (L + 0.05) ? '#14171b' : '#ffffff'; }
+// Oyuncu/kulüp kartı başlığı: zemin takım rengi, yazı ona göre; ikinci renk altta tam, yazının altından geçen çapraz şeritte okunurluğu bozmayacak kadar.
+export function kartRenk(k) {
+  const z = chipZemin(k.renk1), y = inkFor(z), K = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const a = K(z), b = K(/^#[0-9a-f]{6}$/i.test(k.renk2 || '') ? k.renk2 : z), Ly = _L(y); let s = z;
+  for (let p = 1; p > 0; p -= 0.05) {
+    const h = '#' + a.map((v, i) => Math.round(v + (b[i] - v) * p).toString(16).padStart(2, '0')).join(''), L = _L(h);
+    if ((Math.max(L, Ly) + 0.05) / (Math.min(L, Ly) + 0.05) >= 4.55) { s = h; break; }
+  }
+  return `--k1:${z};--k2:${k.renk2};--k3:${s};--ky:${y};--kg:${y === '#ffffff' ? '#0005' : 'transparent'}`;
+}
+/* Koyu panelde takım rengiyle yazı: okunana kadar beyaza doğru açılır (parlaklık en az 0,3). */
+export function acikYazi(hex) {
+  let c = [16, 8, 0].map(s => parseInt(hex.slice(1), 16) >> s & 255), h = hex;
+  for (let i = 0; i < 20 && _L(h) < 0.3; i++) { c = c.map(v => v + (255 - v) * 0.12); h = '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+  return h;
+}
 export const tchip = (k, kisa, lg) => `<span class="tchip${lg ? ' lg' : ''}" style="background:${chipZemin(k.renk1)};color:${inkFor(chipZemin(k.renk1))};--c2:${k.renk2}">${esc(kisa ? k.kisa : k.ad)}</span>`;
 export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="background:linear-gradient(135deg,${k.renk1} 0 55%,${k.renk2} 55%);color:${inkFor(chipZemin(k.renk1))}"><span style="transform:translateY(-3px);background:${chipZemin(k.renk1)};padding:0 3px;border-radius:3px">${esc(k.kisa)}</span></div>`;
 

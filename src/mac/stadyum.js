@@ -4,6 +4,7 @@
    dönen LED panolar (canlı skor, gol anında GOOOL); gol sevincinde bütün tribünler hareketli.
    Koordinatlar motorunkiyle aynı: x 0..105 (uzunluk), y 0..68 (en), z yukarı (metre). */
 import { L, WD } from './motor.js';
+import { inkFor } from '../ui/parca.js';
 
 /* iç kenar (pano arkası): güneyde tribün yok (kamera o yanda) */
 /* tarayıcı dışında (ekransız testler) çizim yapılmaz: boş tuval */
@@ -231,7 +232,7 @@ export function ledCiz(LD, i, B) {
   } else if (it.score) {
     rr(4, 4, w - 8, h - 8, 6); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1d3f2f'); gr.addColorStop(1, '#0f2a1f'); g.fillStyle = gr; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#2fa45f'; g.stroke();
     const kit = (T, x) => { const gk = g.createLinearGradient(x, 0, x + 60, 0); gk.addColorStop(0, T.renk1); gk.addColorStop(0.78, T.renk1); gk.addColorStop(0.78, T.renk2); gk.addColorStop(1, T.renk2);
-      rr(x, 9, 60, 22, 5); g.fillStyle = gk; g.fill(); g.font = `900 15px ${F}`; g.fillStyle = lum(T.renk1) > 150 ? '#111' : '#fff'; g.textAlign = 'center'; g.fillText(T.kisa, x + 24, h / 2 + 1, 44); };
+      rr(x, 9, 60, 22, 5); g.fillStyle = gk; g.fill(); g.font = `900 15px ${F}`; g.fillStyle = inkFor(T.renk1); g.textAlign = 'center'; g.fillText(T.kisa, x + 24, h / 2 + 1, 44); };
     kit(B.ev, 78); glow(`${B.skor[0]}-${B.skor[1]}`, w / 2 - 10, h / 2 + 1, 30, 'center'); kit(B.dep, w / 2 + 40); glow(`${B.dk}`, w - 60, h / 2 + 1, 24, 'center');
   } else {
     const bg = it.bg, strip = lum(bg) > 225 ? it.fg : bg;
