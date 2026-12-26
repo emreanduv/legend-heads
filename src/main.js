@@ -22,7 +22,7 @@ import './ui/cbm4.css';
 import './ui/koyu.css';
 import './mac/mac.css';
 
-import { dunyaUret as dunyaUretHam, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla } from './core/dunya.js';
+import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekonomiAyarla } from './core/dunya.js';
 /* Oyuncu adları her sürümde (mobil ve Steam) PES/WE usulü türetilmiş adlardır (Lukaku → Lakaka). Kayıt kendi veri setini taşır;
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
@@ -321,8 +321,16 @@ const SONRA = {
   menu: () => git('menu'),
   yeniden: () => {
     const k = S.kariyer; if (!k) return;
-    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.yeniLig = S.D.kulupler[k.kulup].lig.slice(0, 2); UI.yeniKulup = k.kulup; UI.menajerAd = k.menajer;
-    const ayar = k.ayar; UI.yeniD = null; yeniDunya(); EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
+    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.menajerAd = k.menajer;
+    const ayar = k.ayar, D = S.D; UI.yeniD = null; yeniDunya();
+    let kid = kulupEsle(D, k.kulup, UI.yeniD);
+    if (!kid) {                                               // kulüp güncel kadrolarda yok: kariyerin kendi kadrolarıyla, ilk günkü dünyası kurulur
+      UI.yeniKaynak = kaynakOku() || TURETILMIS; UI.yeniD = dunyaUret(D.tohum, UI.yeniKaynak); altLigKur(UI.yeniD);
+      kid = kulupEsle(D, k.kulup, UI.yeniD);
+    }
+    if (!kid) { UI.yeniD = null; tost(TT('Bu kulüple yeniden başlanamıyor. Yeni oyundan başka kulüp seçebilirsin.', 'This club cannot be restarted. Pick another club from New game.')); return; }
+    UI.yeniKulup = kid; UI.yeniLig = UI.yeniD.kulupler[kid].lig.slice(0, 2);
+    EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
     tost('🔄 Kariyer baştan başladı');
   },
 };
@@ -444,8 +452,9 @@ function yeniDunya(tohum = (Date.now() ^ (Math.random() * 2 ** 32)) >>> 0) { if 
 function yeniDunyaTazele() {
   const D = UI.yeniD, kaynak = UI.yeniKaynak; UI.yeniD = null; if (UI.ekran !== 'yeni' || !D) return true;
   yeniDunya(D.tohum);
-  const k = UI.yeniKulup && UI.yeniD.kulupler[UI.yeniKulup], uy = UI.yeniMilli;
+  const kid = UI.yeniKulup && kulupEsle(D, UI.yeniKulup, UI.yeniD), k = kid && UI.yeniD.kulupler[kid], uy = UI.yeniMilli;   // numara değil kulüp aranır
   if (!UI.yeniD.ligler[UI.yeniLig] || (UI.yeniKulup && !k) || (uy && UI.yeniMod === 'serbest' && k && !E.milliAcik(UI.yeniD, k).some(x => x.uy === uy))) { UI.yeniD = D; UI.yeniKaynak = kaynak; return false; }
+  if (k) { if (D.kulupler[UI.yeniKulup].lig === UI.yeniLig) UI.yeniLig = k.lig; UI.yeniKulup = kid; }
   if (UI.modal) return true;                                  // açık pencere bozulmasın: kapanınca zaten yeniden çizilir
   const a = document.activeElement, id = app.contains(a) ? a.id : '', im = id === 'menajerAd' ? [a.selectionStart, a.selectionEnd] : null;
   const y = scrollY, tw = [...app.querySelectorAll('.tw')].map(t => t.scrollTop);
