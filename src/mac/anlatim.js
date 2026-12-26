@@ -1,4 +1,4 @@
-/* Maç anlatımı (FM2010 3B maç görünümündeki alt şerit; Emre, Aralık 2026): motorun olaylarının (gol, şut, kart, korner…)
+/* Maç anlatımı (alt şerit; Emre, Aralık 2026): motorun olaylarının (gol, şut, kart, korner…)
    arasında, sahada o an ne olduğunu anlatan kısa cümleler. Yalnız gösterim: maçın sonucuna, rastgele sayı dizisine dokunmaz
    (Math.random kullanır, motorun tohumlu üretecini değil). Cümleler topun yerinden, kimde olduğundan, skordan ve dakikadan çıkar;
    anlatılan şey sahada gerçekten olan şeydir. */
@@ -27,6 +27,24 @@ export function anlatimKur({ M, adlar, dil = 'tr' }) {
     if (R) { tepki = sec(R); tepkiT = 2.2; } else tepki = null;
   }
 
+  /* maçın gidişatından çıkan cümleler: yorgunluk, şut dengesi, golsüz süre, diziliş; her biri maçta en çok bir kez söylenir */
+  const soylendi = new Set();
+  function gidisat(dk) {
+    const bir = (k, kosul, tr, e) => { if (soylendi.has(k) || !kosul) return null; return [k, T(tr, e)]; };
+    const I = M.istat, s = I.sut, O = [];
+    for (const t of [0, 1]) {
+      const r = 1 - t, a = takimAd(t), saha = M.players.filter(p => p.team === t && !p.gk);
+      O.push(bir('sut' + t, dk >= 20 && s[t] >= 6 && s[t] >= 3 * Math.max(1, s[r]), `${a} kaleyi yokluyor: ${s[t]} şuta karşı ${s[r]}`, `${a} keep testing the goal: ${s[t]} shots to ${s[r]}`));
+      O.push(bir('sutsuz' + t, dk >= 35 && s[t] === 0, `${a} henüz kaleyi yoklayamadı`, `${a} have yet to manage a shot`));
+      O.push(bir('xg' + t, dk >= 40 && I.xg[t] - M.skor[t] > 1.2, `${a} pozisyon buluyor ama gol gelmiyor`, `${a} are making chances but the goal will not come`));
+      if (dk >= 62) { const y = saha.reduce((x, p) => (p.kond < x.kond ? p : x), saha[0]); O.push(bir('yorgun' + t, y && y.kond < 0.72, `${y?.ad} yorulmuş görünüyor, adımları ağırlaştı`, `${y?.ad} looks tired, his legs are heavy`)); }
+      if (dk >= 25) { const y = saha.reduce((x, p) => (M.not(p) > M.not(x) ? p : x), saha[0]); O.push(bir('iyi' + t, y && M.not(y) >= 7.6, `${y?.ad} sahanın en iyilerinden`, `${y?.ad} is one of the best players on the pitch`)); }
+    }
+    O.push(bir('golsuz', dk >= 55 && M.skor[0] + M.skor[1] === 0, `${dk}. dakikayı geride bıraktık, gol sesi hâlâ yok`, `${dk} minutes gone and still no goal`));
+    const x = O.filter(Boolean); if (!x.length) return null;
+    const [k, m] = x[Math.floor(Math.random() * x.length)]; soylendi.add(k); return m;
+  }
+
   function durumCumlesi() {
     const b = M.ball, p = M.poss;
     const dk = Math.floor(M.clock / 60) + 1, [s0, s1] = M.skor;
@@ -45,6 +63,7 @@ export function anlatimKur({ M, adlar, dil = 'tr' }) {
       const geride = s0 < s1 ? 0 : 1;
       return sec([T(`Son dakikalar! ${takimAd(geride)} beraberlik golünü arıyor`, `Into the closing stages, ${takimAd(geride)} are chasing an equaliser`), T(`${takimAd(1 - geride)} skoru korumaya çalışıyor`, `${takimAd(1 - geride)} are trying to see it out`)]);
     }
+    if (!M.ucus && Math.random() < 0.4) { const g = gidisat(dk); if (g) return g; }
     if (!p) {
       if (M.ucus) return null;                                    // top havada: pas/şut zaten yazıldı
       return sec([T('Top sahipsiz kaldı', 'The ball is loose'), T('İkinci top mücadelesi', 'A battle for the second ball')]);

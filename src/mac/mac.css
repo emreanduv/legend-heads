@@ -163,7 +163,7 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 .mac .canli tr.ben td{background:rgba(243,211,90,.18)}
 .mac .canli thead th{position:sticky;top:0;background:#0e1216;color:#9aa4ad;font-size:10.5px;font-weight:700;text-align:right;padding:1px 2px 3px}
 .mac .canli thead th.ad{text-align:left}
-/* devre arası oyuncu tablosu (FM2010 soyunma odası) */
+/* devre arası oyuncu tablosu */
 .mac .dv-oy{width:min(560px,100%);background:rgba(14,18,22,.78);border:1px solid #333b42;border-radius:8px;padding:4px 6px;max-height:300px;overflow-y:auto;touch-action:pan-y}
 .mac .dv-oy table{width:100%;border-collapse:collapse;font-size:15px}
 .mac .dv-oy th{color:#9aa4ad;font-size:12px;font-weight:700;text-align:right;padding:3px 6px;position:sticky;top:0;background:#151a1f}
@@ -189,3 +189,31 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 .mac .dv-oy i.yz{font-style:normal;color:#f3d35a}
 .mac .dv-oy tr.cikti td{color:#aab3ba}.mac .dv-oy tr.cikti td.nt{color:#c7ced3}
 @media (max-width:480px){.mac .dv-oy td.ol{font-size:11px}}
+
+/* ---------- Kulübe (bilgisayar): soldaki menajer paneli ---------- */
+.mac.kulubeli{left:300px}
+.mac.kulubeli .ctrls [data-m=tablo],.mac.kulubeli .ctrls .deg{display:none}
+.klb{position:absolute;left:0;top:0;bottom:0;width:300px;box-sizing:border-box;background:#12171b;border-right:1px solid #2c343b;color:#e8ecef;font:500 15px/1.35 "Barlow Condensed","Arial Narrow",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.klb[hidden],.klb [hidden]{display:none!important}
+.klb button,.klb select{font:600 15px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#eef0ea;background:#262d34;border:1px solid #434c55;border-radius:5px;padding:6px 8px;cursor:pointer}
+.klb button:hover{background:#333c45}.klb button:focus-visible,.klb select:focus-visible,.klb tr:focus-visible{outline:2px solid #e8c35a;outline-offset:1px}
+.klb button.on{background:#1f6b34;border-color:#5fd06b;color:#fff}
+.kl-on{padding:10px 12px;background:#1b2329;border-bottom:1px solid #2c343b;min-height:118px;box-sizing:border-box}
+.kl-b{font-weight:700;color:#f3d35a}.kl-on p{margin:4px 0 8px;font-size:16px}
+.kl-d{display:flex;gap:6px}.kl-d [data-k=uygula]{background:#1f6b34;border-color:#5fd06b;color:#fff;flex:1}
+.kl-tal{padding:10px 12px;display:grid;gap:7px;border-bottom:1px solid #2c343b}
+.kl-s{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:4px;align-items:center}.kl-s>span{color:#b9c1c8}.kl-s button{padding:6px 0;white-space:nowrap;font-size:13.5px;letter-spacing:-.01em}
+.kl-s select{grid-column:2/-1;min-width:0;width:100%}
+.kl-olc{color:#c8d0d6;font-size:14.5px;min-height:40px}.kl-olc b{color:#fff}
+.kl-sek{display:flex;padding:8px 12px 0;gap:4px}.kl-sek button{flex:1;padding:6px 2px;border-radius:5px 5px 0 0}
+.kl-ic,.kl-lig{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 12px 12px;scrollbar-width:thin}
+.klb table{width:100%;border-collapse:collapse;font-size:15px}.kl-ic th{color:#aab3bb;font-weight:600;font-size:13px;text-align:right;padding:0 0 3px}.kl-ic td{padding:3.5px 0;text-align:right;border-top:1px solid #222a30;white-space:nowrap}
+.kl-ic td:first-child,.kl-ic th:first-child{text-align:left;color:#b9c1c8;width:62px}.kl-ic td:first-child b{display:inline-block;width:20px;color:#fff}.klb .kl-ic .ad{text-align:left;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.kl-ic tr[data-k]{cursor:pointer}.kl-ic tr[data-k]:hover td{background:#20282f}
+.kl-k{display:inline-block;width:32px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle;background:linear-gradient(90deg,var(--r,#6fdc7c) var(--k),#36404a var(--k))}.kl-k.orta{--r:#f2c230}.kl-k.az{--r:#ff8a78}
+.kl-ic .iyi{color:#8be596;font-weight:700}.kl-ic .kotu{color:#ffb0a4;font-weight:700}
+.kl-ad{display:flex;justify-content:space-between;margin-bottom:4px;font-size:16px}
+.kl-i{margin-bottom:7px}.kl-i>div{display:flex;justify-content:space-between}.kl-i span{color:#b9c1c8}.kl-i>i{display:block;height:5px;border-radius:3px;margin-top:2px;background:linear-gradient(90deg,var(--c0) calc(var(--a) - 1px),#fff calc(var(--a) - 1px) calc(var(--a) + 1px),var(--c1) calc(var(--a) + 1px));box-shadow:0 0 0 1px #566069}
+.kl-ic ol{list-style:none;margin:0;padding:0}.kl-ic li{display:grid;grid-template-columns:44px 1fr;padding:5px 0 5px 8px;border-left:4px solid var(--tk);border-bottom:1px solid #222a30}.kl-ic li b{color:#b9c1c8}.kl-ic li.gol{background:#3b3413}.kl-ic li.gol span{font-weight:700;color:#ffe48a}
+.klb .canli{position:static;width:auto;max-height:none!important;border:0;background:none;padding:0;font-size:15px;box-shadow:none}
+.klb .canli[hidden]{display:flex!important;flex-direction:column}.klb .canli .ck,.klb .canli .cd{max-height:none}
