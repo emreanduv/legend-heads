@@ -747,4 +747,4 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 @media (max-width:520px){.pz-f .ara-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pz-f .ara-f .row select:last-child:not(:first-child){flex:1 1 0}.kz-skor{grid-template-columns:auto auto;gap:8px}.kz-skor b{font-size:26px}.kz-bil .kz-b{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);padding-inline:8px}}
 /* maç raporu: oyuncu istatistikleri */
 .lt.oi th,.lt.oi td{text-align:right;white-space:nowrap;padding:5px 7px;font-variant-numeric:tabular-nums}.lt.oi .ad,.lt.oi .gv{text-align:left}
-@media(max-width:560px){.lt.oi .k-yuzde,.lt.oi .k-calim,.lt.oi .k-faul{display:none}.lt.oi th,.lt.oi td{padding:5px 4px;font-size:14px}.lt.oi td.ad{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:560px){.kucuk-yazi>.k-calim,.kucuk-yazi>.k-faul{display:none}.lt.oi .k-yuzde,.lt.oi .k-calim,.lt.oi .k-faul{display:none}.lt.oi th,.lt.oi td{padding:5px 4px;font-size:14px}.lt.oi td.ad{max-width:112px;overflow:hidden;text-overflow:ellipsis}}

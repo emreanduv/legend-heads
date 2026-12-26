@@ -255,7 +255,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const gx = kafa ? Math.min(0.6, 0.12 + g * 1.3) : Math.min(0.9, g * 2.6 / (1 + g * 2.6));
     M.istat.sut[p.team]++; M.istat.xg[p.team] += gx; akisXg(p.team, gx);
     M.ucus.si = M.istat.sutlar.push([p.team, Math.round(rx), Math.round(ry), Math.round(gx * 100) / 100, 0, kafa ? 1 : 0, dk(), p.o?.id ?? null]) - 1;
-    say(p, 'sut'); if (sonPasci && sonPasci !== p && sonPasci.team === p.team && M.clock - sonPasT < 240) { say(sonPasci, 'kilit'); M.istat.kilit[p.team]++; }   // asistle aynı pencere
+    say(p, 'sut'); if (sonPasci && sonPasci !== p && sonPasci.team === p.team && M.clock - sonPasT < 32) { say(sonPasci, 'kilit'); M.istat.kilit[p.team]++; M.ucus.kilit = true; }   // pasın hemen ardından gelen şut
     if (gx >= 0.35) M.istat.net[p.team]++;
     yaz(cesit(kafa ? [TR_EN(`${p.ad} kafayı vurdu!`, `${p.ad} goes for goal with a header!`), TR_EN(`${p.ad} yükseldi, kafa vuruşu!`, `${p.ad} rises and heads it at goal!`)]
       : d > 24 ? [TR_EN(`${p.ad} uzaktan denedi!`, `${p.ad} tries from distance!`), TR_EN(`${p.ad} çok uzaktan vurdu!`, `${p.ad} lets fly from long range!`), TR_EN(`${p.ad} kaleyi gördü ve vurdu!`, `${p.ad} sees the goal and has a go!`)]
@@ -844,11 +844,12 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const u = M.ucus;
     let atan = u && u.tip === 'sut' && u.from.team === t ? u.from : (M.son && M.son.team === t ? M.son : null);
     const kk = !atan;
-    let asist = u?.penalti ? null : u?.asist || (sonPasci && sonPasci.team === t && sonPasci !== atan && M.clock - sonPasT < 240 ? sonPasci : null);
+    let g_si = null, asist = u?.penalti ? null : u?.asist || (sonPasci && sonPasci.team === t && sonPasci !== atan && M.clock - sonPasT < 240 ? sonPasci : null);
     if (u && u.tip === 'sut' && !u.isabet) { M.istat.isabet[t]++; if (u.from.team === t) say(u.from, 'isa'); }
-    if (u && u.tip === 'sut' && u.from.team === t && u.si != null) M.istat.sutlar[u.si][4] = 2;
-    const g = { t, dk: dk(), ek: ek(), ad: kk ? 'Kendi kalesine' : atan.ad, id: atan?.o?.id, asist: kk ? null : asist?.ad, aid: kk ? null : asist?.o?.id ?? null, penalti: !!u?.penalti };
+    if (u && u.tip === 'sut' && u.from.team === t && u.si != null) { M.istat.sutlar[u.si][4] = 2; g_si = u.si; }
+    const g = { t, dk: dk(), ek: ek(), ad: kk ? TR_EN('Kendi kalesine', 'Own goal') : atan.ad, ...(kk ? { kk: true } : {}), id: atan?.o?.id, asist: kk ? null : asist?.ad, aid: kk ? null : asist?.o?.id ?? null, penalti: !!u?.penalti };
     M.goller.push(g);
+    if (asist && !kk && !u?.kilit) { say(asist, 'kilit'); M.istat.kilit[t]++; }   // golle biten pas her zaman kilit pastır
     if (atan) atan.pf = (atan.pf || 0) + 2.2; if (asist && !kk) asist.pf = (asist.pf || 0) + 1.2;
     for (const q of players) if (q.team !== t && (q.gk || q.hat === 'D')) q.pf = (q.pf || 0) - (q.gk ? 0.5 : 0.25);
     const sb = !kk && !g.penalti && u?.si != null ? M.istat.sutlar[u.si] : null, um = sb ? hyp(L - sb[1], 34 - sb[2]) : 0;
@@ -869,7 +870,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       M.istat.var++; yaz(TR_EN(`📺 VAR golü inceliyor · ${cizgide ? 'ofsayt çizgisi çekiliyor' : 'atağın başlangıcı izleniyor'}…`, `📺 VAR is checking the goal · ${cizgide ? 'drawing the offside lines' : 'reviewing the start of the attack'}…`), 'var');
       M.bekle = { sure: 4.5, sonra: () => {
         if (!iptal) { yaz(TR_EN('📺 VAR: gol geçerli', '📺 VAR: goal stands'), 'var'); yerlestir(1 - t); return; }
-        M.skor[t]--; const i = M.goller.indexOf(g); if (i >= 0) M.goller.splice(i, 1);
+        M.skor[t]--; if (g_si != null) M.istat.sutlar[g_si][4] = 3;   // şut listesinde gol değil, iptal görünür
+        const i = M.goller.indexOf(g); if (i >= 0) M.goller.splice(i, 1);
         if (atan) atan.pf = (atan.pf || 0) - 2.2; if (asist && !kk) asist.pf = (asist.pf || 0) - 1.2;
         for (const q of players) if (q.team !== t && (q.gk || q.hat === 'D')) q.pf = (q.pf || 0) + (q.gk ? 0.5 : 0.25);
         yaz(TR_EN(`📺 VAR: gol iptal · ${cizgide ? 'ofsayt' : 'atak başında faul'} · skor ${M.skor[0]}-${M.skor[1]}`, `📺 VAR: goal disallowed · ${cizgide ? 'offside' : 'foul in the build-up'} · score ${M.skor[0]}-${M.skor[1]}`), 'var', t);

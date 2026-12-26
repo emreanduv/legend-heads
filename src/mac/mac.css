@@ -240,7 +240,8 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 .mi-ic .oi .cok{color:#8be596}.mi-ic .oi .zayif{color:#ffb0a4}.mi-ic small{color:#b9c1c8;font-size:13px}
 .mi-ic .mi-sut{max-width:560px;margin:8px auto 0}.mi-sut i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #fff;margin-right:6px}.mi-ic .mi-sut tr:nth-child(n) td:nth-child(1){text-align:left;width:64px}.mi-ic .mi-sut tr.s2:nth-child(n) td:nth-child(n){color:#ffd84d;font-weight:700}
 .klb .kl-tum{width:100%;margin-top:4px}
-@media (max-width:600px){.mi-gen{grid-template-columns:1fr;gap:7px}.mi-bol{grid-template-columns:52px 1fr}.mi-bol span{font-size:13px}.mi-bas{font-size:17px;padding:8px 10px}.mi-g{padding:10px}.mi-sek{padding:8px 10px 0}.mi-ic .oi{font-size:15px}.mi-ic .oi tr:nth-child(n) td:nth-child(n),.mi-ic .oi th{padding:4px}.mi-ic .oi .k-yuzde,.mi-ic .oi .k-calim{display:none}}
+@media (max-width:600px){.mi-gen{grid-template-columns:1fr;gap:7px}.mi-bol{grid-template-columns:52px 1fr}.mi-bol span{font-size:13px}.mi-bas{font-size:17px;padding:8px 10px}.mi-g{padding:10px}.mi-sek{padding:8px 10px 0}.mi-ic .oi{font-size:15px}.mi-ic .oi tr:nth-child(n) td:nth-child(n),.mi-ic .oi th{padding:4px}.mi-ic .oi .k-yuzde,.mi-ic .oi .k-calim,.mi-not .k-calim{display:none}}
+.mi-not span{display:inline-block;margin-right:12px}
 @media (max-width:420px){.mac .ctrls{gap:4px}.mac .ctrls .mbtn{padding:5px 8px}}
 /* siyah forma koyu zeminde kaybolmasın */
 .mi-s i,.mi-bol i{box-shadow:0 0 0 1px #7d8890}

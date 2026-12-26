@@ -214,17 +214,17 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     if (tur === 'degisiklik' && $('.dgp')) degCiz(); if (tur && tur !== 'basla') KL?.guncelle(true);
   }
   /* maç istatistikleri penceresi: maç oynanırken açılınca oyun durur */
-  let miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
+  let miOnce = null, miSekme = 'genel', miTakim = yonetici >= 0 ? yonetici : 0, miDurdurdu = false;
   function miCiz() {
     const d = $('.mip'); if (!d) return;
     d.innerHTML = istatPencere({ s: M.sonuc(), adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], dil, esc, sekme: miSekme, takim: miTakim, dk: M.saatYazi() });
   }
   function miAc() {
     if ($('.mip') || $('.dgp') || tekrar) return;
-    miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
+    miOnce = document.activeElement; miDurdurdu = running && !paused && !M.devreArasi; if (miDurdurdu) durdur(true);
     const d = document.createElement('div'); d.className = 'mip'; $('.mac').appendChild(d); miCiz(); d.querySelector('[data-m=miKapat]')?.focus();
   }
-  function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; }
+  function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; (miOnce?.isConnected && miOnce !== document.body && miOnce.offsetParent ? miOnce : [...kok.querySelectorAll('[data-m=mi]')].find(b => b.offsetParent))?.focus(); miOnce = null; }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
   const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) M.asistan[yonetici] = otoDegTercihi();
@@ -325,7 +325,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   let sonSekme = yonetici >= 0 ? yonetici : 0;
   function sonSatirlar(t) {
     const say = (id, L) => L.filter(x => x === id).length;
-    const golId = M.goller.filter(g => g.t === t && g.ad !== 'Kendi kalesine').map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
+    const golId = M.goller.filter(g => g.t === t && !g.kk).map(g => g.id), asId = M.goller.filter(g => g.t === t).map(g => g.aid);
     const kart = id => { const k = M.kartlar.filter(x => x[0] === t && x[1] === id).map(x => x[2]); return k.includes('K') ? '🟥' : k.includes('S') ? '🟨' : ''; };
     const ols = (id, gir, cik) => `${'⚽'.repeat(say(id, golId))}${say(id, asId) ? '<i class="as">A' + (say(id, asId) > 1 ? say(id, asId) : '') + '</i>' : ''}${kart(id)}${gir != null ? `<i class="gir">▲${gir}'</i>` : ''}${cik != null ? `<i class="cik">▼${cik}'</i>` : ''}`;
     const D = (M.degisimler || []).map((d, i) => ({ d, o: (M.cikanlar?.[d[0]] || [])[(M.degisimler.slice(0, i).filter(x => x[0] === d[0])).length] })).filter(x => x.d[0] === t);
@@ -810,7 +810,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function tusAsagi(e) {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape' && $('.mip')) { miKapat(); e.preventDefault(); return; }
-    if (k === 'p' && $('.mip')) return;
+    if ($('.mip')) {                                          // pencere açıkken klavye pencerede kalır: Tab son düğmeden başa döner, maç tuşları çalışmaz
+      const B = [...$('.mip').querySelectorAll('button,select')].filter(b => !b.disabled && b.offsetParent), i = B.indexOf(document.activeElement);
+      if (k === 'Tab' && B.length) { B[(i + (e.shiftKey ? -1 : 1) + B.length) % B.length].focus(); e.preventDefault(); }
+      return;
+    }
     if (k === 'p' || k === 'Escape') { durdur(); e.preventDefault(); return; }
     if (!oyna) return;
     if (ANA.includes(k) || 'wasd'.includes(k) && k.length === 1) { inp.k.add(k); e.preventDefault(); }
