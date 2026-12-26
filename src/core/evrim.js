@@ -21,7 +21,7 @@ export function haber(D, h) { (D.haberler ||= []).unshift({ s: D.sezon, ...h });
 export function ozAyarla(o, hedef, r) {
   const w = AGIRLIK[o.mevki], KL = o.mevki === 'KL';
   const anahtarlar = TUM.filter(k => KL || !KALECI_OZ.includes(k));
-  const calisilan = o.prog ? PROGRAM[progAl(o).o].oz : [];             // kişisel antrenman programı yaz arasındaki gelişimi de yönlendirir
+  const calisilan = o.prog && o.prog.k === o.kulup ? PROGRAM[progAl(o).o].oz : [];             // kişisel antrenman programı yaz arasındaki gelişimi de yönlendirir
   for (let i = 0; i < 90; i++) {
     const ca = yetenekHesapla(o.oz, o.mevki);
     if (Math.abs(ca - hedef) <= 1) break;
