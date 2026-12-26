@@ -53,7 +53,7 @@ export const VERI = { kurgu: false };
 export function veriSetiAyarla(kip) { VERI.kurgu = kip === 'kurgu'; }
 const KURGU_AD = new Map(), KURGU_KUL = new Set();
 /* havuzda olmayan uyruklar için en yakın ad havuzu */
-const YAKIN_HAVUZ = { SC: 'EN', IE: 'EN', WL: 'EN', NI: 'EN', CA: 'US', AU: 'EN', NZ: 'EN', JM: 'US', CD: 'CM', GN: 'SN', GM: 'SN', GW: 'SN', MR: 'SN', CV: 'PT', AO: 'PT', MZ: 'PT', BF: 'CI', GA: 'CM', CG: 'CM', CF: 'CM', BJ: 'CI', TG: 'CI', NE: 'ML', GQ: 'CM', KM: 'MA', EG: 'MA', SA: 'MA', JO: 'MA', SY: 'MA', AE: 'MA',
+export const YAKIN_HAVUZ = { SC: 'EN', IE: 'EN', WL: 'EN', NI: 'EN', CA: 'US', AU: 'EN', NZ: 'EN', JM: 'US', CD: 'CM', GN: 'SN', GM: 'SN', GW: 'SN', MR: 'SN', CV: 'PT', AO: 'PT', MZ: 'PT', BF: 'CI', GA: 'CM', CG: 'CM', CF: 'CM', BJ: 'CI', TG: 'CI', NE: 'ML', GQ: 'CM', KM: 'MA', EG: 'MA', SA: 'MA', JO: 'MA', SY: 'MA', AE: 'MA',
   GR: 'AL', RO: 'HR', HU: 'CZ', SK: 'CZ', SI: 'HR', BG: 'RS', UA: 'PL', RU: 'PL', ME: 'RS', MK: 'RS', XK: 'AL', EE: 'SE', LT: 'PL', IS: 'NO', FI: 'SE', LU: 'FR', AM: 'GE', UZ: 'AZ', IL: 'US',
   EC: 'CO', CL: 'AR', MX: 'CO', VE: 'CO', PY: 'UY', PE: 'CO', CR: 'CO', PA: 'CO', HN: 'CO', DO: 'CO', SR: 'NL', CW: 'NL', HT: 'FR', GP: 'FR', MQ: 'FR', ID: 'JP', TH: 'JP', PH: 'US', CN: 'JP', ZM: 'NG', TZ: 'NG', KE: 'NG', SL: 'NG', LR: 'NG', BI: 'CM', MG: 'FR' };
 export function kurguAd(k, uyruk) {

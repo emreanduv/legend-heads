@@ -218,7 +218,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // anlatım satırı
   /* kulübe: bilgisayarda, kendi maçında; dar ekranda eski düzen */
   if (yonetici >= 0 && takimlar && !oyna && kok.appendChild) {
-    KL = kulubeKur({ kok, M, t: yonetici, dil, esc, renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], bilgi: m => evt(m),
+    KL = kulubeKur({ kok, M, t: yonetici, dil, esc, renk: [chipZemin(KIT[0].shirt), chipZemin(KIT[1].shirt)], adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], bilgi: m => evt(m), degisti: () => zihTaze(),
       degisiklikAc: (cikan, giren) => {
         if (!running || M.bitti || M.penaltilar || tekrar) return;
         if (!$('.dgp')) { if (M.devreArasi) { $('.devre').hidden = true; degPanel(true); } else degPanel(); }
@@ -334,6 +334,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
         `<tr class="${x.k == null ? 'cikti' : ''}${x.sak ? ' sak' : ''}"><td class="mv">${esc(x.mv)}</td><td class="ad">${esc(x.ad)}${x.n === enIyi ? ' <i class="yz">★</i>' : ''}${x.sak ? ' ✚' : ''}</td><td class="ol">${x.ol}</td><td>${x.k == null ? '' : `<span class="kb"><b style="width:${x.k}%" class="${x.k < 70 ? 'd' : x.k < 82 ? 'o' : ''}"></b></span>${x.k}%`}</td><td class="nt ${x.n >= 7.5 ? 'cok' : x.n >= 6.8 ? 'iyi' : x.n < 6 ? 'zayif' : ''}">${x.n.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`;
   }
   /* ---------- devre arası ---------- */
+  /* kulübe panelinden de değişebilir: düğmeler hep M.T'yi gösterir */
+  function zihTaze() { for (const b of kok.querySelectorAll('.devre [data-m=zih]')) b.classList.toggle('on', b.dataset.v === M.T[yonetici].zihniyet); }
   function devreAc() {
     devreGosterildi = true;
     const s = M.sonuc(), g = s.goller;
@@ -757,7 +759,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'ikinciYari') { $('.devre').hidden = true; $('.dgp')?.remove(); if (paused) durdur(false); M.devreDevam(); updHud(true); }
     else if (m === 'dvDegis') { $('.devre').hidden = true; degPanel(true); }
     else if (m === 'konus') { const k = M.devreKonusma(yonetici, e.target.closest('[data-v]').dataset.v); M.konusmaTepki = k.tepki; (M.konusmaEtki ||= {})[yonetici] = k.etki; devreGosterildi = false; devreAc(); }
-    else if (m === 'zih') { M.T[yonetici].zihniyet = e.target.closest('[data-v]').dataset.v; devreGosterildi = false; devreAc(); }
+    else if (m === 'zih') { const v = e.target.closest('[data-v]').dataset.v; if (KL) KL.ver('zihniyet', v); else M.T[yonetici].zihniyet = v; zihTaze(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }
     else if (m === 'dgGir') { dgSecim.gir = +e.target.closest('[data-v]').dataset.v; degCiz(); }

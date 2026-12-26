@@ -5,7 +5,7 @@ import { oneriler, olcum, sonuclar } from './yardimci.js';
 
 export const kulubeSigar = () => typeof matchMedia === 'function' && matchMedia('(min-width:1180px) and (min-height:640px) and (hover:hover)').matches;
 
-export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilgi }) {
+export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilgi, degisti }) {
   const en = dil === 'en', T_ = (a, b) => en ? b : a, r = 1 - t, mac = kok.querySelector('.mac'), canli = kok.querySelector('.canli');
   const el = document.createElement('aside'); el.className = 'klb'; el.setAttribute('aria-label', T_('Kulübe', 'Dugout')); kok.appendChild(el);
   const ZH = [['savunma', '🛡️', 'Savunma', 'Defend'], ['dengeli', '⚖️', 'Dengeli', 'Balanced'], ['hucum', '⚔️', 'Hücum', 'Attack']], PR = [['dusuk', '', 'Düşük', 'Low'], ['orta', '', 'Orta', 'Medium'], ['yuksek', '', 'Yüksek', 'High']];
@@ -53,7 +53,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     $('.kl-lig').hidden = sekme !== 'lig'; $('.kl-ic').hidden = sekme === 'lig';
     if (sekme !== 'lig') yaz('.kl-ic', sekme === 'takim' ? takimHtml() : sekme === 'sayi' ? sayiHtml() : anlatimHtml());
   }
-  function ver(alan, v) {
+  function ver(alan, v) {   // tek kaynak M.T: devre arası ekranı da talimatı buradan verir
     if (M.bitti || M.penaltilar) return;
     if (alan === 'dizilis') { if (!M.dizilisDegis(t, v)) return; sonAd = v; }
     else {
@@ -61,7 +61,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
       const x = (alan === 'pres' ? PR : ZH).find(z => z[0] === v), a = en ? x[3] : x[2];
       sonAd = `${alan === 'pres' ? T_('Pres', 'Pressing') : T_('Zihniyet', 'Mentality')}: ${a}`; bilgi(`📣 ${sonAd}`);
     }
-    son = olcum(M); guncelle(true);
+    son = olcum(M); guncelle(true); degisti?.();
   }
   const uygula = o => { const [a, x, y] = o.eylem; gec.set(o.id, Math.floor(M.clock / 60)); if (a === 'degistir') degisiklikAc(x, y); else ver(a, x); guncelle(true); };
   el.addEventListener('click', e => {
@@ -82,5 +82,5 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     guncelle(true);
   }
   el.hidden = true; yerlestir();
-  return { guncelle, yerlestir, acik: () => acik };
+  return { guncelle, ver, yerlestir, acik: () => acik };
 }

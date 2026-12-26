@@ -32,7 +32,7 @@ export const PROGRAM = {
 export const YOGUN = {
   hafif: { ad: ['Hafif', 'Light'], hiz: 0.75, kond: 2, risk: 0.75 },
   normal: { ad: ['Normal', 'Normal'], hiz: 1, kond: 0, risk: 1 },
-  agir: { ad: ['Ağır', 'Heavy'], hiz: 1.2, kond: -3, risk: 1.4 },
+  agir: { ad: ['Ağır', 'Heavy'], hiz: 1.2, kond: -4, risk: 1.6 },
 };
 const HAFTA = 44, PAY = 0.55;                                 // sezondaki antrenman haftası; yıllık gelişimin sezona yayılan payı
 const FIZIK = ['hiz', 'hzl', 'day', 'cev', 'zip', 'den'];
@@ -41,17 +41,19 @@ export const yazi = x => T(x.ad[0], x.ad[1]);
 /* oyuncunun seçebileceği programlar: kaleci programları kalecilere, saha programlarının çoğu saha oyuncularına */
 export const programlar = o => Object.keys(PROGRAM).filter(k => o.mevki === 'KL' ? PROGRAM[k].kl || ['genel', 'kuvvet', 'oyun'].includes(k) : !PROGRAM[k].kl);
 export const yeniMevkiler = o => (YAKIN[o.mevki] || []).filter(m => !(o.ikinci || []).includes(m));
+/* seçilmemişse (ya da Otomatik seçiliyse) yardımcı antrenör belirler; otoO ve otoY seçimin Otomatik olduğunu söyler */
 export function progAl(o) {
   const p = o.prog && o.prog.k === o.kulup ? o.prog : null;
   const mev = p?.m && yeniMevkiler(o).includes(p.m) ? p.m : null;
-  return { o: p && (mev || programlar(o).includes(p.o)) ? p.o : 'genel', y: YOGUN[p?.y] ? p.y : 'normal', m: mev };
+  const secO = p && (mev || programlar(o).includes(p.o)) ? p.o : null, secY = YOGUN[p?.y] ? p.y : null, on = secO && secY ? null : programOner(o);
+  return { o: secO || on.o, y: secY || on.y, m: mev, otoO: !secO, otoY: !secY };
 }
 /* v: program adı ya da "mevki:STP" */
 export function progYaz(o, v, y) {
-  const s = progAl(o), m = String(v ?? '').startsWith('mevki:') ? v.slice(6) : null;
-  if (v != null && !(m ? yeniMevkiler(o).includes(m) : programlar(o).includes(v))) return false;
-  if (y != null && !YOGUN[y]) return false;
-  const n = { k: o.kulup, o: v == null ? s.o : m ? 'genel' : v, y: y ?? s.y };
+  const s = progAl(o), sO = s.otoO ? 'oto' : s.o, sY = s.otoY ? 'oto' : s.y, m = String(v ?? '').startsWith('mevki:') ? v.slice(6) : null;
+  if (v != null && !(m ? yeniMevkiler(o).includes(m) : v === 'oto' || programlar(o).includes(v))) return false;
+  if (y != null && y !== 'oto' && !YOGUN[y]) return false;
+  const n = { k: o.kulup, o: v == null ? sO : m ? 'genel' : v, y: y ?? sY };
   const mm = v == null ? s.m : m; if (mm) n.m = mm;
   if (o.prog?.m !== mm) delete o.mp;                          // başka mevkiye geçilirse baştan öğrenir
   if (v != null) delete o.gs;                                 // sıradaki özellik yeniden seçilsin
@@ -104,6 +106,7 @@ export function gelisimHaftalik(D, kar, gun, oran = () => 0.5) {
   const K = D.kulupler[kar.kulup], takim = ANTRENMAN[antrenmanAl(kar)].bonus, L = [];
   for (const id of K?.oyuncular || []) {
     const o = D.oyuncular[id]; if (!o?.oz) continue;
+    if (o.prog?.k !== o.kulup) o.prog = { k: o.kulup, o: 'oto', y: 'oto' };
     const p = progAl(o), r = rng(hash(`gel${id}${gun}`)), Y = YOGUN[p.y];
     if (o.sakat) continue;                                    // sakat oyuncu çalışamaz
     if (p.y === 'agir') { const pro = o.kisilik?.pro ?? 11; if (pro <= 8 && moralAl(kar, id) > 8) moralEkle(kar, id, -0.2); }
@@ -112,7 +115,7 @@ export function gelisimHaftalik(D, kar, gun, oran = () => 0.5) {
     if (p.m) {
       e *= e > 0 ? 0.5 : 1;                                   // zamanının yarısı yeni mevkide
       o.mp = Math.min(100, (o.mp || 0) + (o.yas <= 21 ? 5 : o.yas <= 26 ? 4 : o.yas <= 30 ? 3 : 2) * Y.hiz * (0.7 + (o.kisilik?.pro ?? 11) / 36));
-      if (o.mp >= 100) { (o.ikinci ||= []).push(p.m); L.push({ o, mevki: p.m }); progYaz(o, 'genel'); delete o.mp; }
+      if (o.mp >= 100) { (o.ikinci ||= []).push(p.m); L.push({ o, mevki: p.m }); progYaz(o, 'oto'); delete o.mp; }
     }
     if (!e) continue;
     o.gb = (o.gb || 0) + e;
@@ -141,7 +144,7 @@ export function durum(o, K, oran = 0.5) {
 }
 
 /* yardımcının önerisi: mevkisi için önemli olup en geride kalan alan; yoğunluk yaşa, kondisyona ve kişiliğe göre */
-export function programOner(o, kar) {
+export function programOner(o) {
   const w = AGIRLIK[o.mevki]; let en = 'genel', enP = 0;
   for (const k of programlar(o)) {
     const L = PROGRAM[k].oz.filter(x => (w[x] ?? 0) >= 2 && !(o.yas >= 28 && FIZIK.includes(x))); if (!L.length) continue;
@@ -149,13 +152,13 @@ export function programOner(o, kar) {
     if (acik > enP + 0.01) { en = k; enP = acik; }
   }
   if (o.yas >= 31 && o.mevki !== 'KL') en = 'dayan';
-  const kond = kar?.kond?.[o.id] ?? o.kondisyon ?? 100, pro = o.kisilik?.pro ?? 11;
+  const kond = o.kondisyon ?? 100, pro = o.kisilik?.pro ?? 11;
   return { o: en, y: o.yas >= 32 || kond < 75 ? 'hafif' : o.yas <= 23 && pro >= 11 && kond >= 88 ? 'agir' : 'normal' };
 }
-/* öğrenmekte olduğu yeni mevkiye dokunmaz */
+/* bütün oyuncuları Otomatik'e alır; öğrenmekte olduğu yeni mevkiye dokunmaz */
 export function yardimciAyarla(D, kar) {
   let n = 0;
-  for (const id of D.kulupler[kar.kulup].oyuncular) { const o = D.oyuncular[id]; if (!o?.oz) continue; const s = progAl(o); if (s.m) continue; const p = programOner(o, kar); if (p.o !== s.o || p.y !== s.y) { progYaz(o, p.o === s.o ? null : p.o, p.y); n++; } }
+  for (const id of D.kulupler[kar.kulup].oyuncular) { const o = D.oyuncular[id]; if (!o?.oz) continue; const s = progAl(o); if (s.m || s.otoO && s.otoY) continue; progYaz(o, 'oto', 'oto'); n++; }
   return n;
 }
 

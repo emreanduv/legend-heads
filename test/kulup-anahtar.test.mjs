@@ -19,5 +19,10 @@ iste(PK.kmPaketi(s, B).includes('Deneme Spor'), 'Kaptan Mecit paketi');
 /* 1923 Yolu */
 const y = YOL.yeni(ben, t); y.i = 12; iste(YOL.esle(y, B) && B.kulupler[y.ben].tsdb === t && y.i === 12 && YOL.oku().ben === y.ben, 'yol başka kulübe geçti');
 const e = { ben, i: 3, son: [], oyn: 3, gal: 3 }; iste(YOL.esle(e, A) && e.t === t && YOL.esle(e, B) && B.kulupler[e.ben].tsdb === t, 'eski yol kaydı');
+/* eski kayıt ilk kez kaymış (güncel) veriyle açılırsa da kendi kulübünü bulur: numara önce oyunun kendi verisinde aranır */
+{ const e2 = { ben, i: 3, son: [], oyn: 3, gal: 3 }; iste(YOL.esle(e2, B) && e2.t === t && B.kulupler[e2.ben].tsdb === t && e2.i === 3, 'eski yol kaydı güncel veride başka kulübe geçti');
+  iste(PK.paketKulup(B, ben)?.tsdb === t, 'eski paket güncel veride başka kulübe geçti');
+  const L = PK.paketleriOku(), p = L.find(p => p.kendi), id = A.ligler.tr.kulupler[9], t9 = A.kulupler[id].tsdb; p.kulupler[id] = { renk1: '#445566' }; PK.paketleriYaz(L); const K9 = Object.values(B.kulupler).find(k => k.tsdb === t9);
+  PK.kulupDuzenle(B, K9.id, { kisa: 'DKZ' }); const p2 = PK.paketleriOku().find(p => p.kendi); iste(!p2.kulupler[id] && p2.kulupler[`t${t9}`].renk1 === '#445566' && p2.kulupler[`t${t9}`].kisa === 'DKZ', 'eski düzenleme taşınmadı'); }
 iste(!YOL.esle({ ben: 'yok', t: -1 }, A) && !YOL.esle(null, A), 'olmayan kulüp');
 console.log('kulüp anahtarı tamam');

@@ -186,6 +186,10 @@ export const LIG_UYRUK = {
 
 /* Üretilen adın denk gelmemesi gereken gerçek kişiler. Adlar burada yazmaz, yalnız özetleri durur (hash, 36 tabanı).
    Eklemek için: node -e "import('./src/core/rng.js').then(m => console.log(m.hash('Ad Soyad').toString(36)))" */
+/* rakip hocalara verilmeyen adlar (tanınmış hoca ya da oyuncu adına denk gelenler): FNV özetleri, 36 tabanında. YASAKLI'dan ayrı durur,
+   çünkü o liste değişirse eski kayıtların tohumlu dünyaları kayar. */
+export const HOCA_YASAK = new Set(`
+0`.trim().split(/\s+/).map(x => parseInt(x, 36)));
 export const YASAKLI = new Set(`
   54xja yo5l8 z44bs 1b2lq5 1g252v 1g992s 1i6gqd 1lwmso 1qelb3 1t5j8q 1xni0p 2584od
   25f824 26r8vi 29fp74 2hjcwc 3ebcxw 3qdeuv 3wqa4x 3wz835 41z0nb 4ilpxu 4lzcvv 4sgqn5

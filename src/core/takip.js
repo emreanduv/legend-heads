@@ -62,10 +62,12 @@ export function takipHaftalik(D, kar) {
   const S = [], kim = [], ad = id => D.kulupler[id]?.ad;
   for (const [pid, x] of Object.entries(L)) {
     const o = D.oyuncular[pid];
-    if (!o || o.kulup === kar.kulup) { delete L[pid]; continue; }                      // futbolu bıraktı ya da bizim oyuncumuz oldu
-    const isim = `${o.ad} ${o.soyad}`.trim(), kl = o.kulup || null; let y = null;
+    if (!o) { if (x.n) S.push(`• ${T(`${x.n} futbolu bıraktı.`, `${x.n} has retired from football.`)}`); delete L[pid]; continue; }
+    if (o.kulup === kar.kulup) { delete L[pid]; continue; }                      // bizim oyuncumuz oldu
+    const isim = x.n = `${o.ad} ${o.soyad}`.trim(), kl = o.kulup || null; let y = null;
     if (kl !== x.k) {
-      y = !kl ? T(`${isim} kulüpsüz kaldı: bonservis ödemeden alınabilir.`, `${isim} is without a club and available on a free transfer.`)
+      y = !kl && o.durum === 'yurtdisi' ? T(`${isim} yurt dışına gitti. İstersen oradan transfer edebilirsin.`, `${isim} has moved abroad. You can still try to sign him from there.`)
+        : !kl ? T(`${isim} kulüpsüz kaldı: bonservis ödemeden alınabilir.`, `${isim} is without a club and available on a free transfer.`)
         : T(`${isim} artık ${ad(kl) || 'başka bir kulüp'} forması giyiyor.`, `${isim} now plays for ${ad(kl) || 'another club'}.`);
       x.k = kl; x.d = o.deger; delete x.b;
     } else if (kl && !o.kiralik && o.sozlesme?.bitis <= D.sezon + 1 && x.b !== D.sezon) { x.b = D.sezon; y = T(`${isim}: sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.`, `${isim}: contract expires in the summer of ${o.sozlesme.bitis}.`); }
