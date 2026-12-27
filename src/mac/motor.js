@@ -484,6 +484,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         return git(p, ...wld(t, bx, by), pl.gec ? 8 : 6, dt);                                                                             // vuruştan hemen önce bölgeye koşar
       }
     }
+    if (att && p.gk && (D.tip === 'korner' || D.tip === 'penalti')) return git(p, ...wld(t, ...sekil(p)), 5.5, dt);   // kullanan takımın kalecisi öne çıkmaz, kendi kalesinin önünde kalır
     if (D.tip === 'korner') {
       const gx = goalX(D.takim);
       const kutu = [[L - 5.5, 31], [L - 9, 35], [L - 11, 30], [L - 7, 38.5], [L - 12, 40], [L - 3, 33]];
