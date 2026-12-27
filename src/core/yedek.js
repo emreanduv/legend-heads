@@ -6,6 +6,7 @@ import { T, A, sira as siraEn } from './metin.js';
 import * as SZ from './sezon.js';
 import { sakatlikUret, sakatla, macRiski } from './saglik.js';
 import { YEDEK_PAY } from './evrim.js';
+import { bizimMac } from './sure.js';
 import { moralEkle, moralAl } from './iliski.js';
 
 export const YAS = 21, EN_AZ = 7, KADRO = 16;
@@ -24,7 +25,7 @@ export function yedekKadro(D, kar) {
   const Y = yedekAl(kar); if (!Y) return [];
   const O = kadro(D, kar.kulup), S0 = [...O].sort((a, b) => b.ca - a.ca), ilk = new Set([...S0.filter(o => o.mevki === 'KL').slice(0, 1), ...S0.filter(o => o.mevki !== 'KL').slice(0, 13)].map(o => o.id));
   if (!Y.oto) return O.filter(o => Y.sec[o.id]);
-  const genc = O.filter(o => o.yas <= YAS && !ilk.has(o.id)), diger = O.filter(o => o.yas > YAS && !ilk.has(o.id)).sort((a, b) => (kar.sezon.mac?.[a.id] || 0) - (kar.sezon.mac?.[b.id] || 0) || a.yas - b.yas);
+  const genc = O.filter(o => o.yas <= YAS && !ilk.has(o.id)), diger = O.filter(o => o.yas > YAS && !ilk.has(o.id)).sort((a, b) => bizimMac(kar.sezon, D, a.id) - bizimMac(kar.sezon, D, b.id) || a.yas - b.yas);
   const L = []; let kl = 0; for (const o of [...genc.sort((a, b) => b.pa - a.pa), ...diger]) { if (L.length >= KADRO) break; if (o.mevki === 'KL' && kl++ >= 2) continue; L.push(o); }   // en çok iki kaleci
   if (!kl) { const o = O.find(o => o.mevki === 'KL' && !ilk.has(o.id)); if (o) L[L.length - 1] = o; } return L;
 }
@@ -45,9 +46,9 @@ const ad = o => [o.ad, o.soyad].filter(Boolean).join(' ');
 export function yedekHaftalik(D, kar, gun) {
   const Y = yedekAl(kar), sz = kar.sezon; if (!Y || Y.gun === gun || !SZ.benimMaclar(sz).some(m => m.s && !m.kupa)) return null;
   const ids = kulupler(D, kar), top = haftaSayisi(ids.length); if (ids.length < 4 || Y.hf >= top) return null;
-  Y.gun = gun; const r = rng(hash(`yedek${kar.kulup}${gun}`)), A0 = sz.mac || {}, once = Y.once;
-  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && (A0[o.id] || 0) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
-  Y.once = Object.fromEntries(kadro(D, kar.kulup).map(o => [o.id, A0[o.id] || 0]));
+  Y.gun = gun; const r = rng(hash(`yedek${kar.kulup}${gun}`)), A0 = id => bizimMac(sz, D, id), once = Y.once;
+  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && !(o.ceza > 0) && !o.milliTurnuva && A0(o.id) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
+  Y.once = Object.fromEntries(kadro(D, kar.kulup).map(o => [o.id, A0(o.id)]));
   // eksik yerleri altyapının isimsiz gençleri doldurur
   const guc = id => { if (id === kar.kulup) { const L = oyn.slice(0, 13).map(o => o.ca), dolgu = L.length ? Math.min(...L) * 0.75 : 26; while (L.length < 13) L.push(dolgu); return L.reduce((a, b) => a + b, 0) / 13; } const K = kadro(D, id); return K.length > 15 ? ort([...K].sort((a, b) => b.ca - a.ca).slice(14, 27)) : D.kulupler[id].seviye ? D.kulupler[id].seviye * 0.75 : 35; };
   const po = l => { let k = 0, t = Math.exp(-l), s = t, u = r(); while (u > s && k < 8) { k++; t *= l / k; s += t; } return k; }; let mac = null; const sakat = [];
@@ -60,16 +61,17 @@ export function yedekHaftalik(D, kar, gun) {
     mac = { h: Y.hf + 1, g: gun, rak: biz ? dep : ev, ev: biz, s: [at, ye], gol };
     for (const o of oyn) { const q = Y.n[o.id] ||= { m: 0, g: 0, p: 0 }, g = gol.filter(x => x === o.id).length; q.m++; q.g += g; o.ym = { s: D.sezon, m: o.ym?.s === D.sezon ? o.ym.m + 1 : 1 }; q.p = Math.round((q.p + clamp(6.5 + (at > ye ? 0.3 : at < ye ? -0.3 : 0) + g * 0.8 + (o.ca - guc(mac.rak)) / 40 + r.norm(0, 0.4), 4.5, 9.8)) * 10) / 10;
       if (!Y.oto && o.yas >= 24 && moralAl(kar, o.id) > 8) moralEkle(kar, o.id, -0.2);          // tecrübeliyi yedeğe göndermek hoşuna gitmez
+      { const k = Math.max(50, Math.round((kar.kond?.[o.id] ?? o.kondisyon ?? 100) - 12 - r() * 6)); (kar.kond ||= {})[o.id] = k; o.kondisyon = k; }   // o da maç: hafta sonuna toparlanır
       if (r() < macRiski(o, 1) * 0.4) { sakatla(D, o, sakatlikUret(o, r, D.kulupler[kar.kulup], gun)); sakat.push(o); } }
   }
   if (mac) Y.R = [mac, ...Y.R].slice(0, 8); Y.hf++;
   return { mac, sakat, bitti: Y.hf >= top };
 }
-/* gelişimde sayılan süre: yedek maçı A takım maçının yarısından biraz fazla eder */
+/* gelişimde sayılan süre: yedek maçı A takım maçının yarısından az eder */
 export const yedekOran = (kar, id) => { const Y = kar.yedek; return Y && Y.k === kar.kulup && Y.sezon === kar.sezon?.sezon && Y.hf ? YEDEK_PAY * Math.min(1, (Y.n[id]?.m || 0) / Y.hf) : 0; };
 export const notu = q => q?.m ? Math.round(q.p / q.m * 10) / 10 : null;
 /* A takıma hazır: yedekte iyi oynayan ve kadronun 20. oyuncusundan geri kalmayan genç */
-export function hazirGenc(D, kar) { const Y = yedekAl(kar); if (!Y) return null; const O = kadro(D, kar.kulup).sort((a, b) => b.ca - a.ca), esik = O[Math.min(19, O.length - 1)]?.ca ?? 0; return O.filter(o => o.yas <= YAS && o.ca >= esik - 2 && (Y.n[o.id]?.m || 0) >= 4 && notu(Y.n[o.id]) >= 6.8 && (kar.sezon.mac?.[o.id] || 0) < 5).sort((a, b) => notu(Y.n[b.id]) - notu(Y.n[a.id]))[0] || null; }
+export function hazirGenc(D, kar) { const Y = yedekAl(kar); if (!Y) return null; const O = kadro(D, kar.kulup).sort((a, b) => b.ca - a.ca), esik = O[Math.min(19, O.length - 1)]?.ca ?? 0; return O.filter(o => o.yas <= YAS && o.ca >= esik - 2 && (Y.n[o.id]?.m || 0) >= 4 && notu(Y.n[o.id]) >= 6.8 && bizimMac(kar.sezon, D, o.id) < 5).sort((a, b) => notu(Y.n[b.id]) - notu(Y.n[a.id]))[0] || null; }
 /* postalar: sakatlık hemen, rapor dört haftada bir, sezon sonunda şampiyon */
 export function yedekPosta(D, kar, x) {
   const P = [], Y = kar.yedek; if (!x?.mac) return P; const act = { act: 'nav', v: 'yedek', etiket: T('🌱 Yedek takım', '🌱 Reserves') };

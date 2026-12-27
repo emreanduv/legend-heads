@@ -82,7 +82,7 @@ HAZIRLIK = r"""(() => {
 })()"""
 MENU = "menu gercek hakkinda rehber ayarlar kayitlar editor arsiv milliler kulupler tarihce yol".split()
 KARIYER = ("genel posta haberler kadro taktik fikstur lig kupalar kulupler gercek antrenman finans sd analist dinamik transferler istatistik "
-           "tarihce isler milli duzen scout teknikEkip kadroBildir ara milliler camia arsiv millitakim kayitlar editor ayarlar rehber hakkinda yol").split()
+           "tarihce isler milli duzen scout teknikEkip kadroBildir ara milliler camia arsiv millitakim kayitlar editor ayarlar rehber hakkinda yol yedek").split()
 
 # Rozet aileleri: beyaz ya da koyu yazılı küçük etiketler. Türleri (ör. .yr.uel) stil dosyasından bulunur; ekranda o an çıkmayanlar da çizilip ölçülür.
 ROZET = "yr pst-k tag mv mnot fm stat mrl bilgi sans tv-d tk-d tk-u sr-c karne kyt-rozet scr chip lg hb-kat ms-pill pst-z-r pst-cvp fo sakat-r ceza-r sari-r kd-r gd-rozet o-imza o-izle o-unut u1 u2 u3 u4 btn tb sp sec mbtn".split()
@@ -181,6 +181,11 @@ def kos(ayar):
                 yap("nav", e, 90); ekran(on + e, e, on == "kariyer/" and e in ("genel", "taktik", "kadro", "lig", "posta", "ayarlar", "transferler"))
                 if e in ("genel",): yap("genelAc"); olc(on + e + " açık"); yap("genelAc")
         gez("kariyer/")
+        # yedek takım ekranındaki "Kiradaki oyuncularımız" paneli yeni kariyerde boştur: üç oyuncu kiraya verilip kış döneminde ölçülür
+        pg.evaluate('''() => { const D = CBM.S.D, k = CBM.S.kariyer, K = D.kulupler[k.kulup], E = Object.values(D.kulupler).find(x => x.lig === K.lig && x.id !== K.id); window._pen = D.pencere;
+            for (const id of K.oyuncular.slice(-3)) { K.oyuncular = K.oyuncular.filter(x => x !== id); E.oyuncular.push(id); Object.assign(D.oyuncular[id], { kulup: E.id, kiralik: { sahip: K.id, donus: D.sezon + 1, b: 0, g: 0, t: k.gun } }); }
+            D.pencere = { pencere: 'kis', rezerve: [], slot: [] }; CBM.render() }''')
+        yap("nav", "yedek", 150); pg.evaluate("() => document.querySelector('[data-act=kirGeri]')?.closest('.pnl').scrollIntoView({ block: 'center' })"); pencere("kiradaki oyuncular", ".pnl:has([data-act=kirGeri])", 9); pg.evaluate("() => { if (window._pen) CBM.S.D.pencere = window._pen; else delete CBM.S.D.pencere }")
         # ekran içi sekmeler: her ekranda seçilebilen sekme/süzgeç düğmeleri birer kez basılır
         for e, acts in (("transferler", "trSekme"), ("kupalar", "kupaSec"), ("camia", "camiaSekme"), ("arsiv", "arsivSekme"), ("scout", "scSekme"), ("duzen", "duzenSekme"),
                         ("istatistik", "istSek"), ("kadro", "grup"), ("taktik", "zihniyet"), ("taktik", "dtTip"), ("posta", "postaFiltre"), ("haberler", "haberFiltre"), ("gercek", "gdSekme")):

@@ -17,8 +17,8 @@ export function macSay(sz, D, kid, ids) {
 export const bizimMac = (sz, D, id) => sz ? defter(sz, D).n[id] || 0 : 0;
 /* sonradan gelen oyuncuya, o yokken oynanan maçlar yazılmaz (haftalık çağrılır) */
 export function gelenleriYaz(sz, D) { const b = defter(sz, D), t = oynanan(sz); for (const id of D.kulupler[sz.kulup]?.oyuncular || []) if (b.g[id] == null) b.g[id] = t; }
-/* kiralıktan dönen: kirada geçen maçlarımız düşülür. Eski kayıtta gitmeden önceki maçları (once) kiralık kaydından gelir */
-export function kiradanDondu(sz, D, id, gittigi, once = 0) { const b = defter(sz, D); if (b.e && b.n[id] == null && once) b.n[id] = once; b.g[id] = (b.g[id] || 0) + oynanan(sz, gittigi || '9999'); }
+/* kiralıktan dönen: kirada geçen maçlarımız düşülür. Eski kayıtta kaçını bizde oynadığı bilinmiyorsa 0 sayılır, süresi dönüşünden başlar */
+export function kiradanDondu(sz, D, id, gittigi) { const b = defter(sz, D); if (b.e && b.n[id] == null) { b.g[id] = oynanan(sz); return; } b.g[id] = (b.g[id] || 0) + oynanan(sz, gittigi || '9999'); }
 /* { n: oynadığı, top: oynayabileceği } */
 export function sure(sz, D, id) { const b = defter(sz, D); return { n: b.n[id] || 0, top: Math.max(0, oynanan(sz) - (b.g[id] || 0)) }; }
 /* 21 yaş ve altı oyuncularımızın bizdeki toplam maçı (yönetimin altyapı hedefi) */
