@@ -400,6 +400,7 @@ function eldenCikar(D, sahip, liste, r, ctx) {
     const o = D.oyuncular[pid];
     const rap = (ok, neden, x = {}) => { if (bizim) ctx.rapor.push({ tur: ok ? (tur === 'sat' ? 'giden' : 'kiralik') : 'olmadi', cikis: tur, pid, ad: o ? `${o.ad} ${o.soyad}` : '', mevki: o?.mevki, neden: gercek ? T(`gerçekte de ${tur === 'sat' ? 'ayrıldı' : 'kiralandı'} · ${neden}`, `${tur === 'sat' ? 'left' : 'loaned out'} in reality too · ${neden}`) : neden, ...(gercek ? { gercek: true } : {}), ...x }); if (bizim && kural) { const z = ctx.rapor[ctx.rapor.length - 1]; z.neden = `${kural} · ${z.neden}`; z.kural = true; } };
     if (!o || o.kulup !== sahip.id) { rap(false, T('oyuncu artık kadroda değil', 'player is no longer in the squad')); continue; }
+    if (o.geriCag === D.sezon && tur === 'kiralik') { rap(false, T('kiradan bu sezon geri çağrıldı, yeniden gönderilmez', 'recalled from loan this season, he cannot go out again')); continue; }
     if (ctx.rezerve.has(o.id) && !(yeni && tur === 'kiralik')) continue;   // bu dönem gelen yeniden satılmaz; kural için kiralanabilir
     if (tur === 'sat') {
       const fiyat = satisFiyati(D, o);
@@ -453,7 +454,7 @@ function maliUy(D, K, ctx, r) {
   if (yuk() <= F.limit) return;
   const ilk = ilk11(D, K), hedef = kulupGucu(D, K.id), O = kadro(D, K);
   const sira = O.slice().sort((a, b) => kalmaDegeri(D, K, b, ilk) - kalmaDegeri(D, K, a, ilk)), ust = new Set(sira.slice(0, 14).map(o => o.id));
-  const aday = O.filter(o => !ust.has(o.id) && !o.kiralik && !o.muaf && !(o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95)))
+  const aday = O.filter(o => !ust.has(o.id) && !o.kiralik && o.geriCag !== D.sezon && !o.muaf && !(o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95)))
     .sort((a, b) => b.sozlesme.maas - a.sozlesme.maas);
   const kural = T(`Kıta Federasyonu kadro maliyeti kuralı (maaş + amortisman sınırı aşılıyordu): yükü düşürmek için`, `Continental Federation squad cost rule (wages + amortisation over the limit): to cut the wage bill`);
   let n = 0;
@@ -472,7 +473,7 @@ function kuralaUy(D, K, ctx, r) {
   const kd = kuralDurumu(D, K), k = kd?.k, kap = kapsamOf(D, K); if (!k || !kap) return;
   const kural = T(`${k.ad || 'Kadro kuralı'} ${kd.sayi}/${kd.sinir}: kurala uymak için`, `${k.ad || 'Squad rule'} ${kd.sayi}/${kd.sinir}: to comply with the rule`);
   const ilk = ilk11(D, K), O = kadro(D, K);
-  const aday = O.filter(o => kap(o) && !o.muaf && !o.kiralik).sort((a, b) => kalmaDegeri(D, K, a, ilk) - kalmaDegeri(D, K, b, ilk));
+  const aday = O.filter(o => kap(o) && !o.muaf && !o.kiralik && o.geriCag !== D.sezon).sort((a, b) => kalmaDegeri(D, K, a, ilk) - kalmaDegeri(D, K, b, ilk));
   const L = [], asil = K.oyuncular.slice();
   for (const o of aday) {
     if (L.length >= dis.size) break;

@@ -1,7 +1,9 @@
 /* Kiralık takibi (Serbest Sezon): kiraya verdiğimiz oyuncular orada oynuyor mu, gelişecek mi; kış döneminde geri çağırma.
    Kayıt: o.kiralik.b = kiraya gittiğinde o sezon oynamış olduğu maç, g = gol (o.kiralik'in kendisi sd.js'te kurulur). kar.kirPosta = son raporun haftası. */
 import { T, A } from './metin.js';
-import { kurallariUygula } from './kural.js';
+import { kurallariUygula, kadroDisilari } from './kural.js';
+import { ffpIzin } from './ffp.js';
+import { kiradanDondu } from './sure.js';
 import { numaraVer, haber } from './evrim.js';
 const EN_COK = 30, ad = o => [o.ad, o.soyad].filter(Boolean).join(' ');
 export const kiralikAcik = kar => kar?.sezon?.tur === 'serbest' && !kar.issiz && !kar.emekli;
@@ -28,13 +30,18 @@ export function geriDurumu(D, kar, id) {
   if (!o.kulup) return { ok: false, neden: T('Yurt dışındaki kulüp sezon sonundan önce geri göndermiyor.', 'The club abroad will not send him back before the end of the season.') };
   if (D.pencere?.pencere !== 'kis') return { ok: false, neden: T('Kış transfer döneminde geri çağırabilirsin.', 'You can recall him in the winter window.') };
   if ((D.kulupler[kar.kulup]?.oyuncular.length || 0) >= EN_COK) return { ok: false, neden: T(`Kadro dolu (${EN_COK}); önce yer aç.`, `The squad is full (${EN_COK}); make room first.`) };
-  return { ok: true, neden: '' };
+  const E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup]; if (o.mevki === 'KL' && !E?.oyuncular.some(x => x !== id && D.oyuncular[x]?.mevki === 'KL')) return { ok: false, neden: '', uyari: T('Kulübünün başka kalecisi yok, göndermiyor.', 'His club has no other goalkeeper and will not send him.') };
+  // engel değil, uyarı: menajer bilerek karar versin
+  const dis = kadroDisilari(D, { ...K, oyuncular: [...K.oyuncular, id] }), once = kadroDisilari(D, K).size;
+  const uyari = [ffpIzin(D, K, o.sozlesme?.maas || 0, 0) ? '' : T('Maaşıyla kadro maliyeti sınırını aşarız.', 'His wages would take us over the squad cost limit.'), dis.has(id) ? T('Kadro kuralı yüzünden oynayamaz.', 'Squad rules would leave him ineligible.') : dis.size > once ? T('Kadro kuralı yüzünden bir oyuncumuz liste dışı kalır.', 'Squad rules would leave one of our players ineligible.') : ''].filter(Boolean).join(' ');
+  return { ok: true, neden: '', uyari };
 }
 export function geriCagir(D, kar, id) {
   if (!geriDurumu(D, kar, id).ok) return false;
   const o = D.oyuncular[id], E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup];
   E.oyuncular = E.oyuncular.filter(x => x !== id); kurallariUygula(D, E);
-  delete o.kiralik; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
+  kiradanDondu(kar.sezon, D, id, o.kiralik.t);
+  delete o.kiralik; o.geriCag = D.sezon; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
   if (Array.isArray(D.pencere?.rezerve) && !D.pencere.rezerve.includes(id)) D.pencere.rezerve.push(id);       // bu dönem yeniden gönderilmez
   kar.cikis = (kar.cikis || []).filter(x => x.pid !== id);
   haber(D, { tur: 'transfer', d: 'kis', kiralik: true, o: { id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: E.id, to: K.id, ucret: 0 });

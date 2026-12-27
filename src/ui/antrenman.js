@@ -3,6 +3,7 @@ import { esc } from './parca.js';
 import { MEVKI, MEVKI_SIRA, OZ_AD } from '../data/ozellikler.js';
 import { T, C } from '../core/metin.js';
 import * as SZ from '../core/sezon.js';
+import { sure } from '../core/sure.js';
 import { alisAl, alYazi, ogretilebilir, alisYuzde } from '../core/aliskanlik.js';
 import { PROGRAM, YOGUN, yazi, programlar, yeniMevkiler, progAl, ilerleme, sonDegisim, durum, gelisimAcik, OZ_EN } from '../core/gelisim.js';
 
@@ -13,7 +14,7 @@ const secim = o => { const p = progAl(o), M = yeniMevkiler(o);
 const yogun = o => { const p = progAl(o); return `<span class="ka-yog" data-ceviri="yok"><button class="sp ${p.otoY ? 'on' : ''}" data-act="progY" data-v="${o.id}:oto" aria-pressed="${p.otoY}">${T('Otomatik', 'Auto')}</button>${Object.entries(YOGUN).map(([k, y]) => `<button class="sp ${p.y !== k ? '' : p.otoY ? 'sc' : 'on'}" data-act="progY" data-v="${o.id}:${k}" aria-pressed="${!p.otoY && p.y === k}"${p.otoY && p.y === k ? ` title="${T('Yardımcının seçtiği', 'Chosen by your assistant')}"` : ''}>${yazi(y)}</button>`).join('')}</span>`; };
 const cubuk = o => { const p = progAl(o), x = p.m ? { ad: C(MEVKI[p.m].ad), yuzde: Math.round(o.mp || 0) } : (i => i && { ad: ozAd(i.k), yuzde: i.yuzde })(ilerleme(o));
   return x ? `<span class="ka-il"><small>${esc(x.ad)}</small><span class="trk"><i style="width:${x.yuzde}%"></i></span></span>` : `<span class="dim">—</span>`; };
-const oranAl = (S, o) => { const L = SZ.benimMaclar(S.kariyer.sezon).filter(m => m.s && m.benim).length; return L ? Math.min(1, (S.kariyer.sezon.mac?.[o.id] || 0) / L) : 0.5; };
+const oranAl = (S, o) => { const s = sure(S.kariyer.sezon, S.D, o.id); return s.top ? Math.min(1, s.n / s.top) : 0.5; };
 const degisen = (o, gun) => Object.entries(sonDegisim(o, gun)).map(([k, d]) => `<span class="ka-d ${d > 0 ? 'art' : 'dus'}">${d > 0 ? '▲' : '▼'} ${ozAd(k)}</span>`).join(' ');
 
 export function kisiselAntrenman(S) {

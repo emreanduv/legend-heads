@@ -10,6 +10,7 @@ import { rng, hash, clamp } from './rng.js';
 import { isimUret } from './dunya.js';
 import { T, A, paraYazi } from './metin.js';
 import * as SZ from './sezon.js';
+import { gencMac } from './sure.js';
 import { derbiMi } from './derbi.js';
 import { gunYazi } from './takvim.js';
 const L = (tr, en) => ({ toString: () => T(tr, en), toLocaleLowerCase: l => T(tr, en).toLocaleLowerCase(l), toLowerCase: () => T(tr, en).toLowerCase() });   // dil sonradan değişse de doğru yazılır
@@ -70,7 +71,7 @@ const guvenEkle = (S, d) => { const I = S.kariyer.iliski; if (I) I.guven = clamp
 export function kurulDurum(S) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], C = camiaHazirla(D, K), c = camiaKar(S), g = guven(S);
   const sz = kar.sezon, net = (K.satisSezon || 0) - (K.alimSezon || 0);
-  const genc = sz ? Object.entries(sz.mac || {}).filter(([id]) => D.oyuncular[id]?.kulup === K.id && D.oyuncular[id].yas <= 21).reduce((s, [, n]) => s + n, 0) : 0;
+  const genc = gencMac(sz, D);
   return C.kurul.map(u => {
     let p = g + u.egilim;
     if (u.g === 'mali') p += net >= 0 ? 6 : -8;
@@ -200,7 +201,7 @@ export function vizyonDurum(S) {
   const D = S.D, kar = S.kariyer, c = camiaKar(S); if (!c) return [];
   const K = D.kulupler[kar.kulup], sz = kar.sezon;
   const t = sz ? SZ.tablo(sz, false, K.lig) : [], ben = t.find(x => x.id === K.id), sira = t.findIndex(x => x.id === K.id) + 1;
-  const genc = sz ? Object.entries(sz.mac || {}).filter(([id]) => D.oyuncular[id]?.kulup === K.id && D.oyuncular[id].yas <= 21).reduce((s, [, n]) => s + n, 0) : 0;
+  const genc = gencMac(sz, D);
   const derbi = sz ? SZ.benimMaclar(sz).filter(m => m.s && ayniSehir(D, m.ev, m.dep) && ((m.ev === K.id && m.s[0] > m.s[1]) || (m.dep === K.id && m.s[1] > m.s[0]))).length : 0;
   const kupa = sz ? SZ.benimMaclar(sz).some(m => m.kupa && /final/i.test(m.asama || '') && !/yar|çeyrek|semi|quarter/i.test(m.asama || '')) : false;
   return c.vizyon.map(v => {

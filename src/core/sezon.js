@@ -11,6 +11,7 @@ import { kulupGucu, SEZON } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { iyilestir, simMac } from './saglik.js';
+import { macSay } from './sure.js';
 import { kupaIlerle, avrupaOdulu, eslesmeSonuc } from './kupa.js';
 
 /* ---------- ortak ---------- */
@@ -246,7 +247,7 @@ function ilerleBir(sz, D, zaman) {
           const q = r();
           if (q < 0.004) { o.ceza = (o.ceza || 0) + 1 + (q < 0.002 ? 1 : 0); kart.push([t, o.id, 'K']); }
           else if (q < 0.16) { kart.push([t, o.id, 'S']); if (!m.kupa) { o.sariSay = (o.sariSay || 0) + 1; if (o.sariSay % (D.kulupler[kid].lig.startsWith('tr') ? 4 : 5) === 0) o.ceza = (o.ceza || 0) + 1; } }
-        } for (const o of x.oynayan) (sz.mac ||= {})[o.id] = (sz.mac[o.id] || 0) + 1; if (x.sakat.length) (sz.sakatlar ||= []).push(...x.sakat.map(o => [o.id, m.zaman])); }
+        } macSay(sz, D, kid, x.oynayan.map(o => o.id)); if (x.sakat.length) (sz.sakatlar ||= []).push(...x.sakat.map(o => [o.id, m.zaman])); }
       m.goller = [...golleriDagit(D, m.ev, m.s[0], r, 0, oyn[0]), ...golleriDagit(D, m.dep, m.s[1], r, 1, oyn[1])].sort((a, b) => a.dk - b.dk);   // golleri sahadakiler atar
       if (!m.kupa) istatIsle(sz, m.goller);
       m.rap = simRaporSik(m, oyn, kart);
