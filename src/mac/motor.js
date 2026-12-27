@@ -276,14 +276,14 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const sahipT = M.poss ? M.poss.team : M.ucus && M.ucus.tip !== 'sut' ? M.ucus.from.team : M.son ? M.son.team : -1;
     for (let t = 0; t < 2; t++) {
       const [bx, by] = rel(t, ball.x, ball.y), att = sahipT === t;
-      const z = zih(t), pr = prs(t), h = oy(t, 'hat') * (oy(t, 'hat') > 0 && pr > 0 ? 1.2 : 3.5); /* yüksek pres hattı zaten öne çeker, ikisi üst üste binmez */     // savunma hattı 3,5 m önde / derinde; derin hatta orta saha yerinde kalır, iki hat arası dolar
-      const dl = att ? clamp(bx - 30 + z * 4 + h, 18, 52 + h) : clamp(bx - 24 + pr * 4 + z * 2 + h, 8, 40 + h);
+      const z = att ? Math.max(0, zih(t)) : zih(t), pr = prs(t), h = oy(t, 'hat') * (oy(t, 'hat') > 0 && pr > 0 ? 1.2 : 3.5); /* yüksek pres hattı zaten öne çeker, ikisi üst üste binmez */     // savunma hattı 3,5 m önde / derinde; derin hatta orta saha yerinde kalır, iki hat arası dolar
+      const dl = att ? clamp(bx - 30 + z * 4 + h, 18, 52 + h) : clamp(bx - 24 + pr * 4 + Math.max(0, z) * 2 + h, 8, 40 + h);
       /* zihniyetin getirisi ve bedeli: savunmada hatlar iç içe, forvet kontra için önde kalır (az yer, az topla çıkar); hücumda orta saha önde kalır, arkası boşalır */
       B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
     }
   }
   function sekil(p) {
-    const c = B[p.team], r = p.rol, z = zih(p.team);
+    const c = B[p.team], r = p.rol, z = c.att ? Math.max(0, zih(p.team)) : zih(p.team);
     let rx = p.bx, ry = p.by;
     if (p.gk) {
       const [bx, by] = [c.bx, c.by];
@@ -622,7 +622,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const u0 = M.ucus;
       if (u0 && u0.tip === 'sut' && u0.from.team !== p.team && !p.gk) {           // şut bloğu
         u0.deneyen ??= new Set(); if (u0.deneyen.has(p)) continue; u0.deneyen.add(p);
-        if (rnd() < 0.5 + p.a.poz * 0.1) { M.istat.dbg.blok++; say(p, 'blok'); if (rnd() < 0.75) { M.son = p; M.ucus = null; yaz(TR_EN(`${p.ad} şutu blokladı, korner`, `${p.ad} blocks the shot, corner`)); kornerVer(u0.from.team); return; } const yan = rnd() < 0.5 ? -1 : 1; ball.vx *= R(-0.3, 0.45); ball.vy = ball.vy * 0.3 + yan * R(3, 8); ball.vz = R(0.5, 4); M.son = p; p.kc = 0.4; M.ucus = null; if (rnd() < 0.5) yaz(TR_EN(`${p.ad} şutu blokladı`, `${p.ad} blocks the shot`)); return; }
+        if (rnd() < 0.5 + p.a.poz * 0.1 + (zih(p.team) < 0 ? 0.16 : 0)) { M.istat.dbg.blok++; say(p, 'blok'); if (rnd() < 0.75) { M.son = p; M.ucus = null; yaz(TR_EN(`${p.ad} şutu blokladı, korner`, `${p.ad} blocks the shot, corner`)); kornerVer(u0.from.team); return; } const yan = rnd() < 0.5 ? -1 : 1; ball.vx *= R(-0.3, 0.45); ball.vy = ball.vy * 0.3 + yan * R(3, 8); ball.vz = R(0.5, 4); M.son = p; p.kc = 0.4; M.ucus = null; if (rnd() < 0.5) yaz(TR_EN(`${p.ad} şutu blokladı`, `${p.ad} blocks the shot`)); return; }
         continue;
       }
       if (u0 && u0.tip !== 'sut' && u0.to !== p && !p.gk && sp > 9) {     // hızlı geçen topa uzanma: her oyuncu bir kez dener
