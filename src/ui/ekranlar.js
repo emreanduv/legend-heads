@@ -22,7 +22,7 @@ import { moralAl, moralYazi, moralRenk } from '../core/iliski.js';
 import * as HC from '../core/hocalar.js';
 import { TESIS, tesisSeviye, tesisYazi, yatirimBedeli, tesisEtki } from '../core/tesis.js';
 import { masaustuMu } from './masaustu.js';
-import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul } from '../core/taktik.js';
+import { DIZILIS, DIZILIS_SIRA, DIZILIS_GRUP, ZIHNIYET, PRES, uyum, etkinlik, formOrt, TALIMAT, talimatSay, ROL, rolGrubu, rolBul, OYUN, OZEL, oyunAl } from '../core/taktik.js';
 import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core/ekip.js';
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
@@ -67,6 +67,16 @@ function tesisPaneli(S, K) {
 }
 export const UI_TESIS = { metin: '' };
 
+/* takım talimatları: tempo, genişlik, savunma hattı, pas tarzı; seçilenin ne yaptığı altında yazar */
+const oyunPaneli = (S, T) => { const oto = !T.oyun, o = oyunAl(T, oto ? HC.siradakiFark(S.D, S.kariyer) : 0);
+  return `<div class="pnl ot-p"><div class="cap">📋 ${TT('Takım talimatları', 'Team instructions')} <span><button class="sp ${oto ? 'on' : ''}" aria-pressed="${oto}" data-act="oyunTal" data-v="oto:0" title="${TT('Yardımcın sıradaki rakibe göre seçer', 'Your assistant chooses to suit the next opponent')}">🧑‍🏫 ${TT('Otomatik', 'Automatic')}</button></span></div><div class="bd ot" data-ceviri="yok">${OYUN.map(([k, a, b, s, se, n, ne]) => { const v = o[k] || 0;
+  return `<div class="ot-s"><b>${TT(a, b)}</b><div class="tl-b">${s.map((x, i) => `<button class="sp ${v !== i - 1 ? '' : oto ? 'sc' : 'on'}" aria-pressed="${!oto && v === i - 1}" data-act="oyunTal" data-v="${k}:${i - 1}">${TT(x, se[i])}</button>`).join('')}</div><small>${TT(n[v + 1], ne[v + 1])}</small></div>`; }).join('')}</div></div>`; };
+/* hocanın takım talimatları kısa yazıyla */
+const oyunYazi = o => OYUN.filter(([k]) => o?.[k]).map(([k, a, b, s, se]) => `${TT(a, b).replace(/^\S+ /, '')}: ${TT(s[o[k] + 1], se[o[k] + 1])}`).join(' · ');
+/* maç önü: rakibin ilk 11'ine özel talimat */
+const ozelPaneli = (D, T, rakT) => `<div class="pnl"><div class="cap">🎯 ${TT('Rakibe özel talimat', 'Opposition instructions')} <span>${TT('beklenen ilk 11', 'expected line-up')}</span></div><div class="bd oz-p">${rakT.ilk11.map((id, i) => [D.oyuncular[id], DIZILIS[rakT.dizilis][i][0]]).filter(([o, y]) => o && y !== 'KL').reverse().map(([o, y]) => { const z = T.ozel?.[o.id] || {};
+  return `<div class="oz-s"><span class="mv g-${MEVKI[y].grup}">${y}</span><b class="click" data-act="oyuncu" data-v="${o.id}">${esc(oyuncuAdi(o))}</b><div class="tl-b">${OZEL.map(([k, im, a, b]) => `<button class="sp ${z[k] ? 'on' : ''}" aria-pressed="${!!z[k]}" title="${TT(a, b)}" aria-label="${TT(a, b)}: ${esc(oyuncuAdi(o))}" data-act="ozelTal" data-v="${o.id}:${k}">${im}</button>`).join('')}</div></div>`; }).join('')}
+  <p class="dim kucuk-yazi">${OZEL.map(([, im, a, b]) => `${im} ${TT(a, b)}`).join(' · ')}. ${TT('Yakın markaj oyuncunu yerinden koparır, sert giriş daha çok faul ve kart getirir.', 'Tight marking pulls your man out of position; hard tackling brings more fouls and cards.')}</p></div></div>`;
 /* bireysel talimatlar: yalnız kendi oyuncumuz için */
 function talimatPaneli(S, o) {
   const kar = S.kariyer; if (!kar || o.kulup !== kar.kulup) return '';
@@ -740,7 +750,7 @@ export function taktik(S, UI, T) {
   <div class="tk-ust">${mm ? dizilisListe(T) : ''}<div class="row tk-z"><span class="dim">Zihniyet</span>${ZIHNIYET.map(([v, a]) => `<button class="sp ${T.zihniyet === v ? 'on' : ''}" data-act="zihniyet" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="row tk-z"><span class="dim">Pres</span>${PRES.map(([v, a]) => `<button class="sp ${T.pres === v ? 'on' : ''}" data-act="pres" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="tk-guc">İlk 11 gücü ${yildizHtml(yildiz(guc, YREF))}</div></div>
-  ${mm ? '' : dizilisPaneli(T)}
+  ${mm ? oyunPaneli(S, T) : dizilisPaneli(T)}
   <div class="tk${mm ? ' mm' : ''}">
     <div class="tk-sol">
       <div class="pnl"><div class="cap">Saha <span>${esc(ipucu)}</span></div>
@@ -752,7 +762,7 @@ export function taktik(S, UI, T) {
       ${duranTahtasi(S, UI, T, ilk)}
     </div>
     <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th>${mm ? '' : '<th class="c gizle-tel">Yaş</th>'}<th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c">Kond.</th>${mm ? '<th class="c">Moral</th><th class="c">Form</th>' : ''}</tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
-  </div>${secici}`;
+  </div>${mm ? '' : oyunPaneli(S, T)}${secici}`;
 }
 
 /* ---------- Duran top tahtası (G130): korner ve serbest vuruş planı, maçta uygulanır ---------- */
@@ -822,7 +832,7 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
     <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div></div></div>
   ${hocaPanel(S, sm, rakip)}
   <div class="mo-taktik">${taktik(S, UI, benT)}</div>
-  <div class="grid2">${liste(rakip)}<div class="pnl"><div class="cap">Rakip analizi</div><div class="bd"><div class="kv"><div><span>Diziliş</span><b>${rakT.dizilis}</b></div><div><span>İlk 11 gücü</span><b>${yildizHtml(yildiz(guc(rakT), YREF))}</b></div><div><span>Form</span><b>${fm(satir(rakip.id).form)}</b></div><div><span>Sıra</span><b>${satir(rakip.id).sira ?? '-'}.</b></div></div></div></div></div>
+  <div class="grid2">${liste(rakip)}<div class="pnl"><div class="cap">Rakip analizi</div><div class="bd"><div class="kv"><div><span>Diziliş</span><b>${rakT.dizilis}</b></div>${oyunYazi(rakT.oyun) ? `<div><span>${TT('Oyun tarzı', 'Style')}</span><b>${oyunYazi(rakT.oyun)}</b></div>` : ''}<div><span>İlk 11 gücü</span><b>${yildizHtml(yildiz(guc(rakT), YREF))}</b></div><div><span>Form</span><b>${fm(satir(rakip.id).form)}</b></div><div><span>Sıra</span><b>${satir(rakip.id).sira ?? '-'}.</b></div></div></div></div>${ozelPaneli(D, benT, rakT)}</div>
   <div class="row merkez mo-alt" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>`;
 }
 

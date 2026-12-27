@@ -1,8 +1,8 @@
 /* Rakip hocalar: her kulübün başında uydurma adlı bir hoca vardır. Adı, oyun anlayışı ve huyu kulübün kimliğinden çıkar (kayıtta yer tutmaz);
    kayda yalnız değişenler girer: kar.hocalar[kulüp] = { n: kaçıncı hoca, gun: göreve başladığı gün, ara: seninle arası −3…3 }.
-   Anlayışı sahaya yansır (zihniyet, pres). Serbest Sezon'da kötü giden hoca görevden alınır, yerine yenisi gelir. */
+   Anlayışı sahaya yansır (zihniyet, pres, takım talimatları). Serbest Sezon'da kötü giden hoca görevden alınır, yerine yenisi gelir. */
 import { hash, rng } from './rng.js';
-import { isimUret, YAKIN_HAVUZ } from './dunya.js';
+import { isimUret, YAKIN_HAVUZ, kulupGucu } from './dunya.js';
 import { UYRUK, LIG_UYRUK, HOCA_YASAK } from '../data/names/havuz.js';
 import { ayniSehir, iliskiHazirla } from './iliski.js';
 import { sirala } from './beklenti.js';
@@ -11,11 +11,11 @@ import * as SZ from './sezon.js';
 import { T, A, DILK } from './metin.js';
 
 export const ANLAYIS = {
-  kontrol: { ad: ['Kontrollü oyun', 'Controlled game'], zihniyet: 'dengeli', pres: 'orta' },
-  pres: { ad: ['Önde baskı', 'High pressing'], zihniyet: 'dengeli', pres: 'yuksek' },
-  hucum: { ad: ['Hücum futbolu', 'Attacking football'], zihniyet: 'hucum', pres: 'orta' },
-  tedbir: { ad: ['Tedbirli oyun', 'Cautious game'], zihniyet: 'savunma', pres: 'orta' },
-  bekle: { ad: ['Bekle ve vur', 'Sit back and strike'], zihniyet: 'savunma', pres: 'dusuk' },
+  kontrol: { ad: ['Kontrollü oyun', 'Controlled game'], zihniyet: 'dengeli', pres: 'orta', oyun: { pas: -1 } },
+  pres: { ad: ['Önde baskı', 'High pressing'], zihniyet: 'dengeli', pres: 'yuksek', oyun: { hat: 1, tempo: 1 } },
+  hucum: { ad: ['Hücum futbolu', 'Attacking football'], zihniyet: 'hucum', pres: 'orta', oyun: { genis: 1 } },
+  tedbir: { ad: ['Tedbirli oyun', 'Cautious game'], zihniyet: 'savunma', pres: 'orta', oyun: { genis: -1 } },
+  bekle: { ad: ['Bekle ve vur', 'Sit back and strike'], zihniyet: 'savunma', pres: 'dusuk', oyun: { pas: 1 } },
 };
 const PAY = ['kontrol', 'kontrol', 'kontrol', 'pres', 'pres', 'hucum', 'hucum', 'tedbir', 'tedbir', 'bekle'];
 export const HUY = { sakin: ['Sakin', 'Calm'], igneli: ['İğneleyici', 'Provocative'], saygili: ['Saygılı', 'Respectful'], gururlu: ['Gururlu', 'Proud'] };
@@ -46,7 +46,12 @@ export const araYazi = h => h.ara >= 2 ? T('Dostça', 'Friendly') : h.ara === 1 
 /* hocanın anlayışı rakibin taktiğine işlenir; kendinden çok güçlü takıma karşı hücumcu hoca da dengeli çıkar */
 export function hocaTaktik(D, kar, kid, t, fark = 0) {
   const h = hocaAl(D, kar, kid); if (!h) return t; const a = ANLAYIS[h.anlayis];
-  return { ...t, zihniyet: a.zihniyet === 'hucum' && fark <= -8 ? 'dengeli' : a.zihniyet, pres: a.pres };
+  return { ...t, zihniyet: a.zihniyet === 'hucum' && fark <= -8 ? 'dengeli' : a.zihniyet, pres: a.pres, oyun: { ...a.oyun } };
+}
+
+/* sıradaki rakibin bize göre gücü (Otomatik takım talimatı bununla seçilir); rakip belli değilse ya da kadrosu henüz yoksa 0 */
+export function siradakiFark(D, kar, m = kar?.sezon && SZ.siradaki(kar.sezon)) {
+  const r = m && D.kulupler[m.ev === kar.kulup ? m.dep : m.ev]; return r?.oyuncular?.length >= 11 ? kulupGucu(D, r.id, true) - kulupGucu(D, kar.kulup, true) : 0;
 }
 
 /* bu sezon iki takımın maçları (benim açımdan) */

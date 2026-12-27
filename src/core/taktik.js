@@ -51,6 +51,27 @@ export const arkaSayisi = dz => (DIZILIS[dz] || []).filter(y => ['SĞB', 'SLB', 
 
 export const ZIHNIYET = [['savunma', '🛡️ Savunma'], ['dengeli', '⚖️ Dengeli'], ['hucum', '⚔️ Hücum']];
 export const PRES = [['dusuk', 'Düşük'], ['orta', 'Orta'], ['yuksek', 'Yüksek']];
+/* takım talimatları: -1 / 0 / +1 (T.oyun). [anahtar, ad TR, ad EN, seçenekler TR, seçenekler EN, açıklamalar TR, açıklamalar EN]. Etkileri motorda ölçülmüştür (test/oyun-talimat) */
+export const OYUN = [
+  ['tempo', '⏱️ Tempo', '⏱️ Tempo', ['Sakin', 'Normal', 'Yüksek'], ['Slow', 'Normal', 'Fast'],
+    ['Top sabırla dolaşır, takım az yorulur.', 'Oyunun akışına göre.', 'Top çabuk gider; paslar aceleye gelir, takım yorulur.'], ['Patient passing that saves legs.', 'As the game flows.', 'The ball moves quickly; passes get rushed and legs tire.']],
+  ['genis', '↔️ Genişlik', '↔️ Width', ['Dar', 'Normal', 'Geniş'], ['Narrow', 'Normal', 'Wide'],
+    ['Oyuncular ortada toplanır, paslar kısalır.', 'Dizilişin kendi genişliği.', 'Kanatlar çizgiye basar, rakip savunma açılır.'], ['Players crowd the middle and passes get shorter.', 'The natural width of the formation.', 'Wide men hug the line and stretch the defence.']],
+  ['hat', '🧱 Savunma hattı', '🧱 Defensive line', ['Derin', 'Normal', 'Önde'], ['Deep', 'Normal', 'High'],
+    ['Arkada boşluk kalmaz ama rakip sana yaklaşır.', 'Topa göre ilerler, geriler.', 'Rakibi kalenden uzak tutar, arkada koşu yolu bırakır.'], ['No space behind, but they get closer to you.', 'Moves up and down with the ball.', 'Keeps them away from goal but leaves room to run into.']],
+  ['pas', '🦶 Pas tarzı', '🦶 Passing', ['Kısa', 'Karışık', 'Doğrudan'], ['Short', 'Mixed', 'Direct'],
+    ['Yakındaki arkadaşa güvenli pas.', 'Duruma göre.', 'Top hemen ileri gider; daha çok kayıp, daha hızlı hücum.'], ['Safe passes to the nearest man.', 'Depends on the situation.', 'The ball goes forward at once: more losses, faster attacks.']],
+];
+/* Otomatik: T.oyun yoksa yardımcı antrenör rakibe göre seçer (fark = rakibin gücü − bizimki). Güçlü rakibe karşı topu çabuk ileri oynar ve
+   takımı dinlendirir; zayıf rakibe karşı topu tutar, sahayı açar. */
+export const oyunOner = (fark = 0) => fark >= 6 ? { pas: 1, tempo: -1 } : fark <= -6 ? { pas: -1, genis: 1 } : {};
+export const oyunAl = (T, fark = 0) => T?.oyun || oyunOner(fark);
+/* k 'oto' ise Otomatik'e döner; taban: Otomatik'ten elle ayara geçerken başlanacak seçimler */
+export const oyunAyarla = (T, k, v, taban = {}) => { if (k === 'oto') return { ...T, oyun: null }; const o = { ...(T.oyun || taban) }; if (v) o[k] = v; else delete o[k]; return { ...T, oyun: o }; };
+/* rakibe özel talimat (T.ozel[rakip oyuncu id]): yakın markaj, üstüne bas, sert gir */
+export const OZEL = [['mark', '👤', 'Yakın markaj', 'Tight marking'], ['bas', '🏃', 'Üstüne bas', 'Close down'], ['sert', '🦵', 'Sert gir', 'Hard tackling']];
+export const ozelAyarla = (T, id, k) => { const z = { ...(T.ozel || {}) }, o = { ...(z[id] || {}) }; if (o[k]) delete o[k]; else o[k] = 1; if (Object.keys(o).length) z[id] = o; else delete z[id]; return { ...T, ozel: z }; };
+
 /* bireysel talimatlar (FM'deki gibi): her oyuncuya -1 / 0 / +1. Motor bunları kararlarında ve yerleşiminde kullanır.
    kaleciye yalnız "pas" anlamlıdır (kısa oyna / uzun vur). */
 export const TALIMAT = [

@@ -16,6 +16,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     <div class="kl-tal"><div class="kl-s"><span>${T_('Zihniyet', 'Mentality')}</span>${ZH.map(([v, , a, b]) => `<button type="button" data-k="zihniyet" data-kv="${v}">${T_(a, b)}</button>`).join('')}</div>
       <div class="kl-s"><span>${T_('Pres', 'Pressing')}</span>${PR.map(([v, , a, b]) => `<button type="button" data-k="pres" data-kv="${v}">${T_(a, b)}</button>`).join('')}</div>
       <label class="kl-s"><span>${T_('Diziliş', 'Formation')}</span><select data-k="dizilis">${sira.map(d => `<option value="${d}">${esc(d)}</option>`).join('')}</select></label>
+      <button type="button" class="kl-tum" data-m="mi" data-v="talimat">📋 ${T_('Takım ve rakip talimatları', 'Team and opposition orders')}</button>
       <div class="kl-olc"></div></div>
     <div class="kl-sek" role="tablist">${SK.map(([v, a, b]) => `<button type="button" role="tab" data-k="sekme" data-kv="${v}">${T_(a, b)}</button>`).join('')}</div>
     <div class="kl-ic"></div><div class="kl-lig"></div>`;
@@ -83,5 +84,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     guncelle(true);
   }
   el.hidden = true; yerlestir();
-  return { guncelle, ver, yerlestir, acik: () => acik };
+  /* 📋 penceresinden verilen talimatın sonucu da burada ölçülür */
+  const talimatOlc = () => { sonAd = T_('Yeni talimatlar', 'New orders'); son = olcum(M); guncelle(true); };
+  return { guncelle, ver, yerlestir, talimatOlc, acik: () => acik };
 }

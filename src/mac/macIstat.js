@@ -22,12 +22,13 @@ export function oyuncuTablo(L, { en, ad, mevki, not }) {
 }
 export const sutunAciklama = en => SUTUN.filter(s => !['sut', 'pas', 'yuzde', 'faul'].includes(s[0])).map(s => `<span class="k-${s[0]}">${en ? s[2] : s[1]}: ${(en ? s[4] : s[3]).toLocaleLowerCase(en ? 'en' : 'tr')}</span>`).join(' ');
 
-export function istatPencere({ s, adlar, renk, dil, esc, sekme = 'genel', takim = 0, dk = '' }) {
+export function istatPencere({ s, adlar, renk, dil, esc, sekme = 'genel', takim = 0, dk = '', talimat = null }) {
   const en = dil === 'en', T = (a, b) => en ? b : a, [A, B] = adlar.map(esc);
-  const SEK = [['genel', 'Takımlar', 'Teams'], ['sut', 'Şutlar', 'Shots'], ['oyuncu', 'Oyuncular', 'Players']];
+  const SEK = [['genel', 'Takımlar', 'Teams'], ['sut', 'Şutlar', 'Shots'], ['oyuncu', 'Oyuncular', 'Players'], ...(talimat ? [['talimat', '📋 Talimat', '📋 Orders']] : [])];
   const yz = t => s.pas[t] ? Math.round(s.isabetliPas[t] / s.pas[t] * 100) : 0;
   let ic = '';
-  if (sekme === 'genel') {
+  if (sekme === 'talimat' && talimat) ic = talimat();
+  else if (sekme === 'genel') {
     const f = [[T('Topla oynama', 'Possession'), ...s.topla, '%'], [T('Şut', 'Shots'), ...s.sut], [T('İsabetli şut', 'On target'), ...s.isabet], [T('Net fırsat', 'Clear chances'), ...s.net], [T('Gol beklentisi', 'Expected goals'), s.xg[0].toFixed(2), s.xg[1].toFixed(2)], [T('Kilit pas', 'Key passes'), ...s.kilit],
       [T('Pas', 'Passes'), ...s.pas], [T('Pas isabeti', 'Pass accuracy'), yz(0), yz(1), '%'], [T('Top kapma', 'Tackles won'), ...s.topKapma], [T('Araya girme', 'Interceptions'), ...s.araya], [T('Korner', 'Corners'), ...s.korner], [T('Faul', 'Fouls'), ...s.faul], [T('Ofsayt', 'Offsides'), ...s.ofsayt], [T('Sarı kart', 'Yellow cards'), ...s.sari], [T('Kırmızı kart', 'Red cards'), ...s.kirmizi]];
     const yuz = (v, b) => b ? (en ? v + '%' : '%' + v) : v;

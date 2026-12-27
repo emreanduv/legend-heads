@@ -37,11 +37,13 @@ export function metinCevir(s, oz = false) {
   if (r === m[2]) return null;
   return m[1] + r + m[3];
 }
+/* İngilizcede yüzde işareti sayıdan sonra gelir: %67 → 67% */
+export const yuzdeEn = s => s.includes('%') ? s.replace(/(?<![\d%])%(\d+(?:[.,]\d+)?(?:[-–]\d+)?)(?!%)/g, '$1%') : s;
 function dugum(n) {
   if (n.nodeType === 3) {
     const p = n.parentElement; if (!p || ATLA.has(p.tagName) || (p.tagName === 'OPTION' && !p.hasAttribute('value'))   /* değeri yazısından okunan seçenek çevrilmez */ || p.closest('[data-ceviri="yok"]')) return;
     if (p.tagName === 'B' && n.nodeValue.trim() === 'Gol') return;   // kalın yazılan "Gol" oyuncu soyadıdır
-    const r = metinCevir(n.nodeValue, !!p.closest('.oz')); if (r != null && r !== n.nodeValue) n.nodeValue = r;
+    const r = yuzdeEn(metinCevir(n.nodeValue, !!p.closest('.oz')) ?? n.nodeValue); if (r !== n.nodeValue) n.nodeValue = r;
     return;
   }
   if (n.nodeType !== 1 || ATLA.has(n.tagName) && n.tagName !== 'INPUT') return;

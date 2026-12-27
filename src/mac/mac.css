@@ -245,3 +245,8 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 @media (max-width:420px){.mac .ctrls{gap:4px}.mac .ctrls .mbtn{padding:5px 8px}}
 /* siyah forma koyu zeminde kaybolmasın */
 .mi-s i,.mi-bol i{box-shadow:0 0 0 1px #7d8890}
+
+/* 📋 Talimat sekmesi */
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.mt h4{margin-top:0}.mt-s{padding:0 0 9px}.mt-s>span{display:block;color:#c8d0d6;margin-bottom:3px}.mt-s>div,.mt-r>div{display:flex;gap:5px}.mt-s .mbtn{flex:1;padding:6px 4px;min-height:36px}.mt-s small{display:block;margin-top:3px}
+.mt-r{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;border-top:1px solid #2a3238}.mt-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt-r i{font-style:normal;color:#b9c1c8;font-size:14px;display:inline-block;width:36px}.mt-r .mbtn{min-width:44px;min-height:36px;padding:4px}.mt-r em{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:600px){.mt{grid-template-columns:1fr;gap:10px}.mt-s .mbtn,.mt-r .mbtn{min-height:40px}.mi-sek{gap:4px}.mi-sek .mbtn{padding:6px 3px;font-size:14.5px;white-space:nowrap}}
