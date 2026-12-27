@@ -33,14 +33,14 @@ export function geriDurumu(D, kar, id) {
   const E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup]; if (o.mevki === 'KL' && !E?.oyuncular.some(x => x !== id && D.oyuncular[x]?.mevki === 'KL')) return { ok: false, neden: '', uyari: T('Kulübünün başka kalecisi yok, göndermiyor.', 'His club has no other goalkeeper and will not send him.') };
   // engel değil, uyarı: menajer bilerek karar versin
   const dis = kadroDisilari(D, { ...K, oyuncular: [...K.oyuncular, id] }), once = kadroDisilari(D, K).size;
-  const uyari = [ffpIzin(D, K, o.sozlesme?.maas || 0, 0) ? '' : T('Maaşıyla kadro maliyeti sınırını aşarız.', 'His wages would take us over the squad cost limit.'), dis.has(id) ? T('Kadro kuralı yüzünden oynayamaz.', 'Squad rules would leave him ineligible.') : dis.size > once ? T('Kadro kuralı yüzünden bir oyuncumuz liste dışı kalır.', 'Squad rules would leave one of our players ineligible.') : ''].filter(Boolean).join(' ');
+  const uyari = [ffpIzin(D, K, o.sozlesme?.maas || 0, 0) ? '' : T('Maaşıyla kadro maliyeti sınırını aşarız; yönetim başka bir oyuncumuzu satabilir.', 'His wages would take us over the squad cost limit; the board may sell another of our players.'), dis.has(id) ? T('Kadro kuralı yüzünden oynayamaz.', 'Squad rules would leave him ineligible.') : dis.size > once ? T('Kadro kuralı yüzünden bir oyuncumuz liste dışı kalır.', 'Squad rules would leave one of our players ineligible.') : ''].filter(Boolean).join(' ');
   return { ok: true, neden: '', uyari };
 }
 export function geriCagir(D, kar, id) {
   if (!geriDurumu(D, kar, id).ok) return false;
   const o = D.oyuncular[id], E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup];
   E.oyuncular = E.oyuncular.filter(x => x !== id); kurallariUygula(D, E);
-  kiradanDondu(kar.sezon, D, id, o.kiralik.t);
+  kiradanDondu(kar.sezon, D, id, o.kiralik.t, o.kiralik.b);
   delete o.kiralik; o.geriCag = D.sezon; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
   if (Array.isArray(D.pencere?.rezerve) && !D.pencere.rezerve.includes(id)) D.pencere.rezerve.push(id);       // bu dönem yeniden gönderilmez
   kar.cikis = (kar.cikis || []).filter(x => x.pid !== id);

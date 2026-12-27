@@ -4,7 +4,9 @@ import { dunyaUret } from '../src/core/dunya.js';
 import * as SZ from '../src/core/sezon.js';
 import * as KR from '../src/core/kiralik.js';
 import * as SU from '../src/core/sure.js';
-import { camiaHazirla, vizyonDurum, camiaKar } from '../src/core/camia.js';
+import { transferDonemi, pencereGunu } from '../src/core/sd.js';
+import { rng } from '../src/core/rng.js';
+import { camiaHazirla, vizyonDurum, camiaKar, sezonSonuCamia } from '../src/core/camia.js';
 const D = dunyaUret(5, (await import('../src/data/turetilmis.js')).default), ben = D.ligler.tr.kulupler[2], ev = D.ligler.tr.kulupler[9], kar = { kulup: ben, taktik: {}, gun: '2026-08-10', cikis: [] }; const sz = kar.sezon = SZ.serbestKur(D, 'tr', ben, 5);
 const K = D.kulupler[ben], E = D.kulupler[ev], git = o => { K.oyuncular = K.oyuncular.filter(x => x !== o.id); E.oyuncular.push(o.id); o.kulup = ev; o.kiralik = { sahip: ben, numara: o.no, donus: D.sezon + 1, t: kar.gun, b: sz.mac?.[o.id] || 0, g: 0 }; };
 const O = K.oyuncular.map(id => D.oyuncular[id]), g = O.filter(o => o.mevki !== 'KL').slice(-6); for (const o of g) o.yas = 19;
@@ -21,4 +23,17 @@ assert.deepEqual([K.butce, E.butce], para, 'para oynadı'); assert.deepEqual(kar
 /* kulübün tek kalecisi geri çağrılamaz */ const kl = O.find(o => o.mevki === 'KL'), kap = E.oyuncular.filter(id => D.oyuncular[id].mevki === 'KL'); git(kl); E.oyuncular = E.oyuncular.filter(id => !kap.includes(id)); assert(KR.geriDurumu(D, kar, kl.id).uyari && !KR.geriCagir(D, kar, kl.id)); E.oyuncular.push(...kap); assert(KR.geriDurumu(D, kar, kl.id).ok);
 /* uyarı: kadro maliyeti ve kadro kuralı */ git(c); K.ffp = { ...(K.ffp || {}), limit: 1 }; let d = KR.geriDurumu(D, kar, c.id); assert(d.ok && /maliyet/.test(d.uyari)); delete K.ffp.limit; assert(!/maliyet/.test(KR.geriDurumu(D, kar, c.id).uyari));
 { const uy = c.uyruk, eski = K.oyuncular.map(id => [D.oyuncular[id], D.oyuncular[id].uyruk]); c.uyruk = 'BR'; const mf = c.muaf; c.muaf = false; for (const [o] of eski) o.uyruk = 'BR'; d = KR.geriDurumu(D, kar, c.id); assert(/kural/i.test(d.uyari), 'kadro kuralı uyarısı'); for (const [o, u] of eski) o.uyruk = u; c.uyruk = uy; c.muaf = mf; }
+/* eski kayıt: kiradakinin gitmeden önceki maçları kaybolmaz; bu kış alınan gencin eski kulübündeki maçları sayılmaz */
+{ sz.mac[c.id] = 17; c.kiralik.b = 5; c.kiralik.t = kar.gun; const z = D.oyuncular[D.kulupler[D.ligler.tr.kulupler[13]].oyuncular[5]]; sz.mac[z.id] = 15; z.yas = 20; K.oyuncular.push(z.id); D.haberler = [{ s: D.sezon, tur: 'transfer', d: 'kis', o: { id: z.id }, to: ben }, ...(D.haberler || [])];
+  delete sz.biz; const ocak = SZ.benimMaclar(sz).filter(m => m.s && m.zaman.slice(0, 10) >= `${sz.yil + 1}-01-01`).length; assert(SU.bizimMac(sz, D, z.id) <= ocak && ocak < 15, 'eski kayıtta eski kulübün maçları'); assert(KR.geriCagir(D, kar, c.id)); assert.equal(SU.bizimMac(sz, D, c.id), 5, 'gitmeden önceki maçlar kayboldu'); K.oyuncular.pop(); if (!K.oyuncular.includes(c.id)) K.oyuncular.push(c.id); K.oyuncular = K.oyuncular.filter(id => id !== z.id); }
+/* sezon sonu gençlik sözü de bizim sayaca bakar (vizyonda gençlik hedefi olmasa da) */
+{ const S = { D, kariyer: { ...kar, iliski: { guven: 55 } } }, cm = camiaKar(S); assert(cm); for (const v of cm.vizyon) if (v.tur === 'genc') v.tur = 'sira'; const say = SU.gencMac(sz, D); for (const o of g) sz.mac[o.id] = 90; cm.sozler = [{ tur: 'genc', hedef: say + 1, sezon: D.sezon }]; const P = []; sezonSonuCamia(S, { benim: { sira: 5 } }, p => P.push(p)); const m = JSON.stringify(P) + JSON.stringify(cm.sozler); assert(new RegExp(`(^|\\D)${say} maç oynadı`).test(m), 'söz toplam sayaca bakıyor: ' + m.slice(0, 300)); }
+/* geri çağırınca kadro kuralı bizim kulüpte hemen işler */
+{ const eski = [...K.oyuncular, ...E.oyuncular].map(id => [D.oyuncular[id], D.oyuncular[id].uyruk, D.oyuncular[id].muaf]), x = D.oyuncular[K.oyuncular.find(id => D.oyuncular[id].mevki !== 'KL' && id !== c.id && id !== a.id)]; git(x); delete x.geriCag; for (const [o] of eski) { o.uyruk = 'BR'; o.muaf = false; delete o.kadroDisi; } assert(KR.geriCagir(D, kar, x.id)); assert(K.oyuncular.some(id => D.oyuncular[id].kadroDisi), 'kadro kuralı işlenmedi'); for (const [o, u, f] of eski) { o.uyruk = u; o.muaf = f; } }
+/* geri çağrılan yeniden kiraya gitmez: elle liste, kadro kuralı ve mali kural */
+{ const dene = (hazirla, isle) => [true, false].map(isaret => { const Dx = structuredClone(D), Kx = Dx.kulupler[ben]; delete Dx.pencere; const ids = hazirla(Dx, Kx); for (const id of ids) { if (isaret) Dx.oyuncular[id].geriCag = Dx.sezon; else delete Dx.oyuncular[id].geriCag; } isle(Dx, Kx, ids); return ids.filter(id => Dx.oyuncular[id].kiralik).length; });
+  const elle = dene((Dx, Kx) => Kx.oyuncular.slice(-8), (Dx, Kx, ids) => transferDonemi(Dx, { pencere: 'kis', r: rng(3), kullanici: { kulup: ben, cikis: ids.map(pid => ({ pid, tur: 'kiralik' })) } })); assert(elle[0] === 0 && elle[1] > 0, 'elle liste ' + elle);
+  const gunlu = (Dx, Kx, ids) => { Dx.pencere = { pencere: 'kis', bas: '2027-01-05', son: '2027-02-03', kullanici: { kulup: ben }, rezerve: [...ids], oncelikli: {}, gercekCikis: {}, slot: [] }; for (let i = 10; i < 28; i++) pencereGunu(Dx, `2027-01-${i}`); };
+  const kural = dene((Dx, Kx) => { for (const id of Kx.oyuncular) { Dx.oyuncular[id].uyruk = 'BR'; Dx.oyuncular[id].muaf = false; } return [...Kx.oyuncular]; }, gunlu); assert(kural[0] === 0 && kural[1] > 0, 'kadro kuralı ' + kural);
+  const mali = dene((Dx, Kx) => { Kx.ffp = { ...(Kx.ffp || {}), limit: 1 }; return [...Kx.oyuncular]; }, gunlu); assert(mali[0] === 0 && mali[1] > 0, 'mali kural ' + mali); console.log('yeniden kiralama', elle, kural, mali); }
 console.log('kiralık 2 tamam');
