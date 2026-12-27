@@ -63,6 +63,8 @@ import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
 import * as HZ from './core/hazirlik.js';
+import { yedekOto, yedekSec } from './core/yedek.js';
+import { yedekEkran } from './ui/yedek.js';
 import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -529,7 +531,7 @@ function serit() {
     ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : sz && S.kariyer.issiz && S.kariyer.milli && MT.siradaki(S.kariyer) && !MT.bekleyen(S, sezonBittiMi()) ? `<button class="macakadar" data-act="macaKadar" title="Milli maç gününe kadar devam">⏩<small>${TT('Milli maça', 'To match')}</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur ? '▶︎' : '⏸︎'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
 }
 const MENULER = {
-  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'scout', '🔭 Scout merkezi'], ['nav', 'kadroBildir', '📋 Kadro bildirimi'], ['nav', 'teknikEkip', '👥 Teknik ekip'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'millitakim', '🌍 Milli takım']]],
+  kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'scout', '🔭 Scout merkezi'], ['nav', 'kadroBildir', '📋 Kadro bildirimi'], ['nav', 'teknikEkip', '👥 Teknik ekip'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'yedek', '🌱 Yedek takım'], ['nav', 'millitakim', '🌍 Milli takım']]],
   lig: ['Lig', [['nav', 'lig', '🏆 Puan durumu'], ['nav', 'fikstur', '📅 Fikstür'], ['nav', 'kupalar', '🏅 Kupalar'], ['nav', 'haberler', '📰 Haberler'], ['nav', 'transferler', '🔁 Transferler'], ['nav', 'kulupler', '🛡️ Kulüpler'], ['nav', 'milli', '🌍 Milli aralar'], ['nav', 'istatistik', '📊 İstatistikler'], ['nav', 'tarihce', '📜 Tarihçe'], ['nav', 'ara', '🔎 Oyuncu ve kulüp ara'], ['nav', 'milliler', '🌍 Milli takımlar'], ['nav', 'duzen', '⚖️ Federasyon ve medya'], ['nav', 'arsiv', '📚 Arşiv'], ['nav', 'gercek', '🌍 Gerçek Dünya']]],
   oyun: ['CBM', [['kaydet', '', '💾 Kaydet', 1], ['farkli', '', '📝 Farklı kaydet…', 1], ['nav', 'kayitlar', '📂 Oyun yükle'], ['nav', 'editor', '🛠️ Editör'], ['nav', 'ayarlar', '⚙️ Ayarlar'], ['yenidenBaslat', '', '🔄 Yeniden başlat', 1], ['yeniOyun', '', '🆕 Yeni oyun'],
     ['nav', 'isler', '💼 İş merkezi', 1], ['istifa', '', '🚪 İstifa et', 1], ['emekli', '', '🏖️ Emekli ol', 1],
@@ -626,6 +628,7 @@ function govde() {
     }
     case 'sd': return kar ? E.sdEkran(S, UI) : E.menu(S, UI);
     case 'analist': return kar ? E.analist(S, UI) : E.menu(S, UI);
+    case 'yedek': return kar && !kar.issiz ? yedekEkran(S) : E.menu(S, UI);
     case 'dinamik': return kar && !kar.issiz ? E.dinamikEkran(S, UI) : E.menu(S, UI);
     case 'karsilastir': return kar ? PZ.karsilastir(S, UI) : E.menu(S, UI);
     case 'transferler': return kar ? E.transferler(S, UI) : E.menu(S, UI);
@@ -1264,6 +1267,8 @@ const EYLEM = {
   hazSaha: v => { if (HZ.hazSaha(S, v)) { kariyerYaz(S.kariyer); render(); } },
   hazSil: v => { if (HZ.hazSil(S, v)) { kariyerYaz(S.kariyer); render(); } },
   hazEkle: () => { if (HZ.hazEkle(S)) { kariyerYaz(S.kariyer); render(); } },
+  ydOto: v => { if (yedekOto(S.D, S.kariyer, v === '1')) { kariyerYaz(S.kariyer); render(); } },
+  ydSec: v => { if (yedekSec(S.D, S.kariyer, v)) { kariyerYaz(S.kariyer); render(); app.querySelector(`[data-act=ydSec][data-v="${v}"]`)?.focus({ preventScroll: true }); } },
   hazOto: () => { if (HZ.hazOto(S)) { kariyerYaz(S.kariyer); render(); } },
   basinSec: v => { const [i, j] = v.split(':').map(Number); (UI.basinSecim ||= [])[i] = j; render(); },
   basinAsistan: () => { if (!UI.basin) return; UI.basinSecim = UI.basin.sorular.map(q => asistanCevap(q)); EYLEM.basinBitir(); },
