@@ -38,7 +38,8 @@ export function metinCevir(s, oz = false) {
   return m[1] + r + m[3];
 }
 /* İngilizcede yüzde işareti sayıdan sonra gelir: %67 → 67% */
-export const yuzdeEn = s => s.includes('%') ? s.replace(/(?<![\d%])%(\d+(?:[.,]\d+)?(?:[-–]\d+)?)(?!%)/g, '$1%') : s;
+/* geriye bakış (?<…) kullanılmaz: iOS 16.4 öncesi tanımaz ve oyun hiç açılmaz */
+export const yuzdeEn = s => s.includes('%') ? s.replace(/(^|[^\d%])%(\d+(?:[.,]\d+)?(?:[-–]\d+)?)(?!%)/g, '$1$2%') : s;
 function dugum(n) {
   if (n.nodeType === 3) {
     const p = n.parentElement; if (!p || ATLA.has(p.tagName) || (p.tagName === 'OPTION' && !p.hasAttribute('value'))   /* değeri yazısından okunan seçenek çevrilmez */ || p.closest('[data-ceviri="yok"]')) return;
