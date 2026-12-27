@@ -47,7 +47,7 @@ export function yedekHaftalik(D, kar, gun) {
   const Y = yedekAl(kar), sz = kar.sezon; if (!Y || Y.gun === gun || !SZ.benimMaclar(sz).some(m => m.s && !m.kupa)) return null;
   const ids = kulupler(D, kar), top = haftaSayisi(ids.length); if (ids.length < 4 || Y.hf >= top) return null;
   Y.gun = gun; const r = rng(hash(`yedek${kar.kulup}${gun}`)), A0 = id => bizimMac(sz, D, id), once = Y.once;
-  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && !(o.ceza > 0) && !o.milliTurnuva && A0(o.id) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
+  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && !(o.ceza > 0) && !o.milliTurnuva && !o.milliAra && A0(o.id) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
   Y.once = Object.fromEntries(kadro(D, kar.kulup).map(o => [o.id, A0(o.id)]));
   // eksik yerleri altyapının isimsiz gençleri doldurur
   const guc = id => { if (id === kar.kulup) { const L = oyn.slice(0, 13).map(o => o.ca), dolgu = L.length ? Math.min(...L) * 0.75 : 26; while (L.length < 13) L.push(dolgu); return L.reduce((a, b) => a + b, 0) / 13; } const K = kadro(D, id); return K.length > 15 ? ort([...K].sort((a, b) => b.ca - a.ca).slice(14, 27)) : D.kulupler[id].seviye ? D.kulupler[id].seviye * 0.75 : 35; };
