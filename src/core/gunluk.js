@@ -34,6 +34,7 @@ import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
 import { hazirlikGunluk } from './hazirlik.js';
 import { kiralikPosta } from './kiralik.js';
+import { sure, gelenleriYaz, bizimMac } from './sure.js';
 import { yedekHaftalik, yedekPosta, yedekOran } from './yedek.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
@@ -243,19 +244,19 @@ function haftalik(S, posta) {
   try { for (const m of yedekPosta(D, kar, yedekHaftalik(D, kar, g))) posta(m); } catch (e) { console.warn('yedek', e); }   // yedek takım: pazartesi maçı
   try { const kp = kiralikPosta(D, kar, g); if (kp) posta(kp); } catch (e) { console.warn('kiralık', e); }
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
-  { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
-    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim + yedekOran(kar, pid)) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
+  gelenleriYaz(sz, D);
+  { const pay = pid => { const s = sure(sz, D, pid); return s.top ? Math.min(1, s.n / s.top + yedekOran(kar, pid)) : 0.5; };   // kişisel antrenman ve sezon içi gelişim
+    for (const x of gelisimHaftalik(D, kar, g, pay)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
       metin: x.sil ? T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} artık şunu yapmıyor: ${alYazi(x.alis)}.`, `Boss, the work has paid off. ${OT(x.o)} no longer does this: ${alYazi(x.alis)}.`) : T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} için yeni alışkanlık: ${alYazi(x.alis)}. Maçlarda göreceksiniz.`, `Boss, the work has paid off. New habit for ${OT(x.o)}: ${alYazi(x.alis)}. You will see it in matches.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } });
     else if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
       baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
   { const tk = takipHaftalik(D, kar); if (tk) posta(tk); }
   for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });
   if (sz.tur === 'serbest') { const so = soylentiHaftalik(D, kar, g); for (const h of so.haberler) haberEkle(kar, { gun: g, ...h }); if (so.posta) posta(so.posta); }
-  { const top = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;
-    const oran = pid => top >= 6 ? Math.min(1, (sz.mac?.[pid] || 0) / top) : 1;          // sezonun başında kimse huzursuz olmaz
+  { const oran = pid => { const s = sure(sz, D, pid); return s.top >= 6 ? Math.min(1, s.n / s.top) : 1; };          // sezonun başında ve yeni gelince kimse huzursuz olmaz
     for (const o of huzursuzlukHaftalik(kar, D, oran)) posta({ kat: 'oyuncu', onem: 1, baslik: T(`${OT(o)} transfer talebinde bulundu`, `${OT(o)} has handed in a transfer request`),
-      metin: T(`${OT(o)} menajeri aracılığıyla resmî transfer talebinde bulundu. ${(sz.mac?.[o.id] || 0) < top / 3 ? 'Yeteneğine göre yeterince forma şansı bulamadığını düşünüyor.' : 'Kulüpteki durumundan uzun süredir mutsuz.'}\n\nKendisiyle konuşup kalması için ikna etmeyi deneyebilir ya da talebini kabul edip sportif direktöre satış listesine koymasını söyleyebilirsiniz. Talep açık kaldıkça morali düşmeye devam edecek.`,
-        `${OT(o)} has handed in an official transfer request through his agent. ${(sz.mac?.[o.id] || 0) < top / 3 ? "He feels he isn't getting the playing time his ability deserves." : 'He has been unhappy at the club for a long time.'}\n\nYou can talk to him and try to persuade him to stay, or accept the request and have the sporting director put him on the sale list. His morale will keep dropping while the request stays open.`),
+      metin: T(`${OT(o)} menajeri aracılığıyla resmî transfer talebinde bulundu. ${oran(o.id) < 1 / 3 ? 'Yeteneğine göre yeterince forma şansı bulamadığını düşünüyor.' : 'Kulüpteki durumundan uzun süredir mutsuz.'}\n\nKendisiyle konuşup kalması için ikna etmeyi deneyebilir ya da talebini kabul edip sportif direktöre satış listesine koymasını söyleyebilirsiniz. Talep açık kaldıkça morali düşmeye devam edecek.`,
+        `${OT(o)} has handed in an official transfer request through his agent. ${oran(o.id) < 1 / 3 ? "He feels he isn't getting the playing time his ability deserves." : 'He has been unhappy at the club for a long time.'}\n\nYou can talk to him and try to persuade him to stay, or accept the request and have the sporting director put him on the sale list. His morale will keep dropping while the request stays open.`),
       ref: { oyuncu: o.id }, eylem: { act: 'oyuncu', v: o.id, etiket: T('💬 Oyuncuyla görüş', '💬 Talk to player') }, eylem2: { act: 'talepKabul', v: o.id, etiket: T('✅ Talebi kabul et', '✅ Accept request') } }); }
   const O = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const kond = Math.round(O.filter(o => !o.sakat).reduce((s, o) => s + (o.kondisyon ?? 100), 0) / Math.max(1, O.filter(o => !o.sakat).length));
@@ -275,7 +276,7 @@ function haftalik(S, posta) {
     if (moralAl(kar, o.id) > 6) continue;
     const son = kar.hd.istek?.[o.id]; if (son && gunFark(son, g) < 21) continue;
     (kar.hd.istek ||= {})[o.id] = g;
-    posta({ kat: 'oyuncu', onem: 1, baslik: T(`${OT(o)} sizinle görüşmek istiyor`, `${OT(o)} wants a word`), metin: T(`${OT(o)} son dönemde mutsuz. ${(S.kariyer.sezon.mac?.[o.id] || 0) < 3 ? 'Yeterince süre almadığını düşünüyor.' : 'Takımdaki rolünden emin değil.'} Kendisiyle konuşmanızı rica ediyor.`, `${OT(o)} has been unhappy lately. ${(S.kariyer.sezon.mac?.[o.id] || 0) < 3 ? "He feels he isn't getting enough minutes." : "He isn't sure about his role in the team."} He would like to talk to you.`), ref: { oyuncu: o.id }, zorunlu: true, eylem: { act: 'oyuncu', v: o.id, etiket: T('💬 Oyuncuyla görüş', '💬 Talk to player') }, eylem2: { act: 'gorusErtele', v: o.id, etiket: T('🕒 Şimdi değil', '🕒 Not now') } });
+    posta({ kat: 'oyuncu', onem: 1, baslik: T(`${OT(o)} sizinle görüşmek istiyor`, `${OT(o)} wants a word`), metin: T(`${OT(o)} son dönemde mutsuz. ${bizimMac(S.kariyer.sezon, D, o.id) < 3 ? 'Yeterince süre almadığını düşünüyor.' : 'Takımdaki rolünden emin değil.'} Kendisiyle konuşmanızı rica ediyor.`, `${OT(o)} has been unhappy lately. ${bizimMac(S.kariyer.sezon, D, o.id) < 3 ? "He feels he isn't getting enough minutes." : "He isn't sure about his role in the team."} He would like to talk to you.`), ref: { oyuncu: o.id }, zorunlu: true, eylem: { act: 'oyuncu', v: o.id, etiket: T('💬 Oyuncuyla görüş', '💬 Talk to player') }, eylem2: { act: 'gorusErtele', v: o.id, etiket: T('🕒 Şimdi değil', '🕒 Not now') } });
   }
   // haftanın haberleri
   const hh = (kar.haberler || []).filter(h => h.gun > gunEkle(g, -8) && h.onem >= 2).slice(0, 5);

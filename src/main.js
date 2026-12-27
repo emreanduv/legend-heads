@@ -66,6 +66,7 @@ import * as HZ from './core/hazirlik.js';
 import { yedekOto, yedekSec } from './core/yedek.js';
 import { yedekEkran } from './ui/yedek.js';
 import { geriCagir } from './core/kiralik.js';
+import { macSay, sure } from './core/sure.js';
 import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
@@ -1284,8 +1285,8 @@ const EYLEM = {
   },
   basinKapat: () => { const B = UI.basin; UI.basin = null; UI.basinSonuc = null; if (B?.tur === 'once' && yeniMacGunu()?.id === B.mac) git('maconu', null, false); else git('genel', null, false); },
   gorus: v => {
-    const [pid, tur] = v.split(':'), sz = S.kariyer.sezon, toplam = sz ? SZ.benimMaclar(sz).filter(m => m.s && m.benim).length : 0;
-    const oran = toplam ? Math.min(1, (sz.mac?.[pid] || 0) / toplam) : 0.5;
+    const [pid, tur] = v.split(':'), sz = S.kariyer.sezon, sr = sz ? sure(sz, S.D, pid) : null;
+    const oran = sr?.top ? Math.min(1, sr.n / sr.top) : 0.5;
     const r = gorus(S.kariyer, S.D, pid, tur, S.kariyer.gun || new Date().toISOString().slice(0, 10), oran);
     UI.gorusme = r ? { pid, ...r } : { pid, hata: 'Şu an görüşme yapılamıyor.' };
     if (r && !r.hata) cevapla(S.kariyer, p => p.ref?.oyuncu === pid);
@@ -1376,7 +1377,7 @@ const EYLEM = {
         else for (const K of kul) { const x = simMac(D, K.id, zaman, r); if (K.id === S.kariyer.kulup) sonuc.sakatlar = x.sakat.map(o => [benIdx, o.id]); }   // 🎮 Kaptan Mecit maçı: sakatlık sonradan
         const yeniSakat = (sonuc.sakatlar || []).map(([t, id]) => D.oyuncular[id]).filter(o => o?.kulup === S.kariyer.kulup);
         if (yeniSakat.length) UI.bildirim = `🩹 Sağlık ekibi: ${yeniSakat.map(o => `${o.soyad} (${o.sakat.tur}, ${donusYazi(o.sakat)})`).join(', ')}.`;
-        if (sz) for (const [, id] of sonuc.kond || []) (sz.mac ||= {})[id] = (sz.mac[id] || 0) + 1;
+        if (sz) for (const t of [0, 1]) macSay(sz, D, t === benIdx ? S.kariyer.kulup : null, (sonuc.kond || []).filter(x => x[0] === t).map(x => x[1]));
       }
       const kayit = { rakip: rakip.id, ev: benEv, mod, skor: benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]], goller: (sonuc.goller || []).map(g => ({ ...g, t: g.t === benIdx ? 0 : 1 })), sut: sonuc.sut, topla: sonuc.topla, tarih: new Date().toISOString(), macId: fikstur?.id };
       if (fikstur) kartIsle(D, sonuc, benIdx, fikstur, [evK, depK]);
