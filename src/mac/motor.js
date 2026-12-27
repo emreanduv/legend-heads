@@ -278,8 +278,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const [bx, by] = rel(t, ball.x, ball.y), att = sahipT === t;
       const z = zih(t), pr = prs(t), h = oy(t, 'hat') * (oy(t, 'hat') > 0 && pr > 0 ? 1.2 : 3.5); /* yüksek pres hattı zaten öne çeker, ikisi üst üste binmez */     // savunma hattı 3,5 m önde / derinde; derin hatta orta saha yerinde kalır, iki hat arası dolar
       const dl = att ? clamp(bx - 30 + z * 4 + h, 18, 52 + h) : clamp(bx - 24 + pr * 4 + z * 2 + h, 8, 40 + h);
-      /* zihniyetin getirisi ve bedeli: savunmada hatlar iç içe, forvet geride (az yer, az çıkış); hücumda orta saha önde kalır, arkası boşalır */
-      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z < 0 ? -7 : z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
+      /* zihniyetin getirisi ve bedeli: savunmada hatlar iç içe, forvet kontra için önde kalır (az yer, az topla çıkar); hücumda orta saha önde kalır, arkası boşalır */
+      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
     }
   }
   function sekil(p) {
@@ -293,7 +293,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     const kanatSag = c.by < 22, kanatSol = c.by > 46, sag = p.by < 34;
     if (c.att) {
-      if (r === 'SĞB' || r === 'SLB') { const ayni = sag ? kanatSag : kanatSol; rx = ayni && c.bx > 45 && !(z < 0 && c.bx < 70) ? Math.min(c.bx + 6 + z * 2, c.ol - 1) : c.dl + 13 + z * (z < 0 ? 8 : 5); ry = sag ? 5 : 63; }
+      if (r === 'SĞB' || r === 'SLB') { const ayni = sag ? kanatSag : kanatSol; rx = ayni && c.bx > 45 && !(z < 0 && c.bx < 70) ? Math.min(c.bx + 6 + z * 2, c.ol - 1) : c.dl + 13 + z * (z < 0 ? 4 : 5); ry = sag ? 5 : 63; }
       else if (r === 'STP') { rx = c.dl; ry = 34 + (p.by - 34) * 1.2; }
       else if (r === 'DOS') { rx = Math.min(c.ml - 2, c.bx - 6); ry = 34 + (p.by - 34) * 0.8; }
       else if (r === 'MOS') { rx = p.dalan && c.bx > 68 && z >= 0 ? Math.min(c.ol - 1, 91) : c.ml + (p.dalan ? 8 : 3) + z * (z < 0 ? 5 : 4); ry = 34 + (p.by - 34) * 0.9; }
@@ -676,7 +676,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   function mudahale(o, p, arkadan) {
     const faul = (0.09 + o.a.agr * 0.05 - o.a.kap * 0.035 + (arkadan ? 0.12 : 0)) * (ceza(p.team, p.x, p.y) ? 0.3 : 1) * (ozel(o.team, p, 'sert') ? 1.6 : 1);
     if (rnd() < faul) { if (faulVer(o, p, arkadan)) return; }
-    const kazan = clamp(0.48 + o.a.kap * 0.3 + o.a.guc * 0.06 - p.a.srm * 0.3 - p.a.den * 0.06 - (arkadan ? 0.22 : 0) + (ozel(o.team, p, 'sert') ? 0.07 : 0) + (zih(o.team) < 0 && rel(o.team, p.x, p.y)[0] < 40 ? 0.08 : 0), 0.1, 0.88);
+    const kazan = clamp(0.48 + o.a.kap * 0.3 + o.a.guc * 0.06 - p.a.srm * 0.3 - p.a.den * 0.06 - (arkadan ? 0.22 : 0) + (ozel(o.team, p, 'sert') ? 0.07 : 0) + (zih(o.team) < 0 && rel(o.team, p.x, p.y)[0] < 40 ? 0.13 : 0), 0.1, 0.88);
     M.istat.dbg.mud = (M.istat.dbg.mud || 0) + 1; say(o, 'mud');
     if (rnd() < kazan) {
       M.istat.dbg.mudK = (M.istat.dbg.mudK || 0) + 1; say(o, 'top'); M.istat.topKapma[o.team]++;
