@@ -219,7 +219,7 @@ export function sezonSonuCamia(S, oz, posta) {
   guvenEkle(S, (tutan - 1.5) * 4);
   for (const s of c.sozler.filter(s => !s.sonuc && s.sezon === D.sezon)) {
     if (s.tur === 'sira') sozSonuc(S, s, oz.benim.sira <= s.hedef, posta, T(`ligi ${oz.benim.sira}. bitirdik`, `we finished ${oz.benim.sira}${['st', 'nd', 'rd'][oz.benim.sira - 1] || 'th'}`));
-    if (s.tur === 'genc') { const g = V.find(v => v.tur === 'genc')?.deger ?? Object.entries(kar.sezon.mac || {}).filter(([id]) => D.oyuncular[id]?.kulup === kar.kulup && D.oyuncular[id].yas <= 21).reduce((t, [, n]) => t + n, 0); sozSonuc(S, s, g >= s.hedef, posta, T(`gençler ${g} maç oynadı`, `youngsters made ${g} appearances`)); }
+    if (s.tur === 'genc') { const g = V.find(v => v.tur === 'genc')?.deger ?? gencMac(kar.sezon, D); sozSonuc(S, s, g >= s.hedef, posta, T(`gençler ${g} maç oynadı`, `youngsters made ${g} appearances`)); }
     if (s.tur === 'puan5' && s.kalan > 0) sozSonuc(S, s, s.puan >= s.hedef, posta, T(`${s.puan} puan aldık`, `we took ${s.puan} points`));
   }
   const B = baskan(S);

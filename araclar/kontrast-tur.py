@@ -5,7 +5,7 @@ import asyncio, sys, importlib.util, os
 from playwright.async_api import async_playwright
 spec = importlib.util.spec_from_file_location('kd', os.path.join(os.path.dirname(__file__), 'kontrast-denetimi.py'))
 src = open(spec.origin).read(); JS = src.split('JS = r"""')[1].split('"""')[0]
-EKRANLAR = "antrenman ara arsiv camia duzen finans gercek hakkinda isler kadro kayitlar kupalar lig menu milliler millitakim posta rehber sd sezonsonu taktik tarihce transferler ayarlar".split()
+EKRANLAR = "antrenman ara arsiv camia duzen finans gercek hakkinda isler kadro kayitlar kupalar lig menu milliler millitakim posta rehber sd sezonsonu taktik tarihce transferler ayarlar yedek dinamik fikstur scout teknikEkip".split()
 async def tikla(pg, sec):
     return await pg.evaluate(f"(()=>{{const e=document.querySelector({sec!r}); if(!e) return false; e.click(); return true}})()")
 async def main():
@@ -28,7 +28,7 @@ async def main():
                     await tikla(pg, s); await pg.wait_for_timeout(600)
                 await denetle('karşılama'); await tikla(pg, '[data-act=mdKapat]'); await pg.wait_for_timeout(400)
                 await denetle('ana menü')
-                for s in ['[data-act=yeniMod]', '[data-act=yeniKulup]', '[data-act=baslat]']:
+                for s in ['[data-act=yeniMod][data-v=serbest]', '[data-act=yeniKulup]', '[data-act=baslat]']:
                     await pg.evaluate("(()=>{const i=document.querySelector('#menajerAd'); if(i){i.value='Deneme Menajer'; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true}))}})()")
                     await tikla(pg, s); await pg.wait_for_timeout(1500)
                     await denetle(s)
@@ -37,12 +37,15 @@ async def main():
                     if not (await tikla(pg, '[data-act=mdKapat]') or await tikla(pg, '.modal [data-act=onay]')): break
                     await pg.wait_for_timeout(400)
                 for e in EKRANLAR:
-                    ok = await pg.evaluate(f"(()=>{{const x=document.querySelector('[data-act=nav][data-v={e}]'); if(x){{x.click();return true}} return false}})()")
+                    # menü kapalıyken ekranın düğmesi sayfada yoktur: aynı işi yapan geçici düğmeyle gidilir
+                    ok = await pg.evaluate(f"(()=>{{let x=document.querySelector('[data-act=nav][data-v={e}]'), y=null; if(!x){{const k=document.querySelector('[data-act=nav],[data-act=menu]')?.parentElement; if(!k) return false; x=y=document.createElement('button'); x.dataset.act='nav'; x.dataset.v='{e}'; k.append(x)}} x.click(); y?.remove(); return true}})()")
                     if not ok: continue
                     await pg.wait_for_timeout(700); await denetle(e)
                     await tikla(pg, '[data-act=mdKapat]')
                 await pg.close()
         await b.close()
+    eksik = [e for e in EKRANLAR if e not in gezilen]
+    if eksik: print('✗ gezilemeyen:', ' '.join(eksik)); toplam += len(eksik)
     print('Gezilen ekranlar:', ' '.join(sorted(gezilen)))
     print('✓ Kontrast turu tamam' if not toplam else f'✗ {toplam} okunmayan yazı'); sys.exit(1 if toplam else 0)
 asyncio.run(main())
