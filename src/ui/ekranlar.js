@@ -1121,7 +1121,7 @@ export function muzakereHtml(S, m) {
 function tavsiyePaneli(S, o) {
   const kar = S.kariyer;
   if (!kar || kar.sezon?.tur !== 'serbest') return '';
-  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p>${esc(o.soyad)} bu sezon ${tchip(S.D.kulupler[o.kulup], true)} kulübünde kiralık oynuyor. Sezon sonunda kadromuza döner.</p></div></div>`;
+  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p data-ceviri="yok">${o.kulup ? TT(`${esc(o.soyad)} bu sezon ${tchip(S.D.kulupler[o.kulup], true)} kulübünde kiralık oynuyor.`, `${esc(o.soyad)} is on loan at ${tchip(S.D.kulupler[o.kulup], true)} this season.`) : TT(`${esc(o.soyad)} bu sezon yurt dışında kiralık oynuyor.`, `${esc(o.soyad)} is on loan abroad this season.`)} ${TT('Sezon sonunda kadromuza döner.', 'He returns to our squad at the end of the season.')}</p></div></div>`;
   if (o.kulup === kar.kulup) {
     const x = (kar.cikis || []).find(y => y.pid === o.id && !y.sonuc);
     return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>satış ve kiralığı o yapar</span></div><div class="bd">
