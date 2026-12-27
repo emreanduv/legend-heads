@@ -7,6 +7,7 @@ import * as SZ from './sezon.js';
 import { sakatlikUret, sakatla, macRiski } from './saglik.js';
 import { YEDEK_PAY } from './evrim.js';
 import { bizimMac } from './sure.js';
+import { yeniCagri } from './milli.js';
 import { moralEkle, moralAl } from './iliski.js';
 
 export const YAS = 21, EN_AZ = 7, KADRO = 16;
@@ -46,8 +47,8 @@ const ad = o => [o.ad, o.soyad].filter(Boolean).join(' ');
 export function yedekHaftalik(D, kar, gun) {
   const Y = yedekAl(kar), sz = kar.sezon; if (!Y || Y.gun === gun || !SZ.benimMaclar(sz).some(m => m.s && !m.kupa)) return null;
   const ids = kulupler(D, kar), top = haftaSayisi(ids.length); if (ids.length < 4 || Y.hf >= top) return null;
-  Y.gun = gun; const r = rng(hash(`yedek${kar.kulup}${gun}`)), A0 = id => bizimMac(sz, D, id), once = Y.once;
-  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && !(o.ceza > 0) && !o.milliTurnuva && !o.milliAra && A0(o.id) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
+  Y.gun = gun; const r = rng(hash(`yedek${kar.kulup}${gun}`)), A0 = id => bizimMac(sz, D, id), once = Y.once, cagri = yeniCagri(D, gun, kar.milli || null);
+  const oyn = yedekKadro(D, kar).filter(o => !o.sakat && !(o.ceza > 0) && !o.milliTurnuva && !o.milliAra && !cagri.has(o.id) && A0(o.id) <= (once[o.id] || 0)).sort((a, b) => (a.mevki === 'KL') === (b.mevki === 'KL') ? (a.mevki === 'KL' ? (Y.n[a.id]?.m || 0) - (Y.n[b.id]?.m || 0) : 0) || b.ca - a.ca : a.mevki === 'KL' ? -1 : 1).filter((o, i, L) => o.mevki !== 'KL' || i === 0 || L.length < 12).slice(0, KADRO);
   Y.once = Object.fromEntries(kadro(D, kar.kulup).map(o => [o.id, A0(o.id)]));
   // eksik yerleri altyapının isimsiz gençleri doldurur
   const guc = id => { if (id === kar.kulup) { const L = oyn.slice(0, 13).map(o => o.ca), dolgu = L.length ? Math.min(...L) * 0.75 : 26; while (L.length < 13) L.push(dolgu); return L.reduce((a, b) => a + b, 0) / 13; } const K = kadro(D, id); return K.length > 15 ? ort([...K].sort((a, b) => b.ca - a.ca).slice(14, 27)) : D.kulupler[id].seviye ? D.kulupler[id].seviye * 0.75 : 35; };
