@@ -6,7 +6,7 @@
 - Kategori: Oyun → Spor (alt tür: büyük kafalı futbol, arcade)
 - Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); reklamsız. Tam Sürüm kilidi henüz kodda yok, gelene kadar oyun tamamen açık (Gelişim Defteri G70 ⏳).
 - Yaş sınıflandırması: Şiddet yok, çizgi film tarzı komik çarpışmalar. Beklenen: Google Play IARC 3+ / PEGI 3, Apple 4+
-- Veri toplama: Yok (ilerleme yalnızca cihazda saklanır; Ayarlar → Verilerimi sil ile silinir)
+- Veri toplama: Yok (ilerleme cihazda, iPhone ve iPad'de ayrıca oyuncunun kendi iCloud hesabında saklanır, bize gelmez; Ayarlar → Verilerimi sil ile silinir)
 - Dil: Türkçe
 - Destek / iletişim e-postası: emreanduvart@gmail.com
 - Geliştirici adı: Mr. Anduv!

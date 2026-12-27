@@ -63,7 +63,8 @@
     /* ---- verilerimi sil: ilerleme, ayarlar, rehber, puan; satın alma bayrağı (varsa cfg.koru) korunur ---- */
     async function verileriSil() {
       const koru = cfg.koru || [];
-      try { Object.keys(localStorage).forEach(k => { if (k.indexOf(cfg.onek) === 0 && !koru.includes(k)) localStorage.removeItem(k); }); } catch (e) { /* */ }
+      try { Object.keys(localStorage).forEach(k => { if (k.indexOf(cfg.onek) === 0 && !koru.includes(k) && !/·[th]$/.test(k)) localStorage.removeItem(k); }); } catch (e) { /* */ }   // ·t ·h: iCloud silme işareti kalır
+      try { ['mranduv_ses_ayar', 'mranduv_grafik', 'mranduv_grafik_oto', 'mranduv_yazi', 'mrAnduvTitresim', 'mrAnduvHis', 'mrAnduvFM'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* */ }   // ses, grafik, titreşim: varsayılana döner
       try { sessionStorage.clear(); } catch (e) { /* */ }
       /* IndexedDB: uygulamanın kendi kökeninde (yalnız telefonda) ne varsa silinir */
       if (mobil()) { try { if (indexedDB.databases) (await indexedDB.databases()).forEach(d => d.name && indexedDB.deleteDatabase(d.name)); } catch (e) { /* */ } }

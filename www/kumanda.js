@@ -27,10 +27,12 @@
     const ovler = [...document.querySelectorAll('.stage .ov')].filter((o) => !o.hidden);
     return ovler.pop() || null;
   }
-  const dugmeler = (kap) => [...kap.querySelectorAll('button:not([disabled])')].filter(gorunur);
+  // silme sorusu açıkken yalnız onun iki düğmesi gezilir, seçim Vazgeç'te başlar
+  const dugmeler = (kap) => [...(kap.querySelector('#sNo') ? kap.querySelectorAll('#sNo,#sYes') : kap.querySelectorAll('button:not([disabled])'))].filter(gorunur);
   const VARSAYILAN = '#resumeBtn,#playBtn,#hOk,#sNo,#aOk,[data-rh=ok],#endBtns .btn,.chip:not([disabled]),.btn';
   function varsayilan(kap) {
     const l = dugmeler(kap);
+    if (kap.id === 'setOv' && document.activeElement?.id === 'aSil') return $('aSil');   // sorudan Vazgeç'le dönüldü
     if (kap.id === 'setOv' && l.some((x) => x.id === 'aOk')) return l[0];   // uzun Ayarlar: baştan başla
     for (const s of VARSAYILAN.split(',')) { const b = l.find((x) => x.matches(s)); if (b) return b; }
     return l[0] || null;
@@ -110,6 +112,11 @@
     e.preventDefault(); e.stopImmediatePropagation();   // menüdeyken maç tuşları ve Esc'in mola işi çalışmasın
     if (!e.repeat) bas('klavye', t, true);
   }, true);
+  // Tab silme sorusunun iki düğmesinde kalır; arkadaki düğmelere geçmez
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !$('sNo') || aktifKap()?.id !== 'setOv') return;
+    e.preventDefault(); kumandaIzi = true; const b = $(document.activeElement === $('sNo') ? 'sYes' : 'sNo'); odakla(b); b.focus();
+  });
   addEventListener('keyup', (e) => {
     const t = KLAVYE[e.code]; if (!t) return;
     if (aktifKap()) e.preventDefault();               // odaklı düğmeye Boşluk'la ikinci kez basılmasın
