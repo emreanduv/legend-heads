@@ -12,7 +12,7 @@
   - Şiddet: Hayır. Çizgi film tarzı büyük kafalı futbol; karakterler sadece topla oynar, çarpışma anında başlarının üstünde yıldızlar döner.
   - Korku, cinsellik, çıplaklık, küfür, uyuşturucu/alkol/tütün, kumar: Hayır
   - Kullanıcı etkileşimi, sohbet, içerik paylaşımı, konum paylaşımı: Hayır
-  - Dijital satın alma: Hayır
+  - Dijital satın alma: Evet (tek seferlik Tam Sürüm, 1,99 $; rastgele içerik yok)
   - Beklenen sonuç: PEGI 3 / ESRB Everyone
 - **Hedef kitle:** 13 yaş ve üzeri (13–15, 16–17, 18+). Çocuklara yönelik değil.
 - **Veri güvenliği:** Uygulama kullanıcı verisi toplamıyor ve paylaşmıyor → "Hayır" seçilir, form biter.
@@ -34,8 +34,9 @@
 - **Yaş derecelendirmesi:** Tüm sorular "Yok". Beklenen: 4+
 - **App Privacy:** Data Not Collected
 - **Şifreleme (Export Compliance):** Hayır. Projede zaten `ITSAppUsesNonExemptEncryption = NO` var.
-- **İçerik hakları:** Üçüncü taraf içerik yok. Tüm görseller ve sesler oyun içinde kodla üretiliyor. Mitolojik karakterler kamu malı efsanelerden esinlenilerek özgün çizildi.
+- **İçerik hakları:** Çizimler, karakterler ve hikâye bize ait; mitolojik karakterler kamu malı efsanelerden özgün çizildi. Top ve güçlendirme sesleri OpenGameArt CC0, yazı tipleri SIL Open Font License (oyunda "Lisanslar ve kaynaklar" satırında yazar).
 - **Fiyat:** Mağaza formunda "Ücretsiz" (indirme ücretsiz); oyun içinde Tam Sürüm 1,99 $ · **Erişilebilirlik:** Tüm ülkeler
 - **Destek URL'si:** gizlilik politikası linki · **Pazarlama URL'si:** boş bırakılabilir
-- **İnceleme notu (Review Notes):** "Legend Heads is a fully offline 1v1 big-head football arcade game: the Turkish folk hero Keloğlan plays against original cartoon versions of mythological figures across 40 matches. No login, no ads, no in-app purchases, no data collection. The game is played in landscape with on-screen touch controls."
+- **Uygulama içi satın alma:** `com.anduv.legendheads.tamsurum`, tüketilmeyen, 1,99 $. Sürümle birlikte incelemeye eklenir.
+- **İnceleme notu (Review Notes):** "Legend Heads is a one-on-one big-head football arcade game, in Turkish and English (the game asks for the language on first launch): the Turkish folk hero Keloğlan plays against original cartoon versions of eleven legends. It works offline. No account or login is needed; no ads, no data collection. Hold the device in landscape and use the on-screen buttons. The first 38 of 1923 matches are free. One non-consumable in-app purchase, Full Version (com.anduv.legendheads.tamsurum, USD 1.99), unlocks matches 39 to 1923. To find it: tap ★ Full Version on the main menu, or Settings > ★ Full Version. 'Restore purchase' is in Settings and in the purchase window. The same window opens when a locked match is chosen, never during play."
 - **Telif:** © 2026 Emre Anduv
