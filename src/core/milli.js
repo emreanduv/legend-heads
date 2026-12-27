@@ -104,6 +104,13 @@ function kadroKaydet(D, c, { gun, son, tur, ad = null }) {
   }
 }
 
+/* o gün başlayan ama daha işlenmemiş ara ya da turnuvanın çağrılıları: gün içi işler (yedek maçı) milliIlerle'den önce koşar */
+export function yeniCagri(D, gun, sec = null) {
+  const y = +gun.slice(0, 4), M = D.milliDurum || {}, icinde = p => gun >= p.bas && gun <= p.son;
+  if (pencereler(y).some(p => icinde(p) && !M.pencere?.[p.bas])) return new Set(cagrilanlar(D, gun, sec).keys());
+  const t = turnuvalar(y).find(p => icinde(p) && !M.turnuva?.[p.ad + p.bas]?.basladi); if (!t) return new Set();
+  const kat = katilanlar(D, t, sec); return new Set([...cagrilanlar(D, gun, sec)].filter(([id, sira]) => kat.has(D.oyuncular[id]?.uyruk) && sira <= 25).map(x => x[0]));
+}
 /* ---------- gün geçtikçe ---------- */
 export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = null) {
   const D = S.D, kar = S.kariyer, sz = kar?.sezon; if (!sz) return;

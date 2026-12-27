@@ -99,7 +99,7 @@ ROZET_CIZ = r"""aile => {
 }"""
 # Ekranın kendi alanındaki (.content) en az yazı sayısı: ölçülen en düşüğün yaklaşık yarısı. Boş ya da yarım çizilen ekran kırmızı olur.
 EN_AZ = dict(menu=10, genel=45, posta=16, haberler=40, kadro=33, taktik=165, fikstur=105, lig=110, kupalar=30, kulupler=70, gercek=3, antrenman=70, finans=55, sd=48, analist=14, dinamik=90,
-             transferler=6, istatistik=60, tarihce=20, isler=60, milli=72, duzen=12, scout=9, teknikEkip=45, kadroBildir=140, ara=12, milliler=260, camia=12, arsiv=4, millitakim=32,
+             transferler=6, istatistik=60, tarihce=20, isler=60, milli=72, duzen=12, scout=9, teknikEkip=45, yedek=150, kadroBildir=140, ara=12, milliler=260, camia=12, arsiv=4, millitakim=32,
              kayitlar=20, editor=100, ayarlar=33, rehber=40, hakkinda=15, yol=5, sezonsonu=200)
 
 # Taktik tahtası: hiçbir dizilişte bir oyuncunun yazısı başka oyuncunun yazısının altında kalmaz.

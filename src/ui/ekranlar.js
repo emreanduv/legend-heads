@@ -11,7 +11,7 @@ import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
-import { DILK, T as TT } from '../core/metin.js';
+import { DILK, T as TT, A as cevAd } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
@@ -45,7 +45,7 @@ export const yarisma = m => m.kupa ? `<span class="yr ${m.kupa}">${esc(kupaBilgi
 const uzYazi = (m, ters = false) => { if (!m.uz) return ''; const f = x => ters ? `${x[1]}-${x[0]}` : `${x[0]}-${x[1]}`; return m.uz.pen ? ` <span class="dim">(pen ${f(m.uz.pen)})</span>` : ` <span class="dim">(uz. ${f(m.uz.toplam)})</span>`; };
 export const kdRozet = o => o?.kadroDisi ? '<span class="kd-r" title="Lig kuralı: kontenjan dışında, oynayamaz">🚫 Kadro dışı</span>' : '';
 export const sakatRozet = o => (o?.sakat ? `<span class="sakat-r" title="${esc(o.sakat.tur)} · dönüş ${tarihKisa(o.sakat.bitis)}">🩹 ${donusYazi(o.sakat)}</span>` : '') + (o?.ceza > 0 ? `<span class="sakat-r ceza-r" title="Kart cezalı: oynayamaz">🟥 ${o.ceza} maç ceza</span>` : '') + (o?.sariSay ? `<span class="sari-r" title="Bu sezon gördüğü sarı kart">🟨${o.sariSay}</span>` : '');
-const tarihKisa = d => new Date(d + 'T12:00:00Z').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+const tarihKisa = d => new Date(d + 'T12:00:00Z').toLocaleDateString(DILK.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short' });
 
 export const YREF = 170;                                   // 5 yıldızın karşılığı olan yetenek
 export const bayrak = u => u ? `<span class="bayrak" title="${esc(MT.ulkeAd(u))}">${uyrukBilgi(u).b}</span>` : '';
@@ -520,7 +520,7 @@ export function oyuncu(S, id, UI = {}) {
   const i = kom.findIndex(x => x.id === id), onceki = kom[(i - 1 + kom.length) % kom.length], sonraki = kom[(i + 1) % kom.length];
   return `<div class="okart-ust" style="${kartRenk(k)}">
       <div class="no">${o.no}</div>
-      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(MT.ulkeAd(o.uyruk))}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} milli maç${o.milliGol ? `, ${o.milliGol} gol` : ''}${o.milliSon ? ` · son çağrı ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
+      <div class="ad"><h2>${esc(o.ad)} <b>${esc(o.soyad)}</b>${D.kulupler[o.kulup] ? ` <button class="btn kucuk ed-hizli" data-act="duzenle" data-v="${o.kulup}" title="Adı editörde değiştir">✏️</button>` : ''}</h2><div>${tchip(k)} · ${MEVKI[o.mevki].ad} · ${o.yas} yaş · ${bayrak(o.uyruk)} <span class="click" data-act="milliGor" data-v="${o.uyruk}">${esc(MT.ulkeAd(o.uyruk))}</span>${o.milliMac || o.milliCagri ? ` · 🌍 ${o.milliMac || 0} ${TT('milli maç', o.milliMac === 1 ? 'cap' : 'caps')}${o.milliGol ? `, ${o.milliGol} ${TT('gol', o.milliGol === 1 ? 'goal' : 'goals')}` : ''}${o.milliSon ? ` · ${TT('son çağrı', 'last call-up')} ${tarihKisa(o.milliSon)}` : ''}` : ''}</div>${o.sakat ? `<div class="okart-sakat">🩹 Sakat: ${esc(o.sakat.tur)} · tahmini dönüş ${tarihKisa(o.sakat.bitis)} (${donusYazi(o.sakat)})</div>` : ''}</div>
       <div class="gezin">${S.kariyer && !S.kariyer.issiz && o.kulup !== S.kariyer.kulup ? `${PZ.takipDugme(S, o, true)}<button class="tb" data-act="karsKadro" data-v="${o.id}" data-ceviri="yok">⚖️ ${TT('Kadromla karşılaştır', 'Compare with my squad')}</button>` : ''}<button class="tb" data-act="oyuncu" data-v="${onceki.id}" aria-label="Önceki oyuncu">◀︎</button><button class="tb" data-act="oyuncu" data-v="${sonraki.id}" aria-label="Sonraki oyuncu">▶︎</button></div>
     </div>
     <div class="okart">
@@ -1121,7 +1121,7 @@ export function muzakereHtml(S, m) {
 function tavsiyePaneli(S, o) {
   const kar = S.kariyer;
   if (!kar || kar.sezon?.tur !== 'serbest') return '';
-  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p>${esc(o.soyad)} bu sezon ${tchip(S.D.kulupler[o.kulup], true)} kulübünde kiralık oynuyor. Sezon sonunda kadromuza döner.</p></div></div>`;
+  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p data-ceviri="yok">${o.kulup ? TT(`${esc(o.soyad)} bu sezon ${tchip({ ...S.D.kulupler[o.kulup], ad: cevAd(S.D.kulupler[o.kulup].ad) })} kulübünde kiralık oynuyor.`, `${esc(o.soyad)} is on loan at ${tchip({ ...S.D.kulupler[o.kulup], ad: cevAd(S.D.kulupler[o.kulup].ad) })} this season.`) : TT(`${esc(o.soyad)} bu sezon yurt dışında kiralık oynuyor.`, `${esc(o.soyad)} is on loan abroad this season.`)} ${TT('Sezon sonunda kadromuza döner.', 'He returns to our squad at the end of the season.')}</p></div></div>`;
   if (o.kulup === kar.kulup) {
     const x = (kar.cikis || []).find(y => y.pid === o.id && !y.sonuc);
     return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>satış ve kiralığı o yapar</span></div><div class="bd">
