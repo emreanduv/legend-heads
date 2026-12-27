@@ -340,7 +340,7 @@ const RH_SIRA=['kontrol','super','yildiz','harita','mola','nazar','cay','simit',
 /* Kaptan Mecit içinde "Efsane Kafalar" modu olarak açılınca (km=1): puan/paylaş Kaptan Mecit'e gider, ana ekranda Kaptan Mecit'e dönüş düğmesi, yatay ekran */
 const KM=/[?&]km=1/.test(location.search);
 if(KM){try{const so=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.ScreenOrientation;if(so)so.lock({orientation:'landscape'}).catch(()=>{});}catch(e){}}
-const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'legendheads-',androidId:KM?'com.anduv.kaptanmecit':'com.anduv.legendheads',iosId:KM?'6824240380':'',ipuclari:IPUCU,
+const PK=MrAnduvPaket({ad:KM?'Kaptan Mecit':'Legend Heads',surum:SURUM,onek:'legendheads-',koru:['legendheads-tam'],androidId:KM?'com.anduv.kaptanmecit':'com.anduv.legendheads',iosId:KM?'6824240380':'',ipuclari:IPUCU,
   eskiMi:SAVE.stars.some(x=>x>0),
   temel:['kontrol','super','yildiz','harita','mola','nazar','cay','simit','lokum','altin'].concat(SAVE.stars[2]>0?['bereket']:[],SAVE.stars[4]>0?['final']:[]),
   paylasMetni:KM?'Kaptan Mecit: futbol, lig ve Efsane Kafalar! Keloğlan, Zeus\'tan Tepegöz\'e efsanelere karşı kafa futbolu oynuyor. 11 efsane, 1923 maç.':'Legend Heads: Keloğlan, Zeus\'tan Tepegöz\'e dünyanın ve yurdunun efsanelerine karşı kafa futbolu oynuyor! 11 efsane, 1923 maç. Reklamsız, internetsiz.',
@@ -1311,7 +1311,7 @@ function ayarAc(geri){
   <div class="row"><button class="btn ghost" type="button" id="aSnd">${SAVE.muted?'Ses: kapalı':'Ses: açık'}</button><button class="btn ghost" type="button" id="aHow">Nasıl Oynanır</button>${PK.mobil()?'<button class="btn" type="button" id="aPuan">★ Puan ver</button>':''}<button class="btn ghost" type="button" id="aPay">Arkadaşına öner</button></div>
   <div class="kutu" id="aKutu"><h3>Görüş ve öneri</h3><p>Bir hata mı buldun, bir fikrin mi var? Bize yaz: e-posta sürüm bilgisiyle hazır açılır, sen gönderirsin.</p>
    <div class="row"><button class="pill" type="button" id="aYaz">Bize yaz</button></div>
-   <h3 style="margin-top:1cqw">Verilerim</h3><p>İlerlemen yalnız bu cihazda saklanır, hiçbir yere gönderilmez. İstersen hepsini buradan silebilirsin.</p>
+   <h3 style="margin-top:1cqw">Verilerim</h3><p>İlerlemen bu cihazda, iPhone ve iPad'de ayrıca senin iCloud hesabında saklanır. İstersen hepsini buradan silebilirsin.</p>
    <div class="row"><button class="pill" type="button" id="aSil">Verilerimi sil</button></div></div>
   <div class="row"><button class="btn" type="button" id="aOk">Tamam</button></div>
   <p class="note made">Bir Mr. Anduv! yapımıdır.</p>`;
@@ -1324,10 +1324,11 @@ function ayarAc(geri){
   $('aPay').addEventListener('click',()=>{sfx('tap',true);PK.paylas();});
   $('aYaz').addEventListener('click',()=>{sfx('tap',true);PK.bizeYaz();});
   $('aSil').addEventListener('click',()=>{sfx('tap',true);
-    $('aKutu').innerHTML=`<h3>Emin misin?</h3><p>Açılan maçlar, yıldızlar, ses ayarı ve rehber ilerlemen bu cihazdan silinecek. Bu işlem geri alınamaz.</p>
+    $('aKutu').innerHTML=`<h3>Emin misin?</h3><p>Açılan maçlar, yıldızlar, ses ayarı ve rehber ilerlemen bu cihazdan ve varsa iCloud kopyasından silinecek. Bu işlem geri alınamaz.</p><p>Tam Sürüm satın alımın ve dil seçimin kalır.</p>
      <div class="row"><button class="pill" type="button" id="sNo">Vazgeç</button><button class="btn" type="button" id="sYes">Evet, sil</button></div>`;
-    $('sNo').addEventListener('click',()=>{sfx('tap',true);ayarAc(geri);});
-    $('sYes').addEventListener('click',async()=>{await PK.verileriSil();rhSifirla();try{window.GrafikAyar&&GrafikAyar.ayarla('oto');}catch(e){}SAVE={stars:Array(TOPLAM).fill(0),muted:false};syncMute();selOpp=null;selTur=0;paused=false;goTitle();tost('Verilerin bu cihazdan silindi.');});});
+    $('sNo').addEventListener('click',()=>{sfx('tap',true);ayarAc(geri);$('aSil').focus();});$('sNo').focus({preventScroll:true});
+    let son=Date.now();   // art arda dokunuş silemez: "Evet, sil" ancak son dokunuştan 0,6 sn sonra işler
+    $('sYes').addEventListener('click',async()=>{const ara=Date.now()-son;son=Date.now();if(ara<600)return;await PK.verileriSil();rhSifirla();SAVE={stars:Array(TOPLAM).fill(0),muted:false};syncMute();selOpp=null;selTur=0;paused=false;goTitle();tost('Verilerin silindi.');});});
   $('aOk').addEventListener('click',()=>{sfx('tap',true);show(geri);});
   show('setOv');$('setOv').scrollTop=0;
 }
