@@ -11,7 +11,7 @@ import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
-import { DILK, T as TT } from '../core/metin.js';
+import { DILK, T as TT, A as cevAd } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
@@ -1121,7 +1121,7 @@ export function muzakereHtml(S, m) {
 function tavsiyePaneli(S, o) {
   const kar = S.kariyer;
   if (!kar || kar.sezon?.tur !== 'serbest') return '';
-  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p data-ceviri="yok">${o.kulup ? TT(`${esc(o.soyad)} bu sezon ${tchip(S.D.kulupler[o.kulup], true)} kulübünde kiralık oynuyor.`, `${esc(o.soyad)} is on loan at ${tchip(S.D.kulupler[o.kulup], true)} this season.`) : TT(`${esc(o.soyad)} bu sezon yurt dışında kiralık oynuyor.`, `${esc(o.soyad)} is on loan abroad this season.`)} ${TT('Sezon sonunda kadromuza döner.', 'He returns to our squad at the end of the season.')}</p></div></div>`;
+  if (o.kiralik?.sahip === kar.kulup) return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>kiralıkta</span></div><div class="bd"><p data-ceviri="yok">${o.kulup ? TT(`${esc(o.soyad)} bu sezon ${tchip({ ...S.D.kulupler[o.kulup], ad: cevAd(S.D.kulupler[o.kulup].ad) })} kulübünde kiralık oynuyor.`, `${esc(o.soyad)} is on loan at ${tchip({ ...S.D.kulupler[o.kulup], ad: cevAd(S.D.kulupler[o.kulup].ad) })} this season.`) : TT(`${esc(o.soyad)} bu sezon yurt dışında kiralık oynuyor.`, `${esc(o.soyad)} is on loan abroad this season.`)} ${TT('Sezon sonunda kadromuza döner.', 'He returns to our squad at the end of the season.')}</p></div></div>`;
   if (o.kulup === kar.kulup) {
     const x = (kar.cikis || []).find(y => y.pid === o.id && !y.sonuc);
     return `<div class="pnl tv-pnl"><div class="cap">🧑‍💼 Sportif direktör <span>satış ve kiralığı o yapar</span></div><div class="bd">
