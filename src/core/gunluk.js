@@ -33,6 +33,7 @@ import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
 import { hazirlikGunluk } from './hazirlik.js';
+import { kiralikPosta } from './kiralik.js';
 import { yedekHaftalik, yedekPosta, yedekOran } from './yedek.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
@@ -240,6 +241,7 @@ function haftalik(S, posta) {
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
   for (const m of agabeyHaftalik(D, kar, g)) posta(m);
   try { for (const m of yedekPosta(D, kar, yedekHaftalik(D, kar, g))) posta(m); } catch (e) { console.warn('yedek', e); }   // yedek takım: pazartesi maçı
+  try { const kp = kiralikPosta(D, kar, g); if (kp) posta(kp); } catch (e) { console.warn('kiralık', e); }
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
     for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim + yedekOran(kar, pid)) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
