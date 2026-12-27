@@ -1,4 +1,5 @@
 /* Champion Battle Manager 4 — yeni çekirdek. Web, mobil (Capacitor) ve masaüstü (Electron) aynı kaynaktan. */
+import './ui/eski.js';   // eski iOS karşılıkları: ilk sırada
 import './core/depoKoru.js';   // localStorage dolunca ayar yazımları düşmesin (önce önbellekler boşaltılır)
 import * as TKP from './core/takip.js';
 import * as PZ from './ui/pazar.js';
@@ -1340,6 +1341,7 @@ const EYLEM = {
       evId = fikstur.ev; depId = fikstur.dep;
     } else if (hedef?.startsWith('#')) {                       // sezon öncesi hazırlık maçı
       haz = HZ.hazBugun(S.kariyer, HZ.hazirlikAl(S)); if (!haz || haz.id !== hedef.slice(1) || !D.kulupler[haz.rak]) return;
+      if (HZ.hazKadro(D, S.kariyer).length < 11) { UI.bildirim = TT('Sahaya çıkacak 11 sağlam oyuncu yok. Devam dersen maç iptal edilir.', 'You do not have 11 fit players. Continue and the match will be called off.'); render(); return; }
       [evId, depId] = haz.ev ? [S.kariyer.kulup, haz.rak] : [haz.rak, S.kariyer.kulup];
     } else {                                                   // hazırlık maçı
       const r = hedef || UI.rakip || rastgeleRakip();
