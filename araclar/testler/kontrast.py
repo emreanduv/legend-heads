@@ -114,14 +114,14 @@ ETIKET = r"""async () => { const { DIZILIS } = await import('/src/core/taktik.js
 
 # İngilizce arayüzde Türkçe kalan yazı: adlarda geçmeyen günlük sözlerden biri görünürse hata (iki dilli dil seçimi ve ortak vitrin penceresi dışında).
 # sözlükten çıkarılan Türkçe kelimeler: Türkçe kaynakta geçip İngilizcede geçmeyen, oyuncu ve kulüp adı da olmayanlar (yeni yazılan her metin kendiliğinden denetlenir)
-SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef']), tr = new Set(), en = new Set(), D = CBM.S.D;
+SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef', 'keskin' /* soyadı */, 'net' /* İngilizcesi de net */]), tr = new Set(), en = new Set(), D = CBM.S.D;
   for (const o of Object.values(D.oyuncular)) tok(o.ad + ' ' + o.soyad).forEach(w => ad.add(w));
   for (const k of Object.values(D.kulupler)) tok(Z.tam(k.ad) + ' ' + Z.sehirEn(k.sehir)).forEach(w => ad.add(w));
   for (const [k, v] of Object.entries(Z.EN)) { if (k === v) continue; tok(k).forEach(w => tr.add(w)); (String(v).toLowerCase().match(/\p{L}+/gu) || []).forEach(w => en.add(w)); }
   window.__trk = new Set([...tr].filter(w => w.length > 2 && !en.has(w) && !en.has(w.replace(/ı/g, 'i')) && !ad.has(w))); return window.__trk.size; }"""
 TURKCE = r"""() => { const k = /(^|[^\p{L}'’])(ve|ile|bir|bu|için|yok|maç|maçı|maçın|maçlar|oyuncu|oyuncusu|kulüp|kulüpler|takım|takımı|takımlar|sezon|sezonu|sonu|devre|uzatmalara|soyunma|sahada|çıkacak|girecek|kadro|yedek|yedekler|kupa|kupası|ligi|hafta|sakat|sözleşme|sözleşmesi|değil|sonra|önce|değişiklik|değişikliği|kaydet|gelen|giden|kiralık|asist|yıl|puan|bütçe|görüşme|beklenti|itibar|oynayamayacaklar|otomatik|cezalı|ceza|isabetli|elendi|yeniden)(?=$|[^\p{L}])/iu, o = new Set();
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
+  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.replace(/@\S+/g, '') /* kullanıcı adı çevrilmez */.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
   return [...o]; }"""
 
 def kos(ayar):
@@ -202,6 +202,7 @@ def kos(ayar):
                 yap(acts, v, 60); olc(f"{e}/{v}", az=3)
         for m in ("kulup", "lig", "oyun"): yap("menu", m); olc("açılır menü " + m); yap("menu", m)
         yap("nav", "taktik"); k = pg.evaluate(ETIKET); cikti.append(("taktik etiketi", len(k), k))
+        yap("grup", "tum")   # süzgeç açık kalırsa sonraki turlarda kadro ekranı eksik ölçülür
         yap("nav", "taktik"); yap("slot", pg.evaluate("document.querySelector('[data-act=slot]')?.dataset.v"), 100); pencere("taktik oyuncu seçme", ".tk-sec", 20, True); yap("nav", "kadro")
         for v in pg.evaluate("() => { const D = CBM.S.D, K = CBM.S.kariyer.kulup, L = Object.values(D.oyuncular); return [L.find(o => o.kulup === K).id, L.find(o => o.kulup && o.kulup !== K).id] }"):
             yap("oyuncu", v, 100); olc("oyuncu kartı", True, az=100)

@@ -9,6 +9,7 @@ import { trKayitlari } from './arsiv.js';
 import { gecmisOzet } from './gecmis.js';
 import { T, A, paraYazi } from './metin.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
+import { ulkeAd } from './millitakim.js';
 import { yildiz } from './dunya.js';
 import { uefaBildir, uefadaMi, bildirimPostasi } from './uefa.js';
 
@@ -34,7 +35,7 @@ export function gelenSatir(D, x) {
   const sz = o.sozlesme ? T(` · haftalık ${paraYazi(o.sozlesme.maas)} · ${o.sozlesme.bitis} yazına kadar`, ` · ${paraYazi(o.sozlesme.maas)}/week · until summer ${o.sozlesme.bitis}`) : '';
   const yz = yildiz(o.ca), pz = yildiz(o.pa ?? o.ca);
   const neden = x.ihtiyac || x.neden || (x.tavsiye ? T('teknik direktörün tavsiyesi', "manager's recommendation") : null);
-  return `• ${OT(o)} — ${o.mevki}, ${o.yas} ${T('yaş', 'yrs')}, ${u.b} ${u.ad}\n   ← ${nere} · ${ucret}${sz}\n   ${T('Yetenek', 'Ability')} ${yz}★ · ${T('potansiyel', 'potential')} ${pz}★${neden ? `\n   ${T('Neden', 'Why')}: ${neden}` : ''}`;
+  return `• ${OT(o)} — ${o.mevki}, ${o.yas} ${T('yaş', 'yrs')}, ${u.b} ${ulkeAd(o.uyruk)}\n   ← ${nere} · ${ucret}${sz}\n   ${T('Yetenek', 'Ability')} ${yz}★ · ${T('potansiyel', 'potential')} ${pz}★${neden ? `\n   ${T('Neden', 'Why')}: ${neden}` : ''}`;
 }
 
 export function pencereIsle(S, bugun, yarin, posta) {

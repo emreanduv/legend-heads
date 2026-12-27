@@ -10,5 +10,8 @@ css = css.replace(/url\(\.?\/?([^)]+?\.woff2)\)/g, (m, f) => `url(data:font/woff
 const ikon = 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(D, 'icon.svg')).toString('base64');
 html = html.replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="stylesheet"[^>]*>/, '').replace('./icon.svg', ikon)
   .replace('</head>', () => `<style>${css}</style>\n</head>`).replace('</body>', () => `<script type="module">${js.replace(/<\/script/g, '<\\/script')}</script>\n</body>`);   // işlevli değiştirme: $' gibi kalıplar bozmasın
+// oyun kolu da içinde: yanındaki dosya olmadan çift tıklayınca çalışsın
+const KOL = '<script src="oyun-kolu.js"></script>'; if (!html.includes(KOL)) throw new Error('index.html içinde oyun-kolu.js yok');
+html = html.replace(KOL, () => `<script>${fs.readFileSync(path.join(D, 'oyun-kolu.js'), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
 fs.writeFileSync('Oyna.html', html);
 console.log('Oyna.html', (html.length / 1024).toFixed(0), 'KB');

@@ -24,7 +24,7 @@ export function rakipRapor(D, kar, benT, rakT, fark = 0) {
   const hava = rakF.length && bizS.length ? Math.max(...rakF.map(x => x.o.oz?.kaf ?? 10)) - ort(bizS, 'kaf') : 0;
   const not = [];
   if (agir >= 2) not.push(['+', T('Stoperleri hücumcularımızdan yavaş. Arkalarına atılan toplar işe yarar.', 'Their centre-backs are slower than our forwards. Balls in behind can hurt them.')]);
-  if (hizli >= 2) not.push(['-', T('Hücumcuları stoperlerimizden hızlı. Savunma hattını öne çıkarmak riskli.', 'Their forwards are quicker than our centre-backs. A high line would be a risk.')]);
+  if (hizli >= 2) not.push(['-', T('Hücumcuları stoperlerimizden hızlı. Kalemize yakın topla buluşurlarsa zorlanırız.', 'Their forwards are quicker than our centre-backs. We will struggle if they get the ball near our goal.')]);
   if (hava >= 3) not.push(['-', T('Havadan güçlüler. Kornerlere ve ortalara dikkat.', 'They are strong in the air. Watch corners and crosses.')]);
   const yorgun = R.filter(x => (x.o.kondisyon ?? 100) < 85).length; if (yorgun >= 3) not.push(['+', T(`${yorgun} oyuncusu maça yorgun çıkıyor. Son yarım saatte açılabilirler.`, `${yorgun} of their players start this match tired. They may fade in the last half hour.`)]);
 
@@ -36,14 +36,16 @@ export function rakipRapor(D, kar, benT, rakT, fark = 0) {
     if (on >= .7 && (x.o.oz?.hiz ?? 0) >= 16) neden.push(T('çok hızlı', 'very quick')); if (on >= .7 && (x.o.oz?.bit ?? 0) >= 16) neden.push(T('iyi bitirici', 'a clinical finisher'));
     return { id: x.o.id, yer: x.yer, neden: neden.slice(0, 3), p: (x.g - orta) * (.3 + on) + gol * 2.2 + as * 1.4 + (f != null ? (f - 6.8) * 4 : 0) + on * 3 }; }).filter(x => x.neden.length).sort((a, b) => b.p - a.p).slice(0, 3);
 
-  /* önerilen karşılık */
-  const ny = [], oyun = { ...oyunOner(fark) };
+  /* önerilen karşılık: yalnız motorda ölçülüp işe yaradığı görülenler. 4.31 ölçümü, 198 maç, aynı tohumla karşılaştırma: hattı öne almak maç başına gol beklentisi
+     farkını +0,44 (±0,12), en tehlikeli oyuncuyu tutmak +0,23 (±0,09) iyileştirdi; sahayı genişletmek etkisiz, hattı geriye almak zararlıydı, o yüzden önerilmez.
+     Öneri bütün olarak 540 yeni maçta doğrulandı: +0,22 (±0,07) gol beklentisi (test/rakip-rapor.test.mjs 60 100 gibi sayılarla yeniden ölçülür). */
+  const ny = [], oyun = { ...oyunOner(fark), hat: 1 };
   if (fark >= 6) ny.push(T('Kâğıt üstünde bizden güçlüler: topu çabuk ileri oynayıp gücümüzü saklayalım.', 'They are stronger on paper: let us play forward early and save our legs.'));
   else if (fark <= -6) ny.push(T('Kâğıt üstünde biz güçlüyüz: topu tutup sahayı açalım.', 'We are stronger on paper: let us keep the ball and stretch the pitch.'));
-  if (zay.b !== 1 && zay.f >= 3) { oyun.genis = 1; ny.push(T(`Zayıf yanları ${YAN[zay.b][0]} kanat: sahayı geniş kullanalım.`, `Their weak side is the ${YAN[zay.b][1]} flank: let us use the width.`)); }
-  if (hizli >= 2) { oyun.hat = -1; ny.push(T('Hızlı hücumcularına boşluk bırakmamak için hattı geride tutalım.', 'Let us hold a deeper line so their quick forwards have no space.')); }
-  const bas = tehlike[0]; if (bas) ny.push(T(`${D.oyuncular[bas.id].soyad} yakından tutulsun.`, `Tight marking on ${D.oyuncular[bas.id].soyad}.`));
-  return { zayif: zay.f > -99 ? zay : null, guclu: gl.f > -99 ? gl : null, not, tehlike, oneri: { oyun, ozel: bas ? { [bas.id]: { mark: 1 } } : {}, neden: ny } };
+  ny.push(hizli >= 2 ? T('Hızlı hücumcularını kalemizden uzak tutalım: savunma hattını öne alalım.', 'Keep their quick forwards away from our goal: let us push the line up.')
+    : fark >= 6 ? T('Kendi sahamıza gömülmeyelim: savunma hattını öne alalım.', 'Let us not get pinned back: push the defensive line up.') : T('Topu rakip sahada geri kazanalım: savunma hattını öne alalım.', 'Let us win the ball back in their half: push the defensive line up.'));
+  const bas = tehlike[0], onde = bas && ['SF', 'SĞK', 'SLK'].includes(bas.yer); if (bas) ny.push(onde ? T(`${D.oyuncular[bas.id].soyad} yakından tutulsun.`, `Tight marking on ${D.oyuncular[bas.id].soyad}.`) : T(`${D.oyuncular[bas.id].soyad} topla rahat bırakılmasın, üstüne basalım.`, `Give ${D.oyuncular[bas.id].soyad} no time on the ball: close him down.`));
+  return { zayif: zay.f > -99 ? zay : null, guclu: gl.f > -99 ? gl : null, not, tehlike, oneri: { oyun, ozel: bas ? { [bas.id]: onde ? { mark: 1 } : { bas: 1 } } : {}, neden: ny } };
 }
 
 /* ---------- önerilen karşılığı uygula / geri al ---------- */

@@ -1258,7 +1258,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         istenen = 'F'; neden = TR_EN('skor için hücum', 'chasing the game');
       } else if (fark > 0 && son) {                              // öndeyiz: forvet yerine taze savunma
         aday = sira.find(p => grubu(p) === 'F' && p.kond < 0.9) || sira[0];
-        istenen = grubu(aday) === 'F' ? 'D' : grubu(aday); neden = 'skoru korumak';
+        istenen = grubu(aday) === 'F' ? 'D' : grubu(aday); neden = TR_EN('skoru korumak', 'protecting the lead');
       } else {
         aday = sira[0];
         if (!aday) break;
