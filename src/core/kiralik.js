@@ -40,7 +40,7 @@ export function geriCagir(D, kar, id) {
   if (!geriDurumu(D, kar, id).ok) return false;
   const o = D.oyuncular[id], E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup];
   E.oyuncular = E.oyuncular.filter(x => x !== id); kurallariUygula(D, E);
-  kiradanDondu(kar.sezon, D, id, o.kiralik.t, o.kiralik.b);
+  kiradanDondu(kar.sezon, D, id, o.kiralik.t);
   delete o.kiralik; o.geriCag = D.sezon; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
   if (Array.isArray(D.pencere?.rezerve) && !D.pencere.rezerve.includes(id)) D.pencere.rezerve.push(id);       // bu dönem yeniden gönderilmez
   kar.cikis = (kar.cikis || []).filter(x => x.pid !== id);
