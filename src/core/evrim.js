@@ -47,7 +47,7 @@ export function ozAyarla(o, hedef, r) {
   o.zirve = Math.max(o.zirve ?? o.ca, o.ca);
 }
 
-export const YEDEK_PAY = 0.55;   // yedek maçının A takım maçına göre gelişim payı
+export const YEDEK_PAY = 0.4;   // yedek maçının A takım maçına göre gelişim payı
 /* bir yıllık gelişim: yaş, potansiyel boşluğu, antrenör, profesyonellik, forma şansı */
 export function gelisim(o, K, duzenli, r, mac = null) {
   const a = o.yas + (o.mevki === 'KL' ? -2 : 0), sg = o.sg || 0, bosluk = Math.max(0, o.pa - (o.ca - sg));   // sg: sezon içi antrenmanda değişen (gelisim.js); yıllık hesaptan düşülür
