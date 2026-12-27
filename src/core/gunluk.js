@@ -20,6 +20,8 @@ import { ek, tek } from './dil.js';
 import { TESIS, tesisGunluk, tesisYazi } from './tesis.js';
 import { soylentiHaftalik, talipBul } from './soylenti.js';
 import { dinamikHaftalik } from './dinamik.js';
+import { agabeyHaftalik } from './agabey.js';
+import { alYazi } from './aliskanlik.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
 import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
@@ -30,6 +32,7 @@ import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from 
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
+import { hazirlikGunluk } from './hazirlik.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { teklifGunluk, sdSozlesmeAylik } from './teklif.js';
 import { yonetimSezonSonu } from './yonetim.js';
@@ -149,6 +152,7 @@ export function gunGec(S, hook = {}) {
     eylem: { act: 'nav', v: 'finans', etiket: T('🏟️ Tesisler', '🏟️ Facilities') } }); }
   { const u = sz.tur === 'serbest' && sozlesmeUyarisi(S, yarin); if (u) posta({ kat: 'sd', ...u }); }
   { const k = sz.tur === 'serbest' && kesifRaporu(S, yarin); if (k) posta({ kat: 'sd', ...k }); }
+  if (!kar.issiz) try { hazirlikGunluk(S, bugun, yarin, posta); } catch (e) { console.warn('hazirlik', e); }   // sezon öncesi hazırlık maçları
   // 2) sağlık: iyileşenler, antrenman sakatlıkları
   const kadro = () => D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const sakatOnce = kadro().filter(o => o.sakat);
@@ -233,9 +237,12 @@ function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
+  for (const m of agabeyHaftalik(D, kar, g)) posta(m);
   for (const m of serbestKalmaHaftalik(S, g, talipBul, rng)) posta(m);
   { const benim = SZ.benimMaclar(sz).filter(m => m.s && m.benim).length;   // kişisel antrenman ve sezon içi gelişim
-    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
+    for (const x of gelisimHaftalik(D, kar, g, pid => benim ? Math.min(1, (sz.mac?.[pid] || 0) / benim) : 0.5)) if (x.alis) posta({ kat: 'antrenman', onem: 1, anahtar: `alis-${x.o.id}-${x.alis}-${g}`, baslik: x.sil ? T(`${OT(x.o)} bir alışkanlığını bıraktı`, `${OT(x.o)} has dropped a habit`) : T(`${OT(x.o)} yeni bir alışkanlık edindi`, `${OT(x.o)} has picked up a new habit`),
+      metin: x.sil ? T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} artık şunu yapmıyor: ${alYazi(x.alis)}.`, `Boss, the work has paid off. ${OT(x.o)} no longer does this: ${alYazi(x.alis)}.`) : T(`Hocam, çalışma sonuç verdi. ${OT(x.o)} için yeni alışkanlık: ${alYazi(x.alis)}. Maçlarda göreceksiniz.`, `Boss, the work has paid off. New habit for ${OT(x.o)}: ${alYazi(x.alis)}. You will see it in matches.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } });
+    else if (x.mevki) posta({ kat: 'antrenman', onem: 1, anahtar: `mevki-${x.o.id}-${x.mevki}`,
       baslik: T(`🔁 ${OT(x.o)} yeni mevkisini öğrendi`, `🔁 ${OT(x.o)} has learned a new position`), metin: T(`Hocam, ${OT(x.o)} çalışmaları tamamladı. Artık şu mevkide de görev verebilirsiniz: ${MEVKI[x.mevki].ad}.`, `Boss, ${OT(x.o)} has finished his extra work. He can now also play here: ${C(MEVKI[x.mevki].ad)}.`), ref: { oyuncu: x.o.id }, eylem: { act: 'oyuncu', v: x.o.id, etiket: T('👤 Oyuncu', '👤 Player') } }); }
   { const tk = takipHaftalik(D, kar); if (tk) posta(tk); }
   for (const h of hocalarHaftalik(D, kar, g)) haberEkle(kar, { gun: g, ...h });
@@ -369,7 +376,7 @@ export function yeniSezonTakvim(S, oz, tr) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');
   kar.gun = gunEkle(gunAl(ilk), -8);
-  if (tr?.canli && D.pencere && D.pencere.bas < kar.gun) kar.gun = D.pencere.bas;   // canlı yaz dönemi: sezon 1 Temmuz'da, hazırlık ve transferlerle başlar kar.hd = { raporGun: kar.gun, uyari: null, istek: kar.hd?.istek || {} };
+  if (tr?.canli && D.pencere && D.pencere.bas < kar.gun) kar.gun = D.pencere.bas;   // canlı yaz dönemi: sezon 1 Temmuz'da, hazırlık ve transferlerle başlar
   const I = iliskiHazirla(kar, D);
   I.guven = clamp(Math.round(45 + (oz.benim.beklenti - oz.benim.sira) * 3 + (oz.benimKupa?.length ? 8 : 0) + (oz.kovuldu ? 15 : 0)), 35, 85);
   I.taraftar = clamp(Math.round(I.taraftar * 0.5 + 30), 30, 80);

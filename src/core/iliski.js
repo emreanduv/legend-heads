@@ -1,6 +1,7 @@
 /* Menajerlik ilişkileri: yönetim güveni, taraftar nabzı, oyuncu morali, haftalık antrenman odağı,
    oyuncuyla görüşme ve taraftar köşesi. Hepsi kariyer kaydında durur (Challenge dünyası tohumdan kurulsa da kaybolmaz).
    Etkiler küçüktür ve görünürdür: moral ve antrenman maç motorunda özelliklere birkaç onda bir puan ekler/çıkarır. */
+import { hazBonus } from './hazirlik.js';
 import { uyumBonus } from './dinamik.js';
 import { derbiMi } from './derbi.js';
 import { T, DILK } from './metin.js';
@@ -43,7 +44,7 @@ export function motorBonus(kar, D) {
   const oyuncu = {};
   const tk = kar.konusma?.etki || 0;                                   // maç önü takım konuşması
   const uy = uyumBonus(kar, D);                                          // soyunma odası uyumu
-  for (const id of D.kulupler[kar.kulup].oyuncular) oyuncu[id] = (moralAl(kar, id) - 13) * 0.005 + tk + uy;
+  for (const id of D.kulupler[kar.kulup].oyuncular) oyuncu[id] = (moralAl(kar, id) - 13) * 0.005 + tk + uy + hazBonus(kar, id);
   const E = D.kulupler[kar.kulup].ekip || {};
   const ekipRisk = (1.12 - (E.kondisyoner ?? 10) * 0.012) * (1.06 - (E.saglik ?? 10) * 0.006);   // kondisyoner ve sağlık ekibi
   return { bonus: A.bonus, oBonus: oyuncu, risk: A.risk * ekipRisk, yardimci: E.yardimci ?? 10 };

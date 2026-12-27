@@ -17,6 +17,7 @@ const OZ = ['hiz', 'hzl', 'srm', 'pas', 'bit', 'uzs', 'kap', 'mrk', 'kaf', 'ref'
 const YER = [[4, 34], [17, 10], [15, 26], [15, 42], [17, 58], [32, 12], [30, 29], [30, 39], [32, 56], [45, 31], [46, 39]];
 const ROL442 = ['KL', 'SĞB', 'STP', 'STP', 'SLB', 'SĞO', 'MOS', 'MOS', 'SLO', 'SF', 'SF'];
 import { rolBul } from '../core/taktik.js';
+import { alisEtki } from '../core/aliskanlik.js';
 import { T as TR_EN, A as TA } from '../core/metin.js';
 import { DIZILIS, uyum, arkaSayisi } from '../core/taktik.js';
 import { macRiski } from '../core/saglik.js';
@@ -62,8 +63,10 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   /* takım talimatları: T[t].oyun = { tempo, genis, hat, pas } (-1/0/1; core/taktik.js OYUN). Sıfırken motor eskisiyle birebir aynıdır.
      Rakibe özel talimat: T[t].ozel = { [rakip oyuncu id]: { mark, bas, sert } } */
   const oy = (t, k) => T[t].oyun?.[k] || 0, ozel = (t, p, k) => !!(p?.o && T[t].ozel?.[p.o.id]?.[k]);
-  /* bireysel talimat (-1/0/1) önce; yoksa oyuncunun rolünün kalıbı (sahadaki mevkisine göre) */
-  const tal = (p, k) => { if (!p.o) return 0; const t = T[p.team].talimat?.[p.o.id]?.[k]; if (t) return t; const r = T[p.team].rol?.[p.o.id]; return (r && rolBul(p.o.mevki, r)?.[3]?.[k]) || 0; };
+  /* bireysel talimat (-1/0/1) önce; yoksa oyuncunun rolünün kalıbı (sahadaki mevkisine göre). Oyuncunun alışkanlığı üstüne eklenir */
+  const ALE = new WeakMap(), alis = o => { let e = ALE.get(o); if (!e) ALE.set(o, e = alisEtki(o)); return e; };
+  const talim = (p, k) => { const t = T[p.team].talimat?.[p.o.id]?.[k]; if (t) return t; const r = T[p.team].rol?.[p.o.id]; return (r && rolBul(p.o.mevki, r)?.[3]?.[k]) || 0; };
+  const tal = (p, k) => p.o ? clamp(talim(p, k) + (alis(p.o)[k] || 0), -1.4, 1.4) : 0;
   const gorevli = (t, k) => { const id = T[t].gorev?.[k]; return id ? players.find(p => p.team === t && p.o?.id === id) : null; };
   const takim = t => players.filter(p => p.team === t);
   const ref = { team: 2, x: 50, y: 28, vx: 0, vy: 0, ph: 0, skin: '#d9a882', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1 };
@@ -350,7 +353,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       let g = xG(t, p.x, p.y, bsk);
       const dG = hyp(L - prx, 34 - pry);
       if (dG > 21) g *= 0.8 + p.a.uzs * 0.6;
-      S.push({ tip: 'sut', u: (g * 3.4 + (dG < 12 ? 0.1 : dG < 20 ? 0.06 : dG < 26 ? 0.02 : 0)) * (1 + zih(t) * 0.15) * (1 + tal(p, 'sut') * 0.45) });
+      S.push({ tip: 'sut', u: (g * 3.4 + (dG < 12 ? 0.1 : dG < 20 ? 0.06 : dG < 26 ? 0.02 : 0)) * (1 + zih(t) * 0.15) * (1 + tal(p, 'sut') * 0.45) + (p.o && dG > 16 && dG < 30 ? (alis(p.o).sut || 0) * 0.07 : 0) });   // uzaktan şut alışkanlığı
     }
     // paslar
     for (const q of takim(t)) {

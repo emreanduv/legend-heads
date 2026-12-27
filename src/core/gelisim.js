@@ -11,6 +11,7 @@ import { yetenekHesapla } from './dunya.js';
 import { tesisSeviye, TESIS_ADIM } from './tesis.js';
 import { moralAl, moralEkle, ANTRENMAN, antrenmanAl } from './iliski.js';
 import { T, C } from './metin.js';
+import { alisHaftalik } from './aliskanlik.js';
 const oyuncuAd = o => o.ad ? `${o.ad[0]}. ${o.soyad}` : o.soyad;
 
 export const PROGRAM = {
@@ -97,6 +98,8 @@ function degistir(o, k, d, gun, hiz = 1) {
   if (o.ca > o.pa) o.pa = o.ca; o.zirve = Math.max(o.zirve ?? o.ca, o.ca); o.sg = (o.sg || 0) + (o.ca - once) / hiz;
   (o.gd ||= []).unshift({ g: gun, k, d }); if (o.gd.length > 12) o.gd.length = 12;
 }
+/* ağabeylik gibi antrenman dışı kazanımlar da aynı deftere yazılır */
+export const ozArtir = (o, k, gun) => degistir(o, k, 1, gun);
 export const gelisimAcik = kar => kar?.sezon?.tur === 'serbest' && !kar.issiz;
 
 /* pazartesileri: her oyuncu bir hafta çalışır. Dönen: bu hafta değişenler ve öğrenilen mevkiler */
@@ -108,6 +111,7 @@ export function gelisimHaftalik(D, kar, gun, oran = () => 0.5) {
     const o = D.oyuncular[id]; if (!o?.oz) continue;
     if (o.prog?.k !== o.kulup) o.prog = { k: o.kulup, o: 'oto', y: 'oto' };
     const p = progAl(o), r = rng(hash(`gel${id}${gun}`)), Y = YOGUN[p.y];
+    { const al = alisHaftalik(o); if (al) L.push({ o, alis: al.k, sil: al.sil }); }
     if (o.sakat) continue;                                    // sakat oyuncu çalışamaz
     if (p.y === 'agir') { const pro = o.kisilik?.pro ?? 11; if (pro <= 8 && moralAl(kar, id) > 8) moralEkle(kar, id, -0.2); }
     let e = yillikBeklenen(o, K, oran(id)) * PAY / HAFTA * (0.6 + r() * 0.8);
