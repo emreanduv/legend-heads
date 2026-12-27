@@ -45,7 +45,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const o = tk.xi[i];
     const w = wld(t, Math.min(bx, 48), by);
     players.push({ team: t, i, rol, bx, by, gk: rol === 'KL', x: w[0], y: w[1], vx: 0, vy: 0, ph: rnd() * 6, kc: 0, kosu: 0, kh: null, hx: w[0], hy: w[1], hv: 5,
-      skin: SKIN[(i * 3 + t) % SKIN.length], o, ad: o?.soyad || ('Oyuncu ' + (i + 1)), a: ozellik(o, t), kond: Math.min(1, (o?.kondisyon ?? 100) / 100) });
+      skin: SKIN[(i * 3 + t) % SKIN.length], o, ad: o?.soyad || ('Oyuncu ' + (i + 1)), a: ozellik(o, t), kond: Math.min(1, (T[t].kond?.[o?.id] ?? o?.kondisyon ?? 100) / 100) });
   }));
   /* aynı rolde iki oyuncu: biri koşucu/dalan, öteki bağlantı */
   function rolleriAyir() {

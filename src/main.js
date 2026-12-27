@@ -1361,6 +1361,7 @@ const EYLEM = {
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
+    if (fikstur && S.kariyer.gun && sz.tur === 'serbest') { const kd = SZ.rakipKond(sz, rakip.id, fikstur.zaman); if (kd < 100) rakP.kond = Object.fromEntries(rakT.ilk11.map(id => [id, kd])); }
     const takimlar = benEv ? [benP, rakP] : [rakP, benP];
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır

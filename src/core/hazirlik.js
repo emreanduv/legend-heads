@@ -59,6 +59,7 @@ export function hazIsle(S, m, s, oynayan, gol = []) {
   const d = fark > 0 ? (m.tur === 'guclu' ? 0.4 : 0.2) : fark <= -3 ? -0.3 : 0;
   for (const id of new Set(oynayan)) { if (D.oyuncular[id]?.kulup !== kar.kulup) continue; H.n[id] = Math.round(((H.n[id] || 0) + p) * 10) / 10; if (d) moralEkle(kar, id, d); }
 }
+export const hazKadro = (D, kar) => D.kulupler[kar.kulup].oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !oynayamaz(o));
 /* menajer maça çıkmadıysa takımı yardımcı yönetir: en az oynayanlara öncelik vererek 18 oyuncu kullanır */
 export function hazYardimci(S, m) {
   const D = S.D, kar = S.kariyer, H = kar.hazirlik, r = rng((hash(m.id + kar.kulup) ^ (D.tohum || 0)) >>> 0), K = D.kulupler[kar.kulup];
@@ -78,7 +79,9 @@ export function hazirlikGunluk(S, bugun, yarin, posta) {
     metin: T(`Hocam, ilk resmî maça kadar ${H.L.length} hazırlık maçı ayarladım. Oynayan oyuncular maç temposu kazanır, sezona hızlı girer. Rakipleri ve sahayı Fikstür ekranından değiştirebilirsiniz.\n\n`, `Boss, I have arranged ${H.L.length} friendlies before our first competitive match. Players who feature gain match sharpness and start the season faster. You can change the opponents and venues on the Fixtures screen.\n\n`) + H.L.map(m => `• ${gunYazi(m.gun)}: ${A(D.kulupler[m.rak].ad)} (${m.ev ? T('ev', 'home') : T('deplasman', 'away')})`).join('\n'),
     eylem: { act: 'nav', v: 'fikstur', etiket: T('📅 Fikstüre git', '📅 Go to fixtures') } });
   const m = H.L.find(x => x.gun === bugun && !x.s), rak = x => A(D.kulupler[x.rak].ad);
-  if (m) { const { s, sakat } = hazYardimci(S, m), g = golYazi(D, m);
+  if (m && hazKadro(D, kar).length < 11) { H.L = H.L.filter(x => x !== m);          // sahaya 11 kişi çıkmıyor: maç iptal, neden yazılır
+    posta({ kat: 'antrenman', onem: 1, anahtar: `haz-iptal-${m.id}`, baslik: T(`Hazırlık maçı iptal: ${rak(m)}`, `Friendly called off: ${rak(m)}`), metin: T('Sahaya çıkacak 11 sağlam oyuncumuz yoktu, maçı iptal ettim.', 'We did not have 11 fit players, so I called the match off.') });
+  } else if (m) { const { s, sakat } = hazYardimci(S, m), g = golYazi(D, m);
     posta({ kat: 'antrenman', onem: sakat.length ? 2 : 0, anahtar: `haz-son-${m.id}`, baslik: T(`Hazırlık maçı: ${rak(m)} ${s[0]}-${s[1]}`, `Friendly: ${rak(m)} ${s[0]}-${s[1]}`),
       metin: T(`Takımı yardımcınız yönetti ve 18 oyuncuya süre verdi. ${s[0] > s[1] ? 'Kazandık' : s[0] < s[1] ? 'Kaybettik' : 'Berabere kaldık'}: ${s[0]}-${s[1]}.${g ? `\nGollerimiz: ${g}.` : ''}${sakat.length ? `\nSakatlanan: ${sakat.map(ad).join(', ')}.` : ''}`, `Your assistant took charge and gave 18 players a run-out. We ${s[0] > s[1] ? 'won' : s[0] < s[1] ? 'lost' : 'drew'} ${s[0]}-${s[1]}.${g ? `\nOur scorers: ${g}.` : ''}${sakat.length ? `\nInjured: ${sakat.map(ad).join(', ')}.` : ''}`) }); }
   const y = H.L.find(x => x.gun === yarin && !x.s);

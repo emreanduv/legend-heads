@@ -182,6 +182,12 @@ export function golleriDagit(D, kid, n, r, t, oynayan = null) {
   }
   return out;
 }
+/* rakibin maç başı kondisyonu: son maçından bu yana geçen güne göre (bizim oyuncularla aynı hızda toparlanır). Eskiden rakip hep %100 başlıyordu */
+export function rakipKond(sz, kid, zaman) {
+  const g = Date.parse(String(zaman).slice(0, 10)); let son = 0;
+  for (const m of sz?.maclar || []) if (m.s && (m.ev === kid || m.dep === kid)) { const t = Date.parse(String(m.zaman).slice(0, 10)); if (t < g && t > son) son = t; }
+  return son ? Math.max(60, Math.min(100, 54 + 9 * Math.round((g - son) / 864e5))) : 100;
+}
 export function istatIsle(sz, goller) {
   for (const g of goller || []) { if (g.id) sz.gol[g.id] = (sz.gol[g.id] || 0) + 1; if (g.aid) sz.asist[g.aid] = (sz.asist[g.aid] || 0) + 1; }
 }
