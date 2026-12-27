@@ -1341,7 +1341,7 @@ const EYLEM = {
       evId = fikstur.ev; depId = fikstur.dep;
     } else if (hedef?.startsWith('#')) {                       // sezon öncesi hazırlık maçı
       haz = HZ.hazBugun(S.kariyer, HZ.hazirlikAl(S)); if (!haz || haz.id !== hedef.slice(1) || !D.kulupler[haz.rak]) return;
-      if (HZ.hazKadro(D, S.kariyer).length < 11) { UI.bildirim = TT('Sahaya çıkacak 11 sağlam oyuncu yok. Devam dersen maç iptal edilir.', 'You do not have 11 fit players. Continue and the match will be called off.'); render(); return; }
+      if (HZ.hazKadro(D, S.kariyer).length < 11) { tost(TT('Sahaya çıkacak 11 sağlam oyuncu yok. Devam dersen maç iptal edilir.', 'You do not have 11 fit players. Continue and the match will be called off.')); return; }
       [evId, depId] = haz.ev ? [S.kariyer.kulup, haz.rak] : [haz.rak, S.kariyer.kulup];
     } else {                                                   // hazırlık maçı
       const r = hedef || UI.rakip || rastgeleRakip();
