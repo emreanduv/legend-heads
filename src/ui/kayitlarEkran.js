@@ -9,7 +9,7 @@ const chip = m => tchip({ renk1: m.renk1 || '#333333', renk2: m.renk2 || '#fffff
 function satir(m, aktifId) {
   const oto = m.tur === 'oto';
   return `<tr class="${m.id === aktifId ? 'me' : ''}">
-    <td>${m.yuva ? `<span class="kyt-no">${m.yuva}</span>` : ''}<b>${esc(m.ad)}</b>${m.id === aktifId ? ' <span class="kyt-rozet">yüklü</span>' : ''}${oto ? ' <span class="kyt-rozet oto">oto</span>' : ''}<div class="dim kyt-k">${esc(m.menajer || '')} · ${m.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest'}</div></td>
+    <td>${m.yuva ? `<span class="kyt-no">${m.yuva}</span>` : ''}<b>${esc(m.ad)}</b>${m.id === aktifId ? ' <span class="kyt-rozet">yüklü</span>' : ''}${oto ? ' <span class="kyt-rozet oto">oto</span>' : ''}<div class="dim kyt-k">${esc(m.menajer || '')} · ${m.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest kariyer'}</div></td>
     <td>${chip(m)}<div class="dim kyt-k">${esc(m.lig || '')}</div></td>
     <td class="gizle-tel">${esc(m.sezon || '')}${m.hafta ? ` · ${m.hafta}. hafta` : ''}${m.sira ? `<div class="dim kyt-k">${m.sira}. sıra · ${m.puan ?? 0} puan</div>` : ''}</td>
     <td class="gizle-tel">${tarih(m.tarih)}</td>

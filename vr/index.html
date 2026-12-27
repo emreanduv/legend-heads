@@ -125,8 +125,8 @@ for (const s of [-1, 1]) {
   kale.add(a, b, ust, ag); a.castShadow = b.castShadow = ust.castShadow = true;
   kale.position.x = s * PL / 2 * OLC; saha.add(kale);
 }
-/* tribün basamakları ve LED panolar: yalnız Mr. Anduv! markası ve oyunları */
-const PANOLAR = ['MR. ANDUV!', 'CHAMPION BATTLE MANAGER', 'KAPTAN MECİT', 'MALAZGİRT AKINCILARI', 'YOUTUBE / MR. ANDUV!', 'INSTAGRAM / MR. ANDUV!', 'SPOTIFY / MR. ANDUV!', 'KERVAN YOLU', 'KURT YOLU', 'TIKTOK / MR. ANDUV!'];
+/* tribün basamakları ve LED panolar: yalnız MR. ANDUV! ve mağazada herkese açık ürünlerimiz (test/pano) */
+const PANOLAR = ['MR. ANDUV!', 'CHAMPION BATTLE MANAGER', 'KAPTAN MECİT', 'MALAZGİRT AKINCILARI', 'KERVAN YOLU', 'KURT YOLU', 'MR. ANDUV!', 'TAMGA YOLU'];
 function panoDokusu(yazi, renk) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d');
   g.fillStyle = '#0c0f12'; g.fillRect(0, 0, 512, 64); g.fillStyle = renk; g.font = 'bold 38px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(yazi, 256, 34);

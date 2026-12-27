@@ -43,7 +43,7 @@ export const yuzdeEn = s => s.includes('%') ? s.replace(/(^|[^\d%])%(\d+(?:[.,]\
 function dugum(n) {
   if (n.nodeType === 3) {
     const p = n.parentElement; if (!p || ATLA.has(p.tagName) || (p.tagName === 'OPTION' && !p.hasAttribute('value'))   /* değeri yazısından okunan seçenek çevrilmez */ || p.closest('[data-ceviri="yok"]')) return;
-    if (p.tagName === 'B' && n.nodeValue.trim() === 'Gol') return;   // kalın yazılan "Gol" oyuncu soyadıdır
+    if (n.nodeValue.trim() === 'Gol' && (p.tagName === 'B' || p.closest('td.ad'))) return;   // kalın ya da tabloda ad sütununda yazılan "Gol" oyuncu soyadıdır
     const r = yuzdeEn(metinCevir(n.nodeValue, !!p.closest('.oz')) ?? n.nodeValue); if (r !== n.nodeValue) n.nodeValue = r;
     return;
   }

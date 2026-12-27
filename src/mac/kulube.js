@@ -2,6 +2,7 @@
    Canlı talimat (zihniyet, pres, diziliş), yardımcının önerisi, son talimattan beri ölçülen sonuç; Takım, Sayılar, Anlatım ve Lig sekmeleri. */
 import { DIZILIS_SIRA, DIZILIS } from '../core/taktik.js';
 import { oneriler, olcum, sonuclar } from './yardimci.js';
+import { talimatVer } from './talimatPencere.js';
 
 export const kulubeSigar = () => typeof matchMedia === 'function' && matchMedia('(min-width:1180px) and (min-height:640px) and (hover:hover)').matches;
 
@@ -20,6 +21,8 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
       <div class="kl-olc"></div></div>
     <div class="kl-sek" role="tablist">${SK.map(([v, a, b]) => `<button type="button" role="tab" data-k="sekme" data-kv="${v}">${T_(a, b)}</button>`).join('')}</div>
     <div class="kl-ic"></div><div class="kl-lig"></div>`;
+  /* telefonda ve dar pencerede panel yoktur: öneri çıktığında alt çubuğun üstünde görünür, 8 maç dakikası içinde cevaplanmazsa kapanır */
+  const serit = document.createElement('div'); serit.className = 'yrd'; serit.hidden = true; serit.setAttribute('role', 'status'); mac.querySelector('.bot').prepend(serit); let seritId = null, seritDk = 0;
   const $ = s => el.querySelector(s), yaz = (s, h) => { if (imza[s] !== h) { imza[s] = h; $(s).innerHTML = h; } };
 
   const takimHtml = () => `<table><thead><tr><th>${T_('Gör.', 'Pos')}</th><th class="ad">${T_('Oyuncu', 'Player')}</th><th>${T_('Kond.', 'Cond.')}</th><th>${T_('Not', 'Rtg')}</th></tr></thead><tbody>${M.players.filter(p => p.team === t).sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || a.bx - b.bx).map(p => {
@@ -38,7 +41,17 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   function oneriCiz() {
     const dk = Math.floor(M.clock / 60);
     oneri = M.bitti ? null : oneriler(M, t).find(o => !gec.has(o.id) || dk - gec.get(o.id) >= 20) || null;   // geçilen öneri 20 dakika susar
-    yaz('.kl-on', `<div class="kl-b">🧑‍🏫 ${T_('Yardımcı antrenör', 'Assistant coach')}</div><p>${oneri ? esc(en ? oneri.en : oneri.tr) : T_('Şimdilik değiştirecek bir şey görmüyorum.', 'Nothing I would change for now.')}</p>${oneri ? `<div class="kl-d"><button type="button" data-k="uygula">✔ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec">${T_('Geç', 'Skip')}</button></div>` : ''}`);
+    yaz('.kl-on', `<div class="kl-b">🧑‍🏫 ${T_('Yardımcı antrenör', 'Assistant coach')}</div><p>${oneri ? esc(en ? oneri.en : oneri.tr) : T_('Şimdilik değiştirecek bir şey görmüyorum.', 'Nothing I would change for now.')}</p>${oneri ? `<div class="kl-d"><button type="button" data-k="uygula" aria-keyshortcuts="Y" title="Y">✔ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec" aria-keyshortcuts="N" title="N">${T_('Geç', 'Skip')}</button></div>` : ''}`);
+  }
+  function seritCiz() {
+    const dk = Math.floor(M.clock / 60);
+    if (acik || M.bitti || M.penaltilar || M.devreArasi || !M.clock) { serit.hidden = true; seritId = null; return; }
+    if (seritId && dk - seritDk >= 8) { gec.set(seritId, dk); seritId = null; }
+    oneri = oneriler(M, t).find(o => !gec.has(o.id) || dk - gec.get(o.id) >= 20) || null;
+    if (!oneri) { serit.hidden = true; seritId = null; return; }
+    if (oneri.id === seritId && !serit.hidden) return;
+    if (oneri.id !== seritId) { seritId = oneri.id; seritDk = dk; }
+    serit.innerHTML = `<p><span aria-hidden="true">🧑‍🏫</span> ${esc(en ? oneri.en : oneri.tr)}</p><div><button type="button" data-k="uygula">✔ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec">${T_('Geç', 'Skip')}</button></div>`; serit.hidden = false;
   }
   function olcCiz() {
     if (!son) return yaz('.kl-olc', T_('Talimatın maça etkisi burada ölçülür.', 'The effect of your instructions is measured here.'));
@@ -46,7 +59,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     yaz('.kl-olc', `<b>${esc(sonAd)}</b> · ${s.dk < 1 ? T_('az önce', 'just now') : T_(`${s.dk} dakikadır`, `${s.dk} min ago`)}${s.dk >= 1 ? `<br>${s.top != null ? `${T_('Top', 'Ball')} ${en ? s.top + '%' : '%' + s.top} · ` : ''}${T_('Şut', 'Shots')} ${s.sut.join('-')} · ${T_('Gol', 'Goals')} ${s.gol.join('-')}` : ''}`);
   }
   function guncelle(zorla) {
-    if (!acik) return;
+    if (!acik) return seritCiz();
     const dk = Math.floor(M.clock / 60); if (!zorla && dk === dk0) return; dk0 = dk;
     for (const b of el.querySelectorAll('[data-k=zihniyet],[data-k=pres]')) { const on = M.T[t][b.dataset.k] === b.dataset.kv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
     for (const b of el.querySelectorAll('[data-k=sekme]')) { const on = b.dataset.kv === sekme; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }
@@ -57,7 +70,8 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   }
   function ver(alan, v) {   // tek kaynak M.T: devre arası ekranı da talimatı buradan verir
     if (M.bitti || M.penaltilar) return;
-    if (alan === 'dizilis') { if (!M.dizilisDegis(t, v)) return; sonAd = v; }
+    if (alan === 'ozel') { talimatVer(M.T[t], `ozel:${v}`); const p = M.players.find(p => p.o?.id === v.split(':')[0]); sonAd = T_(`${p?.ad ?? ''} yakından tutuluyor`, `Tight marking on ${p?.ad ?? ''}`); bilgi(`📣 ${sonAd}`); }
+    else if (alan === 'dizilis') { if (!M.dizilisDegis(t, v)) return; sonAd = v; }
     else {
       if (M.T[t][alan] === v) return; M.T[t][alan] = v;
       const x = (alan === 'pres' ? PR : ZH).find(z => z[0] === v), a = en ? x[3] : x[2];
@@ -66,6 +80,8 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     son = olcum(M); guncelle(true); degisti?.();
   }
   const uygula = o => { const [a, x, y] = o.eylem; gec.set(o.id, Math.floor(M.clock / 60)); if (a === 'degistir') degisiklikAc(x, y); else ver(a, x); guncelle(true); };
+  const cevap = e => { const o = oneri; if (!o || M.bitti || M.penaltilar || (acik ? el : serit).hidden) return false; if (e) uygula(o); else { gec.set(o.id, Math.floor(M.clock / 60)); guncelle(true); } return true; };
+  serit.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) cevap(b.dataset.k === 'uygula'); });
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.kv;
     if (k === 'zihniyet' || k === 'pres') ver(k, v);
@@ -86,5 +102,5 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   el.hidden = true; yerlestir();
   /* 📋 penceresinden verilen talimatın sonucu da burada ölçülür */
   const talimatOlc = () => { sonAd = T_('Yeni talimatlar', 'New orders'); son = olcum(M); guncelle(true); };
-  return { guncelle, ver, yerlestir, talimatOlc, acik: () => acik };
+  return { guncelle, ver, yerlestir, talimatOlc, cevap, acik: () => acik };
 }

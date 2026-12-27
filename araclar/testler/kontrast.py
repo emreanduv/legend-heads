@@ -113,9 +113,15 @@ ETIKET = r"""async () => { const { DIZILIS } = await import('/src/core/taktik.js
   T.dizilis = eski; CBM.render(); return k; }"""
 
 # İngilizce arayüzde Türkçe kalan yazı: adlarda geçmeyen günlük sözlerden biri görünürse hata (iki dilli dil seçimi ve ortak vitrin penceresi dışında).
+# sözlükten çıkarılan Türkçe kelimeler: Türkçe kaynakta geçip İngilizcede geçmeyen, oyuncu ve kulüp adı da olmayanlar (yeni yazılan her metin kendiliğinden denetlenir)
+SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef']), tr = new Set(), en = new Set(), D = CBM.S.D;
+  for (const o of Object.values(D.oyuncular)) tok(o.ad + ' ' + o.soyad).forEach(w => ad.add(w));
+  for (const k of Object.values(D.kulupler)) tok(Z.tam(k.ad) + ' ' + Z.sehirEn(k.sehir)).forEach(w => ad.add(w));
+  for (const [k, v] of Object.entries(Z.EN)) { if (k === v) continue; tok(k).forEach(w => tr.add(w)); (String(v).toLowerCase().match(/\p{L}+/gu) || []).forEach(w => en.add(w)); }
+  window.__trk = new Set([...tr].filter(w => w.length > 2 && !en.has(w) && !en.has(w.replace(/ı/g, 'i')) && !ad.has(w))); return window.__trk.size; }"""
 TURKCE = r"""() => { const k = /(^|[^\p{L}'’])(ve|ile|bir|bu|için|yok|maç|maçı|maçın|maçlar|oyuncu|oyuncusu|kulüp|kulüpler|takım|takımı|takımlar|sezon|sezonu|sonu|devre|uzatmalara|soyunma|sahada|çıkacak|girecek|kadro|yedek|yedekler|kupa|kupası|ligi|hafta|sakat|sözleşme|sözleşmesi|değil|sonra|önce|değişiklik|değişikliği|kaydet|gelen|giden|kiralık|asist|yıl|puan|bütçe|görüşme|beklenti|itibar|oynayamayacaklar|otomatik|cezalı|ceza|isabetli|elendi|yeniden)(?=$|[^\p{L}])/iu, o = new Set();
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && k.test(t) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
+  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
   return [...o]; }"""
 
 def kos(ayar):
@@ -158,6 +164,8 @@ def kos(ayar):
             pg.evaluate("m => { CBM.UI.modal = m; CBM.render() }", m); pg.wait_for_timeout(60); pencere("pencere " + ad, ".kyt-kutu", en_az, ad == "yuvaSec")
             pg.evaluate("() => { CBM.UI.modal = null; CBM.render() }")
         pg.goto(adres); pg.wait_for_function("window.CBM && document.querySelector('[data-act=dilSec], .content')")
+        if dil == "en":
+            pg.wait_for_function("window.CBM.S.D"); assert pg.evaluate(SOZLUK) > 1000
         pg.evaluate("t => { localStorage.setItem('cbm.tema', t); document.documentElement.dataset.tema = t }", tema); olc("dil", True)
         yap("dilSec", dil, 1200); pencere("karşılama", ".kyt-kutu", 3, True); yap("mdKapat"); ekran("ana menü", "menu", True)
         yap("temaSec", tema)

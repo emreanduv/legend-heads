@@ -90,7 +90,7 @@ export function sagTik(e, app) {
 export function kapat() { document.querySelectorAll('.ms-sag').forEach(x => x.remove()); }
 
 /* ---------- Klavye ---------- */
-export const KISAYOLLAR = [['Boşluk', 'Devam (sıradaki mesaj ya da gün)'], ['Ctrl/⌘ + S', 'Kaydet'], ['Alt + ←  /  Alt + →', 'Geri / ileri'], ['1 – 9', 'Sol menüdeki ilk dokuz ekran'], ['M', 'Maç gününe kadar devam'], ['F11', 'Tam ekran (masaüstü sürüm)'], ['Esc', 'Pencereyi / menüyü kapat'], ['Sağ tık', 'Satırdaki seçenekler (oyuncu, kulüp…)'], ['Tablo başlığı', 'Sütuna göre sırala (iki kez: ters)']];
+export const KISAYOLLAR = [['Boşluk', 'Devam (sıradaki mesaj ya da gün)'], ['Ctrl/⌘ + S', 'Kaydet'], ['Alt + ←  /  Alt + →', 'Geri / ileri'], ['1 – 9', 'Sol menüdeki ilk dokuz ekran'], ['M', 'Maç gününe kadar devam'], ['Y / N', 'Maçta yardımcının önerisi: uygula / geç'], ['F11', 'Tam ekran (masaüstü sürüm)'], ['Esc', 'Pencereyi / menüyü kapat'], ['Sağ tık', 'Satırdaki seçenekler (oyuncu, kulüp…)'], ['Tablo başlığı', 'Sütuna göre sırala (iki kez: ters)']];
 export function tus(e) {
   const t = e.target; if (t.closest?.('input, textarea, select, [contenteditable]')) return null;
   if (e.ctrlKey || e.metaKey) return null;

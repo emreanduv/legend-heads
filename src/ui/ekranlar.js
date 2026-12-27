@@ -56,6 +56,9 @@ const yasYazi = o => `${o.yas}`;
 export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 import { macHavasi, havaTahmin } from '../core/hava.js';
+import * as RR from '../core/rakipRapor.js';
+import { MEVKI_EN } from './sozluk-en.js';
+import { cozumle, raporOku, cozumHtml } from '../mac/cozumleme.js';
 
 /* ---------- Ana menü ---------- */
 /* kulüp tesisleri ve yönetimden yatırım isteği */
@@ -384,13 +387,13 @@ export function macRapor(S, id) {
     ...(R.d || []).map(([t, o, i, d]) => ({ dk: d + 0.001, t, h: `🔁 <span class="dim">↓</span> ${ad(o)} <span class="dim">↑</span> ${ad(i)}`, y: `${d}'` }))].sort((a, b) => a.dk - b.dk);
   const akis = `<div class="pnl span2"><div class="cap">⏱ Maçın akışı</div><div class="bd rapor-akis">${olay.map(e => `<div class="ra-sat ${e.t ? 'dep' : 'ev'}"><span class="ra-dk">${e.y}</span><span class="ra-h">${e.h}</span></div>`).join('') || '<div class="dim">Kayda değer olay yok.</div>'}</div></div>`;
   return `<div class="ph"><h2>📋 Maç raporu</h2><span class="r"><button class="btn kucuk" data-act="geri">◀︎ Geri</button></span></div>
-    <div class="grid rapor">${ust}${analizPaneli(m, R, K)}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${istTablo(0)}${istTablo(1)}${akis}</div>`;
+    <div class="grid rapor">${ust}${analizPaneli(m, R, K, ben)}${yil}${ist}${takimTablo(0)}${takimTablo(1)}${istTablo(0)}${istTablo(1)}${akis}</div>`;
 }
 
 /* maç analizi: xG, şut haritası ve analistin yorumu */
-function analizPaneli(m, R, K) {
+function analizPaneli(m, R, K, ben) {
   const xg = R?.i?.xg || m.xg; if (!xg) return '';
-  const sh = R?.sh || [], f = x => (+x).toFixed(2), s = m.s;
+  const sh = R?.sh || [], f = x => (+x).toFixed(2), s = m.s, kendi = R?.i?.xg ? K.findIndex(k => k.id === ben) : -1;
   const W = 210, H = 136, sx = x => 5 + x / 105 * (W - 10), sy = y => 5 + y / 68 * (H - 10);
   const nokta = ([t, rx, ry, g, son, kafa, dk]) => { const x = t ? 105 - rx : rx, y = t ? 68 - ry : ry, r = 2.2 + Math.sqrt(g) * 7;
     return `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="${r.toFixed(1)}" class="sh t${t} s${son}"><title>${dk}' · xG ${f(g)}${kafa ? ' · kafa' : ''}${son === 2 ? ' · GOL' : son === 1 ? ' · isabetli' : ''}</title></circle>`; };
@@ -399,7 +402,7 @@ function analizPaneli(m, R, K) {
     <rect x="5" y="${sy(13.85)}" width="${16.5 / 105 * (W - 10)}" height="${40.3 / 68 * (H - 10)}" class="sh-cz"/><rect x="${sx(105 - 16.5)}" y="${sy(13.85)}" width="${16.5 / 105 * (W - 10)}" height="${40.3 / 68 * (H - 10)}" class="sh-cz"/>
     ${sh.filter(z => z[0] === 0).map(nokta).join('')}${sh.filter(z => z[0] === 1).map(nokta).join('')}</svg>
     <div class="sh-acik dim kucuk-yazi"><span><i class="sh-o t0"></i> ${esc(K[0].kisa || '')} → </span><span>← <i class="sh-o t1"></i> ${esc(K[1].kisa || '')}</span><span>● büyüklük = xG · dolu = isabetli · halkalı = gol</span></div>` : '';
-  return `<div class="pnl span2"><div class="cap">🔬 Maç analizi <span>xG ${f(xg[0])} – ${f(xg[1])}</span></div><div class="bd analiz">${harita}<p class="analist">🧑‍💼 ${analistYorumu(s, xg, K)}</p></div></div>`;
+  return `<div class="pnl span2"><div class="cap">🔬 Maç analizi <span>xG ${f(xg[0])} – ${f(xg[1])}</span></div><div class="bd analiz">${harita}${kendi >= 0 ? `<h4 class="coz-b">🧑‍🏫 ${TT('Neden böyle oldu?', 'Why did it go this way?')}</h4>${cozumHtml(cozumle(raporOku(m, R), kendi), DILK.en, esc)}` : `<p class="analist">🧑‍💼 ${analistYorumu(s, xg, K)}</p>`}</div></div>`;
 }
 function analistYorumu(s, xg, K) {
   const [a, b] = xg.map(Number), fark = a - b, A = esc(K[0].ad), B = esc(K[1].ad);
@@ -826,6 +829,18 @@ function hocaPanel(S, sm, rakip) {
     <blockquote>“${esc(soz)}”</blockquote>${c ? `<p class="hoca-c">${esc(c.metin)}</p>` : `<div class="row">${HC.CEVAP.map(([k, i, t, e]) => `<button class="btn" data-act="hocaCevap" data-v="${esc(sm.id)}:${k}">${i} ${TT(t, e)}</button>`).join('')}</div>`}</div></div>`;
 }
 
+/* ---------- Rakip raporu (yardımcı antrenör) ---------- */
+const mvEt = m => `<span class="mv g-${MEVKI[m].grup}">${DILK.en ? MEVKI_EN[m] : m}</span>`;   // çeviri dışı panelde mevki kodu burada çevrilir
+function raporPaneli(S, sm, benT, rakT, rakip) {
+  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark); if (!R) return '';
+  const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
+  const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
+  return `<div class="pnl rkr" data-ceviri="yok"><div class="cap">🔎 ${TT('Rakip raporu', 'Opponent report')} <span>${TT('Yardımcı antrenör', 'Assistant coach')}</span></div><div class="bd">
+    <div class="rkr-g"><div><h4>${TT('Zayıf ve güçlü yanı', 'Weak and strong side')}</h4>${R.zayif ? `<p class="arti">▲ ${TT('Savunmasının zayıf yeri', 'Weakest in defence')}: <b>${yer(R.zayif.b)}</b></p>` : ''}${R.guclu ? `<p class="eksi">▼ ${TT('En çok buradan zorlar', 'Most dangerous from')}: <b>${yer(R.guclu.b)}</b></p>` : ''}${R.not.map(([i, t]) => `<p class="${i === '+' ? 'arti' : 'eksi'}">${i === '+' ? '▲' : '▼'} ${esc(t)}</p>`).join('')}<p class="dim kucuk-yazi">${TT('Yönler rakibin kendi hücum yönüne göredir.', 'Sides are from their own point of view.')}</p></div>
+    <div><h4>${TT('Tehlikeli oyuncular', 'Danger men')}</h4>${R.tehlike.map(x => `<button class="rkr-o" data-act="oyuncu" data-v="${x.id}">${mvEt(x.yer)} <b>${esc(oyuncuAdi(o(x.id)))}</b><small>${esc(x.neden.join(' · '))}</small></button>`).join('') || `<p class="dim">${TT('Öne çıkan bir oyuncu görünmüyor.', 'Nobody stands out.')}</p>`}</div>
+    <div><h4>${TT('Önerilen karşılık', 'Suggested response')}</h4>${R.oneri.neden.length ? `<ul>${R.oneri.neden.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${v ? `<p class="arti">✔ ${TT('Uygulandı. Maçtan sonra kendi talimatların geri gelir.', 'Applied. Your own orders return after the match.')}</p><button class="btn" data-act="karsilikGeri">↩︎ ${TT('Geri al', 'Undo')}</button>` : `<button class="btn pri" data-act="karsilik" data-v="${esc(sm.id)}">✔ ${TT('Bu maç için uygula', 'Apply for this match')}</button>`}` : `<p class="dim">${TT('Denk bir rakip: kendi oyunumuzu oynayalım.', 'An even opponent: let us play our own game.')}</p>`}</div></div></div></div>`;
+}
+
 /* ---------- Maç önü (Devam ile gelinir) ---------- */
 export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
   const D = S.D, sz = S.kariyer.sezon, ben = S.kariyer.kulup, t = SZ.tablo(sz);
@@ -846,6 +861,7 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
     <p class="merkez mo-son">Son kontrol: ilk 11'ini, yedeklerini ve görevleri aşağıdan gözden geçir. İstersen asistanın kadrosuyla çık.</p>
     ${macGunu ? '' : `<div class="bildirim">Maç günü ${esc(tarihSaat(sm.zaman))}. Kadronu ve taktiğini şimdiden hazırlayabilirsin; maç günü <b>Devam</b> seni buraya getirir.</div>`}
     <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div></div></div>
+  ${raporPaneli(S, sm, benT, rakT, rakip)}
   ${hocaPanel(S, sm, rakip)}
   <div class="mo-taktik">${taktik(S, UI, benT)}</div>
   <div class="grid2">${liste(rakip)}<div class="pnl"><div class="cap">Rakip analizi</div><div class="bd"><div class="kv"><div><span>Diziliş</span><b>${rakT.dizilis}</b></div>${oyunYazi(rakT.oyun) ? `<div><span>${TT('Oyun tarzı', 'Style')}</span><b>${oyunYazi(rakT.oyun)}</b></div>` : ''}<div><span>İlk 11 gücü</span><b>${yildizHtml(yildiz(guc(rakT), YREF))}</b></div><div><span>Form</span><b>${fm(satir(rakip.id).form)}</b></div><div><span>Sıra</span><b>${satir(rakip.id).sira ?? '-'}.</b></div></div></div></div>${ozelPaneli(D, benT, rakT)}</div>
