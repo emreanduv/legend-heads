@@ -10,8 +10,8 @@ import { otoDegTercihi, otoTaktikTercihi, otoTaktikTercihiYaz } from '../src/mac
 const D = dunyaUret(7, (await import('../src/data/turetilmis.js')).default), L = D.ligler.tr.kulupler, A = rakipTaktik(D, L[1]), R = rakipTaktik(D, L[6]);
 const P = t => ({ ...t, xi: t.ilk11.map(k => D.oyuncular[k]), yedek: t.yedek.map(k => D.oyuncular[k]), gorev: {}, zihniyet: 'dengeli', pres: 'orta' });
 /* yol: izle (devre arasında durur), sonuc (izlerken sonuca atla), hizli (ekransız); izin: [oyuncu, taktik] */
-const oyna = (yol, izin, fark, s) => {
-  const M = motorKur({ takimlar: [P(A), P(R)], rnd: rng(s) }); M.adlar('A', 'B'); M.menajer = 0; M.asistan[0] = izin[0]; M.asistanTaktik[0] = izin[1]; M.izleyici = yol !== 'hizli'; if (M.izleyici) M.yonetici = 0; M.devreBekle = yol === 'izle'; M.baslat(0);
+const oyna = (yol, izin, fark, s, plan = null) => {
+  const M = motorKur({ takimlar: [{ ...P(A), plan }, P(R)], rnd: rng(s) }); M.adlar('A', 'B'); M.menajer = 0; M.asistan[0] = izin[0]; M.asistanTaktik[0] = izin[1]; M.izleyici = yol !== 'hizli'; if (M.izleyici) M.yonetici = 0; M.devreBekle = yol === 'izle'; M.baslat(0);
   let dz = 0, zh = 0, rk = 0, on = 0, n = 0; const ilk = M.dz[0], rilk = M.dz[1];
   while (!M.bitti && n++ < 3e5) {
     const dk = M.clock / 60; if (M.devreArasi) M.devreDevam(); if (yol === 'sonuc' && dk > 50) M.izleyici = false;
@@ -19,7 +19,7 @@ const oyna = (yol, izin, fark, s) => {
     M.adim(1 / 30); if (M.dz[0] !== ilk) dz = 1; if (M.T[0].zihniyet !== 'dengeli') zh = 1; if (M.dz[1] !== rilk) rk = 1;
     if (n % 60 === 0 && oneriler(M, 0).some(o => o.eylem[0] === 'dizilis')) on = 1;
   }
-  return { dz, zh, rk, on, deg: M.degisiklik[0].sayi };
+  return { dz, zh, rk, on, deg: M.degisiklik[0].sayi, son: [M.dz[0], M.T[0].zihniyet] };
 };
 let acik = 0, rakip = 0, oneri = 0, deg = 0;
 for (const yol of ['izle', 'sonuc', 'hizli']) for (const fark of [-3, -1, 0, 1, 3]) {
@@ -27,6 +27,11 @@ for (const yol of ['izle', 'sonuc', 'hizli']) for (const fark of [-3, -1, 0, 1, 
   const a = oyna(yol, [false, true], fark, s); acik += a.dz; if (yol === 'izle') assert.equal(a.deg, 0, 'oyuncu izni kapalıyken değişiklik yapıldı');
 }
 assert.ok(rakip > 0, 'rakip kendi dizilişini değiştirebilmeli'); assert.ok(oneri > 0, 'izin kapalıyken yardımcı dizilişi önermeli'); assert.ok(deg > 0, 'oyuncu izni açıkken yardımcı değişiklik yapar'); assert.ok(acik > 0, 'taktik izni açıkken yardımcı dizilişi değiştirir');
+// maç planı üç yolda da işler ve korunur: plan ne dediyse maç öyle biter, yardımcının taktik izni açık olsa bile
+{ const DZ = A.dizilis === '5-4-1' ? '4-4-2' : '5-4-1', is = { dk: 60, is: 'iki' }, plan = { iki: { dizilis: DZ, zihniyet: 'savunma', pres: 'dusuk' }, onde: is, geride: is, sonra: { dk: 60, is: '' } }, hucum = { ...plan, onde: { dk: 60, is: 'hucum' }, geride: { dk: 60, is: 'hucum' } };
+  for (const yol of ['izle', 'sonuc', 'hizli']) for (const fark of [-3, 1]) for (const ac of [false, true]) {
+    assert.deepEqual(oyna(yol, [true, ac], fark, 70 + fark, plan).son, [DZ, 'savunma'], `plan korunmadı: ${yol}, fark ${fark}, izin ${ac}`);
+    if (!ac) assert.deepEqual(oyna(yol, [true, ac], fark, 70 + fark, hucum).son, [A.dizilis, 'hucum'], `plan yalnız zihniyeti değiştirmeli: ${yol}, fark ${fark}`); } }
 // tercih: eski kayıtta oyuncu seçimi korunur, taktik izni kapalı gelir
 const kutu = { 'cbm4.otoDeg': '0' }; globalThis.localStorage = { getItem: k => kutu[k] ?? null, setItem: (k, v) => { kutu[k] = v; } };
 assert.equal(otoDegTercihi(), false); assert.equal(otoTaktikTercihi(), false); otoTaktikTercihiYaz(true); assert.equal(otoTaktikTercihi(), true); assert.equal(otoDegTercihi(), false); delete kutu['cbm4.otoDeg']; assert.equal(otoDegTercihi(), true);
