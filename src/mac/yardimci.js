@@ -18,7 +18,8 @@ export function oneriler(M, t) {
     }
   }
   const planli = !!M.planVar?.(t);                             // menajerin maç planı bu skoru kapsıyorsa taktik önerisi verilmez: öncelik planın
-  if (!as && !planli) { const p = M.taktikPlani(t); if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
+  if (!M.asistanTaktik?.[t] && !planli) { const p = M.taktikPlani(t);   // izin verilmemişse yardımcı yalnız önerir
+     if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
   if (fark < 0 && dk >= 60 && T.zihniyet !== 'hucum') O.push({ id: 'z:hucum', tr: `${dk}. dakika ve gerideyiz. Hücuma çıkalım.`, en: `Minute ${dk} and we are behind. Let us attack.`, eylem: ['zihniyet', 'hucum'] });
   if (fark === 1 && dk >= 80 && T.zihniyet !== 'savunma') O.push({ id: 'z:savunma', tr: 'Tek farkla öndeyiz, süre azalıyor. Geriye yaslanalım.', en: 'One goal up with little time left. Let us sit deeper.', eylem: ['zihniyet', 'savunma'] });
   if (T.pres === 'yuksek' && dk >= 20 && fark > -2 && M.istat.arka[r] >= 2) O.push({ id: 'p:arka', tr: `Önde basınca arkamız açılıyor, rakip ${M.istat.arka[r]} kez arkaya kaçtı. Presi ortaya çekelim.`, en: `Pressing high leaves space behind us; they have got in ${M.istat.arka[r]} times. Let us ease the press.`, eylem: ['pres', 'orta'] });

@@ -109,7 +109,7 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .akisCanli{height:18px;border-radius:3px;background:rgba(12,14,16,.55);overflow:hidden}
 .mac .akisCanli:empty{display:none}
 .mac .akis svg{display:block;width:100%;height:100%}
-.mac .akis:not(.kucuk){width:min(420px,92vw);margin:10px auto 4px;background:rgba(14,18,22,.78);border-radius:6px;padding:6px 8px;box-sizing:border-box}
+.mac .akis:not(.kucuk){width:min(420px,100%);margin:10px auto 4px;background:rgba(14,18,22,.78);border-radius:6px;padding:6px 8px;box-sizing:border-box}
 .mac .akis:not(.kucuk) svg{height:auto;aspect-ratio:400/196}
 .mac .akisCanli .akis{height:18px}
 
@@ -181,7 +181,7 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 @media (max-width:480px){.mac .dv-oy table{font-size:13.5px}.mac .dv-oy .kb{width:30px}.mac .dv-oy td.ad{max-width:96px}}
 /* maç sonu oyuncu notları */
 .mac .son-oy{width:min(600px,100%);display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.mac .son-oy .dv-oy{width:100%;max-height:none}
+.mac .son-oy .dv-oy{box-sizing:border-box;width:100%;max-height:none}
 .mac .son-sek{display:flex;gap:8px;justify-content:center}
 .mac .son-sek .mbtn.on{background:linear-gradient(#28752f,#1f5f28);border-color:#57bb63;color:#fff}
 .mac .dv-oy td.ol{text-align:left;font-size:13px;white-space:nowrap}

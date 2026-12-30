@@ -31,7 +31,7 @@ M.planGeri(0); assert.equal(M.planVar(0), false); const dz = M.dz[0]; M.skor[0] 
   assert.deepEqual([G.dz[0], G.T[0].zihniyet, G.T[0].oyun, G.T[0].pres], [ilk, o.zihniyet, o.oyun, 'yuksek']); }
 { const G = kur(planMotor(kar, A)); adim(G, 62); G.skor[0] = 9; adim(G, 71); G.dizilisDegis(0, '3-5-2'); G.planGeri(0); assert.equal(G.dz[0], '3-5-2', 'elle seçilen diziliş kalır'); assert.equal(G.T[0].zihniyet, 'dengeli'); }
 // planın kapsadığı skorda otomatik asistan taktiğe karışmaz: aynı maçta plan yokken karışır (dakikası gelmemiş kural da sayılır)
-{ const as = plan => { let n = 0; for (const s of [31, 32, 33]) { const N = kur(plan, s); N.asistan[0] = true; adim(N, 57); N.skor[0] = 0; N.skor[1] = 4; adim(N, 84); n += N.dzSay[0]; } return n; };
+{ const as = plan => { let n = 0; for (const s of [31, 32, 33]) { const N = kur(plan, s); N.asistan[0] = N.asistanTaktik[0] = true; adim(N, 57); N.skor[0] = 0; N.skor[1] = 4; adim(N, 84); n += N.dzSay[0]; } return n; };
   const gec = { onde: { dk: 85, is: '' }, geride: { dk: 85, is: 'hucum' }, sonra: { dk: 85, is: '' } }; assert.ok(as(null) > 0, 'plansız asistan dizilişi değiştirir'); assert.equal(as(gec), 0, 'planlı skorda asistan susar'); assert.ok(as({ ...gec, geride: gec.onde, onde: gec.geride }) > 0, 'planın kapsamadığı skorda asistan çalışır'); }
 // asistan açıkken de plan önce gelir; sona sarılan maçta da çalışır
 { const N = kur({ ...p, onde: { dk: 46, is: 'hucum' }, geride: { dk: 46, is: 'hucum' }, sonra: { dk: 46, is: 'hucum' } }, 21); N.asistan[0] = true; N.sonucaGit(); assert.equal(N.dz[0], A.dizilis); assert.equal(N.T[0].zihniyet, 'hucum'); assert.equal(N.dzSay[0], 0); }

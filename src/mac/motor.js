@@ -1226,6 +1226,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   M.degisimler = [];                                         // maç raporu: [takım, çıkan id, giren id, dakika, çıkanın notu]
   /* asistan: menajerin takımında değişiklikleri yardımcı antrenör yapar (yorgunluk, sakatlık, maç notu, skor) */
   M.asistan = [false, false];
+  /* menajerin takımı (0 / 1; yoksa -1). Dizilişini ve zihniyetini yardımcı ancak asistanTaktik izniyle değiştirir; izleyicisiz hızlı sonuçta da böyledir */
+  M.menajer = -1; M.asistanTaktik = [false, false];
   const molada = () => !!M.bekle?.devre;
   M.kalanHak = t => M.hak.sayi - M.degisiklik[t].sayi;
   M.kalanAra = t => M.hak.ara - M.degisiklik[t].an.size;
@@ -1315,15 +1317,15 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const m = dk();
     for (let t = 0; t < 2; t++) {
       const menajer = (M.izleyici && t === M.yonetici) || t === M.benim;
-      if (menajer ? !M.asistan[t] : M.degisiklik[t].elle) continue;
-      const sakat = !M.duran && takim(t).find(p => p.sakat);            // sahada kalmış sakat (asistan sonradan açıldıysa)
+      const degYok = menajer ? !M.asistan[t] : M.degisiklik[t].elle, benim = menajer || t === M.menajer;
+      if (degYok && !(benim && M.asistanTaktik[t])) continue;
+      const sakat = !degYok && !M.duran && takim(t).find(p => p.sakat);            // sahada kalmış sakat (asistan sonradan açıldıysa)
       if (sakat && M.degistirebilir(t)) { const giren = yedekSec(t, sakat.gk ? 'K' : grubu(sakat), sakat.gk) || yedekSec(t, 'D'); if (giren) M.degistir(t, sakat, giren, false, menajer ? TR_EN('🤖 asistan · sakatlık', '🤖 assistant · injury') : TR_EN('sakatlık', 'injury')); }
       const esik = kontrolDk().find(e => m >= e && sonYapay[t] < e);
       if (!esik || M.duran || M.bekle) continue;
-      if (T[t].deg && M.half < 3) continue;                     // değişiklik kurallarını menajer koydu: yardımcı yalnız sakatlıkta karışır, dizilişe dokunmaz
       sonYapay[t] = esik;
-      taktikKarar(t, menajer);
-      if (!M.degistirebilir(t)) continue;
+      taktikKarar(t, benim);
+      if (degYok || (T[t].deg && M.half < 3) || !M.degistirebilir(t)) continue;   // değişiklik kurallarını menajer koyduysa yardımcı yalnız sakatlıkta karışır
       const kalan = M.kalanHak(t), araKaldi = M.kalanAra(t), uz = M.half >= 3;
       const yedekte = uz || m >= 84 ? 0 : 1;                   // bir hakkı sakatlığa sakla
       const kac = Math.max(0, Math.min(kalan - yedekte, araKaldi <= 1 ? kalan - yedekte : esik === 58 || esik === 91 ? 2 : 1, 3));
@@ -1443,7 +1445,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     return null;
   }
   function taktikKarar(t, menajer) {
-    if (M.dzSay[t] >= 2 || M.penaltilar || (menajer && (M.planVar(t) || T[t].deg))) return;   // menajerin maç planı yardımcının kararından önce gelir
+    if (M.dzSay[t] >= 2 || M.penaltilar || (menajer && (!M.asistanTaktik[t] || M.planVar(t)))) return;   // izin yoksa menajerin dizilişine ve zihniyetine dokunulmaz; menajerin maç planı yardımcının kararından önce gelir
     const plan = taktikPlani(t); if (!plan) return;
     if (rnd() > 0.45 + (T[t].yardimci ?? 10) * 0.03) return;   // yardımcı antrenörün maçı okuması: zayıf yardımcı geç kalır
     const [dz, neden, zh] = plan;

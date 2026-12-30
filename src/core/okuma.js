@@ -41,7 +41,7 @@ export function hocaOkur(D, kar, kid) {
    Çarpan 5: önlem 24 oturmuş haftada söner. Hiç değişmeyen 4-3-3, önlem ve ekol açık − ikisi de kapalı, eşli maç, %95 aralık: ilk sezon +0,06 (−0,04…+0,17; 1009), 2-3. sezon +0,00 (−0,07…+0,08; 2012);
    ev avantajı kapalıyken +0,10 (−0,01…+0,20) ve +0,10 (+0,02…+0,18) puan. */
 export const direnc = (kar, tak, fark) => Math.min(1, ekolPay(kar, tak) * 5 + Math.max(0, Math.min(1, -fark / 12)) * 0.5);
-export const onlemAl = (D, kar, kid, tak, fark) => { if (kar?.oturma?.kapali) return null; const o = hocaOkur(D, kar, kid); if (!o) return null; const k = 1 - direnc(kar, tak, fark); return { ...o, guc: o.guc * k, etkisiz: k < 0.25 }; };
+export const onlemAl = (D, kar, kid, tak, fark) => { if (kar?.oturma?.kapali) return null; const o = hocaOkur(D, kar, kid); if (!o) return null; const k = 1 - direnc(kar, tak, fark); return { ...o, guc: o.guc * k, etkisiz: k < 0.25, kadro: ekolPay(kar, tak) * 5 < 0.75 }; };   // kadro: önlemi tek başına ekol değil, kadro üstünlüğüyle birlikte söndürüyor
 /* motora giden önlem (rakibin paketine konur) */
 export const onlemMotor = o => o ? { ...(o.etkisiz ? { etkisiz: 1 } : {}), guc: o.guc, ...(o.duzen ? { dz: o.duzen.dz, z: o.duzen.z, p: o.duzen.p } : {}), ...(o.kanat ? { yan: o.kanat.yan, g: o.kanat.g } : {}) } : null;
 
@@ -49,6 +49,7 @@ const ZH = { savunma: ['savunma ağırlıklı', 'defensive'], dengeli: ['dengeli
 /* rakip raporu satırları: [işaret, yazı]. tak: bu maçta sahaya çıkacak taktiğimiz */
 export function okumaSatir(o, tak, fark) {
   if (!o) return []; const L = [], d = o.duzen, k = o.kanat;
+  if (o.etkisiz && o.kadro) return [['+', T(`${o.hoca} bizi izlemiş ve önlem almış ama oyunumuzu bozamıyorlar: kadromuz onlardan güçlü, takım da bu düzene alışıyor. Aynen devam.`, `${o.hoca} has been watching us and has a plan, but they cannot break our game: our squad is stronger than theirs and the team is settling into this system. Carry on.`)]];
   if (o.etkisiz) return [['+', T(`${o.hoca} bizi izlemiş ve önlem almış ama oyunumuzu bozamıyorlar: takım bu düzeni ezbere oynuyor. Aynen devam.`, `${o.hoca} has been watching us and has a plan, but they cannot break our game: the team know this system by heart. Carry on.`)]];
   if (d) { const ayni = tak.dizilis === d.dz && (tak.zihniyet || 'dengeli') === d.z && (tak.pres || 'orta') === d.p;
     const bas = T(`${o.hoca} bizi izlemiş: son ${d.m} maçın ${d.n === d.m ? 'hepsinde' : d.n + ' tanesinde'} ${d.dz}, ${ZH[d.z]?.[0] || d.z} ve ${PR[d.p]?.[0] || d.p} ile çıktık.`, `${o.hoca} has been watching us: in ${d.n === d.m ? 'all' : d.n} of our last ${d.m} matches we played ${d.dz}, ${ZH[d.z]?.[1] || d.z}, with ${PR[d.p]?.[1] || d.p}.`);

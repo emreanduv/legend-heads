@@ -77,7 +77,7 @@ import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
-import { otoDegTercihi } from './mac/tercih.js';
+import { otoTaktikTercihi } from './mac/tercih.js';
 import * as SZ from './core/sezon.js';
 import { motorKur } from './mac/motor.js';
 import { depoOku, depoYaz, depoSil } from './core/depo.js';
@@ -1464,7 +1464,7 @@ const EYLEM = {
     };
     const hava = macHavasi(D, fikstur, evId, depId, S.kariyer.gun);              // G131: tarih, ülke ve maça göre (aynı maç hep aynı hava)
     if (mod === 'hizli') {                                     // ekransız: aynı motor, sonuç anında
-      const M = motorKur({ takimlar, uzatmaFark, hava }); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); kkIsaret({ adim: null }); return;
+      const M = motorKur({ takimlar, uzatmaFark, hava }); M.menajer = benIdx; M.asistanTaktik[benIdx] = otoTaktikTercihi(); M.adlar(evK.kisa, depK.kisa); M.baslat(0); M.sonucaGit(); bitince(M.sonuc()); kkIsaret({ adim: null }); return;
     }
     macAc({ kok: macKok, ev: evK, dep: depK, evXI: takimlar[0].xi, depXI: takimlar[1].xi, takimlar, yonetici: benIdx, mod, benim: benIdx, uzatmaFark, hava, basSaat: +String(fikstur?.zaman || '').slice(11, 13) || 20, bitince, cikis: () => render(), gorunum: UI.kkKlasik ? 'klasik' : gorunumOku(), dil: DIL.kod, canli: canliTabloHazirla(sz, D, fikstur), moral: id => moralAl(S.kariyer, id) });
   },
