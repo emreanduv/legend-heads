@@ -7,6 +7,7 @@
    - Maçlar aynı motorla oynanır, izlenir ya da hızlı sonuçlanır. Diğer gruplar ve rakipler güce göre simüle edilir.
    - Federasyonun güveni her maçta ve her eleme/turnuva sonunda beklentiye göre değişir; çok düşerse görevden alınırsın.
    Bütün durum kar.milli'dedir (kariyer kaydıyla birlikte saklanır). */
+import { evUygula } from './evsahibi.js';
 import { rng, hash, clamp } from './rng.js';
 import { T, DILK } from './metin.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
@@ -292,7 +293,7 @@ export function macHazirla(S, x) {
   const rak = { ...paketKur(D, rakipKadro(D, x.rak, gun)), yardimci: 12 };
   const biz = takimKimligi(m.uy), onlar = takimKimligi(x.rak);
   const benEv = x.ev;
-  return { takimlar: benEv ? [ben, rak] : [rak, ben], ev: benEv ? biz : onlar, dep: benEv ? onlar : biz, benIdx: benEv ? 0 : 1, uzatmaFark: x.tur === 'ko' ? 0 : null };
+  return { takimlar: evUygula(benEv ? [ben, rak] : [rak, ben], x.tarafsiz ? null : { k: 1 }), ev: benEv ? biz : onlar, dep: benEv ? onlar : biz, benIdx: benEv ? 0 : 1, uzatmaFark: x.tur === 'ko' ? 0 : null };
 }
 export function hizliOyna(S, x) {
   const H = macHazirla(S, x), r = rng(hash('mtsim' + x.id));

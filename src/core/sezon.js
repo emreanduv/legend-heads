@@ -279,7 +279,7 @@ export function raporKur(x) {
   for (const [t, id, not] of x.notlar || []) n.set(id, [t, id, not]);
   const r2 = v => Array.isArray(v) ? v.map(y => Math.round(y * 100) / 100) : v;
   return { n: [...n.values()], k: (x.kartlar || []).filter(k => k[1]).map(k => k.slice(0, 4)), d: (x.degisimler || []).map(d => d.slice(0, 4)),
-    i: { topla: x.topla, sut: x.sut, isabet: x.isabet, xg: r2(x.xg), korner: x.korner, faul: x.faul, ofsayt: x.ofsayt, pas: x.pas, ipas: x.isabetliPas, kilit: x.kilit, net: x.net, topk: x.topKapma, ara: x.araya, ...(x.bolge ? { bol: x.bolge } : {}), ...(x.onlem?.some(Boolean) ? { onl: x.onlem } : {}), ...(x.arka?.some(Boolean) ? { ark: x.arka } : {}) }, ...(x.sutlar?.length ? { sh: x.sutlar.filter(z => z[6] <= 120).slice(0, 60) } : {}), ...(x.oyist?.length ? { o: istSikistir(x.oyist) } : {}), ...(x.uz ? { uz: x.uz } : {}) };
+    i: { topla: x.topla, sut: x.sut, isabet: x.isabet, xg: r2(x.xg), korner: x.korner, faul: x.faul, ofsayt: x.ofsayt, pas: x.pas, ipas: x.isabetliPas, kilit: x.kilit, net: x.net, topk: x.topKapma, ara: x.araya, ...(x.bolge ? { bol: x.bolge } : {}), ...(x.onlem?.some(Boolean) ? { onl: x.onlem } : {}), ...(x.arka?.some(Boolean) ? { ark: x.arka } : {}), ...(x.ev ? { ev: x.ev } : {}) }, ...(x.sutlar?.length ? { sh: x.sutlar.filter(z => z[6] <= 120).slice(0, 60) } : {}), ...(x.oyist?.length ? { o: istSikistir(x.oyist) } : {}), ...(x.uz ? { uz: x.uz } : {}) };
 }
 
 /* ---------- senin maçının sonucu ---------- */

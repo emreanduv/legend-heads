@@ -61,6 +61,7 @@ import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark, hocaAl } from './core/hocalar.js';
+import { evAvantaj, evUygula } from './core/evsahibi.js';
 import { onlemAl, onlemMotor, izYaz } from './core/okuma.js';
 import { oturmaAl, oturmaMotor, sahayaCik, rakipOturma } from './core/oturma.js';
 import { planAl, planYaz, planMotor, taktikOzu } from './core/macPlani.js';
@@ -1388,7 +1389,7 @@ const EYLEM = {
     }
     if (fikstur && S.kariyer.gun) rakP.onlem = onlemMotor(onlemAl(D, S.kariyer, rakip.id, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)));   // rakip hoca oynanmış maçlarımızı izlemiş olabilir
     benP.plan = planMotor(S.kariyer, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
-    const takimlar = benEv ? [benP, rakP] : [rakP, benP];
+    const takimlar = evUygula(benEv ? [benP, rakP] : [rakP, benP], evAvantaj(D, S.kariyer, evId, fikstur));   // seyirci, stat ve iç saha formu
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
     const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
