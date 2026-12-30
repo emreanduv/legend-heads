@@ -9,7 +9,7 @@
    - Teknik direktörün istediği ek kondisyoner / fizyoterapist / antrenör ilgili alanı +1 güçlendirir (en çok +2).
    - Her scout her hafta kendi pazarından rapor yazar; raporlar Scout merkezine düşer, gelecek vaat edenler SD listesine girer. */
 import { rng, hash, clamp } from './rng.js';
-import { T, paraYazi } from './metin.js';
+import { A, T, paraYazi } from './metin.js';
 import { isimUret } from './dunya.js';
 import { personelHazirla, ROLLER, ekipMaasi } from './ekip.js';
 import { altKod } from './altlig.js';
@@ -35,7 +35,7 @@ export const ODAK = { lig: [() => T('Lig', 'League'), '🏆'], genc: [() => T('L
 export function odakAdi(D, od) {
   if (!od) return '—';
   const h = od.tur === 'ulke' ? (od.ad || od.hedef) : D.ligler[od.hedef]?.ad || od.hedef;
-  return `${ODAK[od.tur]?.[1] || ''} ${ODAK[od.tur]?.[0]() || ''}: ${h}`;
+  return `${ODAK[od.tur]?.[1] || ''} ${ODAK[od.tur]?.[0]() || ''}: ${A(h)}`;   // lig ve ülke adı da oyunun dilinde
 }
 function varsayilanOdaklar(D, K) {
   const lk = K.lig, ust = lk.slice(0, 2), alt = altKod(ust);
