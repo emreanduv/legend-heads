@@ -94,6 +94,8 @@ export const ROL = {
 };
 export const rolGrubu = m => m === 'KL' ? 'KL' : (m === 'SĞB' || m === 'SLB') ? 'bek' : m === 'STP' ? 'STP' : m === 'DOS' ? 'DOS' : m === 'MOS' ? 'MOS' : m === 'OOS' ? 'OOS' : m === 'SF' ? 'SF' : 'kanat';
 export const rolBul = (m, k) => (ROL[rolGrubu(m)] || []).find(r => r[0] === k) || null;
+/* 4.34 ölçümü, 4-3-3, aynı tohumla eşli maçlar (± standart hata, maç başına): kanatlar ve santrfor ileri uç +0,24 ±0,05 gol, +0,08 ±0,05 yenen, +0,11 ±0,06 puan (960);
+   üç iki yönlü orta saha: şutları 1,5 → 3,3, yenen gol beklentisi +0,14 ±0,04, puan +0,02 ±0,07 (640); ikisi birlikte açık maç: +0,21 gol, +0,30 yenen, −0,06 ±0,06 puan (960) */
 /* özelliklere göre en uygun rol (yapay zekâ kulüpleri ve asistan için) */
 export function rolOner(o) {
   const z = o.oz || {}, g = rolGrubu(o.mevki), p = (...k) => k.reduce((t, x) => t + (z[x] || 10), 0) / k.length;

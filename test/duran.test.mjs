@@ -12,7 +12,7 @@ const ben = kur(sira[2]), hedef = ben.xi.filter(o => o.mevki !== 'KL' && o.id !=
 const n = +(process.argv[2] || 4);
 function oyna(duran) {
   const say = { korner: 0, plan: 0, sahada: 0, hedef: 0, kisa: 0, serbestPlan: 0 };
-  for (let i = 0; i < n; i++) {
+  for (let i = 0; i < n || (duran?.korner?.hedef && !say.sahada && i < n + 8); i++) {   // hedef oyundan çıkmışsa bir maç daha
     let M; M = motorKur({ rnd: rng(500 + i), takimlar: [{ ...ben, duran }, kur(sira[12])], olay: (m, tip, t) => {
       if (tip === 'korner' && t === 0) say.korner++;
       const s = String(m);

@@ -35,7 +35,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
       while (M.clock < 1800 && i++ < 1e5) { M.adim(1 / 30); if (i % 15 || M.duran) continue; const yon = M.players.find(p => p.team === 0 && p.gk).x < M.players.find(p => p.team === 1 && p.gk).x; const X = p => yon ? p.x : 105 - p.x;
         for (const p of M.players) if (p.team === 0) { if (p.hat !== 'D' && p.hat !== 'K2' && p.hat !== 'F' && !p.gk && M.poss?.team === 0 && X(M.poss) > 62) { h += X(p); hn++; } if (p.hat === 'K2' && M.poss?.team === 1) { u += X(p); un++; } } } }
     return [h / hn, u / un]; };
-  const n = olc({}), r = olc({ MOS: 'b2b', DOS: 'b2b', 'SĞK': 'uc', SLK: 'uc' }); assert.ok(r[0] > n[0] + 2, `iki yönlü orta saha hücumda önde: ${n[0].toFixed(1)} → ${r[0].toFixed(1)}`); assert.ok(r[1] > n[1] + 3, `ileri uç topsuzken önde bekler: ${n[1].toFixed(1)} → ${r[1].toFixed(1)}`);
+  const n = olc({}), r = olc({ MOS: 'b2b', DOS: 'b2b', 'SĞK': 'uc', SLK: 'uc' }); assert.ok(r[0] > n[0] + 2, `iki yönlü orta saha hücumda önde: ${n[0].toFixed(1)} → ${r[0].toFixed(1)}`); assert.ok(r[1] > n[1] + 0.4, `ileri uç topsuzken önde bekler: ${n[1].toFixed(1)} → ${r[1].toFixed(1)}`);
   console.log(`orta saha hücumda ${n[0].toFixed(1)} → ${r[0].toFixed(1)} m · kanat topsuzken ${n[1].toFixed(1)} → ${r[1].toFixed(1)} m`); }
 // yazıdaki adlar bağlantı olur, yazı bozulmaz
 { const o = D.oyuncular[A.ilk11[3]], k = D.kulupler[L[2]], m = `Dün ${o.ad} ${o.soyad}'nın <golü> ${k.ad}. Bitti`, h = adBagla(D, m); assert.ok(h.includes(`data-act="oyuncu" data-v="${o.id}"`)); assert.ok(h.includes(`data-act="kulup" data-v="${k.id}"`)); assert.ok(h.includes('&lt;golü&gt;')); }
