@@ -346,6 +346,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     return clamp(risk, 0, 0.95);
   }
+  /* menajerin "daha çok şut" emri: ceza sahası dışında şutun değeri pas ve çalımın çok altındadır, yalnız çarpan kararı değiştirmez (test/talimat). Rol ve alışkanlık bunu almaz */
+  const cokSut = (p, d) => T[p.team].talimat?.[p.o?.id]?.sut > 0 && d < 30 ? 0.1 * clamp((d - 8) / 8, 0, 1) : 0;
   function secenekler(p) {
     const t = p.team, c = B[t], [prx, pry] = rel(t, p.x, p.y), ol = c.ol, bsk = baski(p);
     const S = [], kayip = (x, y) => 0.45 * deger(1 - t, x, y);
@@ -355,7 +357,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       let g = xG(t, p.x, p.y, bsk);
       const dG = hyp(L - prx, 34 - pry);
       if (dG > 21) g *= 0.8 + p.a.uzs * 0.6;
-      S.push({ tip: 'sut', u: (g * 3.4 + (dG < 12 ? 0.1 : dG < 20 ? 0.06 : dG < 26 ? 0.02 : 0)) * (1 + zih(t) * 0.15) * (1 + tal(p, 'sut') * 0.45) + (p.o && dG > 16 && dG < 30 ? (alis(p.o).sut || 0) * 0.07 : 0) });   // uzaktan şut alışkanlığı
+      S.push({ tip: 'sut', u: (g * 3.4 + (dG < 12 ? 0.1 : dG < 20 ? 0.06 : dG < 26 ? 0.02 : 0)) * (1 + zih(t) * 0.15) * (1 + tal(p, 'sut') * 0.45) + (p.o && dG > 16 && dG < 30 ? (alis(p.o).sut || 0) * 0.07 : 0) + cokSut(p, dG) });   // uzaktan şut alışkanlığı
     }
     // paslar
     for (const q of takim(t)) {
