@@ -1400,17 +1400,17 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     for (let t = 0; t < 2; t++) {
       const p = T[t].plan; if (!p) continue;
       const m = dk(), k = kuralBul(p, M.skor[t] - M.skor[1 - t], m); if (!k || k === planSon[t]) continue;
-      const once = oz(t), is = p[k].is, ikide = p[planSon[t]]?.is === 'iki' && M.dz[t] === p.iki.dizilis; planSon[t] = k;
-      oyna(t, is === 'iki' ? p.iki : is === 'ilk' ? planIlk[t] : { ...(ikide ? planIlk[t] : once), zihniyet: is });   // öndeyken 2. taktiğe geçtik, gol yedik: "hücuma çık" ilk dizilişle uygulanır
+      const once = oz(t), is = p[k].is; planSon[t] = k;
+      oyna(t, is === 'iki' ? p.iki : is === 'ilk' ? planIlk[t] : { ...once, zihniyet: is });   // hücum / dengeli / savunma yalnız zihniyeti değiştirir: sahada hangi taktik varsa o kalır
       if (JSON.stringify(once) === JSON.stringify(oz(t))) continue;   // zaten öyle oynuyorduk
       const kr = PLAN_KURAL.find(x => x[0] === k), a = PLAN_IS.find(x => x[0] === is), dz = is === 'iki' || is === 'ilk' ? ` (${M.dz[t]})` : '';
       const tr = `${kr[1]}, ${m}. dakika: ${a[1]}${dz}`, en = `${kr[2]}, minute ${m}: ${a[2]}${TC(M.dz[t]) === M.dz[t] ? dz : dz.replace(M.dz[t], TC(M.dz[t]))}`;
-      M.planBilgi[t] = { kural: k, dk: m, tr, en, once };
+      M.planBilgi[t] = { kural: k, dk: m, tr, en, once, sonra: oz(t) };
       yaz(TR_EN(`📋 Maç planı devrede · ${tr}`, `📋 Match plan in action · ${en}`), 'taktik', t);
     }
   }
-  /* planı geri al: önceki taktiğe döner, plan bu maçta bir daha devreye girmez */
-  M.planGeri = t => { const b = M.planBilgi[t]; T[t].plan = null; M.planBilgi[t] = null; if (b) { oyna(t, b.once); yaz(TR_EN('📋 Maç planı bırakıldı', '📋 Match plan dropped'), 'taktik', t); } };
+  /* planı geri al: plan bu maçta bir daha devreye girmez. Yalnız hâlâ planın bıraktığı değerde duran alanlar geri alınır; menajerin sonradan elle değiştirdiği kalır */
+  M.planGeri = t => { const b = M.planBilgi[t]; T[t].plan = null; M.planBilgi[t] = null; if (b) { const s = oz(t), ayni = k => JSON.stringify(s[k] ?? null) === JSON.stringify(b.sonra[k] ?? null); for (const k in s) if (ayni(k)) s[k] = b.once[k]; oyna(t, s); yaz(TR_EN('📋 Maç planı bırakıldı', '📋 Match plan dropped'), 'taktik', t); } };
   M.taktikPlani = taktikPlani; M.degisiklikPlani = degisiklikPlani;   // kulübedeki öneriler için (yalnız okur, maçı değiştirmez)
   /* ---------- penaltı atışları: sırayla (5'er, sonra tek tek), her vuruş bir olay ---------- */
   function penaltiBasla() {

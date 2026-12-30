@@ -5,7 +5,7 @@ import { DIZILIS, oyunOner } from './taktik.js';
 
 export const PLAN_KURAL = [['onde', 'Öndeysek', 'If we lead'], ['geride', 'Gerideysek', 'If we trail'], ['sonra', 'Skor ne olursa olsun', 'Whatever the score']];
 export const PLAN_DK = [15, 30, 46, 55, 60, 65, 70, 75, 80, 85];
-export const PLAN_IS = [['', 'Bir şey yapma', 'Do nothing'], ['iki', '2. taktiğe geç', 'Switch to tactic 2'], ['hucum', 'Hücuma çık', 'Attack'], ['dengeli', 'Dengeli oyna', 'Play balanced'], ['savunma', 'Savunmaya çekil', 'Defend'], ['ilk', 'İlk taktiğe dön', 'Back to the first tactic']];
+export const PLAN_IS = [['', 'Bir şey yapma', 'Do nothing'], ['iki', '2. taktiğe geç', 'Switch to tactic 2'], ['hucum', 'Hücuma çık', 'Attack'], ['dengeli', 'Dengeli oyna', 'Play balanced'], ['savunma', 'Savunmaya çekil', 'Defend'], ['ilk', 'İlk taktiğe dön', 'Back to tactic 1']];
 const ZH = ['savunma', 'dengeli', 'hucum'], PR = ['dusuk', 'orta', 'yuksek'], ILK = { onde: { dk: 75, is: 'savunma' }, geride: { dk: 65, is: 'hucum' }, sonra: { dk: 80, is: '' } };
 
 export const taktikOzu = T => ({ dizilis: T.dizilis, zihniyet: T.zihniyet || 'dengeli', pres: T.pres || 'orta', oyun: T.oyun ? { ...T.oyun } : null });
