@@ -114,6 +114,7 @@ import { scoutEkran } from './ui/scout.js';
 import { kadroBildirEkran } from './ui/kadroBildir.js';
 import { teknikEkipEkran } from './ui/teknikEkip.js';
 import * as TE from './core/teknikEkip.js';
+import * as PZ from './core/personelPazari.js';
 import * as SC from './core/scout.js';
 import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
@@ -1004,6 +1005,8 @@ const EYLEM = {
   scDaha: () => { UI.scN = (UI.scN || 60) + 60; render(); },
   teIste: () => { const F = UI.teF || {}; const [tur, hedef] = String(F.odak || '').split(':'); const od = hedef ? { tur, hedef, ad: tur === 'ulke' ? MT.ulkeAd(hedef) : undefined } : null;
     const x = TE.ekIste(S, F.rol || 'scout', od); UI.bildirim = x.metin; if (x.ok) postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: `👥 ${x.uye.ad} göreve başladı`, metin: x.metin }); kariyerYaz(S.kariyer); dunyaKaydet?.(); render(); },
+  pzBas: v => { const [id, oz] = v.split(':'), x = PZ.basYap(S, id, oz); UI.bildirim = x.metin; if (x.ok) postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT(`👥 ${x.ad} göreve başladı`, `👥 ${x.ad} has started`), metin: x.metin }); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
+  pzEk: v => { const [id, oz] = v.split(':'), x = PZ.ekYap(S, id, oz); UI.bildirim = x.metin; if (x.ok) postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT(`👥 ${x.ad} göreve başladı`, `👥 ${x.ad} has started`), metin: x.metin }); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
   teCikar: v => { UI.bildirim = TE.uyeCikar(S, v); kariyerYaz(S.kariyer); dunyaKaydet?.(); render(); },
   scGorevVer: () => { const G = UI.scG || {}; UI.bildirim = SC.gorevVer(S, { tur: G.tur || 'genc', hedef: G.hedef || null, ay: +G.ay || 2 }); kariyerYaz(S.kariyer); render(); },
   scGorevBitir: v => { SC.gorevBitir(S, v); kariyerYaz(S.kariyer); render(); },
