@@ -317,7 +317,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         const kanat = r === 'SĞK' || r === 'SLK', uzakKanat = sag ? kanatSol : kanatSag;
         if (uzakKanat && c.bx > 72) { rx = Math.min(c.ol - 0.6, 96); ry = sag ? 29 : 39; }
         else { rx = Math.min(c.ml + (kanat ? 18 : 12) + z * 2, c.ol - 1); ry = sag ? 5 : 63; }
-        if (tal(p, 'uc') > 0) { rx = c.ol - 1.2; ry = 34 + (p.by - 34) * 0.5; }   // ileri uç: son adamın omzunda, içeride
+        if (tal(p, 'uc') > 0 && !(uzakKanat && c.bx > 72)) { rx = c.ol - 1.2; ry = (uzakKanat || c.bx > 78) ? (sag ? 22 : 46) : (sag ? 12 : 56); }   // ileri uç: son adamın omzunda; top gelene kadar bekle stoper arasında, sonra ceza sahasında
         else if (tal(p, 'ic') && !(uzakKanat && c.bx > 72)) { ry = 34 + (ry - 34) * 0.55; rx = Math.min(rx + 3, c.ol - 1); }   // içe kat eden kanat
       } else if (r === 'SF') {
         const tek = p.tekSF;
@@ -333,7 +333,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       if (p.hat === 'D') rx = c.dl + (r === 'STP' ? 0 : 1);
       else if (r === 'DOS') rx = c.ml - 4;
       else if (r === 'OOS') rx = c.ml + 4;
-      else if (r === 'SĞK' || r === 'SLK') rx = tal(p, 'uc') > 0 ? c.fl : c.ml + 3;
+      else if (r === 'SĞK' || r === 'SLK') rx = tal(p, 'uc') > 0 ? (c.fl + c.ml + 3) / 2 : c.ml + 3;
       else if (r === 'SF') rx = c.fl - (p.baglanti && !(tal(p, 'uc') > 0) ? 3 : 0);
       else rx = c.ml;
       ry = 34 + (p.by - 34) * (z < 0 ? 0.6 : 0.72) + (c.by - 34) * 0.42 + onlemS[p.team].yan * (T[p.team].onlem?.etkisiz ? 0 : KAYMA);
