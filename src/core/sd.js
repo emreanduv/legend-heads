@@ -1,7 +1,7 @@
 /* Sportif Direktör: her kulübün transfer ve sözleşme beyni.
    İhtiyaç (mevki, kalite, yaş) + bütçe + takım dengesi → aday → pazarlık (kulüp ve oyuncu) → transfer.
    Gerçek dünyadan gelen transferler ilgili kulübün SD'sine "öncelikli hedef" olarak düşer; sonuç garanti değildir. */
-import { T, A, C } from './metin.js';
+import { T, A, C, DILK } from './metin.js';
 import { clamp, rng, hash } from './rng.js';
 import { oyuncuUret, isimUret, degerHesapla, maasHesapla, kulupGucu, yuvarla, yasHesapla , EKO } from './dunya.js';
 import { KADRO_DUZENI, MEVKI } from '../data/ozellikler.js';
@@ -729,4 +729,4 @@ export function tavsiyeDegerlendir(D, K, o, yon = YONERGE_VARSAYILAN, dz = null)
   const ozet = engel || (karar === 'liste' ? T('Takip listesine aldım. Transfer döneminde ilk iş onunla ilgileneceğim.', 'Added to the shortlist. He will be my first priority in the window.') : T('Listeye almıyorum: ', 'Not adding him: ') + (g.filter(x => x.t === '-').map(x => { const m = x.m.replace(/\.$/, ''); return T(m[0].toLocaleLowerCase('tr'), m[0].toLowerCase()) + m.slice(1); }).slice(0, 2).join('; ') || T('kadromuza katkısı yeterli görünmüyor', 'he would not add enough to our squad')) + '.');
   return { pid: o.id, karar, ozet, gerekce: g, ucret, maas, algi, ihtimal: Math.round(ihtimal * 100), tarih: D.sezon };
 }
-const para_ = v => v >= 1e6 ? '€' + (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' M' : v >= 1e4 ? '€' + Math.round(v / 1e3) + ' B' : '€' + Math.round(v).toLocaleString('tr-TR');
+const para_ = v => DILK.en ? (v >= 1e6 ? `€${(v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 1 })}m` : v >= 1e4 ? `€${Math.round(v / 1e3)}k` : `€${Math.round(v).toLocaleString('en-GB')}`) : v >= 1e6 ? '€' + (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' M' : v >= 1e4 ? '€' + Math.round(v / 1e3) + ' B' : '€' + Math.round(v).toLocaleString('tr-TR');

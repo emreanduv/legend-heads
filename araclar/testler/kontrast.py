@@ -121,7 +121,8 @@ SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok =
   window.__trk = new Set([...tr].filter(w => w.length > 2 && !en.has(w) && !en.has(w.replace(/ı/g, 'i')) && !ad.has(w))); return window.__trk.size; }"""
 TURKCE = r"""() => { const k = /(^|[^\p{L}'’])(ve|ile|bir|bu|için|yok|maç|maçı|maçın|maçlar|oyuncu|oyuncusu|kulüp|kulüpler|takım|takımı|takımlar|sezon|sezonu|sonu|devre|uzatmalara|soyunma|sahada|çıkacak|girecek|kadro|yedek|yedekler|kupa|kupası|ligi|hafta|sakat|sözleşme|sözleşmesi|değil|sonra|önce|değişiklik|değişikliği|kaydet|gelen|giden|kiralık|asist|yıl|puan|bütçe|görüşme|beklenti|itibar|oynayamayacaklar|otomatik|cezalı|ceza|isabetli|elendi|yeniden)(?=$|[^\p{L}])/iu, o = new Set();
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.replace(/@\S+/g, '') /* kullanıcı adı çevrilmez */.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90)); }
+  while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.replace(/@\S+/g, '') /* kullanıcı adı çevrilmez */.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90));
+    if (/€\s?[\d.,]+ ?B(?!\p{L})/u.test(t) && !e.closest('script,style')) o.add('bin "B" kaldı, İngilizcede milyar okunur: ' + t.slice(0, 90)); }   /* çevrilmez işaretli alan da bakılır */
   return [...o]; }"""
 
 def kos(ayar):
@@ -207,6 +208,15 @@ def kos(ayar):
         for v in pg.evaluate("() => { const D = CBM.S.D, K = CBM.S.kariyer.kulup, L = Object.values(D.oyuncular); return [L.find(o => o.kulup === K).id, L.find(o => o.kulup && o.kulup !== K).id] }"):
             yap("oyuncu", v, 100); olc("oyuncu kartı", True, az=100)
         yap("mzkAc", str(v), 100); pencere("transfer görüşmesi", ".kyt-kutu", 8, True); yap("mdKapat")
+        # görüşmenin öbür aşamaları: taksitli teklif, sözleşme, uzatma, opsiyonlu ve opsiyonsuz kiralık (tutarlar bin ve milyonlu)
+        biz = pg.evaluate("Object.values(CBM.S.D.oyuncular).find(o => o.kulup === CBM.S.kariyer.kulup).id"); ops = {"bedel": 4700000, "kira": 275000}
+        for ad, m in (("taksitli teklif", {"asama": "teklif", "ucret": 4700000, "taksit": 3}), ("sözleşme", {"asama": "sozlesme", "ucret": 850000, "taksit": 2, "maas": 22000, "yil": 3, "rol": "rotasyon", "imza": 180000}),
+                      ("uzatma", {"pid": biz, "asama": "uzat", "maas": 22000, "yil": 2}), ("kiralık opsiyonlu", {"asama": "sozlesme", "kiralik": True, "ucret": 0, "maas": 22000, "yil": 1, "rol": "ilk11", "ops": ops, "opsiyon": True}),
+                      ("kiralık opsiyonsuz", {"asama": "sozlesme", "kiralik": True, "ucret": 0, "maas": 22000, "yil": 1, "rol": "ilk11", "ops": ops, "opsiyon": False})):
+            modal("görüşme " + ad, {"tip": "muzakere", "pid": v, **m}, 8)
+        pg.evaluate("p => { CBM.S.D.oyuncular[p].kiralik = { sahip: '-', donus: 0, opsiyon: 850000 } }", biz); yap("oyuncu", biz, 100); olc("oyuncu kartı, opsiyonlu kiralık", True, az=100)
+        if not pg.evaluate("!!document.querySelector('[data-act=opsiyon]')"): eksik("opsiyon paneli")
+        pg.evaluate("p => { delete CBM.S.D.oyuncular[p].kiralik }", biz)
         # takım rengi üstündeki yazılar: bütün kulüplerin kart başlığı, çipi ve rozeti
         yap("kulup", pg.evaluate("CBM.S.kariyer.kulup"), 100); olc("kulüp kartı", True, az=36)
         for v in pg.evaluate("() => { const g = new Set(); return Object.values(CBM.S.D.kulupler).filter(k => !g.has(k.renk1) && g.add(k.renk1)).map(k => k.id) }"):

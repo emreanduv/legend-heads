@@ -1,4 +1,5 @@
 /* Ortak HTML parçaları */
+import { DILK } from '../core/metin.js';
 export const MASCOT=`<svg viewBox="0 0 124 124" class="mascot" aria-hidden="true"><rect x="3" y="3" width="118" height="118" rx="30" fill="#f6efe1"/><rect x="11" y="11" width="102" height="102" rx="24" fill="#3e9a4c"/><circle cx="62" cy="56" r="33" fill="#f6efe1"/><g transform="translate(62 58) scale(1)" fill="#1d2b38"><g transform="rotate(45)"><rect x="-3" y="-27" width="6" height="40" rx="2"/><rect x="-11" y="12" width="22" height="5" rx="2"/><rect x="-2.5" y="17" width="5" height="10" rx="2"/></g><g transform="rotate(-45)"><rect x="-3" y="-27" width="6" height="40" rx="2"/><rect x="-11" y="12" width="22" height="5" rx="2"/><rect x="-2.5" y="17" width="5" height="10" rx="2"/></g></g><path d="M30 92h64l-7 15H37z" fill="#d33a2e"/><text x="62" y="104" text-anchor="middle" font-size="11" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">CHAMPION</text></svg>`;
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,6 +39,10 @@ export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="bac
 
 /* Para: €12,5 M · €850 B · €4.500 */
 export function para(v) {
+  if (DILK.en) {   // "B" İngilizcede milyar okunur: bin k, milyon m; çevirici buna dokunmaz
+    if (v >= 1e6) return '€' + (v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + 'm';
+    return v >= 1e4 ? '€' + Math.round(v / 1e3).toLocaleString('en-GB') + 'k' : '€' + Math.round(v).toLocaleString('en-GB');
+  }
   if (v >= 1e6) return '€' + (v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + ' M';
   if (v >= 1e4) return '€' + Math.round(v / 1e3).toLocaleString('tr-TR') + ' B';
   return '€' + Math.round(v).toLocaleString('tr-TR');
