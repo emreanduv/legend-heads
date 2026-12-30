@@ -61,7 +61,7 @@ import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark, hocaAl } from './core/hocalar.js';
-import { hocaOkur, onlemMotor, izYaz } from './core/okuma.js';
+import { onlemAl, onlemMotor, izYaz } from './core/okuma.js';
 import { oturmaAl, oturmaMotor, sahayaCik, rakipOturma } from './core/oturma.js';
 import { planAl, planYaz, planMotor, taktikOzu } from './core/macPlani.js';
 import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
@@ -1386,7 +1386,7 @@ const EYLEM = {
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
       benP.otur = oturmaMotor(o, T0); if (benP.otur) rakP.otur = oturmaMotor(rakipOturma(D, rakip.id, rakT, { hocaGun: hocaAl(D, S.kariyer, rakip.id)?.gun, gun: S.kariyer.gun }), rakT);
     }
-    if (fikstur && S.kariyer.gun) rakP.onlem = onlemMotor(hocaOkur(D, S.kariyer, rakip.id));   // rakip hoca oynanmış maçlarımızı izlemiş olabilir
+    if (fikstur && S.kariyer.gun) rakP.onlem = onlemMotor(onlemAl(D, S.kariyer, rakip.id, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)));   // rakip hoca oynanmış maçlarımızı izlemiş olabilir
     benP.plan = planMotor(S.kariyer, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const takimlar = benEv ? [benP, rakP] : [rakP, benP];
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;

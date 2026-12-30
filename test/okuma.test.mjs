@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { dunyaUret } from '../src/core/dunya.js';
 import { rakipTaktik } from '../src/core/taktik.js';
 import { hocaAl } from '../src/core/hocalar.js';
-import { izYaz, hocaOkur, onlemMotor, okumaSatir, okurluk, OKUR } from '../src/core/okuma.js';
+import { izYaz, hocaOkur, onlemAl, onlemMotor, okumaSatir, okurluk, OKUR } from '../src/core/okuma.js';
+import { oturmaAl, haftalikOturma, ekolPay, oturmaMotor, sahayaCik, EKOL_TAM, EKOL_GUC } from '../src/core/oturma.js';
 import { cozumle, raporOku } from '../src/mac/cozumleme.js';
 import { raporKur } from '../src/core/sezon.js';
 import { motorKur } from '../src/mac/motor.js';
@@ -37,4 +38,13 @@ assert.equal(onlemMotor(null), null); const top = M => M.players.filter(p => p.t
 // maç sonu: "Neden böyle oldu?" her durumda yazar, kayıttan da okunur
 for (const [t, y] of [[A, '-'], [{ ...A, pres: 'yuksek', oyun: { genis: 1 } }, '+']]) { const M = kur(on, t); M.sonucaGit(); const s = M.sonuc(), m = { s: s.skor, goller: [] }, rap = JSON.parse(JSON.stringify(raporKur(s)));
   for (const z of [cozumle(s, 0), cozumle(raporOku(m, rap), 0)]) assert.ok(z.some(q => q.y === y && /Rakip hoca/.test(q.tr) && /Their manager/.test(q.en)), JSON.stringify(z)); assert.ok(!cozumle(s, 1).some(q => /Rakip hoca/.test(q.tr)), 'yalnız okunan takıma yazılır'); }
+// ekol: aynı dizilişte ısrar edince büyür, önlemi söndürür; diziliş değişince birden silinmez; kadro üstünlüğü de söndürür
+{ const k = say(8), hf = (T, n) => { for (let i = 0; i < n; i++) haftalikOturma(k, T); }; k.oturma = { taze: 1, kulup: L[1], d: {}, s: {} }; assert.equal(ekolPay(k, A), 0); sahayaCik(k, A); assert.equal(ekolPay(k, A), 0);
+  const g0 = onlemAl(D, k, iyi, A, 0).guc; assert.equal(g0, OKUR[2].guc, 'yeni ve denk takım tam önlemi görür'); assert.ok(onlemAl(D, k, iyi, A, -12).guc < g0 * 0.6 && onlemAl(D, k, iyi, A, 9).guc === g0, 'güçlü kadro söndürür, zayıf kadro söndürmez');
+  hf(A, 40); assert.ok(onlemAl(D, k, iyi, A, 0).guc < g0 * 0.6); hf(A, 100); assert.equal(ekolPay(k, A), 1); assert.ok(Math.abs(oturmaMotor(k.oturma, A)[A.dizilis] - EKOL_GUC) < 1e-9, 'ekolün küçük artısı');
+  const o2 = onlemAl(D, k, iyi, A, 5); assert.ok(o2.etkisiz && o2.guc === 0); const sat = okumaSatir(o2, A, 5); assert.equal(sat.length, 1); assert.ok(sat[0][0] === '+' && /bozamıyorlar/.test(sat[0][1])); DILK.en = true; assert.ok(/cannot break our game/.test(okumaSatir(o2, A, 5)[0][1])); DILK.en = false;
+  { const M = kur(onlemMotor(o2)); M.sonucaGit(); const z = cozumle(M.sonuc(), 0); assert.ok(z.some(q => q.y === '+' && /bozamadı/.test(q.tr)), JSON.stringify(z)); }
+  const B = { ...A, dizilis: A.dizilis === '3-5-2' ? '5-3-2' : '3-5-2' }; hf(B, 3); assert.equal(ekolPay(k, B), 0); assert.ok(ekolPay(k, A) > 0.85, 'kısa deneme ekolü silmez'); hf(B, 40); assert.equal(k.oturma.ek.dz, B.dizilis); assert.ok(ekolPay(k, A) === 0);
+  k.oturma.kapali = 1; assert.equal(onlemAl(D, k, iyi, A, 0), null, 'alışkanlık kapalıysa önlem de yok'); }
+{ const k = { kulup: L[1], gecmis: [{ kid: L[1] }, { kid: L[1] }, { kid: L[2] }] }; oturmaAl(k, A); assert.equal(Math.round(ekolPay(k, A) * EKOL_TAM), 80, 'eski kayıtta kulüpteki sezonlar sayılır'); assert.deepEqual(JSON.parse(JSON.stringify(k.oturma.ek)), k.oturma.ek); }
 assert.ok(OKUR.every(x => !x.guc || x.guc <= 0.1)); console.log('rakip okuması testi tamam ·', [0, 1, 2].map(i => sev(i).length).join('/'), 'zayıf/orta/iyi');
