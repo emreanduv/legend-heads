@@ -35,15 +35,17 @@ export function oturmaAl(kar, T) {
   return kar.oturma;
 }
 /* ekol: oturmuş (90+) taktikle geçen her hafta 1 artar, EKOL_TAM haftada tamamlanır. Diziliş değişince birden silinmez, haftada 4 azalır.
-   Alanı olmayan kayıtta kulüpteki biten sezonlar sayılır; hiç değiştirmeden oynamış menajer güncellemede sıfırdan başlamaz. */
+   Alanı olmayan kayıtta kulüpteki biten sezonlar sayılır; hiç değiştirmeden oynamış menajer güncellemede sıfırdan başlamaz.
+   Güncelleme anında yeni bir diziliş deneniyorsa geçmiş sezonlar ek.bek'te bekler, ilk oturan (90+) dizilişe bir kez yazılır. */
 export const EKOL_TAM = 120, EKOL_GUC = 0.03;
 export function ekolAl(kar, T) {
   const o = oturmaAl(kar, T);
-  if (!o.ek?.dz) o.ek = { dz: T.dizilis, n: o.taze || toplamPuan(o, T) < 90 ? 0 : Math.min(EKOL_TAM, 40 * (kar.gecmis || []).filter(g => g.kid === kar.kulup).length) };
+  if (!o.ek?.dz) { const g = o.taze ? 0 : Math.min(EKOL_TAM, 40 * (kar.gecmis || []).filter(g => g.kid === kar.kulup).length); o.ek = { dz: T.dizilis, n: 0, ...(g ? { bek: g } : {}) }; }
+  if (o.ek.bek && o.ek.dz === T.dizilis && toplamPuan(o, T) >= 90) { o.ek.n = Math.max(o.ek.n, o.ek.bek); delete o.ek.bek; }
   return o.ek;
 }
 export const ekolPay = (kar, T) => { const o = oturmaAl(kar, T); if (o.taze || o.kapali) return 0; const e = ekolAl(kar, T); return e.dz === T.dizilis ? e.n / EKOL_TAM : 0; };
-function ekolHafta(kar, T) { const e = ekolAl(kar, T); if (e.dz === T.dizilis) { if (toplamPuan(kar.oturma, T) >= 90) e.n = Math.min(EKOL_TAM, e.n + 1); } else if ((e.n -= 4) <= 0) kar.oturma.ek = { dz: T.dizilis, n: 0 }; }
+function ekolHafta(kar, T) { const e = ekolAl(kar, T); if (e.dz === T.dizilis) { if (toplamPuan(kar.oturma, T) >= 90) e.n = Math.min(EKOL_TAM, e.n + 1); } else if ((e.n -= 4) <= 0) kar.oturma.ek = { dz: T.dizilis, n: 0, ...(e.bek ? { bek: e.bek } : {}) }; }
 /* ekran için: { d, s, top } tam sayılar */
 export function oturmaPuan(kar, T) {
   const o = oturmaAl(kar, T); if (o.taze) return { d: 100, s: 100, top: 100 };

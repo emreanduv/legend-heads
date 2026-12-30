@@ -317,7 +317,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         const kanat = r === 'SĞK' || r === 'SLK', uzakKanat = sag ? kanatSol : kanatSag;
         if (uzakKanat && c.bx > 72) { rx = Math.min(c.ol - 0.6, 96); ry = sag ? 29 : 39; }
         else { rx = Math.min(c.ml + (kanat ? 18 : 12) + z * 2, c.ol - 1); ry = sag ? 5 : 63; }
-        if (tal(p, 'uc') > 0 && !(uzakKanat && c.bx > 72)) { rx = c.ol - 1.2; ry = (uzakKanat || c.bx > 78) ? (sag ? 22 : 46) : (sag ? 12 : 56); }   // ileri uç: son adamın omzunda; top gelene kadar bekle stoper arasında, sonra ceza sahasında
+        if (tal(p, 'uc') > 0 && !(uzakKanat && c.bx > 72)) { rx = Math.min(c.ml + 22 + z * 2, c.ol - 1); ry = 34 + (ry - 34) * 0.6; }   // ileri uç: kanattan içeride, bir adım önde; top uzak kanattaysa arka direğe girer
         else if (tal(p, 'ic') && !(uzakKanat && c.bx > 72)) { ry = 34 + (ry - 34) * 0.55; rx = Math.min(rx + 3, c.ol - 1); }   // içe kat eden kanat
       } else if (r === 'SF') {
         const tek = p.tekSF;
@@ -333,7 +333,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       if (p.hat === 'D') rx = c.dl + (r === 'STP' ? 0 : 1);
       else if (r === 'DOS') rx = c.ml - 4;
       else if (r === 'OOS') rx = c.ml + 4;
-      else if (r === 'SĞK' || r === 'SLK') rx = tal(p, 'uc') > 0 ? (c.fl + c.ml + 3) / 2 : c.ml + 3;
+      else if (r === 'SĞK' || r === 'SLK') rx = tal(p, 'uc') > 0 ? c.ml + 7 : c.ml + 3;
       else if (r === 'SF') rx = c.fl - (p.baglanti && !(tal(p, 'uc') > 0) ? 3 : 0);
       else rx = c.ml;
       ry = 34 + (p.by - 34) * (z < 0 ? 0.6 : 0.72) + (c.by - 34) * 0.42 + onlemS[p.team].yan * (T[p.team].onlem?.etkisiz ? 0 : KAYMA);
@@ -1131,7 +1131,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     havaAdim(dt);
     const agir = 1 + M.hava.w * 0.25;                                // ağır zemin daha çok yorar, sakatlık riskini artırır
     for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4) * agir * PRES_YORAR[prs(p.team) + 1] * (ikiYonlu(p) ? 1.12 : 1) * (1 + oy(p.team, 'tempo') * 0.12));
-    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (prs(p.team) > 0 && p.kond < 0.75 ? 1.3 : 1) * (1 + M.hava.w * 0.35) * dt * hiz / 5400) sakatlan(p);
+    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < M.sakatRiski(p) * dt * hiz / 5400) sakatlan(p);
     yorBak(); planBak(); degBak(); onlemBak(dt); yapayDegisiklik();
     // uzatma: 45. ve 90. dakikada dördüncü hakem tabelayı kaldırır; hakem tehlikeli pozisyon bitmeden düdüğü çalmaz
     const sinir = SINIR[M.half] * 60;
@@ -1297,6 +1297,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const kontrolDk = () => M.half >= 3 ? [91, 98, 106, 112] : [58, 66, 74, 81, 86];
   /* maç içi sakatlık: oyuncu topallar; yapay zekâ / asistan hemen değiştirir, menajer kendi takımında karar verir */
   M.sakatlar = [];
+  /* 90 dakikalık sakatlık olasılığı: yorgunken önde basan daha çok sakatlanır */
+  M.sakatRiski = p => macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (prs(p.team) > 0 && p.kond < 0.75 ? 1.3 : 1) * (1 + M.hava.w * 0.35);
   function sakatlan(p) {
     p.sakat = true; p.kond = Math.min(p.kond, 0.35);
     p.a = { ...p.a, hiz: p.a.hiz * 0.5, hzl: p.a.hzl * 0.5, day: p.a.day * 0.5 };
