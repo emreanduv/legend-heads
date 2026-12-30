@@ -557,10 +557,12 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   /* ---------- 2B saha: bütün saha üstten, numaralı oyuncu yuvarlakları (Klasik görünümün varsayılanı) ---------- */
   let ikiB = (() => { try { const v = localStorage.getItem('cbm-2b'); if (v == null && localStorage.getItem('cbm.gorunum') === 'modern') return false; return v !== '0'; } catch (e) { return true; } })();   // Modern'i seçmiş oyuncu 3B'ye en yakın Yayın kamerasıyla başlar
+  let altPay = 64, seritPay = 0;
   function render2B() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#1b3a1c'; ctx.fillRect(0, 0, W, H);
-    const dik = H > W, ust = dik ? Math.max(118, hudAlt + 8) : 118, alt = 64, yan = 10;   // dar telefonda düğmeler üç sıra olur: saha onların altından başlar
+    altPay += ((H > W ? Math.max(64, seritPay) : 64) - altPay) * 0.18;   // dik telefonda yardımcının ya da planın şeridi çıkınca saha yumuşakça yukarı toplanır
+    const dik = H > W, ust = dik ? Math.max(118, hudAlt + 8) : 118, alt = altPay, yan = 10;   // dar telefonda düğmeler üç sıra olur: saha onların altından başlar
     const aw = W - yan * 2, ah = H - ust - alt;
     const uz = dik ? ah : aw, en = dik ? aw : ah;                // sahanın uzun kenarı ekranın uzun kenarına
     const k = Math.min(uz / (L + 6), en / (WD + 6));
@@ -685,7 +687,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   ustEl?.addEventListener('pointerdown', () => { hudDokun = performance.now(); });
   function hudSaydam(t) {
     if (!ustEl) return;
-    if (t - hudOlc > 500) { hudOlc = t; const a = ustEl.getBoundingClientRect(), c = cv.getBoundingClientRect(); hudAlt = a.bottom - c.top; }
+    if (t - hudOlc > 500) { hudOlc = t; const a = ustEl.getBoundingClientRect(), c = cv.getBoundingClientRect(); hudAlt = a.bottom - c.top; const s = $('.yrd'), b = s && !s.hidden ? s.getBoundingClientRect() : null; seritPay = b?.height ? c.bottom - b.top + 8 : 0; }
     let g = null;
     if (MD) { const k = MD.hazir && MD.topEkran(); if (k && k[0] >= 0) g = { y: k[1] * (cv.clientHeight || H) }; }   // Modern: KM3'ün kamerasından
     else g = P(ball.x, ball.y, ball.z || 0);

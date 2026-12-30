@@ -24,6 +24,9 @@ import { agabeyHaftalik } from './agabey.js';
 import { alYazi } from './aliskanlik.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { hocalarHaftalik } from './hocalar.js';
+import { haftalikOturma } from './oturma.js';
+import { ikinciCalisilir } from './macPlani.js';
+import { macTaktigi } from './rakipRapor.js';
 import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
 import { takipHaftalik } from './takip.js';
 import { beklenti } from './beklenti.js';
@@ -239,6 +242,7 @@ function rakipRaporu(S, sm, posta, ne = 'Yarınki') {
 function haftalik(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon, ben = kar.kulup, g = kar.gun;
   haftalikIliski(kar, D);
+  if (kar.taktik?.dizilis) { const T0 = macTaktigi(kar, kar.taktik, null); haftalikOturma(kar, T0, ikinciCalisilir(kar, T0)); }   // taktik alışkanlığı: yalnız bir maç için uygulanan karşılık sayılmaz
   { const dp = dinamikHaftalik(kar, D); if (dp) posta(dp); }
   for (const m of agabeyHaftalik(D, kar, g)) posta(m);
   try { for (const m of yedekPosta(D, kar, yedekHaftalik(D, kar, g))) posta(m); } catch (e) { console.warn('yedek', e); }   // yedek takım: pazartesi maçı

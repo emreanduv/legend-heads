@@ -16,7 +16,8 @@ export function oneriler(M, t) {
       if (x) O.push({ id: 'deg:' + x.aday.o?.id, tr: `${x.aday.ad} çıksın, ${x.giren.soyad} girsin (${x.neden}).`, en: `Take off ${x.aday.ad}, bring on ${x.giren.soyad} (${x.neden}).`, eylem: ['degistir', x.aday, x.giren] });
     }
   }
-  if (!as) { const p = M.taktikPlani(t); if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
+  const planli = !!M.planVar?.(t);                             // menajerin maç planı bu skoru kapsıyorsa taktik önerisi verilmez: öncelik planın
+  if (!as && !planli) { const p = M.taktikPlani(t); if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
   if (fark < 0 && dk >= 60 && T.zihniyet !== 'hucum') O.push({ id: 'z:hucum', tr: `${dk}. dakika ve gerideyiz. Hücuma çıkalım.`, en: `Minute ${dk} and we are behind. Let us attack.`, eylem: ['zihniyet', 'hucum'] });
   if (fark === 1 && dk >= 80 && T.zihniyet !== 'savunma') O.push({ id: 'z:savunma', tr: 'Tek farkla öndeyiz, süre azalıyor. Geriye yaslanalım.', en: 'One goal up with little time left. Let us sit deeper.', eylem: ['zihniyet', 'savunma'] });
   if (T.pres === 'yuksek' && kond < 0.72) O.push({ id: 'p:orta', tr: `Takım yoruldu (ortalama kondisyon %${yuzde(kond)}). Presi ortaya çekelim.`, en: `The team is tiring (average condition ${yuzde(kond)}%). Let us ease the press.`, eylem: ['pres', 'orta'] });
@@ -26,7 +27,7 @@ export function oneriler(M, t) {
     const x = M.players.filter(p => p.team === r && !p.gk && p.o?.id && !T.ozel?.[p.o.id]?.mark).map(p => [p, M.not(p)]).sort((a, b) => b[1] - a[1])[0];
     if (x && x[1] >= 7.6) O.push({ id: 'o:' + x[0].o.id, tr: `${x[0].ad} rakibin en iyisi (${x[1].toFixed(1).replace('.', ',')}). Yakından tutalım.`, en: `${x[0].ad} is their best player (${x[1].toFixed(1)}). Let us mark him tightly.`, eylem: ['ozel', x[0].o.id + ':mark'] });
   }
-  return O;
+  return planli ? O.filter(o => !['zihniyet', 'pres', 'dizilis'].includes(o.eylem[0])) : O;
 }
 
 /* verilen talimatın sonucu: o andan beri ölçülenler */

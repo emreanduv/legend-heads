@@ -11,7 +11,7 @@ import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
-import { DILK, T as TT, A as cevAd } from '../core/metin.js';
+import { DILK, T as TT, A as cevAd, C } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
@@ -57,6 +57,8 @@ export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 import { macHavasi, havaTahmin } from '../core/hava.js';
 import * as RR from '../core/rakipRapor.js';
+import * as OT_ from '../core/oturma.js';
+import * as MP from '../core/macPlani.js';
 import { MEVKI_EN } from './sozluk-en.js';
 import { cozumle, raporOku, cozumHtml } from '../mac/cozumleme.js';
 
@@ -78,6 +80,26 @@ export const UI_TESIS = { metin: '' };
 const oyunPaneli = (S, T) => { const oto = !T.oyun, o = oyunAl(T, oto ? HC.siradakiFark(S.D, S.kariyer) : 0);
   return `<div class="pnl ot-p"><div class="cap">📋 ${TT('Takım talimatları', 'Team instructions')} <span><button class="sp ${oto ? 'on' : ''}" aria-pressed="${oto}" data-act="oyunTal" data-v="oto:0" title="${TT('Yardımcın sıradaki rakibe göre seçer', 'Your assistant chooses to suit the next opponent')}">🧑‍🏫 ${TT('Otomatik', 'Automatic')}</button></span></div><div class="bd ot" data-ceviri="yok">${OYUN.map(([k, a, b, s, se, n, ne]) => { const v = o[k] || 0;
   return `<div class="ot-s"><b>${TT(a, b)}</b><div class="tl-b">${s.map((x, i) => `<button class="sp ${v !== i - 1 ? '' : oto ? 'sc' : 'on'}" aria-pressed="${!oto && v === i - 1}" data-act="oyunTal" data-v="${k}:${i - 1}">${TT(x, se[i])}</button>`).join('')}</div><small>${TT(n[v + 1], ne[v + 1])}</small></div>`; }).join('')}</div></div>`; };
+/* taktik alışkanlığı: diziliş ve oyun tarzı haftalarla oturur */
+const otDurum = v => v >= 90 ? TT('oturmuş', 'settled') : v >= 65 ? TT('alışıyor', 'getting there') : TT('yeni', 'new');
+const oturmaPaneli = (S, T) => { const kar = S.kariyer; if (!kar?.gun) return '';
+  const T0 = RR.macTaktigi(kar, T, null), o = OT_.oturmaAl(kar, T0), p = OT_.oturmaPuan(kar, T0), kap = !!o.kapali;
+  const cub = (ad, v) => `<div class="oa-s"><span>${ad}</span><div class="oa-c" role="img" aria-label="${ad}: ${v}/100"><i style="width:${v}%"></i></div><b>${v}</b><small>${otDurum(v)}</small></div>`;
+  const bil = Object.entries(o.d || {}).filter(([d, v]) => d !== T.dizilis && v >= 50).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d, v]) => `<span class="nowrap">${C(d)} (${Math.round(v)})</span>`).join(' · ');
+  return `<div class="pnl oa-p" data-ceviri="yok"><div class="cap">🧠 ${TT('Taktik alışkanlığı', 'Tactical familiarity')} <span><button class="sp ${kap ? '' : 'on'}" aria-pressed="${!kap}" data-act="oturmaAc">${kap ? TT('Kapalı', 'Off') : TT('Açık', 'On')}</button></span></div><div class="bd">${kap ? `<p class="dim">${TT('Kapalıyken hangi taktiği seçersen seç takım aynı oynar. Rakipler için de kapalıdır.', 'While this is off, every tactic is played equally well. It is off for your opponents too.')}</p>`
+    : `${cub(TT('Diziliş', 'Formation'), p.d)}${cub(TT('Oyun tarzı', 'Playing style'), p.s)}<p class="dim">${o.taze ? TT('İlk resmî maça kadar istediğini dene: o maça hangi taktikle çıkarsan takım onu biliyor sayılır.', 'Try anything until your first competitive match: the tactic you start that match with counts as learned.')
+      : p.top >= 90 ? TT('Takım bu düzeni biliyor. Yeni bir düzen birkaç haftada oturur; benzer dizilişler daha çabuk.', 'The team knows this system. A new one takes a few weeks to settle; similar formations settle faster.')
+      : TT('Takım bu düzene alışıyor. Aynı taktikte kaldıkça her pazartesi biraz daha oturur; o zamana kadar biraz daha tutuk oynar.', 'The team is learning this system. Stick with it and it settles a little more every Monday; until then they play slightly below their best.')}${bil ? ` ${TT('Bildiği başka dizilişler', 'Other formations they know')}: ${bil}.` : ''}</p>`}</div></div>`; };
+/* maç planı: skor ve dakika kuralları, kayıtlı ikinci taktik */
+const planPaneli = (S, T) => { const kar = S.kariyer, p = MP.planAl(kar, T), sc = (ad, k, L, v) => `<select class="ka-sec" data-mp="${k}" aria-label="${ad}">${L.map(([a, b]) => `<option value="${a}" ${String(a) === String(v) ? 'selected' : ''}>${b}</option>`).join('')}</select>`;
+  const ZH = [['savunma', TT('Savunma', 'Defend')], ['dengeli', TT('Dengeli', 'Balanced')], ['hucum', TT('Hücum', 'Attack')]], PR = [['dusuk', TT('Düşük pres', 'Low press')], ['orta', TT('Orta pres', 'Medium press')], ['yuksek', TT('Yüksek pres', 'High press')]];
+  const i = p.iki, ot = kar.gun && !kar.oturma?.kapali && !kar.oturma?.taze ? OT_.toplamPuan(OT_.oturmaAl(kar, T), i) : null;
+  return `<div class="pnl mp-p" data-ceviri="yok"><div class="cap">🗒️ ${TT('Maç planı', 'Match plan')} <span><button class="sp ${p.acik ? 'on' : ''}" aria-pressed="${p.acik}" data-act="planAc">${p.acik ? TT('Açık', 'On') : TT('Kapalı', 'Off')}</button></span></div><div class="bd">${!p.acik ? `<p class="dim">${TT('Önde ya da gerideyken ne yapılacağını maçtan önce söyle, takım sen dokunmadan uygulasın. Açmazsan maçta kararları eskisi gibi sen verirsin.', 'Decide before the match what to do when you lead or trail, and the team does it without you touching anything. Leave it off and you make the calls yourself, as before.')}</p>`
+    : `<div class="mp-k">${MP.PLAN_KURAL.map(([k, a, b]) => `<div class="mp-s"><b>${TT(a, b)}</b><span>${sc(TT('Dakika', 'Minute'), k + ':dk', MP.PLAN_DK.map(d => [d, d === 46 ? TT('2. yarı başında', 'at half-time') : TT(`${d}. dakikadan sonra`, `after minute ${d}`)]), p[k].dk)}${sc(TT('Ne yapılsın', 'What to do'), k + ':is', MP.PLAN_IS.map(([v, x, y]) => [v, TT(x, y)]), p[k].is)}</span></div>`).join('')}</div>
+    <div class="mp-i"><b>${TT('2. taktik', 'Tactic 2')}</b><span>${sc(TT('Diziliş', 'Formation'), 'iki:dizilis', DIZILIS_SIRA.map(d => [d, C(d)]), i.dizilis)}${sc(TT('Zihniyet', 'Mentality'), 'iki:zihniyet', ZH, i.zihniyet)}${sc(TT('Pres', 'Pressing'), 'iki:pres', PR, i.pres)}</span>
+      <small>${TT('Takım talimatları', 'Team instructions')}: ${i.oyun ? esc(oyunYazi(i.oyun)) || TT('hepsi normal', 'all normal') : TT('otomatik', 'automatic')}${ot != null ? ` · ${TT('Alışkanlık', 'Familiarity')}: ${ot}/100` : ''}</small>
+      <span><button class="btn kucuk" data-act="planAl2">${TT('Şimdiki taktiği buraya kaydet', 'Save current tactic here')}</button><button class="btn kucuk" data-act="planDegis">⇄ ${TT('İki taktiği değiştir', 'Swap the two tactics')}</button></span></div>
+    <p class="dim">${TT('Her kural devreye girince ekranda yazar, oradan geri alabilirsin. Skor değişirse yeni skorun kuralına bakılır. Plan bu skoru kapsıyorsa yardımcın ayrıca taktik önermez. 2. taktiği kullanan bir kural varsa takım onu da yarı hızla çalışır.', 'You are told on screen when a rule kicks in, and you can undo it there. If the score changes, the rule for the new score applies. When the plan covers the score, your assistant does not suggest tactics as well. If a rule uses tactic 2, the team also practises it at half speed.')}</p>`}</div></div>`; };
 /* hocanın takım talimatları kısa yazıyla */
 const oyunYazi = o => OYUN.filter(([k]) => o?.[k]).map(([k, a, b, s, se]) => `${TT(a, b).replace(/^\S+ /, '')}: ${TT(s[o[k] + 1], se[o[k] + 1])}`).join(' · ');
 /* maç önü: rakibin ilk 11'ine özel talimat */
@@ -781,7 +803,7 @@ export function taktik(S, UI, T) {
       ${duranTahtasi(S, UI, T, ilk)}
     </div>
     <div class="pnl tk-sag"><div class="cap">Kadro <span>${O.length} oyuncu</span></div><div class="tw"><table class="kadro tk-tab"><thead><tr><th class="c">Görev</th><th>Mevki</th><th>Oyuncu</th>${mm ? '' : '<th class="c gizle-tel">Yaş</th>'}<th>Yetenek</th><th class="c gizle-tel">Uyum</th><th class="c">Kond.</th>${mm ? '<th class="c">Moral</th><th class="c">Form</th>' : ''}</tr></thead><tbody>${sirali.map(sat).join('')}</tbody></table></div></div>
-  </div>${mm ? '' : oyunPaneli(S, T)}${secici}`;
+  </div>${mm ? '' : oyunPaneli(S, T)}<div class="oa-g">${oturmaPaneli(S, T)}${planPaneli(S, T)}</div>${secici}`;
 }
 
 /* ---------- Duran top tahtası (G130): korner ve serbest vuruş planı, maçta uygulanır ---------- */
@@ -835,7 +857,9 @@ function raporPaneli(S, sm, benT, rakT, rakip) {
   const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, kar.gun && kar.sezon?.tur === 'serbest' ? SZ.rakipKond(kar.sezon, rakip.id, sm.zaman) : 100); if (!R) return '';
   const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
   const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
+  const T0 = RR.macTaktigi(kar, benT, null), al = kar.gun && !OT_.oturmaAl(kar, T0).kapali ? [OT_.oturmaPuan(kar, T0).top, OT_.toplamPuan(OT_.rakipOturma(D, rakip.id, rakT, { hocaGun: HC.hocaAl(D, kar, rakip.id)?.gun, gun: kar.gun }), rakT)] : null;
   return `<div class="pnl rkr" data-ceviri="yok"><div class="cap">🔎 ${TT('Rakip raporu', 'Opponent report')} <span>${TT('Yardımcı antrenör', 'Assistant coach')}</span></div><div class="bd">
+    ${al ? `<p>🧠 ${TT('Taktik alışkanlığı', 'Tactical familiarity')}: ${TT('biz', 'us')} <b>${al[0]}</b> · ${esc(rakip.kisa || rakip.ad)} <b>${al[1]}</b></p>` : ''}
     <div class="rkr-g"><div><h4>${TT('Zayıf ve güçlü yanı', 'Weak and strong side')}</h4>${R.zayif ? `<p class="arti">▲ ${TT('Savunmasının zayıf yeri', 'Weakest in defence')}: <b>${yer(R.zayif.b)}</b></p>` : ''}${R.guclu ? `<p class="eksi">▼ ${TT('En çok buradan zorlar', 'Most dangerous from')}: <b>${yer(R.guclu.b)}</b></p>` : ''}${R.not.map(([i, t]) => `<p class="${i === '+' ? 'arti' : 'eksi'}">${i === '+' ? '▲' : '▼'} ${esc(t)}</p>`).join('')}<p class="dim kucuk-yazi">${TT('Yönler rakibin kendi hücum yönüne göredir.', 'Sides are from their own point of view.')}</p></div>
     <div><h4>${TT('Tehlikeli oyuncular', 'Danger men')}</h4>${R.tehlike.map(x => `<button class="rkr-o" data-act="oyuncu" data-v="${x.id}">${mvEt(x.yer)} <b>${esc(oyuncuAdi(o(x.id)))}</b><small>${esc(x.neden.join(' · '))}</small></button>`).join('') || `<p class="dim">${TT('Öne çıkan bir oyuncu görünmüyor.', 'Nobody stands out.')}</p>`}</div>
     <div><h4>${TT('Önerilen karşılık', 'Suggested response')}</h4>${R.oneri.neden.length ? `<ul>${R.oneri.neden.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${v ? `<p class="arti">✔ ${TT('Uygulandı. Maçtan sonra kendi talimatların geri gelir.', 'Applied. Your own orders return after the match.')}</p><button class="btn" data-act="karsilikGeri">↩︎ ${TT('Geri al', 'Undo')}</button>` : `<button class="btn pri" data-act="karsilik" data-v="${esc(sm.id)}">✔ ${TT('Bu maç için uygula', 'Apply for this match')}</button>`}` : `<p class="dim">${TT('Denk bir rakip: kendi oyunumuzu oynayalım.', 'An even opponent: let us play our own game.')}</p>`}</div></div></div></div>`;

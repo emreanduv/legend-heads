@@ -224,11 +224,11 @@ export function taktikHazirla(D, kid, eski) {
 }
 
 /* yapay zekâ rakip: dizilişi kadrosuna göre seçer */
-export function rakipTaktik(D, kid) {
+export function rakipTaktik(D, kid, musait) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);
   let en = null, es = -1;
   for (const dz of DIZILIS_SIRA) {
-    const t = asistanKur(O, dz);
+    const t = asistanKur(O, dz, musait);
     const s = t.ilk11.reduce((a, id, i) => a + (id ? etkinlik(D.oyuncular[id], DIZILIS[dz][i][0]) : 0), 0) * yayginlik(dz);
     if (s > es) { es = s; en = t; }
   }
