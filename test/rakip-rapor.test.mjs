@@ -4,7 +4,7 @@ import assert from 'node:assert';
 import { dunyaUret, kulupGucu } from '../src/core/dunya.js';
 import { rakipTaktik, taktikHazirla, oyunOner, oyunAl } from '../src/core/taktik.js';
 import { hocaTaktik } from '../src/core/hocalar.js';
-import { rakipRapor, karsilikUygula, karsilikGeri, karsilikVar } from '../src/core/rakipRapor.js';
+import { rakipRapor, karsilikUygula, karsilikGeri, karsilikVar, macTaktigi } from '../src/core/rakipRapor.js';
 import { DILK } from '../src/core/metin.js';
 import { motorKur } from '../src/mac/motor.js';
 import { rng } from '../src/core/rng.js';
@@ -19,6 +19,9 @@ for (let i = 0; i < 24; i++) { const a = L[i], b = L[(i * 7 + 3) % L.length]; if
   // uygula / geri al
   const T0 = taktikHazirla(D, a, { ...al(a), oyun: { tempo: 1 }, ozel: { eski: { sert: 1 } } }), T1 = karsilikUygula(kar, T0, 'm1', R.oneri);
   assert.ok(karsilikVar(kar, 'm1') && !karsilikVar(kar, 'm2')); assert.deepEqual([T1.ilk11, T1.yedek, T1.dizilis, T1.zihniyet, T1.pres], [T0.ilk11, T0.yedek, T0.dizilis, T0.zihniyet, T0.pres], 'kadroya dokunmaz'); assert.equal(karsilikUygula(kar, T1, 'm1', R.oneri), T1, 'iki kez uygulanmaz');
+  assert.deepEqual(macTaktigi(kar, T1, undefined), T0, 'hazırlık maçına taşmaz'); assert.deepEqual(macTaktigi(kar, T1, 'm2'), T0); assert.equal(macTaktigi(kar, T1, 'm1'), T1); assert.ok(karsilikVar(kar, 'm1'), 'asıl maç için durur');
+  assert.deepEqual([macTaktigi({}, T1, 'm1'), macTaktigi(null, T1)], [T1, T1]);
+  assert.ok(rakipRapor(D, {}, al(a), rt, F, 81).not.some(x => /kondisyon %81/.test(x[1]))); assert.ok(!R.not.some(x => /yorgun/.test(x[1])), 'dinlenmiş rakibe yorgun denmez');
   const k2 = JSON.parse(JSON.stringify(kar)), kaydet = JSON.parse(JSON.stringify(T1)); assert.deepEqual(karsilikGeri(k2, kaydet), JSON.parse(JSON.stringify(T0)), 'kayıttan sonra da geri döner'); assert.ok(!k2.karsilik);
   const el = karsilikGeri(kar, { ...T1, oyun: { hat: -1 } }); assert.deepEqual([el.oyun, el.ozel], [{ hat: -1 }, T0.ozel], 'elle değişen alan kalır'); }
 assert.equal(karsilikGeri({}, 5), 5); assert.ok(yan.size >= 2 && oneri.size >= 3, 'raporlar maçtan maça değişir');

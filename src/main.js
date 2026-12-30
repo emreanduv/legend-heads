@@ -61,7 +61,7 @@ import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
-import { rakipRapor, karsilikUygula, karsilikGeri } from './core/rakipRapor.js';
+import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
 import * as HZ from './core/hazirlik.js';
@@ -1366,7 +1366,7 @@ const EYLEM = {
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
-    const benT = taktikAl(), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
+    const benT = macTaktigi(S.kariyer, taktikAl(), fikstur?.id), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };

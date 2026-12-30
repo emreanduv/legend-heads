@@ -13,8 +13,8 @@ function guc(L, tur, b) { let a = 0, n = 0; for (const x of L) if (x.b === b && 
 const ort = (L, k) => L.length ? L.reduce((a, x) => a + (x.o.oz?.[k] ?? 10), 0) / L.length : null;
 export const YAN = [['sol', 'left'], ['orta', 'centre'], ['sağ', 'right']];
 
-/* rapor: { zayif, guclu, not[], tehlike[], oneri: { alan: değer …, neden[] } } — bölgeler rakibin kendi yönüyle yazılır */
-export function rakipRapor(D, kar, benT, rakT, fark = 0) {
+/* kond: rakibin maça çıkış kondisyonu (SZ.rakipKond; motor da bunu kullanır). rapor: { zayif, guclu, not[], tehlike[], oneri: { alan: değer …, neden[] } } — bölgeler rakibin kendi yönüyle yazılır */
+export function rakipRapor(D, kar, benT, rakT, fark = 0, kond = 100) {
   const B = kadro(D, benT), R = kadro(D, rakT), sz = kar?.sezon; if (B.length < 7 || R.length < 7) return null;
   // rakibin sol savunması bizim sağ hücumumuzla karşılaşır (2 - b)
   const zay = [0, 1, 2].map(b => { const h = guc(B, 'H', 2 - b), s = guc(R, 'D', b); return { b, f: s == null ? 12 : h == null ? -99 : h - s }; }).sort((x, y) => y.f - x.f)[0];
@@ -26,7 +26,7 @@ export function rakipRapor(D, kar, benT, rakT, fark = 0) {
   if (agir >= 2) not.push(['+', T('Stoperleri hücumcularımızdan yavaş. Arkalarına atılan toplar işe yarar.', 'Their centre-backs are slower than our forwards. Balls in behind can hurt them.')]);
   if (hizli >= 2) not.push(['-', T('Hücumcuları stoperlerimizden hızlı. Kalemize yakın topla buluşurlarsa zorlanırız.', 'Their forwards are quicker than our centre-backs. We will struggle if they get the ball near our goal.')]);
   if (hava >= 3) not.push(['-', T('Havadan güçlüler. Kornerlere ve ortalara dikkat.', 'They are strong in the air. Watch corners and crosses.')]);
-  const yorgun = R.filter(x => (x.o.kondisyon ?? 100) < 85).length; if (yorgun >= 3) not.push(['+', T(`${yorgun} oyuncusu maça yorgun çıkıyor. Son yarım saatte açılabilirler.`, `${yorgun} of their players start this match tired. They may fade in the last half hour.`)]);
+  if (kond < 85) not.push(['+', T(`Maça yorgun çıkıyorlar (kondisyon %${kond}). Son yarım saatte açılabilirler.`, `They start this match tired (condition ${kond}%). They may fade in the last half hour.`)]);
 
   /* tehlikeli oyuncular: güç + bu sezonki gol ve asist + form; gerekçesi olmayan yazılmaz */
   const orta = R.reduce((a, x) => a + x.g, 0) / R.length;
@@ -57,8 +57,10 @@ export function karsilikUygula(kar, T0, macId, oneri) {
   kar.karsilik = { mac: macId, once, sonra: Object.fromEntries(ALAN.map(k => [k, yeni[k]])) }; return yeni;
 }
 /* menajer öneriden sonra bir alanı eliyle değiştirdiyse o alan onun seçtiği gibi kalır */
+const kendi = (K, T0) => { const y = { ...T0 }; for (const k of ALAN) if (ayni(T0?.[k], K.sonra[k])) y[k] = K.once[k]; return y; };
 export function karsilikGeri(kar, T0) {
-  const K = kar?.karsilik; if (!K) return T0; const y = { ...T0 };
-  for (const k of ALAN) if (ayni(T0?.[k], K.sonra[k])) y[k] = K.once[k];
-  delete kar.karsilik; return y;
+  const K = kar?.karsilik; if (!K) return T0;
+  delete kar.karsilik; return kendi(K, T0);
 }
+/* sahaya çıkan taktik: karşılık yalnız kendi maçında geçerlidir. Aradaki hazırlık maçı menajerin talimatıyla oynanır, karşılık asıl maç için durur */
+export const macTaktigi = (kar, T0, macId) => { const K = kar?.karsilik; return K && K.mac !== macId ? kendi(K, T0) : T0; };

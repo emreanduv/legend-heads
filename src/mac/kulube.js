@@ -1,7 +1,7 @@
 /* Kulübe (bilgisayar, geniş ekran): maç oynanırken menajerin paneli. Solda ayrı bir sütundur, sahanın üstüne binmez.
    Canlı talimat (zihniyet, pres, diziliş), yardımcının önerisi, son talimattan beri ölçülen sonuç; Takım, Sayılar, Anlatım ve Lig sekmeleri. */
 import { DIZILIS_SIRA, DIZILIS } from '../core/taktik.js';
-import { oneriler, olcum, sonuclar } from './yardimci.js';
+import { oneriler, olcum, sonuclar, cevapAcik } from './yardimci.js';
 import { talimatVer } from './talimatPencere.js';
 
 export const kulubeSigar = () => typeof matchMedia === 'function' && matchMedia('(min-width:1180px) and (min-height:640px) and (hover:hover)').matches;
@@ -80,7 +80,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     son = olcum(M); guncelle(true); degisti?.();
   }
   const uygula = o => { const [a, x, y] = o.eylem; gec.set(o.id, Math.floor(M.clock / 60)); if (a === 'degistir') degisiklikAc(x, y); else ver(a, x); guncelle(true); };
-  const cevap = e => { const o = oneri; if (!o || M.bitti || M.penaltilar || (acik ? el : serit).hidden) return false; if (e) uygula(o); else { gec.set(o.id, Math.floor(M.clock / 60)); guncelle(true); } return true; };
+  const cevap = (e, ust = {}) => { const o = oneri; if (!o || !cevapAcik({ ...ust, bitti: M.bitti, penalti: M.penaltilar, gizli: (acik ? el : serit).hidden })) return false; if (e) uygula(o); else { gec.set(o.id, Math.floor(M.clock / 60)); guncelle(true); } return true; };
   serit.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) cevap(b.dataset.k === 'uygula'); });
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.kv;

@@ -30,6 +30,8 @@ export function oneriler(M, t) {
 }
 
 /* verilen talimatın sonucu: o andan beri ölçülenler */
+/* Y / N kısayolu yalnız öneri ekranda görünürken cevap verir: değişiklik penceresi ya da gol tekrarı onu örter */
+export const cevapAcik = ({ tekrar, pencere, bitti, penalti, gizli } = {}) => !(tekrar || pencere || bitti || penalti || gizli);
 export const olcum = M => ({ clock: M.clock, top: [...M.istat.top], sut: [...M.istat.sut], xg: [...M.istat.xg], skor: [...M.skor] });
 export function sonuclar(M, o, t) {
   const r = 1 - t, f = k => [M.istat[k][t] - o[k][t], M.istat[k][r] - o[k][r]], tp = f('top'), s = tp[0] + tp[1];

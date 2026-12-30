@@ -31,7 +31,7 @@ export const EN = {
   'Göreve başlamadan önce adını yaz: yönetim, basın ve oyuncular seni bu adla tanıyacak.': 'Enter your name before you start: the board, the press and the players will know you by it.',
   'Göreve talibim: bu takımı gerçekten daha iyi yönetirim': "I want the job: I'd run this team better than the real one",
   // genel bakış
-  'Sıradaki maç': 'Next match', 'O güne kadar': 'Until then,', 'ile gün gün ilerle ya da': 'advance day by day with', 'ile atla; bu arada taktiğini ve antrenmanı hazırlayabilirsin.': 'or skip ahead with; meanwhile you can set up tactics and training.',
+  'Sıradaki maç': 'Next match',
   'Maç gününe ilerle': 'Go to match day', 'Maç günü': 'Match day', 'Yönetim ve taraftar': 'Board and fans', 'Yönetim güveni': 'Board confidence', 'Taraftar nabzı': 'Fan mood',
   'Takım morali': 'Team morale', 'Yönetim': 'Board', 'Yönetim kupayı bekliyor.': 'The board expects a trophy.', 'Sezon öncesi güç sırası': 'Pre-season strength rank', 'Kulüp itibarı': 'Club reputation',
   'Stat': 'Stadium', 'Kapasite': 'Capacity', 'Finans': 'Finances', 'sezon başı': 'season start', 'Ödenen maaş': 'Wages paid', 'Kadro değeri': 'Squad value', 'Yabancı sınırı': 'Foreign player limit',

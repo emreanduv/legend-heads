@@ -12,4 +12,6 @@ for (const k of Object.values(D.kulupler)) {
 }
 for (const [a, b] of [['🏆 Şampiyon: Milano Siyah-Mavi', '🏆 Champions: Milan Black-Blue'], ['Lig aşaması 26. · elendi', 'League phase: 26th · knocked out'], ['Ankara Spor', 'Ankara SC'], ['Ren Ligi · Köln', 'Rhine League · Cologne'], ['👔 Serbest kariyer', '👔 Free season']]) assert.equal(metinCevir(a), b);
 for (const [k, v] of Object.entries(EN)) assert.ok(typeof v === 'string' && v.length, 'boş çeviri: ' + k);
+{ const { baskaDilde, DILK } = await import('../src/core/metin.js'), tr = 'Patron, sağlık ekibinden haber var. Oyuncu bir hafta yok, yerine bir isim bul.', en = 'Boss, news from the medical team. Your player is out for a week.';
+  DILK.en = true; assert.ok(baskaDilde(tr) && !baskaDilde(en) && !baskaDilde('') && !baskaDilde(null)); DILK.en = false; assert.ok(baskaDilde(en) && !baskaDilde(tr)); }
 console.log('İngilizce ad testi tamam');

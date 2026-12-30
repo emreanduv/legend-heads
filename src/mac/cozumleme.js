@@ -20,14 +20,16 @@ export function cozumle(s, t, { devre = false, en_cok = 3 } = {}) {
       : ['·', a + b < (devre ? .6 : 1.2) ? `Kapalı bir oyun: iki taraf da net fırsat bulamadı ${xt}.` : `Dengeli bir oyun, iki taraf da benzer fırsatlar buldu ${xt}.`, a + b < (devre ? .6 : 1.2) ? `A tight game: neither side found clear chances ${xe}.` : `An even game with similar chances at both ends ${xe}.`];
 
   const kir = s.kirmizi || [0, 0];
-  if (kir[t]) ek(9, '-', kir[t] > 1 ? `${11 - kir[t]} kişi kaldık, oyunun dengesi bozuldu.` : '10 kişi kaldık, oyunun dengesi bozuldu.', `Down to ${11 - kir[t]} men, we lost our balance.`);
-  if (kir[r]) ek(6, '+', `Rakip ${11 - kir[r]} kişi kaldı, bu bize alan açtı.`, `They went down to ${11 - kir[r]} men, which gave us space.`);
+  /* kart: etkisi değil dakikası yazılır (ölçülen o); geç kart geride kalır */
+  const kd = i => Math.max(0, ...(s.kartlar || []).filter(k => k[0] === i && k[2] === 'K').map(k => +k[3] || 0)), kb = kd(t), kr = kd(r);
+  if (kir[t]) ek(kb >= 75 ? 4 : 9, '-', `${kb ? `${kb}. dakikada ` : ''}${11 - kir[t]} kişi kaldık.`, `We went down to ${11 - kir[t]} men${kb ? ` in minute ${kb}` : ''}.`);
+  if (kir[r]) ek(kr >= 75 ? 3 : 6, '+', `Rakip ${kr ? `${kr}. dakikada ` : ''}${11 - kir[r]} kişi kaldı.`, `They went down to ${11 - kir[r]} men${kr ? ` in minute ${kr}` : ''}.`);
   const sut = s.sut || [0, 0], isb = s.isabet || [0, 0], esik = devre ? 5 : 8;
   if (sut[t] >= esik && isb[t] / sut[t] < .3) ek(6, '-', `${sut[t]} şutumuzun yalnız ${isb[t]} tanesi kaleyi buldu.`, `Only ${isb[t]} of our ${sut[t]} shots were on target.`);
   if (sut[t] <= (devre ? 1 : 4) && sut[r] >= sut[t] + (devre ? 4 : 6)) ek(5, '-', `Çok az şut attık: ${sut[t]}. Rakip ${sut[r]} şut attı.`, `We barely shot: ${sut[t]}, against their ${sut[r]}.`);
   const top = s.topla?.[t] ?? 50;
   if (top >= 57 && a < (devre ? .35 : .8)) ek(6, '-', `Top bizdeydi (%${top}) ama tehlike yaratamadık.`, `We had the ball (${top}%) but created little danger.`);
-  if (top <= 43 && f >= .2) ek(4, '+', `Top az bizdeydi (%${top}) ama hızlı çıkınca tehlikeli olduk.`, `We had little of the ball (${top}%) but were dangerous on the break.`);
+  if (top <= 43 && f >= .2) ek(4, '+', `Top az bizdeydi (%${top}) ama daha net fırsatlar bulduk.`, `We had little of the ball (${top}%) but created the better chances.`);
   const B = s.bolge;
   if (B?.[r] && b >= (devre ? .3 : .6)) { const i = B[r].indexOf(Math.max(...B[r])); if (B[r][i] >= 45) ek(i === 1 ? 3 : 5 + (b > a ? 1 : 0), '-', i === 1 ? `Rakip hücumlarının %${B[r][i]} kadarı ortadan geldi.` : `Rakip hücumlarının %${B[r][i]} kadarı bizim ${YAN[2 - i][0]}tan geldi.`, i === 1 ? `${B[r][i]}% of their attacks came through the centre.` : `${B[r][i]}% of their attacks came down our ${YAN[2 - i][1]}.`); }
   if (B?.[t] && a >= (devre ? .3 : .6)) { const i = B[t].indexOf(Math.max(...B[t])); if (B[t][i] >= 45 && a >= b) ek(3, '+', i === 1 ? `Hücumlarımızın %${B[t][i]} kadarı ortadan gelişti.` : `Hücumlarımızın %${B[t][i]} kadarı ${YAN[i][0]}tan gelişti.`, i === 1 ? `${B[t][i]}% of our attacks went through the centre.` : `${B[t][i]}% of our attacks went down the ${YAN[i][1]}.`); }
@@ -42,6 +44,7 @@ export function cozumle(s, t, { devre = false, en_cok = 3 } = {}) {
   const yon = fark > 0 ? '+' : fark < 0 ? '-' : '';
   return [{ y: bas[0], tr: bas[1], en: bas[2] }, ...O.sort((x, z) => z.p + (z.y === yon ? 1.5 : 0) - x.p - (x.y === yon ? 1.5 : 0)).slice(0, en_cok - 1).map(({ y, tr, en }) => ({ y, tr, en }))];
 }
-/* kayıtlı rapor (SZ.raporKur) → cozumle girdisi; eski kayıtlarda hücum bölgesi yoktur, o satır çıkmaz */
-export const raporOku = (m, R) => R?.i?.xg && m.s && { skor: m.s, toplamSkor: m.uz?.toplam || null, topla: R.i.topla, sut: R.i.sut, isabet: R.i.isabet, xg: R.i.xg, topKapma: R.i.topk, araya: R.i.ara, bolge: R.i.bol, goller: m.goller, kirmizi: [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'K').length) };
+/* kayıtlı rapor (SZ.raporKur) → cozumle girdisi; eski kayıtlarda hücum bölgesi yoktur, o satır çıkmaz.
+   Skor bu maçınkidir: m.uz.toplam rövanşta iki maçın toplamıdır, kullanılmaz; uzatma varsa 90 dakikaya uzatma golleri eklenir. */
+export const raporOku = (m, R) => R?.i?.xg && m.s && { skor: m.s, toplamSkor: m.uz?.uzatma ? [m.s[0] + m.uz.uzatma[0], m.s[1] + m.uz.uzatma[1]] : null, topla: R.i.topla, sut: R.i.sut, isabet: R.i.isabet, xg: R.i.xg, topKapma: R.i.topk, araya: R.i.ara, bolge: R.i.bol, goller: m.goller, kartlar: R.k || [], kirmizi: [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'K').length) };
 export const cozumHtml = (L, en, esc) => L.length ? `<ul class="coz" data-ceviri="yok">${L.map(x => `<li class="${x.y === '+' ? 'arti' : x.y === '-' ? 'eksi' : ''}"><i aria-hidden="true">${x.y === '+' ? '▲' : x.y === '-' ? '▼' : '●'}</i><span>${esc(en ? x.en : x.tr)}</span></li>`).join('')}</ul>` : '';

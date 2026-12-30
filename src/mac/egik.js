@@ -824,7 +824,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       return;
     }
     if (k === 'p' || k === 'Escape') { durdur(); e.preventDefault(); return; }
-    if (!oyna && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'y' || k === 'n') && KL?.cevap(k === 'y')) { e.preventDefault(); return; }   // yardımcının önerisi: Y uygula, N geç
+    if (!oyna && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'y' || k === 'n') && KL?.cevap(k === 'y', { tekrar, pencere: $('.dgp') })) { e.preventDefault(); return; }   // yardımcının önerisi: Y uygula, N geç
     if (!oyna) return;
     if (ANA.includes(k) || 'wasd'.includes(k) && k.length === 1) { inp.k.add(k); e.preventDefault(); }
     if (k === 'x' && !e.repeat) { tusPas(); e.preventDefault(); }

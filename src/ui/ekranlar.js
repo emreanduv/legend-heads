@@ -276,7 +276,7 @@ function sezonPaneli(S, UI, { sm, oynanabilir, bildirim, macGunu = true }) {
   if (sm) {
     const ev = D.kulupler[sm.ev], dep = D.kulupler[sm.dep];
     mac = `<div class="bd"><div class="fixcard"><div class="side">${rozet(ev, true)}${tchip(ev)}</div><div class="vs">${sm.kupa ? yarisma(sm) + `<small>${esc(asamaAdi(sm))}</small>` : sm.hafta + '. hafta'}<small>${tarihSaat(sm.zaman)}</small></div><div class="side">${rozet(dep, true)}${tchip(dep)}</div></div>
-      ${!macGunu ? `<p class="dim merkez">Maç günü: <b>${tarihSaat(sm.zaman)}</b>. O güne kadar <b>Devam</b> ile gün gün ilerle ya da <b>⏩ Maça kadar</b> ile atla; bu arada taktiğini ve antrenmanı hazırlayabilirsin.</p><div class="row merkez"><button class="btn pri" data-act="macaKadar">⏩ Maç gününe ilerle</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button><button class="btn" data-act="nav" data-v="antrenman">🏋️ Antrenman</button></div>`
+      ${!macGunu ? `<p class="dim merkez">Maç günü: <b>${tarihSaat(sm.zaman)}</b>. ${TT('O güne kadar <b>Devam</b> ile gün gün ilerle ya da <b>⏩ Maça kadar</b> ile atla; bu arada taktiğini ve antrenmanı hazırlayabilirsin.', 'Until then, press <b>Continue</b> to go day by day or <b>⏩ To match day</b> to skip ahead; meanwhile you can set up tactics and training.')}</p><div class="row merkez"><button class="btn pri" data-act="macaKadar">⏩ Maç gününe ilerle</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button><button class="btn" data-act="nav" data-v="antrenman">🏋️ Antrenman</button></div>`
         : oynanabilir ? `<div class="row merkez"><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maçı izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button></div>`
         : `<p class="dim merkez">Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta oynanınca bu maç açılır. Challenge'da gerçeğin en fazla bir hafta önüne geçebilirsin.</p><div class="row merkez"><button class="btn" data-act="nav" data-v="taktik">📋 Taktiği hazırla</button></div>`}</div>`;
   }
@@ -832,7 +832,7 @@ function hocaPanel(S, sm, rakip) {
 /* ---------- Rakip raporu (yardımcı antrenör) ---------- */
 const mvEt = m => `<span class="mv g-${MEVKI[m].grup}">${DILK.en ? MEVKI_EN[m] : m}</span>`;   // çeviri dışı panelde mevki kodu burada çevrilir
 function raporPaneli(S, sm, benT, rakT, rakip) {
-  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark); if (!R) return '';
+  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, kar.gun && kar.sezon?.tur === 'serbest' ? SZ.rakipKond(kar.sezon, rakip.id, sm.zaman) : 100); if (!R) return '';
   const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
   const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
   return `<div class="pnl rkr" data-ceviri="yok"><div class="cap">🔎 ${TT('Rakip raporu', 'Opponent report')} <span>${TT('Yardımcı antrenör', 'Assistant coach')}</span></div><div class="bd">
