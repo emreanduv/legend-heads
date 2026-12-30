@@ -48,7 +48,7 @@ export function ulkeSirala(D, sz) {
   const L = ULKELER.filter(lk => D.ligler[lk]).map(lk => { const y = yillar.map(v => al(v, lk)); return { lig: lk, y, top: yuv(y.reduce((a, x) => a + (x || 0), 0)) }; }).sort((a, b) => b.top - a.top);
   L.forEach((x, i) => x.sira = i + 1); return { yillar, L };
 }
-/* yurt dışında oynayanlar: kulübü ülkenin liglerinde olmayan oyuncular, güçlüden zayıfa */
+/* yurt dışında oynayanlar: kulübü ülkenin liglerinde olmayan oyuncular, en değerliden başlayarak */
 export function yurtDisindakiler(D, uy = 'TR', lig = 'tr') {
-  return Object.values(D.oyuncular).filter(o => o.uyruk === uy && !o.uyrukTahmin && !o.emekli && o.kulup && D.kulupler[o.kulup] && D.kulupler[o.kulup].lig.slice(0, 2) !== lig).sort((a, b) => b.ca - a.ca || (a.id < b.id ? -1 : 1));
+  return Object.values(D.oyuncular).filter(o => o.uyruk === uy && !o.uyrukTahmin && !o.emekli && o.kulup && D.kulupler[o.kulup] && D.kulupler[o.kulup].lig.slice(0, 2) !== lig).sort((a, b) => b.deger - a.deger || (a.id < b.id ? -1 : 1));
 }
