@@ -8,7 +8,8 @@ export function oneriler(M, t) {
   const T = M.T[t], r = 1 - t, dk = Math.floor(M.clock / 60) + 1, fark = M.skor[t] - M.skor[r], O = [];
   const saha = M.players.filter(p => p.team === t && !p.gk), as = !!M.asistan[t];
   const kond = saha.reduce((a, p) => a + p.kond, 0) / (saha.length || 1);
-  if (!as && M.degistirebilir(t)) {                             // asistan açıkken değişikliği zaten kendisi yapar
+  const ds = M.degSoru?.[t]; if (ds && M.degistirebilir(t)) O.push({ id: 'kural:' + ds.kural, tr: ds.tr, en: ds.en, eylem: ['degistir', ds.aday, ds.giren] });
+  if (!as && !T.deg && M.degistirebilir(t)) {                             // asistan açıkken değişikliği zaten kendisi yapar
     const s = M.players.find(p => p.team === t && p.sakat);
     if (s) O.push({ id: 'sakat:' + s.o?.id, tr: `${s.ad} sakat, topallıyor. Hemen değiştirelim.`, en: `${s.ad} is injured and limping. Let us change him now.`, eylem: ['degistir', s, null] });
     else if (dk >= 55) {

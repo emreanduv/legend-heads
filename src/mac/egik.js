@@ -3,6 +3,7 @@
    oyna : kendi takımını yönetirsin — yön tuşları/WASD koş, X pas (topsuzken oyuncu değiştir), Z şut (topsuzken top kapma), P duraklat.
    Telefonda: sol yarıda sanal kol, sağ altta PAS ve ŞUT düğmeleri.
    Oyuncu güçleri gerçek özelliklerden gelir: hız, top sürme, pas, bitiricilik, top kapma, kaleci refleksi. */
+import { dikkat, uygunYedek } from './degisim.js';
 import { motorKur, L, WD, KALE_Y0, KALE_Y1 } from './motor.js';
 import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
@@ -789,6 +790,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     else if (m === 'zih') { const v = e.target.closest('[data-v]').dataset.v; if (KL) KL.ver('zihniyet', v); else M.T[yonetici].zihniyet = v; zihTaze(); }
     else if (m === 'tekrarGec') tekrarBitir();
     else if (m === 'dgCik') { dgSecim.cik = +e.target.closest('[data-v]').dataset.v; degCiz(); }
+    else if (m === 'dgOner') { const [c, g] = e.target.closest('[data-v]').dataset.v.split(':'); dgSecim = { cik: +c, gir: g === '' ? null : +g }; degCiz(); }
     else if (m === 'dgGir') { dgSecim.gir = +e.target.closest('[data-v]').dataset.v; degCiz(); }
     else if (m === 'dgOnay') {
       const t = yonetici, cik = M.players.filter(p => p.team === t)[dgSecim.cik], gir = M.yedek[t][dgSecim.gir];
@@ -810,11 +812,15 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const t = yonetici, sahada = M.players.filter(p => p.team === t), yedek = M.yedek[t], dg = M.degisiklik[t];
     const kond = k => `<span class="kd" style="--k:${Math.round(k * 100)}%;--r:${k > 0.75 ? '#2b7d36' : k > 0.55 ? '#8c6a0c' : '#b5342a'}">${Math.round(k * 100)}%</span>`;
     const yildiz = ca => '★'.repeat(Math.max(1, Math.min(5, Math.round(ca / 34))));
-    const sakatlar = sahada.filter(p => p.sakat);
+    const sakatlar = sahada.filter(p => p.sakat), en = dil === 'en', X = dikkat(M, t), rz = new Map(), cikan = sahada[dgSecim.cik], onerilen = cikan ? uygunYedek(M, t, cikan) : null;
+    /* dikkat isteyen üç oyuncu, her birine uygun bir yedek: tek dokunuşla ikisi de seçilir */
+    const kart = [['yorgun', '😮‍💨', 'En yorgun', 'Most tired', p => `${en ? '' : '%'}${Math.round(p.kond * 100)}${en ? '%' : ''}`], ['etkisiz', '📉', 'En etkisiz', 'Least effective', p => en ? M.not(p).toFixed(1) : M.not(p).toFixed(1).replace('.', ',')], ['kart', '🟨', 'Kart riski', 'Card risk', () => en ? 'one yellow' : 'sarısı var']]
+      .filter(([k]) => X[k]).map(([k, im, a, b, f]) => { const p = X[k], g = uygunYedek(M, t, p); rz.set(p, (rz.get(p) || '') + im); return `<button class="dg-d" data-m="dgOner" data-v="${sahada.indexOf(p)}:${g ? yedek.indexOf(g) : ''}" type="button"><b>${im} ${en ? b : a}</b><span>${esc(p.ad)} · ${f(p)}</span><small>${g ? `→ ${esc(g.soyad)} (${MVKSA[g.mevki]})` : en ? 'no suitable substitute' : 'uygun yedek yok'}</small></button>`; }).join('');
     d.innerHTML = `<div class="dg-ic">${sakatlar.length ? `<div class="dg-sakat">🩹 ${sakatlar.map(p => esc(p.ad)).join(', ')} sakatlandı${M.degistirebilir(t) ? ' — değiştirmen gerekiyor' : '; değişiklik hakkın kalmadığı için sahada topallayarak devam ediyor'}.</div>` : ''}<div class="dg-bas"><b>🔁 Oyuncu değişikliği</b><span>${M.degistirebilir(t) ? `Kalan hak <b>${M.kalanHak(t)}</b>/${M.hak.sayi} · ara <b>${M.kalanAra(t)}</b>/${M.hak.ara}${M.uzatmaVar ? ' · uzatma +1' : uzatmaFark != null ? ' · uzatmada +1' : ''}` : 'Değişiklik hakkı kalmadı'}</span></div>
       <div class="dg-as"><button class="mbtn as-ov ${M.asistan[t] ? 'on' : ''}" data-m="asistan" type="button">🤖 Asistan değişikliği: ${M.asistan[t] ? 'açık' : 'kapalı'}</button><small>${M.asistan[t] ? 'Yardımcı antrenör yorgunluğa, sakatlığa, maç notuna ve skora bakarak değişiklik yapar; sen de istediğin an değişiklik yapabilirsin.' : 'Sakatlıkta ve yorgunlukta kararı sen verirsin.'}</small></div>
-      <div class="dg-iki"><div><div class="dg-b">Sahada · çıkacak</div>${sahada.map((p, i) => `<button class="dg-s ${dgSecim.cik === i ? 'on' : ''} ${p.sakat ? 'sakat' : ''}" data-m="dgCik" data-v="${i}" type="button"><i>${MVKSA[p.rol]}</i><span>${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${esc(p.ad)}</span><small class="nt" title="Maç notu">${M.not(p).toFixed(1)}</small>${kond(p.kond)}</button>`).join('')}</div>
-      <div><div class="dg-b">Yedekler · girecek</div>${yedek.length ? yedek.map((o, i) => `<button class="dg-s ${dgSecim.gir === i ? 'on' : ''}" data-m="dgGir" data-v="${i}" type="button"><i>${o.mevki}</i><span>${esc(o.soyad)}</span><small>${yildiz(o.ca)}</small></button>`).join('') : '<p class="dg-yok">Yedek kalmadı</p>'}</div></div>
+      ${kart ? `<div class="dg-dk" data-ceviri="yok">${kart}</div>` : ''}
+      <div class="dg-iki"><div><div class="dg-b">Sahada · çıkacak</div>${sahada.map((p, i) => `<button class="dg-s ${dgSecim.cik === i ? 'on' : ''} ${p.sakat ? 'sakat' : ''}" data-m="dgCik" data-v="${i}" type="button"><i>${MVKSA[p.rol]}</i><span>${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${(rz.get(p) || '').replace('🟨', '')}${esc(p.ad)}</span><small class="nt" title="Maç notu">${M.not(p).toFixed(1)}</small>${kond(p.kond)}</button>`).join('')}</div>
+      <div><div class="dg-b">Yedekler · girecek</div>${yedek.length ? yedek.map((o, i) => `<button class="dg-s ${dgSecim.gir === i ? 'on' : ''}" data-m="dgGir" data-v="${i}" type="button"><i>${o.mevki}</i><span>${o === onerilen ? '✔︎ ' : ''}${esc(o.soyad)}</span><small>${yildiz(o.ca)}</small>${kond(Math.min(1, (o.kondisyon ?? 100) / 100))}</button>`).join('') : '<p class="dg-yok">Yedek kalmadı</p>'}</div></div>
       <div class="dg-alt"><button class="mbtn big" data-m="dgOnay" type="button" ${dgSecim.cik != null && dgSecim.gir != null && M.degistirebilir(t) ? '' : 'disabled'}>Değişikliği yap</button><button class="mbtn" data-m="dgKapat" type="button">Maça dön</button></div></div>`;
   }
   const ANA = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];

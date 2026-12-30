@@ -1,6 +1,7 @@
 /* Gelen kutusu, Haber Merkezi, basın toplantısı, antrenman; Genel Bakış ve oyuncu sayfası panelleri (FM2010 menajer çizgisi) */
 import { T, baskaDilde } from '../core/metin.js';
 import { esc, tchip } from './parca.js';
+import { adBagla } from './adlar.js';
 import { GONDEREN, KATEGORI, okunmamis } from '../core/posta.js';
 import { kisiselAntrenman } from './antrenman.js';
 import { ANTRENMAN, antrenmanAl, moralAl, moralYazi, moralRenk, takimMorali, seviyeYazi, GORUSME, gorusmeBekle } from '../core/iliski.js';
@@ -8,7 +9,6 @@ import { gunYazi, gunKisa } from '../core/takvim.js';
 import { etkiYazi } from '../core/basin.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 
-const metinHtml = t => esc(t || '').replace(/\n/g, '<br>');
 const meter = (ad, v, renk) => `<div class="meter"><span>${ad}</span><span class="trk"><i style="width:${Math.round(v)}%;background:${renk}"></i></span><b>${seviyeYazi(v)}</b></div>`;
 const seviyeRenk = v => v >= 68 ? 'var(--green)' : v >= 45 ? '#6f9fc7' : v >= 25 ? 'var(--orange)' : 'var(--red)';
 
@@ -31,7 +31,7 @@ export function posta(S, UI) {
   const satir = p => { const g = GONDEREN[p.kat] || GONDEREN.haber; return `<tr class="click pst ${p.okundu ? '' : 'okunmamis'} ${sec?.id === p.id ? 'me' : ''} ${p.onem >= 2 ? 'onemli' : ''}" data-act="postaAc" data-v="${p.id}">
     <td class="c pst-z">${p.okundu ? '📨' : '✉️'}</td><td class="pst-b">${p.zorunlu && !p.cevaplandi ? '<b class="pst-z-r">❗ Yanıt bekliyor</b> ' : ''}${esc(p.baslik)}<span class="pst-alt">${g[1]} ${esc(g[0])}</span></td><td class="gizle-tel pst-g"><i class="pst-k k-${p.kat}">${g[1]} ${esc(g[0])}</i></td><td class="r pst-t">${gunKisa(p.gun)}</td></tr>`; };
   const oku = sec ? (() => { const g = GONDEREN[sec.kat] || GONDEREN.haber; return `<div class="pnl pst-oku"><div class="cap">${g[1]} ${esc(g[0])} <span>${gunYazi(sec.gun, true)}</span></div><div class="bd">
-    <h3 class="pst-bas">${esc(sec.baslik)}</h3><div class="pst-metin">${metinHtml(sec.metin)}</div>${baskaDilde(sec.metin) ? `<p class="dim kucuk-yazi" data-ceviri="yok">${T('Bu mesaj, oyunun dili İngilizceyken yazıldı. Yeni mesajlar Türkçe gelir.', 'This message was written while the game was in Turkish. New messages will arrive in English.')}</p>` : ''}
+    <h3 class="pst-bas">${esc(sec.baslik)}</h3><div class="pst-metin">${adBagla(S.D, sec.metin).replace(/\n/g, '<br>')}</div>${baskaDilde(sec.metin) ? `<p class="dim kucuk-yazi" data-ceviri="yok">${T('Bu mesaj, oyunun dili İngilizceyken yazıldı. Yeni mesajlar Türkçe gelir.', 'This message was written while the game was in Turkish. New messages will arrive in English.')}</p>` : ''}
     ${sec.zorunlu ? (sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : '<div class="pst-cvp">❗ Bu mesaj yanıt bekliyor: devam etmeden önce bir seçim yap.</div>') : ''}
     ${sec.oyuncular?.length ? `<div class="row posta-oy">${sec.oyuncular.map(([id, ad]) => `<button class="btn ${id === sec.oyuncular[0][0] ? 'pri' : ''}" data-act="oyuncu" data-v="${esc(id)}">👤 ${esc(ad)}</button>`).join('')}</div>` : ''}
     ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}${gezinti(L, sec, n)}</div></div>`; })() : '';
@@ -55,7 +55,7 @@ export function haberler(S, UI) {
     const gun = h.gun !== son ? (son = h.gun, `<div class="hb-gun">${gunYazi(h.gun, true)}</div>`) : '';
     const kl = (h.k || []).filter(id => D.kulupler[id]).slice(0, 2);
     return `${gun}<div class="hb ${h.onem >= 3 ? 'manset' : h.onem >= 2 ? 'onemli' : ''} ${(h.k || []).includes(kar.kulup) ? 'benim' : ''}"><div class="hb-ust">${kl.map(id => tchip(D.kulupler[id], true)).join(' ')}<span class="hb-kat">${esc((HABER_KAT.find(x => x[0] === h.kat) || ['', 'Haber'])[1])}</span>${h.lig && D.ligler[h.lig] ? `<span class="dim">${esc(D.ligler[h.lig].ad)}</span>` : ''}</div>
-      <h3>${esc(h.baslik)}</h3><p>${esc(h.metin)}</p>${h.oyuncu && D.oyuncular[h.oyuncu] ? `<button class="btn kucuk" data-act="oyuncu" data-v="${esc(h.oyuncu)}">Oyuncuyu aç</button>` : ''}</div>`;
+      <h3>${adBagla(D, h.baslik)}</h3><p>${adBagla(D, h.metin)}</p>${h.oyuncu && D.oyuncular[h.oyuncu] ? `<button class="btn kucuk" data-act="oyuncu" data-v="${esc(h.oyuncu)}">Oyuncuyu aç</button>` : ''}</div>`;
   };
   const ligSec = `<div class="hb-lig">${[['', 'Bütün ligler'], ...LIG_SIRASI.map(k => [k, D.ligler[k]?.ad || k])].map(([k, a]) => `<button class="sp ${lg === k ? 'on' : ''}" data-act="haberLig" data-v="${k}">${esc(a)}</button>`).join('')}</div>`;
   const tf = (kar.taraftar || []).slice(0, 8);
@@ -64,14 +64,14 @@ export function haberler(S, UI) {
   <div class="hb-yan">${taraftarPaneli(S, tf)}</div></div>`;
 }
 export function taraftarPaneli(S, tf = (S.kariyer.taraftar || []).slice(0, 5)) {
-  return `<div class="pnl tf"><div class="cap">📣 Taraftar köşesi <span>kurmaca hesaplar</span></div><div class="bd">${tf.length ? tf.map(x => `<div class="tf-p ${x.ton === '+' ? 'iyi' : x.ton === '-' ? 'kotu' : ''}"><b>${esc(x.kim)}</b><span>${esc(x.metin)}</span><small>${gunKisa(x.gun)}</small></div>`).join('') : '<div class="dim">Taraftarlar ilk maçı bekliyor.</div>'}</div></div>`;
+  return `<div class="pnl tf"><div class="cap">📣 Taraftar köşesi <span>kurmaca hesaplar</span></div><div class="bd">${tf.length ? tf.map(x => `<div class="tf-p ${x.ton === '+' ? 'iyi' : x.ton === '-' ? 'kotu' : ''}"><b>${esc(x.kim)}</b><span>${adBagla(S.D, x.metin)}</span><small>${gunKisa(x.gun)}</small></div>`).join('') : '<div class="dim">Taraftarlar ilk maçı bekliyor.</div>'}</div></div>`;
 }
 
 /* ---------- Basın toplantısı ---------- */
 export function basin(S, UI) {
   const B = UI.basin, D = S.D; if (!B) return '<div class="pnl"><div class="bd dim">Şu an basın toplantısı yok.</div></div>';
   const m = S.kariyer.sezon?.maclar.find(x => x.id === B.mac), sec = UI.basinSecim || [];
-  const ust = m ? `${esc(D.kulupler[m.ev].ad)} ${m.s ? `<b>${m.s[0]}-${m.s[1]}</b>` : '–'} ${esc(D.kulupler[m.dep].ad)}` : '';
+  const ust = m ? `${tchip(D.kulupler[m.ev])} ${m.s ? `<b>${m.s[0]}-${m.s[1]}</b>` : '–'} ${tchip(D.kulupler[m.dep])}` : '';
   if (UI.basinSonuc) return `<div class="ph"><h2>🎙️ Basın toplantısı · <g>${B.tur === 'once' ? 'maç önü' : 'maç sonu'}</g></h2><span class="r">${ust}</span></div>
     <div class="pnl"><div class="bd"><p><b>Toplantı bitti.</b> ${esc(etkiYazi(UI.basinSonuc))}${UI.basinSonuc.iddia ? ' İddialı sözlerin manşetlere taşındı; maç kazanılmazsa taraftar bunu hatırlayacak.' : ''}</p>
     <div class="row"><button class="btn pri buyuk" data-act="basinKapat">${B.tur === 'once' ? '⚽ Maç önüne geç' : 'Devam'}</button></div></div></div>`;

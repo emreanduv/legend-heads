@@ -51,6 +51,7 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .dgp{position:absolute;inset:0;background:rgba(8,10,12,.72);display:flex;align-items:center;justify-content:center;padding:12px;z-index:8}
 .mac .dg-ic{background:#1d2126;border:1px solid #3a4148;border-radius:8px;width:min(720px,100%);max-height:100%;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .mac .dg-bas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:19px;flex-wrap:wrap}.mac .dg-bas span{color:#c9cfc6;font-size:15px}
+.mac .dg-dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mac .dg-d{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:44px;padding:7px 10px;background:#2b2f24;border:1px solid #8a7a3c;border-radius:6px;color:#eef0ea;font:600 15px var(--ui);cursor:pointer}.mac .dg-d b{color:#e8c35a}.mac .dg-d small{color:#cfd6cd;font-size:14px}
 .mac .dg-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mac .dg-b{color:#9aa39a;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .mac .dg-s{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#262b31;border:1px solid #3a4148;border-radius:4px;color:#eef0ea;font:600 16px var(--ui);padding:5px 8px;margin-bottom:3px;cursor:pointer}

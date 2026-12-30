@@ -90,15 +90,17 @@ export function sagTik(e, app) {
 export function kapat() { document.querySelectorAll('.ms-sag').forEach(x => x.remove()); }
 
 /* ---------- Klavye ---------- */
-export const KISAYOLLAR = [['Boşluk', 'Devam (sıradaki mesaj ya da gün)'], ['Ctrl/⌘ + S', 'Kaydet'], ['Alt + ←  /  Alt + →', 'Geri / ileri'], ['1 – 9', 'Sol menüdeki ilk dokuz ekran'], ['M', 'Maç gününe kadar devam'], ['Y / N', 'Maçta yardımcının önerisi: uygula / geç'], ['F11', 'Tam ekran (masaüstü sürüm)'], ['Esc', 'Pencereyi / menüyü kapat'], ['Sağ tık', 'Satırdaki seçenekler (oyuncu, kulüp…)'], ['Tablo başlığı', 'Sütuna göre sırala (iki kez: ters)']];
+export const KISAYOLLAR = [['Boşluk', 'Devam (sıradaki mesaj ya da gün)'], ['Ctrl/⌘ + S', 'Kaydet'], ['Alt + ←  /  Alt + →', 'Geri / ileri'], ['/  ya da  Ctrl/⌘ + K', 'Oyuncu, kulüp, lig ya da ülke ara'], ['1 – 9', 'Sol menüdeki ilk dokuz ekran'], ['M', 'Maç gününe kadar devam'], ['Y / N', 'Maçta yardımcının önerisi: uygula / geç'], ['F11', 'Tam ekran (masaüstü sürüm)'], ['Esc', 'Pencereyi / menüyü kapat'], ['Sağ tık', 'Satırdaki seçenekler (oyuncu, kulüp…)'], ['Tablo başlığı', 'Sütuna göre sırala (iki kez: ters)']];
 export function tus(e) {
   const t = e.target; if (t.closest?.('input, textarea, select, [contenteditable]')) return null;
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) return { act: 'araAc' };
   if (e.ctrlKey || e.metaKey) return null;
   if (e.altKey && e.key === 'ArrowLeft') return { act: 'geri' };
   if (e.altKey && e.key === 'ArrowRight') return { act: 'ileri' };
   if (e.altKey) return null;
   if (e.key === ' ' || e.code === 'Space') return { act: 'devam' };
   if (e.key === 'm' || e.key === 'M') return { act: 'macaKadar' };
+  if (e.key === '/') return { act: 'araAc' };
   if (e.key === '?') return { act: 'kisayollar' };
   if (/^[1-9]$/.test(e.key)) return { act: 'navNo', v: +e.key };
   return null;

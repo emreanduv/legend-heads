@@ -2,6 +2,7 @@
    Canlı talimat (zihniyet, pres, diziliş), yardımcının önerisi, son talimattan beri ölçülen sonuç; Takım, Sayılar, Anlatım ve Lig sekmeleri. */
 import { DIZILIS_SIRA, DIZILIS } from '../core/taktik.js';
 import { oneriler, olcum, sonuclar, cevapAcik } from './yardimci.js';
+import { dikkat } from './degisim.js';
 import { talimatVer } from './talimatPencere.js';
 
 export const kulubeSigar = () => typeof matchMedia === 'function' && matchMedia('(min-width:1180px) and (min-height:640px) and (hover:hover)').matches;
@@ -26,9 +27,10 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   const serit = document.createElement('div'); serit.className = 'yrd'; serit.hidden = true; serit.setAttribute('role', 'status'); mac.querySelector('.bot').prepend(serit); let seritId = null, seritDk = 0;
   const $ = s => el.querySelector(s), yaz = (s, h) => { if (imza[s] !== h) { imza[s] = h; $(s).innerHTML = h; } };
 
-  const takimHtml = () => `<table><thead><tr><th>${T_('Gör.', 'Pos')}</th><th class="ad">${T_('Oyuncu', 'Player')}</th><th>${T_('Kond.', 'Cond.')}</th><th>${T_('Not', 'Rtg')}</th></tr></thead><tbody>${M.players.filter(p => p.team === t).sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || a.bx - b.bx).map(p => {
+  const isaret = (X, p) => (X.yorgun === p ? `<span title="${T_('En yorgun', 'Most tired')}">😮‍💨</span> ` : '') + (X.etkisiz === p ? `<span title="${T_('En etkisiz', 'Least effective')}">📉</span> ` : '');
+  const takimHtml = (X = dikkat(M, t)) => `<table><thead><tr><th>${T_('Gör.', 'Pos')}</th><th class="ad">${T_('Oyuncu', 'Player')}</th><th>${T_('Kond.', 'Cond.')}</th><th>${T_('Not', 'Rtg')}</th></tr></thead><tbody>${M.players.filter(p => p.team === t).sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || a.bx - b.bx).map(p => {
     const k = Math.round(p.kond * 100), n = M.not(p);
-    return `<tr data-k="oyuncu" data-kv="${p.o?.id ?? ''}" tabindex="0" title="${T_('Değiştirmek için tıkla', 'Click to substitute')}"><td><b>${p.i + 1}</b>${esc(p.gk ? 'KL' : p.rol)}</td><td class="ad">${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${esc(p.ad)}</td><td><i class="kl-k ${k < 65 ? 'az' : k < 80 ? 'orta' : ''}" style="--k:${k}%"></i>${k}</td><td class="${n >= 7 ? 'iyi' : n < 6 ? 'kotu' : ''}">${n.toFixed(1)}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr data-k="oyuncu" data-kv="${p.o?.id ?? ''}" tabindex="0" title="${T_('Değiştirmek için tıkla', 'Click to substitute')}"><td><b>${p.i + 1}</b>${esc(p.gk ? 'KL' : p.rol)}</td><td class="ad">${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${isaret(X, p)}${esc(p.ad)}</td><td><i class="kl-k ${k < 65 ? 'az' : k < 80 ? 'orta' : ''}" style="--k:${k}%"></i>${k}</td><td class="${n >= 7 ? 'iyi' : n < 6 ? 'kotu' : ''}">${n.toFixed(1)}</td></tr>`; }).join('')}</tbody></table>`;
   const sayiHtml = () => {
     const s = M.istat, tt = s.top[0] + s.top[1] || 1, pas = x => s.pas[x] ? Math.round(s.isabetliPas[x] / s.pas[x] * 100) : 0, f = [];
     f.push([T_('Topla oynama', 'Possession'), Math.round(s.top[t] / tt * 100), 100 - Math.round(s.top[t] / tt * 100), '%'], [T_('Şut', 'Shots'), s.sut[t], s.sut[r]], [T_('İsabetli şut', 'On target'), s.isabet[t], s.isabet[r]],

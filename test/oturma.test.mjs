@@ -28,8 +28,8 @@ const R = rakipTaktik(D, b), g = '2026-10-05', r = (T, gun) => O.toplamPuan(O.ra
 assert.equal(r(R, null), 100); assert.ok(r(R, g) < 50 && r(R, gunEkle(g, -14)) > r(R, g)); assert.equal(r(R, gunEkle(g, -70)), 100); assert.ok(r({ ...R, dizilis: R.dizilis[0] === '3' ? '4-4-2' : '3-5-2' }, null) < 90);
 // motor: tam oturmuş taktik birebir aynı maç; diziliş maçta değişirse yenisinin alışkanlığı işler, geri dönünce aynen geri gelir
 const P = (t, x) => ({ ...t, xi: t.ilk11.map(k => D.oyuncular[k]), yedek: t.yedek.map(k => D.oyuncular[k]), gorev: {}, ...x }), A = rakipTaktik(D, a);
-const oyna = (x, s = 5) => { const M = motorKur({ takimlar: [P(A, x), P(R)], rnd: rng(s) }); M.adlar('A', 'B'); M.baslat(0); M.sonucaGit(); return M; };
-assert.deepEqual(oyna({}).sonuc(), oyna({ otur: O.oturmaMotor({ d: { [A.dizilis]: 100 }, s: Object.fromEntries(O.tarz(A).map(p => [p, 100])) }, A) }).sonuc());
+const oyna = (x, s = 5, sabit = 0) => { const M = motorKur({ takimlar: [P(A, x), P(R)], rnd: rng(s) }); M.adlar('A', 'B'); if (sabit) { M.izleyici = true; M.yonetici = 0; } M.baslat(0); M.sonucaGit(); return M; };   // sabit: takımı menajer yönetir, maçta diziliş değişmez
+assert.deepEqual(oyna({}, 5, 1).sonuc(), oyna({ otur: O.oturmaMotor({ d: { [A.dizilis]: 100 }, s: Object.fromEntries(O.tarz(A).map(p => [p, 100])) }, A) }, 5, 1).sonuc());
 { const dz2 = A.dizilis === '4-4-2' ? '3-5-2' : '4-4-2', M = motorKur({ takimlar: [P(A, { otur: { [A.dizilis]: 0, [dz2]: -0.05 } }), P(R)], rnd: rng(3) }), t = () => M.players.filter(p => p.team === 0).reduce((s, p) => s + p.a.pas, 0), x = t(); M.dizilisDegis(0, dz2); assert.ok(Math.abs(x - 0.55 - t()) < 1e-9); M.dizilisDegis(0, A.dizilis); assert.ok(Math.abs(x - t()) < 1e-9); }
 assert.equal(O.GUC, 0.1, 'güç ölçümle seçildi: değişirse eşli maçlarla yeniden ölç'); assert.ok(Object.values(O.oturmaMotor({ d: {}, s: {} }, T)).every(v => v <= 0 && v >= -0.1) && Object.keys(DIZILIS).length === 34);
 const n = +(process.argv[2] || 5), dv = []; for (let i = 0; i < n; i++) { const f = M => M.istat.xg[0] - M.istat.xg[1]; dv.push(f(oyna({ otur: { [A.dizilis]: -0.3 } }, 700 + i)) - f(oyna({}, 700 + i))); }
