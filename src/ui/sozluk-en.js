@@ -33,7 +33,7 @@ export const EN = {
   // genel bakış
   'Sıradaki maç': 'Next match',
   'Maç gününe ilerle': 'Go to match day', 'Maç günü': 'Match day', 'Yönetim ve taraftar': 'Board and fans', 'Yönetim güveni': 'Board confidence', 'Taraftar nabzı': 'Fan mood',
-  'Takım morali': 'Team morale', 'Yönetim': 'Board', 'Yönetim kupayı bekliyor.': 'The board expects a trophy.', 'Sezon öncesi güç sırası': 'Pre-season strength rank', 'Kulüp itibarı': 'Club reputation',
+  'Takım morali': 'Team morale', 'Yönetim': 'Board', 'Yönetim kupayı bekliyor.': 'The board expects a trophy.', 'İlk beşte bitirmek şart.': 'A top-five finish is a must.', 'Tablonun üst yarısında güvenli bir sezon.': 'A safe season in the top half.', 'Küme düşmemek her şeyden önemli.': 'Staying up matters above all.', 'Sezon öncesi güç sırası': 'Pre-season strength rank', 'Kulüp itibarı': 'Club reputation',
   'Stat': 'Stadium', 'Kapasite': 'Capacity', 'Finans': 'Finances', 'sezon başı': 'season start', 'Ödenen maaş': 'Wages paid', 'Kadro değeri': 'Squad value', 'Yabancı sınırı': 'Foreign player limit',
   'Maaş kullanımı': 'Wage usage', 'Yaş ortalaması': 'Average age', 'Yerli / yabancı': 'Home-grown / foreign', 'Kulüp gücü': 'Club strength', 'Kadroyu aç': 'Open squad',
   'Sağlık ekibi': 'Medical team', 'herkes sağlam': 'everyone fit', 'Sakat oyuncu yok.': 'No injured players.', 'Yıldızlar': 'Stars', 'Gelecek vadedenler': 'Prospects',

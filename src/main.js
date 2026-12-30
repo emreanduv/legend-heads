@@ -61,6 +61,8 @@ import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark, hocaAl } from './core/hocalar.js';
+import { evAvantaj, evUygula } from './core/evsahibi.js';
+import { onlemAl, onlemMotor, izYaz } from './core/okuma.js';
 import { oturmaAl, oturmaMotor, sahayaCik, rakipOturma } from './core/oturma.js';
 import { planAl, planYaz, planMotor, taktikOzu } from './core/macPlani.js';
 import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
@@ -1385,8 +1387,9 @@ const EYLEM = {
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
       benP.otur = oturmaMotor(o, T0); if (benP.otur) rakP.otur = oturmaMotor(rakipOturma(D, rakip.id, rakT, { hocaGun: hocaAl(D, S.kariyer, rakip.id)?.gun, gun: S.kariyer.gun }), rakT);
     }
+    if (fikstur && S.kariyer.gun) rakP.onlem = onlemMotor(onlemAl(D, S.kariyer, rakip.id, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)));   // rakip hoca oynanmış maçlarımızı izlemiş olabilir
     benP.plan = planMotor(S.kariyer, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
-    const takimlar = benEv ? [benP, rakP] : [rakP, benP];
+    const takimlar = evUygula(benEv ? [benP, rakP] : [rakP, benP], evAvantaj(D, S.kariyer, evId, fikstur));   // seyirci, stat ve iç saha formu
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
     const bitince = sonuc => {                                 // sonuc.skor ev-deplasman sırasıyla
@@ -1403,6 +1406,7 @@ const EYLEM = {
         if (sz) for (const t of [0, 1]) macSay(sz, D, t === benIdx ? S.kariyer.kulup : null, (sonuc.kond || []).filter(x => x[0] === t).map(x => x[1]));
       }
       const kayit = { rakip: rakip.id, ev: benEv, mod, skor: benEv ? sonuc.skor : [sonuc.skor[1], sonuc.skor[0]], goller: (sonuc.goller || []).map(g => ({ ...g, t: g.t === benIdx ? 0 : 1 })), sut: sonuc.sut, topla: sonuc.topla, tarih: new Date().toISOString(), macId: fikstur?.id };
+      if (fikstur && S.kariyer.gun) izYaz(S.kariyer, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true), sonuc.bolge?.[benIdx]);
       if (fikstur) kartIsle(D, sonuc, benIdx, fikstur, [evK, depK]);
       if (fikstur) for (const [t, id, n] of sonuc.notlar || []) { if (t !== benIdx || !n) continue; const o = D.oyuncular[id]; if (o) o.form = [...(o.form || []), n].slice(-6); }   // form grafiği: son maç notları
       if (fikstur && sonuc.uz) fikstur.uz = { ...sonuc.uz };   // uzatma/penaltı sahada oynandı: simülasyon yerine bu sonuç
