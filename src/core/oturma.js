@@ -5,7 +5,9 @@ import { DIZILIS, OYUN, rakipTaktik } from './taktik.js';
 import { gunFark } from './takvim.js';
 
 export const TABAN = 30, HAFTA = 14, IKINCI = 7, UNUT = 3;     // hiç çalışılmamış taktik; haftalık kazanç; çalışılan ikinci taktik; kullanılmayanın haftalık kaybı
-export const GUC = 0.15;                                      // 0 puanın bütün özelliklerdeki karşılığı (motor birimi: 1 = 10 özellik puanı). Ölçüm: test/oturma.test.mjs
+/* 0 puanın bütün özelliklerdeki karşılığı (motor birimi: 1 = 10 özellik puanı). 4.32 ölçümü, aynı tohumla eşli maçlar: −0,075 → maç başına −0,22 puan (±0,05; 1100 maç),
+   −0,1 → −0,27 (±0,06; 960), −0,3 → −0,62 (±0,06; 960). 0,1 ile yarı bilinen düzen (50 puan, −0,05) aradan okununca yaklaşık −0,15 puandır ve birkaç haftada sıfırlanır. */
+export const GUC = 0.1;
 const YOL = { zihniyet: ['savunma', 'dengeli', 'hucum'], pres: ['dusuk', 'orta', 'yuksek'] }, sinir = v => Math.max(0, Math.min(100, v));
 
 /* taktiğin tarz parçaları: zihniyet, pres ve dört takım talimatı (Otomatik'te dördü birden 'oto') */

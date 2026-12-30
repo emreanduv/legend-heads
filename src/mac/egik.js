@@ -561,7 +561,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function render2B() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#1b3a1c'; ctx.fillRect(0, 0, W, H);
-    altPay += ((H > W ? Math.max(64, seritPay) : 64) - altPay) * 0.18;   // dik telefonda yardımcının ya da planın şeridi çıkınca saha yumuşakça yukarı toplanır
+    altPay += ((H > W ? Math.max(64, seritPay) : 64) - altPay) * 0.3;   // dik telefonda yardımcının ya da planın şeridi çıkınca saha yumuşakça yukarı toplanır
     const dik = H > W, ust = dik ? Math.max(118, hudAlt + 8) : 118, alt = altPay, yan = 10;   // dar telefonda düğmeler üç sıra olur: saha onların altından başlar
     const aw = W - yan * 2, ah = H - ust - alt;
     const uz = dik ? ah : aw, en = dik ? aw : ah;                // sahanın uzun kenarı ekranın uzun kenarına
