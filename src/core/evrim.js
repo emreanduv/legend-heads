@@ -110,7 +110,7 @@ export function altyapi(D, K, r, kullanilan) {
 }
 
 /* kulübün güç sırası (1–9), itibar ve sezon bütçesi */
-export function kulupleriGuncelle(D, siralar, r) {
+export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);
     const g = L.kulupler.map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]), n = g.length;
@@ -122,7 +122,7 @@ export function kulupleriGuncelle(D, siralar, r) {
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
       const taban = yuvarla(Math.exp(0.62 * K.guc) * 9e4 * it * it * (0.75 + odul * 0.5) * butceK(K.lig));
-      K.butce = yuvarla(taban + Math.max(0, K.butce) * 0.35);
+      K.butce = yuvarla(taban + (id === menajerKulup ? Math.max(0, K.butce) * 0.35 : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği eskisi gibi devreder
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);
         K.maasButcesi = yuvarla(Math.max(maas * 1.06, taban * 0.012 + maas * 0.9));
