@@ -2,7 +2,7 @@
    skor, dakika). Rastgelelik yoktur, maçın kendi rastgele dizisine dokunmaz; menajer uygulamadıkça hiçbir şeyi değiştirmez. */
 const yuzde = x => Math.round(x * 100);
 
-/* öneri: { id, tr, en, eylem: ['zihniyet', v] | ['pres', v] | ['dizilis', dz] | ['degistir', cikan, giren] } ya da null; ilk sıradaki en önemlisi */
+/* öneri: { id, tr, en, eylem: ['zihniyet', v] | ['pres', v] | ['dizilis', dz] | ['degistir', cikan, giren] | ['ozel', 'oyuncu:mark'] } ya da null; ilk sıradaki en önemlisi */
 export function oneriler(M, t) {
   if (M.bitti || M.penaltilar || M.clock < 60) return [];
   const T = M.T[t], r = 1 - t, dk = Math.floor(M.clock / 60) + 1, fark = M.skor[t] - M.skor[r], O = [];
@@ -22,10 +22,16 @@ export function oneriler(M, t) {
   if (T.pres === 'yuksek' && kond < 0.72) O.push({ id: 'p:orta', tr: `Takım yoruldu (ortalama kondisyon %${yuzde(kond)}). Presi ortaya çekelim.`, en: `The team is tiring (average condition ${yuzde(kond)}%). Let us ease the press.`, eylem: ['pres', 'orta'] });
   if (dk >= 30 && fark <= 0 && M.istat.xg[t] < 0.35 && T.pres !== 'yuksek' && kond > 0.8) O.push({ id: 'p:yuksek', tr: 'Pozisyon üretemiyoruz. Önde basalım; oyun açılır ama takım çabuk yorulur.', en: 'We are not creating chances. Let us press high; it opens the game but tires the team.', eylem: ['pres', 'yuksek'] });
   const xg = M.istat.xg; if (dk >= 25 && fark <= 0 && fark > -2 && T.zihniyet === 'hucum' && xg[r] - xg[t] > 0.8) O.push({ id: 'z:dengeli', tr: `Rakip daha net fırsat buluyor (gol beklentisi ${xg[r].toFixed(1)}, bizim ${xg[t].toFixed(1)}). Dengeli oynayalım.`, en: `They are getting the better chances (expected goals ${xg[r].toFixed(1)} to our ${xg[t].toFixed(1)}). Let us be more balanced.`, eylem: ['zihniyet', 'dengeli'] });
+  if (dk >= 30 && fark <= 0) {                                   // rakipte öne çıkan oyuncu: yalnız notu gerçekten ayrışıyorsa ve henüz tutulmuyorsa
+    const x = M.players.filter(p => p.team === r && !p.gk && p.o?.id && !T.ozel?.[p.o.id]?.mark).map(p => [p, M.not(p)]).sort((a, b) => b[1] - a[1])[0];
+    if (x && x[1] >= 7.6) O.push({ id: 'o:' + x[0].o.id, tr: `${x[0].ad} rakibin en iyisi (${x[1].toFixed(1).replace('.', ',')}). Yakından tutalım.`, en: `${x[0].ad} is their best player (${x[1].toFixed(1)}). Let us mark him tightly.`, eylem: ['ozel', x[0].o.id + ':mark'] });
+  }
   return O;
 }
 
 /* verilen talimatın sonucu: o andan beri ölçülenler */
+/* Y / N kısayolu yalnız öneri ekranda görünürken cevap verir: değişiklik penceresi ya da gol tekrarı onu örter */
+export const cevapAcik = ({ tekrar, pencere, bitti, penalti, gizli } = {}) => !(tekrar || pencere || bitti || penalti || gizli);
 export const olcum = M => ({ clock: M.clock, top: [...M.istat.top], sut: [...M.istat.sut], xg: [...M.istat.xg], skor: [...M.skor] });
 export function sonuclar(M, o, t) {
   const r = 1 - t, f = k => [M.istat[k][t] - o[k][t], M.istat[k][r] - o[k][r]], tp = f('top'), s = tp[0] + tp[1];

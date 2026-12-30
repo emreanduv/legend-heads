@@ -767,3 +767,9 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 .yd-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;padding:7px 0;border-top:1px solid rgba(128,128,128,.22)}.yd-m:first-child{border-top:0}.yd-m small{flex:1 1 100%;font-size:13px}.yd-m .btn{min-height:36px}.yd-k .sp{margin:0;white-space:nowrap}
 @media (max-width:900px){.yd-k .sp{min-height:44px}.yd-m .btn{min-height:44px}}
 @media (max-width:520px){.lt.yd-k th,.lt.yd-k td{padding-inline:3px;font-size:14px}.yd-k th{white-space:normal}.yd-k .sp{padding-inline:6px;font-size:13px}.lt.yd-k .mv{min-width:0;padding-inline:5px}.yd-k td.click{white-space:normal}}
+
+/* 4.31: rakip raporu ve maç çözümlemesi */
+.pnl.rkr{margin-top:14px}.rkr-g{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:18px}.rkr h4,.coz-b{margin:0 0 8px;font-size:17px}.rkr p{margin:0 0 6px;line-height:1.4}.rkr ul{margin:0 0 10px;padding-left:18px;line-height:1.4}.rkr li{margin-bottom:4px}
+.rkr-o{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 2px;color:inherit;font:inherit;cursor:pointer}.rkr-o small{display:block;margin-top:2px;font-size:14px;color:inherit}.rkr-o:hover b{text-decoration:underline}.rkr .btn{min-height:44px}
+.coz-b{margin-top:12px}.pnl .coz{list-style:none;margin:0;padding:0}.pnl .coz li{display:flex;gap:9px;align-items:baseline;padding:5px 0;font-size:16px;line-height:1.4}.pnl .coz i{font-style:normal;font-size:12px}
+@media (max-width:900px){.rkr-g{grid-template-columns:1fr;gap:14px}}

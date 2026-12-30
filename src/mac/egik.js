@@ -9,6 +9,7 @@ import { tribunSesi } from './tribunSes.js';
 import { otoDegTercihi, otoDegTercihiYaz } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
 import { kulubeKur } from './kulube.js';
+import { cozumle, cozumHtml } from './cozumleme.js';
 import { istatPencere } from './macIstat.js';
 import { talimatHtml, talimatVer } from './talimatPencere.js';
 import { inkFor, chipZemin, acikYazi } from '../ui/parca.js';
@@ -17,15 +18,15 @@ import { HAVA_IKON, HAVA_AD } from '../core/hava.js';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-/* Panolar: yalnız Mr. Anduv! markası, oyunları, uygulamaları ve sosyal medya hesapları (başka marka ya da kurum adı yok); Mr. Anduv! ve sosyal medya/müzik hesapları her maçta bolca döner. */
-const ADS = [['MR. ANDUV!', '#141414', '#f3d35a'], ['INSTAGRAM / MR. ANDUV!', '#c13584', '#ffffff'], ['TIKTOK / MR. ANDUV!', '#010101', '#25f4ee'], ['YOUTUBE / MR. ANDUV!', '#c4302b', '#ffffff'],
-  ['X / MR. ANDUV!', '#0f1419', '#ffffff'], ['TWITCH / MR. ANDUV!', '#6441a5', '#ffffff'], ['KICK / MR. ANDUV!', '#0b0e0f', '#53fc18'], ['LINKEDIN / MR. ANDUV!', '#0a66c2', '#ffffff'],
-  ['SPOTIFY / MR. ANDUV!', '#1db954', '#0b0b0b'], ['APPLE MUSIC / MR. ANDUV!', '#fa2d48', '#ffffff'], ['AMAZON MUSIC / MR. ANDUV!', '#0b2a35', '#25d1da'], ['YOUTUBE MUSIC / MR. ANDUV!', '#ff0000', '#ffffff'],['KAPTAN MECİT', '#c8102e', '#ffffff'],['CHAMPION BATTLE MANAGER', '#2e9e44', '#ffffff'],['KERVAN YOLU', '#1a2b20', '#f2b632'],['MALAZGİRT AKINCILARI', '#7a1f3d', '#f2c230'],['KURT YOLU', '#1d2b38', '#ffffff'],['TAMGA YOLU', '#3a2412', '#e8b04a'],['KARAGÖZ İLE HACİVAT', '#1c130d', '#e0b048'],['YOKUŞ YOLU', '#1d3157', '#f3c04d'],['YEL KANADI', '#0b1620', '#2fe3cf'],['DÖNEN SOFRA', '#a83e20', '#fff0d6'],['NUTUK SALONU', '#132545', '#ffffff'],['YAŞAM REHBERİ', '#14171a', '#e9d8a6'],['EMREANDUV.GITHUB.IO', '#1d2b38', '#f3d35a']];   // tek kaynak: kaptan-mecit km3/veri/takimlar.json → "panolar" (esleme-denetimi.py karşılaştırır)
-const ADS_MUST = 12;
-function adPool() {
-  const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const must = sh(ADS.slice(0, ADS_MUST)), rest = sh(ADS.slice(ADS_MUST)), out = []; let r = 0;
-  must.forEach(m => { out.push(m); if (rest[r]) out.push(rest[r++]); }); while (r < rest.length) out.push(rest[r++]); return out;
+/* Panolar: yalnız "MR. ANDUV!" ve App Store ya da Google Play'de herkese açık ürünlerimiz. Sosyal ağ, müzik hizmeti, site ya da başka marka adı yazılmaz (test/pano). */
+export const PANO_ANA = ['MR. ANDUV!', '#141414', '#f3d35a'];
+export const PANO_URUN = [['KAPTAN MECİT', '#c8102e', '#ffffff'], ['CHAMPION BATTLE MANAGER', '#2e9e44', '#ffffff'], ['KERVAN YOLU', '#1a2b20', '#f2b632'], ['MALAZGİRT AKINCILARI', '#7a1f3d', '#f2c230'],
+  ['KURT YOLU', '#1d2b38', '#ffffff'], ['TAMGA YOLU', '#3a2412', '#e8b04a'], ['KARAGÖZ İLE HACİVAT', '#1c130d', '#e0b048'], ['YOKUŞ YOLU', '#1d3157', '#f3c04d'],
+  ['YEL KANADI', '#0b1620', '#2fe3cf'], ['DÖNEN SOFRA', '#a83e20', '#fff0d6'], ['NUTUK SALONU', '#132545', '#ffffff'], ['YAŞAM REHBERİ', '#14171a', '#e9d8a6']];
+/* ürünler karışık sırada döner; her dört üründen sonra bir MR. ANDUV! */
+export function adPool() {
+  const a = PANO_URUN.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.flatMap((x, i) => i % 4 ? [x] : [PANO_ANA, x]);
 }
 
 /* Renk yardımcıları */
@@ -351,6 +352,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   /* ---------- devre arası ---------- */
   /* kulübe panelinden de değişebilir: düğmeler hep M.T'yi gösterir */
   function zihTaze() { for (const b of kok.querySelectorAll('.devre [data-m=zih]')) b.classList.toggle('on', b.dataset.v === M.T[yonetici].zihniyet); }
+  /* neden böyle oldu: yardımcının ölçülerden çıkardığı üç satır (yalnız kendi maçında) */
+  const neden = (s, devre) => yonetici >= 0 && takimlar ? cozumHtml(cozumle(s, yonetici, { devre }), dil === 'en', esc) : '';
   function devreAc() {
     devreGosterildi = true;
     const s = M.sonuc(), g = s.goller;
@@ -360,6 +363,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const uz = M.half >= 3;
     d.innerHTML = `<div class="dv-ic"><h2>${uz ? 'Uzatmalara gidiliyor' : 'Devre arası'}</h2><div class="sonskor"><span>${esc(ev.ad)}</span><b>${s.skor[0]} – ${s.skor[1]}</b><span>${esc(dep.ad)}</span></div>
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || (uz ? 'Normal sürede gol yok.' : 'İlk yarıda gol yok.')}</div>
+      ${neden(s, !uz)}
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${devreOyuncular()}
@@ -379,12 +383,13 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     const s = sonuc(), g = s.goller;
     const sat = (a, b, c) => `<tr><td>${a}</td><th>${b}</th><td>${c}</td></tr>`;
     const ts = s.toplamSkor || s.skor, uzY = s.uz ? `<div class="sub">${s.uz.pen ? `Uzatmalar sonunda ${ts[0]}-${ts[1]} · penaltılar <b>${s.uz.pen[0]}-${s.uz.pen[1]}</b>` : `Uzatmalarda ${ts[0]}-${ts[1]}`} · 90 dakika ${s.skor[0]}-${s.skor[1]}</div>` : '';
-    const ben = yonetici >= 0 && takimlar ? M.players.filter(p => p.team === yonetici && p.o).map(p => [p, M.not(p)]).sort((a, b) => b[1] - a[1])[0] : null;
+    const ben = yonetici >= 0 && takimlar ? sonSatirlar(yonetici).sort((a, b) => b.n - a.n)[0] : null;   // oyundan çıkanlar da sayılır (alttaki tabloyla aynı liste)
     $('.ov').innerHTML = `<h1>Maç sona erdi</h1><div class="sonskor"><span>${esc(ev.ad)}</span><b>${ts[0]} – ${ts[1]}</b><span>${esc(dep.ad)}</span></div>${uzY}
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || 'Gol sesi çıkmadı.'}</div>
+      ${neden(s, false)}
       <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.ofsayt?.[0] ?? 0, 'Ofsayt', s.ofsayt?.[1] ?? 0)}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}${sat(s.degisiklik[0], 'Değişiklik', s.degisiklik[1])}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
-      ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben[0].ad)}</b> (${ben[1].toFixed(1)})</div>` : ''}
+      ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben.ad)}</b> (${ben.n.toFixed(1)})</div>` : ''}
       ${sonOyuncular()}
       <div class="row"><button class="mbtn" data-m="mi" type="button">📈 Maç istatistikleri</button><button class="mbtn big" data-m="bitir" type="button">Devam</button></div><div class="sig">Bir Mr. Anduv! yapımıdır.</div>`;
     $('.ov').hidden = false;
@@ -819,6 +824,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       return;
     }
     if (k === 'p' || k === 'Escape') { durdur(); e.preventDefault(); return; }
+    if (!oyna && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'y' || k === 'n') && KL?.cevap(k === 'y', { tekrar, pencere: $('.dgp') })) { e.preventDefault(); return; }   // yardımcının önerisi: Y uygula, N geç
     if (!oyna) return;
     if (ANA.includes(k) || 'wasd'.includes(k) && k.length === 1) { inp.k.add(k); e.preventDefault(); }
     if (k === 'x' && !e.repeat) { tusPas(); e.preventDefault(); }

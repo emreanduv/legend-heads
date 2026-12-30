@@ -61,6 +61,7 @@ import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
+import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
 import * as HZ from './core/hazirlik.js';
@@ -408,7 +409,7 @@ setInterval(() => {
 }, 4000);
 function kesintiSor(den = 0) {
   const k = kkKesinti(); if (!k) return;
-  if (UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
+  if (!S.D || UI.modal || !UI.gorunumSoruldu || macKok.childElementCount) { if (den < 30) setTimeout(() => kesintiSor(den + 1), 2000); return; }
   kkTemizle();
   const km = k.mac || {}, d = km.dk, dk = k.adim === 'hazirlik' && !k.mac ? TT('maça hazırlanırken (Maçı izle\'ye basıldıktan sonra)', 'while getting the match ready') : k.m3b === 'aciliyor' ? TT('3B maç görünümü açılırken', 'while the 3D match view was opening') : km.kayit ? TT('maç sonucu kaydedilirken', 'while saving the result') : km.devre || d === 'İY' || d === 'HT' ? TT('devre arasında', 'at half-time') : d === 'MS' || d === 'FT' ? TT('maç bittikten sonra', 'after the final whistle') : d ? TT(`${d}. dakikada`, `at ${d}'`) : TT('maç sırasında', 'during the match');
   const uc = !!k.m3b || (k.mac || {}).gor === 'modern';     // 3B açılırken ya da 3B maçta kapandı
@@ -422,6 +423,7 @@ function kesintiSor(den = 0) {
 }
 /* kariyer taktiği: kayıtta durur, kadro değişince asistan boşlukları doldurur */
 function taktikAl() {
+  const K = S.kariyer.karsilik; if (K && !macKok.childElementCount && yeniMacGunu()?.id !== K.mac) S.kariyer.taktik = karsilikGeri(S.kariyer, S.kariyer.taktik);   // rapordaki karşılık yalnız o maç içindi
   const t = taktikHazirla(S.D, S.kariyer.kulup, S.kariyer.taktik);
   if (JSON.stringify(t) !== JSON.stringify(S.kariyer.taktik)) { S.kariyer.taktik = t; kariyerYaz(S.kariyer); }
   return t;
@@ -834,6 +836,11 @@ const EYLEM = {
   fmSes: v => { FM?.ses(+v); render(); },
   grafik: v => { window.GrafikAyar?.ayarla(v); render(); },   // G152: Otomatik / Düşük / Orta / Yüksek
   sesAyar: v => { const [k, x] = String(v).split(':'); window.SesAyar?.ayarla(k, x === '1'); render(); },   // G150: Müzik / Ses efektleri aç-kapa
+  /* rakip raporundaki öneri: yalnız takım ve rakip talimatı değişir; kadroya dokunmaz, yardımcının otomatik kadrosu da kapanmaz */
+  karsilik: v => { const sm = yeniMacGunu(); if (!sm || sm.id !== v) return; const kar = S.kariyer, rak = sm.ev === kar.kulup ? sm.dep : sm.ev, f = kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true), T = taktikAl();
+    const R = rakipRapor(S.D, kar, T, hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), f), f); if (!R) return;
+    kar.taktik = karsilikUygula(kar, T, sm.id, R.oneri); kar.degisti = true; kariyerYaz(kar); render(); tost(TT('Karşılık bu maç için uygulandı', 'Response applied for this match')); },
+  karsilikGeri: () => { const kar = S.kariyer; if (!kar?.karsilik) return; kar.taktik = karsilikGeri(kar, taktikAl()); kar.degisti = true; kariyerYaz(kar); render(); tost(TT('Kendi talimatların geri geldi', 'Your own orders are back')); },
   geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
   menu: v => { UI.menu = UI.menu === v ? null : v; render(); },
@@ -1359,7 +1366,7 @@ const EYLEM = {
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
     if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
-    const benT = taktikAl(), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
+    const benT = macTaktigi(S.kariyer, taktikAl(), fikstur?.id), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
@@ -1518,6 +1525,14 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.kariyer && !macKok.childElementCount) EYLEM.kaydet(); return; }
   if (e.key !== 'Escape') return; if (UI.modal) { UI.modal = null; render(); return; } if (UI.menu) UI.menu = null; else if (UI.slot != null || UI.tut) { UI.slot = null; UI.tut = null; } else return; render(); });
+/* Oyun kolu (ortak çekirdek public/oyun-kolu.js): bütün ekranlar düğmelerden oluşur, kol onların arasında gezer. A basar, B geri, Start maçı duraklatır.
+   Ekran yeniden çizilince odak aynı işin düğmesinde kalır; seçim kutusunda A sıradaki seçeneğe geçer. */
+let kolSon = null;
+document.addEventListener('focusin', e => { const b = e.target; if (b.classList?.contains('kol-odak')) kolSon = { act: b.dataset.act, m: b.dataset.m, k: b.dataset.k, v: b.dataset.v ?? b.dataset.kv }; });
+document.addEventListener('click', e => { const s = e.target; if (e.isTrusted || s.tagName !== 'SELECT' || !s.classList.contains('kol-odak') || !s.options.length) return; let i = s.selectedIndex; do i = (i + 1) % s.options.length; while (s.options[i].disabled && i !== s.selectedIndex); s.selectedIndex = i; s.dispatchEvent(new Event('change', { bubbles: true })); });
+window.OyunKolu?.kur({ menu: () => true, dil: () => DIL.kod,
+  ilk: () => { const n = kolSon; return n && [...document.querySelectorAll('button,[data-act]')].find(b => b.dataset.act === n.act && b.dataset.m === n.m && b.dataset.k === n.k && (b.dataset.v ?? b.dataset.kv) === n.v && b.offsetParent) || macKok.querySelector('.ov:not([hidden]) .big,.devre:not([hidden]) .big') || app.querySelector('.devam'); },
+  geriMenu: () => { if (macKok.childElementCount || UI.modal || UI.menu || UI.slot != null || UI.tut || !UI.dilSoruldu || !UI.gecmis.length) return false; EYLEM.geri(); return true; } });
 /* Android geri tuşu (G158, Testers Community Ara 2026): oyunu sorusuz kapatmaz. MainActivity window.mrGeri() sorar (public/geri-tusu.js).
    Sıra: maçta mola · açık pencere/menü kapanır · ekran geçmişinde geri · kök ekranda çıkış sorusu (kaydedilmemiş ilerleme varsa önce kayıt). */
 window.GeriTusu?.kur({
