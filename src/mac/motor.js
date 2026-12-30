@@ -18,9 +18,10 @@ const YER = [[4, 34], [17, 10], [15, 26], [15, 42], [17, 58], [32, 12], [30, 29]
 const ROL442 = ['KL', 'SĞB', 'STP', 'STP', 'SLB', 'SĞO', 'MOS', 'MOS', 'SLO', 'SF', 'SF'];
 import { rolBul } from '../core/taktik.js';
 import { alisEtki } from '../core/aliskanlik.js';
-import { T as TR_EN, A as TA } from '../core/metin.js';
+import { T as TR_EN, A as TA, C as TC } from '../core/metin.js';
 import { DIZILIS, uyum, arkaSayisi } from '../core/taktik.js';
 import { macRiski } from '../core/saglik.js';
+import { kuralBul, planiVar, PLAN_KURAL, PLAN_IS } from '../core/macPlani.js';
 import { ISLAK, HAVA_IKON } from '../core/hava.js';
 
 export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 18, uzatmaFark = null, hava = null }) {
@@ -40,7 +41,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const SKIN = ['#e2b48c', '#c48a62', '#8d5a3b', '#f0c9a4', '#a8714c'];
   const players = [];
   /* moral ve antrenman odağı: takımın bonus haritası (özellik → artı/eksi) ve oyuncu başına moral düzeltmesi */
-  const ozellik = (o, t) => { const a = {}, B = T[t]?.bonus || {}, ob = (o && T[t]?.oBonus?.[o.id]) || 0; for (const k of OZ) a[k] = st(o, k) + (B[k] ?? B._ ?? 0) + ob; return a; };
+  const otr = T.map(tk => tk.otur?.[tk.dizilis] ?? 0);          // taktik alışkanlığı: diziliş → özellik düzeltmesi (core/oturma.js); yoksa 0
+  const ozellik = (o, t) => { const a = {}, B = T[t]?.bonus || {}, ob = (o && T[t]?.oBonus?.[o.id]) || 0; for (const k of OZ) a[k] = st(o, k) + (B[k] ?? B._ ?? 0) + ob + otr[t]; return a; };
   T.forEach((tk, t) => (DIZILIS[tk.dizilis] || DIZILIS['4-4-2']).forEach(([rol, bx, by], i) => {
     const o = tk.xi[i];
     const w = wld(t, Math.min(bx, 48), by);
@@ -1112,7 +1114,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const agir = 1 + M.hava.w * 0.25;                                // ağır zemin daha çok yorar, sakatlık riskini artırır
     for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4) * agir * PRES_YORAR[prs(p.team) + 1] * (1 + oy(p.team, 'tempo') * 0.12));
     for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (1 + M.hava.w * 0.35) * dt * hiz / 5400) sakatlan(p);
-    yapayDegisiklik();
+    planBak(); yapayDegisiklik();
     // uzatma: 45. ve 90. dakikada dördüncü hakem tabelayı kaldırır; hakem tehlikeli pozisyon bitmeden düdüğü çalmaz
     const sinir = SINIR[M.half] * 60;
     if (M.uzatma == null && M.clock >= sinir) {
@@ -1342,9 +1344,14 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     for (const [p, y] of eslesme) Object.assign(p, { rol: y.rol, bx: y.bx, by: y.by, i: y.i });
     rolleriAyir();
   }
+  /* yeni dizilişin alışkanlığı sahadakilere işlenir (sakatın yarıya inen hızına dokunmadan) */
+  function alisikla(t) {
+    const y = T[t].otur?.[T[t].dizilis] ?? 0, f = y - otr[t]; if (!f) return; otr[t] = y;
+    for (const p of takim(t)) for (const k of OZ) p.a[k] += p.sakat && ['hiz', 'hzl', 'day'].includes(k) ? f * 0.5 : f;
+  }
   M.dizilisDegis = (t, dz, neden = '', kim = '') => {
     if (!DIZILIS[dz] || M.dz[t] === dz) return false;
-    M.dz[t] = dz; M.dzSay[t]++; T[t].dizilis = dz; rolleriAta(t, dz);
+    M.dz[t] = dz; M.dzSay[t]++; T[t].dizilis = dz; rolleriAta(t, dz); alisikla(t);
     yaz(TR_EN(`🧠 ${kim}${TAKIM_ADI[t]}: ${dz} dizilişine geçti${neden ? ' · ' + neden : ''}`, `🧠 ${kim}${TAKIM_ADI[t]}: switch to ${dz}${neden ? ' · ' + neden : ''}`), 'taktik');
     return true;
   };
@@ -1376,13 +1383,34 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     return null;
   }
   function taktikKarar(t, menajer) {
-    if (M.dzSay[t] >= 2 || M.penaltilar) return;
+    if (M.dzSay[t] >= 2 || M.penaltilar || (menajer && M.planVar(t))) return;   // menajerin maç planı yardımcının kararından önce gelir
     const plan = taktikPlani(t); if (!plan) return;
     if (rnd() > 0.45 + (T[t].yardimci ?? 10) * 0.03) return;   // yardımcı antrenörün maçı okuması: zayıf yardımcı geç kalır
     const [dz, neden, zh] = plan;
     if (M.dizilisDegis(t, dz, neden, menajer ? TR_EN('🤖 asistan · ', '🤖 assistant · ') : '') && zh) T[t].zihniyet = zh;
   }
   M.rolleriAta = rolleriAta;
+  /* ---------- menajerin maç planı (core/macPlani.js): skor ve dakika kuralı bir kez uygular, sonra söz yine menajerindir ---------- */
+  const oz = t => ({ dizilis: M.dz[t], zihniyet: T[t].zihniyet, pres: T[t].pres, oyun: T[t].oyun });
+  const planIlk = [oz(0), oz(1)], planSon = [null, null]; M.planBilgi = [null, null];
+  M.planVar = t => planiVar(T[t].plan, M.skor[t] - M.skor[1 - t]);
+  const oyna = (t, x) => { M.dizilisDegis(t, x.dizilis, TR_EN('maç planı', 'match plan')); Object.assign(T[t], { zihniyet: x.zihniyet, pres: x.pres, oyun: x.oyun }); };
+  function planBak() {
+    if (M.penaltilar || M.bekle || M.bitti) return;
+    for (let t = 0; t < 2; t++) {
+      const p = T[t].plan; if (!p) continue;
+      const m = dk(), k = kuralBul(p, M.skor[t] - M.skor[1 - t], m); if (!k || k === planSon[t]) continue;
+      const once = oz(t), is = p[k].is; planSon[t] = k;
+      oyna(t, is === 'iki' ? p.iki : is === 'ilk' ? planIlk[t] : { ...once, zihniyet: is });   // hücum / dengeli / savunma yalnız zihniyeti değiştirir: sahada hangi taktik varsa o kalır
+      if (JSON.stringify(once) === JSON.stringify(oz(t))) continue;   // zaten öyle oynuyorduk
+      const kr = PLAN_KURAL.find(x => x[0] === k), a = PLAN_IS.find(x => x[0] === is), dz = is === 'iki' || is === 'ilk' ? ` (${M.dz[t]})` : '';
+      const tr = `${kr[1]}, ${m}. dakika: ${a[1]}${dz}`, en = `${kr[2]}, minute ${m}: ${a[2]}${TC(M.dz[t]) === M.dz[t] ? dz : dz.replace(M.dz[t], TC(M.dz[t]))}`;
+      M.planBilgi[t] = { kural: k, dk: m, tr, en, once, sonra: oz(t) };
+      yaz(TR_EN(`📋 Maç planı devrede · ${tr}`, `📋 Match plan in action · ${en}`), 'taktik', t);
+    }
+  }
+  /* planı geri al: plan bu maçta bir daha devreye girmez. Yalnız hâlâ planın bıraktığı değerde duran alanlar geri alınır; menajerin sonradan elle değiştirdiği kalır */
+  M.planGeri = t => { const b = M.planBilgi[t]; T[t].plan = null; M.planBilgi[t] = null; if (b) { const s = oz(t), ayni = k => JSON.stringify(s[k] ?? null) === JSON.stringify(b.sonra[k] ?? null); for (const k in s) if (ayni(k)) s[k] = b.once[k]; oyna(t, s); yaz(TR_EN('📋 Maç planı bırakıldı', '📋 Match plan dropped'), 'taktik', t); } };
   M.taktikPlani = taktikPlani; M.degisiklikPlani = degisiklikPlani;   // kulübedeki öneriler için (yalnız okur, maçı değiştirmez)
   /* ---------- penaltı atışları: sırayla (5'er, sonra tek tek), her vuruş bir olay ---------- */
   function penaltiBasla() {

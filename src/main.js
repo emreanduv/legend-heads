@@ -60,7 +60,9 @@ import { yatirimIste } from './core/tesis.js';
 import * as YOL from './core/yol1923.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
-import { hocaTaktik, hocaCevap, siradakiFark } from './core/hocalar.js';
+import { hocaTaktik, hocaCevap, siradakiFark, hocaAl } from './core/hocalar.js';
+import { oturmaAl, oturmaMotor, sahayaCik, rakipOturma } from './core/oturma.js';
+import { planAl, planYaz, planMotor, taktikOzu } from './core/macPlani.js';
 import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
@@ -878,7 +880,7 @@ const EYLEM = {
       challenge = { devralma: ilk?.hafta ?? 1, baslangic: { sira: t?.sira ?? 0, puan: t?.p ?? 0, o: t?.o ?? 0 }, lig };
     }
     S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'oto', oto: 'oto' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
-      sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
+      oturma: { taze: 1 }, sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
     menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
     if (UI.yeniMod !== 'milli' && UI.yeniMod !== 'challenge' && KR.yazKampi(S)) try { CA.tanisma(S, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('camia', e); }   // yaz kampı: 1 Temmuz
@@ -1327,6 +1329,13 @@ const EYLEM = {
   },
   talimat: v => { const [pid, k, d] = v.split(':'); taktikDegis(T => talimatAyarla(T, pid, k, +d)); },
   rol: v => { const [pid, k] = v.split(':'); taktikDegis(T => rolAyarla(T, pid, k)); },
+  oturmaAc: () => { const o = oturmaAl(S.kariyer, macTaktigi(S.kariyer, taktikAl(), null)); if (o.kapali) delete o.kapali; else o.kapali = 1; S.kariyer.degisti = true; kariyerYaz(S.kariyer); render(); },
+  planAc: () => { planYaz(S.kariyer, taktikAl(), 'acik'); S.kariyer.degisti = true; kariyerYaz(S.kariyer); render(); },
+  planAl2: () => { planYaz(S.kariyer, taktikAl(), 'iki', taktikOzu(macTaktigi(S.kariyer, taktikAl(), null))); S.kariyer.degisti = true; kariyerYaz(S.kariyer); render(); tost(TT('Şimdiki taktiğin ikinci taktik olarak kaydedildi', 'Your current tactic is saved as tactic 2')); },
+  planDegis: () => {                                           // iki taktik yer değiştirir; kadroyu yardımcı yeni dizilişe göre kurar
+    const T0 = macTaktigi(S.kariyer, taktikAl(), null), iki = planAl(S.kariyer, T0).iki; planYaz(S.kariyer, T0, 'iki', taktikOzu(T0));
+    if (iki.dizilis !== T0.dizilis) EYLEM.dizilis(iki.dizilis); taktikDegis(T => ({ ...T, zihniyet: iki.zihniyet, pres: iki.pres, oyun: iki.oyun }));
+    tost(TT(`İkinci taktiğe geçtin: ${iki.dizilis}`, `You switched to tactic 2: ${CC(iki.dizilis)}`)); },
   oyunTal: v => { const [k, d] = v.split(':'); taktikDegis(T => oyunAyarla(T, k, +d, oyunOner(siradakiFark(S.D, S.kariyer)))); },
   ozelTal: v => { const [id, k] = v.split(':'); taktikDegis(T => ozelAyarla(T, id, k)); },
   pres: v => taktikDegis(T => ({ ...T, pres: v })),
@@ -1372,6 +1381,11 @@ const EYLEM = {
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
     if (fikstur && S.kariyer.gun && sz.tur === 'serbest') { const kd = SZ.rakipKond(sz, rakip.id, fikstur.zaman); if (kd < 100) rakP.kond = Object.fromEntries(rakT.ilk11.map(id => [id, kd])); }
+    if (S.kariyer.gun) {                                       // taktik alışkanlığı (iki takım için) ve menajerin maç planı
+      const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
+      benP.otur = oturmaMotor(o, T0); if (benP.otur) rakP.otur = oturmaMotor(rakipOturma(D, rakip.id, rakT, { hocaGun: hocaAl(D, S.kariyer, rakip.id)?.gun, gun: S.kariyer.gun }), rakT);
+    }
+    benP.plan = planMotor(S.kariyer, benT, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const takimlar = benEv ? [benP, rakP] : [rakP, benP];
     const evK = D.kulupler[evId], depK = D.kulupler[depId], benIdx = benEv ? 0 : 1;
     const uzatmaFark = fikstur && sz ? uzatmaFarki(sz, fikstur) : null;   // eleme: eşitlikte uzatma (+1 değişiklik) ve penaltı oynanır
@@ -1478,6 +1492,7 @@ app.addEventListener('change', e => {
 app.addEventListener('change', e => { const id = e.target.dataset?.prog, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && progYaz(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-prog="${id}"]`)?.focus({ preventScroll: true }); } });   // kişisel antrenman programı
 app.addEventListener('change', e => { const id = e.target.dataset?.alis, o = id && S.D?.oyuncular[id]; if (o && o.kulup === S.kariyer?.kulup && alisOgret(o, e.target.value)) { dunyaKaydet(); render(); app.querySelector(`[data-alis="${id}"]`)?.focus({ preventScroll: true }); } });   // alışkanlık çalışması
 app.addEventListener('change', e => { if (e.target.dataset?.yol === 'takim') { UI.yolTakim = e.target.value; render(); } });   // 1923 Yolu: kulüp seçimi
+app.addEventListener('change', e => { const a = e.target.dataset?.mp; if (!a || !S.kariyer) return; planYaz(S.kariyer, taktikAl(), a, e.target.value); S.kariyer.degisti = true; kariyerYaz(S.kariyer); render(); app.querySelector(`[data-mp="${a}"]`)?.focus({ preventScroll: true }); });   // maç planı
 app.addEventListener('change', e => { const a = e.target.dataset?.pzf; if (!a) return;   // oyuncu bul süzgeci: seçince hemen süzer
   const F = UI.pzF ||= {}, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value, m = a.match(/^oz(\d)([kv])$/);
   if (m) { const x = ((F.oz ||= [])[m[1]] ||= ['', '']); x[m[2] === 'k' ? 0 : 1] = v; if (m[2] === 'k' && v && !x[1]) x[1] = '13'; for (let i = 0; i < 3; i++) F.oz[i] ||= ['', '']; } else F[a] = v;

@@ -11,6 +11,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   const el = document.createElement('aside'); el.className = 'klb'; el.setAttribute('aria-label', T_('Kulübe', 'Dugout')); kok.appendChild(el);
   const ZH = [['savunma', '🛡️', 'Savunma', 'Defend'], ['dengeli', '⚖️', 'Dengeli', 'Balanced'], ['hucum', '⚔️', 'Hücum', 'Attack']], PR = [['dusuk', '', 'Düşük', 'Low'], ['orta', '', 'Orta', 'Medium'], ['yuksek', '', 'Yüksek', 'High']];
   const SK = [['takim', 'Takım', 'Team'], ['sayi', 'Sayılar', 'Stats'], ['anlatim', 'Anlatım', 'Events'], ...(canli ? [['lig', 'Lig', 'Table']] : [])];
+  let planOlc = null, planOk = null;                                          // görülüp kapatılan plan bildirimi
   let sekme = 'takim', acik = false, son = null, sonAd = '', gec = new Map(), oneri = null, dk0 = -1, imza = {};
   const sira = [...new Set([...DIZILIS_SIRA])].filter(d => DIZILIS[d]);
   el.innerHTML = `<div class="kl-on"></div>
@@ -38,20 +39,26 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   };
   const anlatimHtml = () => `<ol>${M.olaylar.filter(o => o.tur).slice(-40).reverse().map(o => `<li class="${esc(o.tur)}" style="--tk:${o.t === 0 || o.t === 1 ? renk[o.t] : 'transparent'}"><b>${o.dk}${o.ek ? '+' + o.ek : ''}'</b><span>${esc(o.metin)}</span></li>`).join('')}</ol>`;
 
+  /* menajerin maç planı devreye girince 8 maç dakikası ekranda yazar; yardımcının önerisinden önce gelir */
+  const planYeni = () => { const b = M.planBilgi?.[t]; return b && b !== planOk && !M.bitti && !M.penaltilar && Math.floor(M.clock / 60) - b.dk < 8 ? b : null; };
+  const planYazi = b => `${T_('Maç planı devrede', 'Match plan in action')} · ${esc(en ? b.en : b.tr)}`, planDg = `<button type="button" data-k="plTamam">✔︎ ${T_('Tamam', 'OK')}</button><button type="button" data-k="plGeri">${T_('Geri al', 'Undo')}</button>`;
+  const planCevap = geri => { const b = M.planBilgi?.[t]; if (!b) return; if (geri) { M.planGeri(t); degisti?.(); } else planOk = b; seritId = null; serit.hidden = true; guncelle(true); };
   function oneriCiz() {
     const dk = Math.floor(M.clock / 60);
+    { const b = planYeni(); if (b) { oneri = null; return yaz('.kl-on', `<div class="kl-b">🗒️ ${T_('Maç planı', 'Match plan')}</div><p>${planYazi(b)}</p><div class="kl-d">${planDg}</div>`); } }
     oneri = M.bitti ? null : oneriler(M, t).find(o => !gec.has(o.id) || dk - gec.get(o.id) >= 20) || null;   // geçilen öneri 20 dakika susar
-    yaz('.kl-on', `<div class="kl-b">🧑‍🏫 ${T_('Yardımcı antrenör', 'Assistant coach')}</div><p>${oneri ? esc(en ? oneri.en : oneri.tr) : T_('Şimdilik değiştirecek bir şey görmüyorum.', 'Nothing I would change for now.')}</p>${oneri ? `<div class="kl-d"><button type="button" data-k="uygula" aria-keyshortcuts="Y" title="Y">✔ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec" aria-keyshortcuts="N" title="N">${T_('Geç', 'Skip')}</button></div>` : ''}`);
+    yaz('.kl-on', `<div class="kl-b">🧑‍🏫 ${T_('Yardımcı antrenör', 'Assistant coach')}</div><p>${oneri ? esc(en ? oneri.en : oneri.tr) : T_('Şimdilik değiştirecek bir şey görmüyorum.', 'Nothing I would change for now.')}</p>${oneri ? `<div class="kl-d"><button type="button" data-k="uygula" aria-keyshortcuts="Y" title="Y">✔︎ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec" aria-keyshortcuts="N" title="N">${T_('Geç', 'Skip')}</button></div>` : ''}`);
   }
   function seritCiz() {
     const dk = Math.floor(M.clock / 60);
     if (acik || M.bitti || M.penaltilar || M.devreArasi || !M.clock) { serit.hidden = true; seritId = null; return; }
+    { const b = planYeni(); if (b) { oneri = null; const id = 'plan:' + b.kural + b.dk; if (seritId !== id || serit.hidden) { seritId = id; seritDk = dk; serit.innerHTML = `<p><span aria-hidden="true">🗒️</span> ${planYazi(b)}</p><div>${planDg}</div>`; serit.hidden = false; } return; } if (seritId?.startsWith('plan:')) seritId = null; }
     if (seritId && dk - seritDk >= 8) { gec.set(seritId, dk); seritId = null; }
     oneri = oneriler(M, t).find(o => !gec.has(o.id) || dk - gec.get(o.id) >= 20) || null;
     if (!oneri) { serit.hidden = true; seritId = null; return; }
     if (oneri.id === seritId && !serit.hidden) return;
     if (oneri.id !== seritId) { seritId = oneri.id; seritDk = dk; }
-    serit.innerHTML = `<p><span aria-hidden="true">🧑‍🏫</span> ${esc(en ? oneri.en : oneri.tr)}</p><div><button type="button" data-k="uygula">✔ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec">${T_('Geç', 'Skip')}</button></div>`; serit.hidden = false;
+    serit.innerHTML = `<p><span aria-hidden="true">🧑‍🏫</span> ${esc(en ? oneri.en : oneri.tr)}</p><div><button type="button" data-k="uygula">✔︎ ${T_('Uygula', 'Do it')}</button><button type="button" data-k="gec">${T_('Geç', 'Skip')}</button></div>`; serit.hidden = false;
   }
   function olcCiz() {
     if (!son) return yaz('.kl-olc', T_('Talimatın maça etkisi burada ölçülür.', 'The effect of your instructions is measured here.'));
@@ -59,6 +66,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     yaz('.kl-olc', `<b>${esc(sonAd)}</b> · ${s.dk < 1 ? T_('az önce', 'just now') : T_(`${s.dk} dakikadır`, `${s.dk} min ago`)}${s.dk >= 1 ? `<br>${s.top != null ? `${T_('Top', 'Ball')} ${en ? s.top + '%' : '%' + s.top} · ` : ''}${T_('Şut', 'Shots')} ${s.sut.join('-')} · ${T_('Gol', 'Goals')} ${s.gol.join('-')}` : ''}`);
   }
   function guncelle(zorla) {
+    { const b = M.planBilgi?.[t]; if (b && b !== planOlc) { planOlc = b; son = olcum(M); sonAd = T_('Maç planı', 'Match plan'); degisti?.(); } }
     if (!acik) return seritCiz();
     const dk = Math.floor(M.clock / 60); if (!zorla && dk === dk0) return; dk0 = dk;
     for (const b of el.querySelectorAll('[data-k=zihniyet],[data-k=pres]')) { const on = M.T[t][b.dataset.k] === b.dataset.kv; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
@@ -81,11 +89,12 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   }
   const uygula = o => { const [a, x, y] = o.eylem; gec.set(o.id, Math.floor(M.clock / 60)); if (a === 'degistir') degisiklikAc(x, y); else ver(a, x); guncelle(true); };
   const cevap = (e, ust = {}) => { const o = oneri; if (!o || !cevapAcik({ ...ust, bitti: M.bitti, penalti: M.penaltilar, gizli: (acik ? el : serit).hidden })) return false; if (e) uygula(o); else { gec.set(o.id, Math.floor(M.clock / 60)); guncelle(true); } return true; };
-  serit.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) cevap(b.dataset.k === 'uygula'); });
+  serit.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k.startsWith('pl')) planCevap(b.dataset.k === 'plGeri'); else cevap(b.dataset.k === 'uygula'); });
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.kv;
     if (k === 'zihniyet' || k === 'pres') ver(k, v);
     else if (k === 'sekme') { sekme = v; guncelle(true); }
+    else if (k === 'plTamam' || k === 'plGeri') planCevap(k === 'plGeri');
     else if (k === 'uygula' && oneri) uygula(oneri);
     else if (k === 'gec' && oneri) { gec.set(oneri.id, Math.floor(M.clock / 60)); guncelle(true); }
     else if (k === 'oyuncu') { const p = M.players.find(p => p.team === t && String(p.o?.id) === v); if (p) degisiklikAc(p, null); }

@@ -340,7 +340,7 @@ tr.okunmamis td{font-weight:800}
 .gr-cevap{background:#f4ecdc;border-left:4px solid var(--navy);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
 .gr-talep{background:#fbe9e2;border-left:4px solid #c0533a;padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
 html[data-tema="koyu"] .gr-talep{background:#3a2622}
-#app{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+#app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-sizing:border-box}
 
 /* ---------- MASAÜSTÜ DÜZENİ (Steam / geniş ekran) ---------- */
 html.ms-on body{padding-inline:0}
@@ -773,3 +773,11 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 .rkr-o{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 2px;color:inherit;font:inherit;cursor:pointer}.rkr-o small{display:block;margin-top:2px;font-size:14px;color:inherit}.rkr-o:hover b{text-decoration:underline}.rkr .btn{min-height:44px}
 .coz-b{margin-top:12px}.pnl .coz{list-style:none;margin:0;padding:0}.pnl .coz li{display:flex;gap:9px;align-items:baseline;padding:5px 0;font-size:16px;line-height:1.4}.pnl .coz i{font-style:normal;font-size:12px}
 @media (max-width:900px){.rkr-g{grid-template-columns:1fr;gap:14px}}
+
+/* 4.32: taktik alışkanlığı ve maç planı */
+.oa-g{display:grid;grid-template-columns:1fr 1.6fr;gap:14px;align-items:start}.oa-g:has(>:only-child){grid-template-columns:1fr}.oa-g>.pnl{margin:14px 0 0;min-width:0}.oa-g p{margin:8px 0 0;line-height:1.4}.oa-p .nowrap{white-space:nowrap}
+.oa-s{display:grid;grid-template-columns:92px 1fr 30px 86px;gap:8px;align-items:center;padding:5px 0}.oa-s b{text-align:right;font-variant-numeric:tabular-nums}.oa-s small{font-size:14px}.oa-c{height:10px;border-radius:5px;background:rgba(128,128,128,.28);overflow:hidden}.oa-c i{display:block;height:100%;background:var(--green)}
+.mp-s,.mp-i{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(128,128,128,.22)}.mp-s span,.mp-i span{display:flex;flex-wrap:wrap;gap:8px;min-width:0}.mp-p select{flex:1 1 150px;min-width:0;max-width:100%;min-height:36px}.mp-i>:nth-child(n+3){grid-column:2}.mp-i small{font-size:14px}
+@media (max-width:1000px){.oa-g{grid-template-columns:1fr;gap:0}}
+@media (max-width:900px){.mp-p select,.mp-p .btn,.oa-g .cap .sp{min-height:44px}}
+@media (max-width:560px){.mp-s,.mp-i{grid-template-columns:1fr}.mp-i>:nth-child(n+3){grid-column:1}.oa-s{grid-template-columns:78px 1fr 30px}.oa-s small{display:none}}
