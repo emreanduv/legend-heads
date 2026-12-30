@@ -38,6 +38,7 @@ import * as GV from './core/guncelVeri.js';
 import { esc, MASCOT, tchip } from './ui/parca.js';
 import * as E from './ui/ekranlar.js';
 import * as MZ from './core/muzakere.js';
+import { opsiyonKullan, opsiyonBirak } from './core/opsiyon.js';
 import * as FN from './core/finans.js';
 import * as MS from './ui/masaustu.js';
 import { editor as editorEkran } from './ui/editor.js';
@@ -810,7 +811,7 @@ function siradakiMesaj() {
 /* kulübün teklife cevabı → pencere: kabulse sözleşme görüşmesine geçilir */
 function mzkCevap(pid, c, kiralik) {
   const o = S.D.oyuncular[pid], K = S.D.kulupler[S.kariyer.kulup];
-  if (c.tur === 'kabul') UI.modal = { tip: 'muzakere', pid, asama: 'sozlesme', ucret: c.ucret || 0, taksit: c.taksit || 1, kiralik: !!c.kiralik, maas: Math.round(MZ.istenenMaas(S.D, o, K) / 500) * 500, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : o.yas <= 23 ? 5 : 3, rol: MZ.beklenenRol(S.D, o, K), mesaj: c.metin, sonuc: 'kabul' };
+  if (c.tur === 'kabul') UI.modal = { tip: 'muzakere', pid, asama: 'sozlesme', ucret: c.ucret || 0, taksit: c.taksit || 1, kiralik: !!c.kiralik, ops: c.opsiyon || null, opsiyon: false, maas: Math.round(MZ.istenenMaas(S.D, o, K) / 500) * 500, yil: o.yas >= 31 ? 1 : o.yas >= 28 ? 2 : o.yas <= 23 ? 5 : 3, rol: MZ.beklenenRol(S.D, o, K), mesaj: c.metin, sonuc: 'kabul' };
   else { const m = UI.modal?.tip === 'muzakere' ? UI.modal : { tip: 'muzakere', pid, asama: 'teklif', ucret: Math.round(o.deger / 10000) * 10000, kiralik }; m.mesaj = c.metin; m.sonuc = c.tur; if (c.tur === 'karsi') m.ucret = c.ucret; if (kiralik || c.satilmaz) m.bitti = true; UI.modal = m; }
   render();
 }
@@ -1106,17 +1107,24 @@ const EYLEM = {
     else if (alan === 'imza') { const adimI = Math.max(10000, Math.round(m.maas * 8 / 10000) * 10000); m.imza = Math.max(0, (m.imza || 0) + adimI * +d); }
     else if (alan === 'sk') m.sk = +d;
     else if (alan === 'prim') m.prim = +d;
+    else if (alan === 'opsiyon') m.opsiyon = d === '1' && m.ops?.bedel != null;
     else if (alan === 'taksit') m.taksit = Math.max(1, Math.min(4, +d));
     else if (alan === 'gonder') {
       if (m.asama === 'teklif') { const c = MZ.teklifYap(S, m.pid, m.ucret, { taksit: m.taksit || 1 }); mzkCevap(m.pid, c, false); dunyaKaydet(); return; }
       const md = { imza: m.imza || 0, sk: m.sk || 0, prim: m.prim || 0 };
-      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil, ...md }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, taksit: m.taksit || 1, kiralik: m.kiralik, ...md });
+      const c = m.asama === 'uzat' ? MZ.uzatmaTeklif(S, m.pid, { maas: m.maas, yil: m.yil, ...md }) : MZ.sozlesmeTeklif(S, m.pid, { maas: m.maas, yil: m.yil, rol: m.rol, ucret: m.ucret, taksit: m.taksit || 1, kiralik: m.kiralik, opsiyon: !!m.opsiyon, ...md });
       m.mesaj = c.metin; m.sonuc = c.tur;
       if (c.tur === 'karsi' && c.maas) m.maas = c.maas;
       if (c.tur === 'kabul') { m.bitti = true; postaEkle(S.kariyer, { kat: 'sd', onem: 2, baslik: m.asama === 'uzat' ? TT('Sözleşme imzalandı', 'Contract signed') : TT('Transfer anlaşması', 'Transfer agreed'), metin: c.metin }); }
       dunyaKaydet();
     }
     render();
+  },
+  opsiyon: v => {                                             // kiralıktaki satın alma opsiyonu: 1 peşin, 3 taksitli, 0 kullanma
+    const [pid, n] = v.split(':'), kar = S.kariyer; if (!kar) return;
+    if (n === '0') { if (opsiyonBirak(S, pid)) UI.bildirim = TT('Opsiyon kullanılmadı; oyuncu sezon sonunda kulübüne döner.', 'Option not used; the player returns to his club after the season.'); }
+    else { const x = opsiyonKullan(S, pid, +n); UI.bildirim = x.metin; if (x.ok) postaEkle(kar, { kat: 'sd', onem: 1, baslik: TT('🔁 Opsiyon kullanıldı', '🔁 Option used'), metin: x.metin }); }
+    dunyaKaydet(); render();
   },
   tavsiye: pid => {                                           // oyuncuyu sportif direktöre öner
     const o = S.D.oyuncular[pid], kar = S.kariyer; if (!o || !kar) return;

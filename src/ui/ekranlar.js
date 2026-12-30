@@ -1134,7 +1134,13 @@ function muzakerePaneli(S, o) {
   const bekl = (kar.anlasmalar || []).find(a => a.pid === o.id);
   if (bekl) return `<div class="pnl tv-pnl"><div class="cap">🤝 Görüşmeler</div><div class="bd"><p>✅ Anlaşma tamam: ${esc(o.soyad)} ${tarihKisa(bekl.gun)} günü ${bekl.kiralik ? 'kiralık olarak ' : ''}kadrona katılacak.</p></div></div>`;
   if (o.kulup === K.id) {
-    if (o.kiralik) return '';
+    if (o.kiralik) {
+      const b = o.kiralik.opsiyon; if (b == null) return '';
+      return `<div class="pnl tv-pnl"><div class="cap">🔁 ${TT('Kiralık · satın alma opsiyonu', 'Loan · option to buy')}</div><div class="bd" data-ceviri="yok">
+      <div class="kv tv-kv"><div><span>${TT('Opsiyon bedeli', 'Option fee')}</span><b>${para(b)}</b></div><div><span>${TT('Piyasa değeri', 'Market value')}</span><b>${para(o.deger)}</b></div><div><span>${TT('Bütçen', 'Your budget')}</span><b>${para(K.butce)}</b></div></div>
+      <p class="dim kucuk-yazi">${TT('Bedel sezon sonuna kadar değişmez. Kullanmazsan oyuncu kulübüne döner; sezonun son üç maçında sportif direktör ayrıca sorar.', 'The fee does not change before the end of the season. If you do not use it he returns to his club; the director of football will ask you during the last three matches.')}</p>
+      <div class="row"><button class="btn pri" data-act="opsiyon" data-v="${o.id}:1">${TT('Satın al, peşin', 'Buy, pay now')}</button><button class="btn" data-act="opsiyon" data-v="${o.id}:3">${TT('Satın al, 3 taksit', 'Buy, 3 instalments')}</button></div></div></div>`;
+    }
     const kalan = o.sozlesme.bitis - D.sezon;
     return `<div class="pnl tv-pnl"><div class="cap">✍️ Sözleşme <span>${kalan <= 0 ? 'bu yaz bitiyor' : kalan === 1 ? 'son yılı' : `${kalan} yıl kaldı`}</span></div><div class="bd">
       <div class="kv tv-kv"><div><span>Maaş</span><b>${para(o.sozlesme.maas)}/hf</b></div><div><span>Bitiş</span><b>${o.sozlesme.bitis} yazı</b></div></div>
@@ -1168,6 +1174,8 @@ export function muzakereHtml(S, m) {
   const ister = m.asama === 'uzat' ? Math.max(o.sozlesme.maas, 0) : MZ.istenenMaas(D, o, K);
   return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)}${(m.taksit || 1) > 1 ? ` · ${m.taksit} taksit, peşinat ${para(ilkTaksit(m.ucret, m.taksit))}` : ''} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
     ${adim('Haftalık maaş', m.maas, [['maas:-10', '−10%'], ['maas:-2', '−2%'], ['maas:2', '+2%'], ['maas:10', '+10%']], v => para(v) + '/hf')}
+    ${m.kiralik && m.ops ? (m.ops.bedel != null ? `<div class="mzk-satir" data-ceviri="yok"><span>${TT('Satın alma opsiyonu', 'Option to buy')}</span><div class="mzk-rol"><button class="sp ${m.opsiyon ? '' : 'on'}" data-act="mzk" data-v="opsiyon:0">${TT('Yok', 'None')}</button><button class="sp ${m.opsiyon ? 'on' : ''}" data-act="mzk" data-v="opsiyon:1">${para(m.ops.bedel)}</button></div></div>
+    <p class="dim kucuk-yazi" data-ceviri="yok">${m.opsiyon ? TT(`Şimdi ${para(m.ops.kira)} kiralama bedeli ödersin; sezon sonuna kadar ${para(m.ops.bedel)} karşılığında satın alabilirsin.`, `You pay a ${para(m.ops.kira)} loan fee now and can buy him for ${para(m.ops.bedel)} until the end of the season.`) : TT('Opsiyonsuz kiralıkta oyuncu sezon sonunda kulübüne döner.', 'Without an option he returns to his club at the end of the season.')}</p>` : m.ops.neden ? `<p class="dim kucuk-yazi" data-ceviri="yok">🔁 ${esc(m.ops.neden)}</p>` : '') : ''}
     ${m.kiralik ? '' : adim('Süre', m.yil, [['yil:-1', '−'], ['yil:1', '+']], v => `${v} yıl`)}
     ${m.kiralik ? '' : `${adim('İmza parası', m.imza || 0, [['imza:-1', '−'], ['imza:1', '+']], v => v ? para(v) : 'Yok')}
     <div class="mzk-satir"><span>Serbest kalma bedeli</span><div class="mzk-rol">${MZ.SK_SEC.map(([k, ad]) => `<button class="sp ${(m.sk || 0) === k ? 'on' : ''}" data-act="mzk" data-v="sk:${k}">${ad}</button>`).join('')}</div></div>

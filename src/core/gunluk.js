@@ -45,6 +45,7 @@ import { yonetimSezonSonu } from './yonetim.js';
 import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
 import { scoutHaftalik, agHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
+import { opsiyonIsle } from './opsiyon.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap, biletMac } from './finans.js';
 import { ffpAylik, ffpPostalari } from './ffp.js';
@@ -148,6 +149,7 @@ export function gunGec(S, hook = {}) {
   // menajerin dönem dışında anlaştığı transferler: dönem açılınca kadroya katılır
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
+  opsiyonIsle(S, yarin);
   for (const m of payOdemeleri(S)) posta(m);
   if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: Kıta Federasyonu kadro maliyeti oranı (maaş + amortisman / gelir + satış kârı)
     try { const m = ffpAylik(S, yarin); if (m) { posta(m); if (kar.iliski && kar.ffp / 100 > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // ligin olağan oranının epey üstündeysek yönetim kızar
