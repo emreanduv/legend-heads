@@ -1125,7 +1125,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     havaAdim(dt);
     const agir = 1 + M.hava.w * 0.25;                                // ağır zemin daha çok yorar, sakatlık riskini artırır
     for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4) * agir * PRES_YORAR[prs(p.team) + 1] * (1 + oy(p.team, 'tempo') * 0.12));
-    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (prs(p.team) > 0 && p.kond < 0.75 ? 1.3 : 1) * (1 + M.hava.w * 0.35) * dt * hiz / 5400) sakatlan(p);
+    for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < M.sakatRiski(p) * dt * hiz / 5400) sakatlan(p);
     planBak(); onlemBak(dt); yapayDegisiklik();
     // uzatma: 45. ve 90. dakikada dördüncü hakem tabelayı kaldırır; hakem tehlikeli pozisyon bitmeden düdüğü çalmaz
     const sinir = SINIR[M.half] * 60;
@@ -1291,6 +1291,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const kontrolDk = () => M.half >= 3 ? [91, 98, 106, 112] : [58, 66, 74, 81, 86];
   /* maç içi sakatlık: oyuncu topallar; yapay zekâ / asistan hemen değiştirir, menajer kendi takımında karar verir */
   M.sakatlar = [];
+  /* 90 dakikalık sakatlık olasılığı: yorgunken önde basan daha çok sakatlanır */
+  M.sakatRiski = p => macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (prs(p.team) > 0 && p.kond < 0.75 ? 1.3 : 1) * (1 + M.hava.w * 0.35);
   function sakatlan(p) {
     p.sakat = true; p.kond = Math.min(p.kond, 0.35);
     p.a = { ...p.a, hiz: p.a.hiz * 0.5, hzl: p.a.hzl * 0.5, day: p.a.day * 0.5 };
