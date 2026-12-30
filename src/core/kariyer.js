@@ -3,6 +3,7 @@
 import { sezonArsivle } from './arsiv.js';
 import { T, A, sira as SR } from './metin.js';
 import { ligOdulleri, menajerKarnesi } from './oduller.js';
+import { ulkePuaniYaz } from './ulkePuani.js';
 import { rng, hash, clamp } from './rng.js';
 import { kulupGucu } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
@@ -127,6 +128,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   for (const id of ids) { const o = D.oyuncular[id]; if (o) (o.kariyer ||= []).push({ s: sz.yil, k: o.kulup, m: sz.mac?.[id] || 0, g: sz.gol?.[id] || 0, a: sz.asist?.[id] || 0, sg: o.sakatGun || 0 }); }
   for (const o of Object.values(D.oyuncular)) if (o.sakatGun) { if (!ids.has(o.id)) (o.kariyer ||= []).push({ s: sz.yil, k: o.kulup, m: 0, g: 0, a: 0, sg: o.sakatGun }); o.sakatGun = 0; }
   for (const o of Object.values(D.oyuncular)) if (o.kariyer?.length > 15) o.kariyer = o.kariyer.slice(-15);
+  try { ulkePuaniYaz(D, sz); } catch (e) { console.warn('ülke puanı', e); }
   sezonArsivle(D, sz, ozet);                                  // kalıcı arşiv: tam tablolar, krallıklar, kulüp sezon özetleri
   // tarihçe
   (D.tarihce ||= []).unshift({ yil: ozet.yil, sezon: ozet.sezon, ligler: Object.fromEntries(Object.entries(ozet.ligler).map(([lk, l]) => [lk, {
