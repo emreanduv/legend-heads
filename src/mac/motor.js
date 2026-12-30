@@ -42,6 +42,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const players = [];
   /* moral ve antrenman odağı: takımın bonus haritası (özellik → artı/eksi) ve oyuncu başına moral düzeltmesi */
   const otr = T.map(tk => tk.otur?.[tk.dizilis] ?? 0);          // taktik alışkanlığı: diziliş → özellik düzeltmesi (core/oturma.js); yoksa 0
+  const onlemS = [0, 1].map(() => ({ duzen: false, yan: 0, d: 0, y: 0, top: 0 }));
   const ozellik = (o, t) => { const a = {}, B = T[t]?.bonus || {}, ob = (o && T[t]?.oBonus?.[o.id]) || 0; for (const k of OZ) a[k] = st(o, k) + (B[k] ?? B._ ?? 0) + ob + otr[t]; return a; };
   T.forEach((tk, t) => (DIZILIS[tk.dizilis] || DIZILIS['4-4-2']).forEach(([rol, bx, by], i) => {
     const o = tk.xi[i];
@@ -284,6 +285,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + pr * 3 + (z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
     }
   }
+  const KAYMA = 3;                                           // okunan kanada kayan savunma (m)
   function sekil(p) {
     const c = B[p.team], r = p.rol, z = c.att ? Math.max(0, zih(p.team)) : zih(p.team);
     let rx = p.bx, ry = p.by;
@@ -322,7 +324,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       else if (r === 'SĞK' || r === 'SLK') rx = c.ml + 3;
       else if (r === 'SF') rx = c.fl - (p.baglanti ? 3 : 0);
       else rx = c.ml;
-      ry = 34 + (p.by - 34) * (z < 0 ? 0.6 : 0.72) + (c.by - 34) * 0.42;
+      ry = 34 + (p.by - 34) * (z < 0 ? 0.6 : 0.72) + (c.by - 34) * 0.42 + onlemS[p.team].yan * KAYMA;
       if (p.hat !== 'D') rx += tal(p, 'ileri') * 2.5;
       if (oy(p.team, 'genis')) ry = 34 + (ry - 34) * (1 + oy(p.team, 'genis') * 0.08);
     }
@@ -1116,7 +1118,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const agir = 1 + M.hava.w * 0.25;                                // ağır zemin daha çok yorar, sakatlık riskini artırır
     for (const p of players) p.kond = Math.max(0.3, p.kond - dt * hiz / 5400 * 0.24 * (1 - p.a.day * 0.4) * agir * PRES_YORAR[prs(p.team) + 1] * (1 + oy(p.team, 'tempo') * 0.12));
     for (const p of players) if (p.o && !p.sakat && !p.gk && rnd() < macRiski(p.o, p.kond) * (T[p.team]?.risk ?? 1) * (1 + M.hava.w * 0.35) * dt * hiz / 5400) sakatlan(p);
-    planBak(); yapayDegisiklik();
+    planBak(); onlemBak(dt); yapayDegisiklik();
     // uzatma: 45. ve 90. dakikada dördüncü hakem tabelayı kaldırır; hakem tehlikeli pozisyon bitmeden düdüğü çalmaz
     const sinir = SINIR[M.half] * 60;
     if (M.uzatma == null && M.clock >= sinir) {
@@ -1346,9 +1348,19 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     for (const [p, y] of eslesme) Object.assign(p, { rol: y.rol, bx: y.bx, by: y.by, i: y.i });
     rolleriAyir();
   }
+  /* rakip hocanın önlemi (core/okuma.js): T[t].onlem = { guc, dz, z, p, yan, g }. Karşı takım okunan düzende kaldıkça t takımı her topa bir adım önce gider;
+     okunan kanada kayar (sekil), öbür kanat boşalır. Düzen ya da genişlik değişince o parça biter, geri dönülürse yine işler. */
+  function onlemBak(dt = 0) {
+    for (let t = 0; t < 2; t++) {
+      const o = T[t].onlem, s = onlemS[t], u = 1 - t; if (!o) continue;
+      const duzen = !!o.dz && M.dz[u] === o.dz && (T[u].zihniyet || 'dengeli') === o.z && (T[u].pres || 'orta') === o.p, yan = o.yan != null && oy(u, 'genis') === o.g;
+      s.top += dt; if (duzen) s.d += dt; if (yan) s.y += dt; s.yan = yan ? (o.yan ? 1 : -1) : 0;
+      if (duzen !== s.duzen) { s.duzen = duzen; alisikla(t); }
+    }
+  }
   /* yeni dizilişin alışkanlığı sahadakilere işlenir (sakatın yarıya inen hızına dokunmadan) */
   function alisikla(t) {
-    const y = T[t].otur?.[T[t].dizilis] ?? 0, f = y - otr[t]; if (!f) return; otr[t] = y;
+    const y = (T[t].otur?.[T[t].dizilis] ?? 0) + (onlemS[t].duzen ? T[t].onlem.guc : 0), f = y - otr[t]; if (Math.abs(f) < 1e-9) return; otr[t] = y;
     for (const p of takim(t)) for (const k of OZ) p.a[k] += p.sakat && ['hiz', 'hzl', 'day'].includes(k) ? f * 0.5 : f;
   }
   M.dizilisDegis = (t, dz, neden = '', kim = '') => {
@@ -1462,7 +1474,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const s90 = M.skor90 || M.skor, uz = M.uzatmaVar ? { uzatma: [M.skor[0] - s90[0], M.skor[1] - s90[1]], ...(M.penaltilar ? { pen: [...M.penaltilar.gol] } : {}) } : null;
     return { hava: { akis: M.hava.akis, w: Math.round(M.hava.w * 100) / 100 }, kond: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(p.kond * 100)]).concat(M.cikanlar.flatMap((l, t) => l.map(o => [t, o.id, null]))), kartlar: M.kartlar.slice(), skor: [...s90], toplamSkor: [...M.skor], uz, goller: M.goller, sut: M.istat.sut, isabet: M.istat.isabet, korner: M.istat.korner, faul: M.istat.faul, ofsayt: M.istat.ofsayt,
       xg: M.istat.xg.map(v => Math.round(v * 100) / 100), sutlar: M.istat.sutlar, kilit: M.istat.kilit, net: M.istat.net, topKapma: M.istat.topKapma, araya: M.istat.araya, bolge: M.istat.bolge.map(b => { const s = b[0] + b[1] + b[2] || 1; return b.map(v => Math.round(v / s * 100)); }), oyist: M.oyuncuIst(), akis: M.akisSimdi(), topla: [y, 100 - y], pas: M.istat.pas, isabetliPas: M.istat.isabetliPas, olaylar: M.olaylar, sakatlar: M.sakatlar.slice(),
-      notlar: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(M.not(p) * 10) / 10]), sari: [...M.istat.sari], kirmizi: [...M.istat.kirmizi], var: M.istat.var, degisiklik: M.degisiklik.map(x => x.sayi), degisimler: (M.degisimler || []).slice() };
+      notlar: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(M.not(p) * 10) / 10]), onlem: [0, 1].map(t => { const o = T[t].onlem, s = onlemS[t], y = x => Math.round(x / (s.top || 1) * 100); return o ? { ...(o.dz ? { dz: o.dz, d: y(s.d) } : {}), ...(o.yan != null ? { yan: o.yan, y: y(s.y) } : {}) } : null; }), sari: [...M.istat.sari], kirmizi: [...M.istat.kirmizi], var: M.istat.var, degisiklik: M.degisiklik.map(x => x.sayi), degisimler: (M.degisimler || []).slice() };
   };
   M.sonucaGit = () => { M.devreBekle = false; M.devreDevam(); let n = 0; while (!M.bitti && n++ < 2e6) adim(1 / 60); };
   return M;

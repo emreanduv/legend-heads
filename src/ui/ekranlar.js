@@ -61,6 +61,7 @@ import * as OT_ from '../core/oturma.js';
 import * as MP from '../core/macPlani.js';
 import { MEVKI_EN } from './sozluk-en.js';
 import { cozumle, raporOku, cozumHtml } from '../mac/cozumleme.js';
+import { hocaOkur, okumaSatir, okurYazi } from '../core/okuma.js';
 
 /* ---------- Ana menü ---------- */
 /* kulüp tesisleri ve yönetimden yatırım isteği */
@@ -843,7 +844,7 @@ function duranTahtasi(S, UI, T, ilk) {
 }
 
 /* ---------- Rakip hoca ---------- */
-const hocaKv = h => `<div class="kv"><div><span>${TT('Hoca', 'Manager')}</span><b>${esc(h.ad)} (${h.yas})</b></div><div><span>${TT('Oyun anlayışı', 'Style')}</span><b>${esc(HC.anlayisYazi(h))}</b></div><div><span>${TT('Huyu', 'Temper')}</span><b>${esc(HC.huyYazi(h))}</b></div><div><span>${TT('Aranız', 'Your relationship')}</span><b>${esc(HC.araYazi(h))}</b></div></div>`;
+const hocaKv = h => `<div class="kv"><div><span>${TT('Hoca', 'Manager')}</span><b>${esc(h.ad)} (${h.yas})</b></div><div><span>${TT('Oyun anlayışı', 'Style')}</span><b>${esc(HC.anlayisYazi(h))}</b></div><div><span>${TT('Rakip okuması', 'Reading opponents')}</span><b>${esc(okurYazi(h))}</b></div><div><span>${TT('Huyu', 'Temper')}</span><b>${esc(HC.huyYazi(h))}</b></div><div><span>${TT('Aranız', 'Your relationship')}</span><b>${esc(HC.araYazi(h))}</b></div></div>`;
 function hocaPanel(S, sm, rakip) {
   const kar = S.kariyer, h = HC.hocaAl(S.D, kar, rakip.id); if (!h) return '';
   const a = HC.aramizdaki(kar.sezon, kar.kulup, rakip.id), c = HC.cevapVerildi(kar, sm), soz = c?.soz || HC.hocaSozu(S.D, kar, sm);
@@ -860,6 +861,7 @@ function raporPaneli(S, sm, benT, rakT, rakip) {
   const T0 = RR.macTaktigi(kar, benT, null), al = kar.gun && !OT_.oturmaAl(kar, T0).kapali ? [OT_.oturmaPuan(kar, T0).top, OT_.toplamPuan(OT_.rakipOturma(D, rakip.id, rakT, { hocaGun: HC.hocaAl(D, kar, rakip.id)?.gun, gun: kar.gun }), rakT)] : null;
   return `<div class="pnl rkr" data-ceviri="yok"><div class="cap">🔎 ${TT('Rakip raporu', 'Opponent report')} <span>${TT('Yardımcı antrenör', 'Assistant coach')}</span></div><div class="bd">
     ${al ? `<p>🧠 ${TT('Taktik alışkanlığı', 'Tactical familiarity')}: ${TT('biz', 'us')} <b>${al[0]}</b> · ${esc(rakip.kisa || rakip.ad)} <b>${al[1]}</b></p>` : ''}
+    ${kar.gun ? okumaSatir(hocaOkur(D, kar, rakip.id), benT, fark).map(([i, t]) => `<p class="rkr-ok ${i === '+' ? 'arti' : 'eksi'}">👁\uFE0F ${esc(t)}</p>`).join('') : ''}
     <div class="rkr-g"><div><h4>${TT('Zayıf ve güçlü yanı', 'Weak and strong side')}</h4>${R.zayif ? `<p class="arti">▲ ${TT('Savunmasının zayıf yeri', 'Weakest in defence')}: <b>${yer(R.zayif.b)}</b></p>` : ''}${R.guclu ? `<p class="eksi">▼ ${TT('En çok buradan zorlar', 'Most dangerous from')}: <b>${yer(R.guclu.b)}</b></p>` : ''}${R.not.map(([i, t]) => `<p class="${i === '+' ? 'arti' : 'eksi'}">${i === '+' ? '▲' : '▼'} ${esc(t)}</p>`).join('')}<p class="dim kucuk-yazi">${TT('Yönler rakibin kendi hücum yönüne göredir.', 'Sides are from their own point of view.')}</p></div>
     <div><h4>${TT('Tehlikeli oyuncular', 'Danger men')}</h4>${R.tehlike.map(x => `<button class="rkr-o" data-act="oyuncu" data-v="${x.id}">${mvEt(x.yer)} <b>${esc(oyuncuAdi(o(x.id)))}</b><small>${esc(x.neden.join(' · '))}</small></button>`).join('') || `<p class="dim">${TT('Öne çıkan bir oyuncu görünmüyor.', 'Nobody stands out.')}</p>`}</div>
     <div><h4>${TT('Önerilen karşılık', 'Suggested response')}</h4>${R.oneri.neden.length ? `<ul>${R.oneri.neden.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${v ? `<p class="arti">✔ ${TT('Uygulandı. Maçtan sonra kendi talimatların geri gelir.', 'Applied. Your own orders return after the match.')}</p><button class="btn" data-act="karsilikGeri">↩︎ ${TT('Geri al', 'Undo')}</button>` : `<button class="btn pri" data-act="karsilik" data-v="${esc(sm.id)}">✔ ${TT('Bu maç için uygula', 'Apply for this match')}</button>`}` : `<p class="dim">${TT('Denk bir rakip: kendi oyunumuzu oynayalım.', 'An even opponent: let us play our own game.')}</p>`}</div></div></div></div>`;

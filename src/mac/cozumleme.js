@@ -19,6 +19,12 @@ export function cozumle(s, t, { devre = false, en_cok = 3 } = {}) {
     : f <= -.35 ? ['·', `Rakip gole daha yakındı, skor bizim için iyi ${xt}.`, `They were closer to scoring; the scoreline is kind to us ${xe}.`]
       : ['·', a + b < (devre ? .6 : 1.2) ? `Kapalı bir oyun: iki taraf da net fırsat bulamadı ${xt}.` : `Dengeli bir oyun, iki taraf da benzer fırsatlar buldu ${xt}.`, a + b < (devre ? .6 : 1.2) ? `A tight game: neither side found clear chances ${xe}.` : `An even game with similar chances at both ends ${xe}.`];
 
+  /* rakip hoca bizi okuyup önlem aldıysa bu her zaman yazılır (core/okuma.js): sürenin yarısından çoğunda işlediyse eksi, boşa çıktıysa artı */
+  const on = s.onlem?.[r];
+  if (on?.dz) on.d >= 50 ? ek(20, '-', `Rakip hoca hep aynı düzenle (${on.dz}) oynadığımızı görüp hazırlanmıştı, ona istediği maçı verdik.`, `Their manager had prepared for our usual set-up (${on.dz}), and we gave him the match he expected.`)
+    : ek(20, '+', `Rakip hoca her zamanki düzenimize (${on.dz}) hazırlanmıştı. Farklı oynayınca hazırlığı boşa gitti.`, `Their manager had prepared for our usual set-up (${on.dz}). We played differently and that work was wasted.`);
+  if (on?.yan != null && !(on.dz && on.d >= 50)) on.y >= 50 ? ek(19, '-', `Rakip, sık kullandığımız ${on.yan ? 'sağ' : 'sol'} kanadı kapatmaya geldi.`, `They came to close our favourite side, the ${YAN[on.yan][1]}.`)
+    : ek(on.dz ? 2 : 19, '+', `Rakip ${on.yan ? 'sağ' : 'sol'} kanadımızı kapatmaya gelmişti, genişliği değiştirince önlemi tutmadı.`, `They came to close our ${YAN[on.yan][1]}, but our change of width undid that plan.`);
   const kir = s.kirmizi || [0, 0];
   /* kart: etkisi değil dakikası yazılır (ölçülen o); geç kart geride kalır */
   const kd = i => Math.max(0, ...(s.kartlar || []).filter(k => k[0] === i && k[2] === 'K').map(k => +k[3] || 0)), kb = kd(t), kr = kd(r);
@@ -46,5 +52,5 @@ export function cozumle(s, t, { devre = false, en_cok = 3 } = {}) {
 }
 /* kayıtlı rapor (SZ.raporKur) → cozumle girdisi; eski kayıtlarda hücum bölgesi yoktur, o satır çıkmaz.
    Skor bu maçınkidir: m.uz.toplam rövanşta iki maçın toplamıdır, kullanılmaz; uzatma varsa 90 dakikaya uzatma golleri eklenir. */
-export const raporOku = (m, R) => R?.i?.xg && m.s && { skor: m.s, toplamSkor: m.uz?.uzatma ? [m.s[0] + m.uz.uzatma[0], m.s[1] + m.uz.uzatma[1]] : null, topla: R.i.topla, sut: R.i.sut, isabet: R.i.isabet, xg: R.i.xg, topKapma: R.i.topk, araya: R.i.ara, bolge: R.i.bol, goller: m.goller, kartlar: R.k || [], kirmizi: [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'K').length) };
+export const raporOku = (m, R) => R?.i?.xg && m.s && { skor: m.s, toplamSkor: m.uz?.uzatma ? [m.s[0] + m.uz.uzatma[0], m.s[1] + m.uz.uzatma[1]] : null, topla: R.i.topla, sut: R.i.sut, isabet: R.i.isabet, xg: R.i.xg, topKapma: R.i.topk, araya: R.i.ara, bolge: R.i.bol, onlem: R.i.onl, goller: m.goller, kartlar: R.k || [], kirmizi: [0, 1].map(t => (R.k || []).filter(k => k[0] === t && k[2] === 'K').length) };
 export const cozumHtml = (L, en, esc) => L.length ? `<ul class="coz" data-ceviri="yok">${L.map(x => `<li class="${x.y === '+' ? 'arti' : x.y === '-' ? 'eksi' : ''}"><i aria-hidden="true">${x.y === '+' ? '▲' : x.y === '-' ? '▼' : '●'}</i><span>${esc(en ? x.en : x.tr)}</span></li>`).join('')}</ul>` : '';
