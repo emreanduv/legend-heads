@@ -340,7 +340,7 @@ tr.okunmamis td{font-weight:800}
 .gr-cevap{background:#f4ecdc;border-left:4px solid var(--navy);padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
 .gr-talep{background:#fbe9e2;border-left:4px solid #c0533a;padding:8px 10px;border-radius:8px;margin-bottom:8px;line-height:1.45}
 html[data-tema="koyu"] .gr-talep{background:#3a2622}
-#app{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+#app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-sizing:border-box}
 
 /* ---------- MASAÜSTÜ DÜZENİ (Steam / geniş ekran) ---------- */
 html.ms-on body{padding-inline:0}

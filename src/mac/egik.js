@@ -325,6 +325,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   /* ---------- maç sonu oyuncu notları : iki takımın da her oyuncusu, oyuna girip çıkanlar dahil;
      gol, asist, kart, giriş/çıkış dakikası, kondisyon ve maç notu. Menajerin takımı açık gelir, öbür takım sekmeyle ---------- */
+  const yuzde = v => dil === 'en' ? v + '%' : '%' + v;
   let sonSekme = yonetici >= 0 ? yonetici : 0;
   function sonSatirlar(t) {
     const say = (id, L) => L.filter(x => x === id).length;
@@ -364,7 +365,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     d.innerHTML = `<div class="dv-ic"><h2>${uz ? 'Uzatmalara gidiliyor' : 'Devre arası'}</h2><div class="sonskor"><span>${esc(ev.ad)}</span><b>${s.skor[0]} – ${s.skor[1]}</b><span>${esc(dep.ad)}</span></div>
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || (uz ? 'Normal sürede gol yok.' : 'İlk yarıda gol yok.')}</div>
       ${neden(s, !uz)}
-      <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
+      <table class="istat">${sat(yuzde(s.topla[0]), 'Topla oynama', yuzde(s.topla[1]))}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${devreOyuncular()}
       ${zih}
@@ -387,7 +388,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     $('.ov').innerHTML = `<h1>Maç sona erdi</h1><div class="sonskor"><span>${esc(ev.ad)}</span><b>${ts[0]} – ${ts[1]}</b><span>${esc(dep.ad)}</span></div>${uzY}
       <div class="sub">${g.map(x => `⚽ ${esc(x.ad)} ${x.dk}${x.ek ? '+' + x.ek : ''}'${x.penalti ? ' (P)' : ''} <small>(${esc(TAKIM[x.t].kisa)})</small>`).join(' · ') || 'Gol sesi çıkmadı.'}</div>
       ${neden(s, false)}
-      <table class="istat">${sat(s.topla[0] + '%', 'Topla oynama', s.topla[1] + '%')}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.ofsayt?.[0] ?? 0, 'Ofsayt', s.ofsayt?.[1] ?? 0)}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}${sat(s.degisiklik[0], 'Değişiklik', s.degisiklik[1])}</table>
+      <table class="istat">${sat(yuzde(s.topla[0]), 'Topla oynama', yuzde(s.topla[1]))}${sat(s.sut[0], 'Şut', s.sut[1])}${sat(s.isabet[0], 'İsabetli şut', s.isabet[1])}${sat(s.korner[0], 'Korner', s.korner[1])}${sat(s.faul[0], 'Faul', s.faul[1])}${sat(s.ofsayt?.[0] ?? 0, 'Ofsayt', s.ofsayt?.[1] ?? 0)}${sat(s.sari?.[0] ?? 0, '🟨 Sarı kart', s.sari?.[1] ?? 0)}${s.kirmizi && (s.kirmizi[0] || s.kirmizi[1]) ? sat(s.kirmizi[0], '🟥 Kırmızı kart', s.kirmizi[1]) : ''}${sat(s.xg[0].toFixed(2), 'Gol beklentisi', s.xg[1].toFixed(2))}${sat(s.degisiklik[0], 'Değişiklik', s.degisiklik[1])}</table>
       ${akisGrafik(s, KIT, [ev.kisa || ev.ad, dep.kisa || dep.ad])}
       ${ben ? `<div class="sub">⭐ Takımında maçın en iyisi: <b>${esc(ben.ad)}</b> (${ben.n.toFixed(1)})</div>` : ''}
       ${sonOyuncular()}
@@ -559,7 +560,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function render2B() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#1b3a1c'; ctx.fillRect(0, 0, W, H);
-    const dik = H > W, ust = 118, alt = 64, yan = 10;
+    const dik = H > W, ust = dik ? Math.max(118, hudAlt + 8) : 118, alt = 64, yan = 10;   // dar telefonda düğmeler üç sıra olur: saha onların altından başlar
     const aw = W - yan * 2, ah = H - ust - alt;
     const uz = dik ? ah : aw, en = dik ? aw : ah;                // sahanın uzun kenarı ekranın uzun kenarına
     const k = Math.min(uz / (L + 6), en / (WD + 6));
