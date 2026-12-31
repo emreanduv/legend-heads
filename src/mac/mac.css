@@ -42,7 +42,7 @@
 .mac .tus.sut{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(126px + env(safe-area-inset-bottom,0px));background:rgba(184,20,28,.8)}
 .mac.dokunmatik .tus{display:flex}
 @media (max-width:520px){.mac .skor{font-size:18px}.mac .skor .t b{font-size:14px}.mbtn{font-size:14px;padding:5px 9px}}
-.mac .istat{border-collapse:collapse;font-size:17px;width:min(420px,92vw)}
+.mac .istat{border-collapse:collapse;font-size:17px;width:min(420px,92vw);max-width:100%}
 .mac .istat th{font-weight:600;color:#c9cfc6;padding:2px 14px;font-size:15px;background:none}
 .mac .istat td{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 6px;border:0;font-size:18px;text-align:center}
 .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
@@ -51,6 +51,7 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .dgp{position:absolute;inset:0;background:rgba(8,10,12,.72);display:flex;align-items:center;justify-content:center;padding:12px;z-index:8}
 .mac .dg-ic{background:#1d2126;border:1px solid #3a4148;border-radius:8px;width:min(720px,100%);max-height:100%;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
 .mac .dg-bas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:19px;flex-wrap:wrap}.mac .dg-bas span{color:#c9cfc6;font-size:15px}
+.mac .dg-dk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mac .dg-d{display:flex;flex-direction:column;gap:2px;text-align:left;min-height:44px;padding:7px 10px;background:#2b2f24;border:1px solid #8a7a3c;border-radius:6px;color:#eef0ea;font:600 15px var(--ui);cursor:pointer}.mac .dg-d b{color:#e8c35a}.mac .dg-d small{color:#cfd6cd;font-size:14px}
 .mac .dg-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mac .dg-b{color:#9aa39a;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
 .mac .dg-s{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#262b31;border:1px solid #3a4148;border-radius:4px;color:#eef0ea;font:600 16px var(--ui);padding:5px 8px;margin-bottom:3px;cursor:pointer}
@@ -108,7 +109,7 @@ html.arena-on,html.arena-on body{overflow:hidden}
 .mac .akisCanli{height:18px;border-radius:3px;background:rgba(12,14,16,.55);overflow:hidden}
 .mac .akisCanli:empty{display:none}
 .mac .akis svg{display:block;width:100%;height:100%}
-.mac .akis:not(.kucuk){width:min(420px,92vw);margin:10px auto 4px;background:rgba(14,18,22,.78);border-radius:6px;padding:6px 8px;box-sizing:border-box}
+.mac .akis:not(.kucuk){width:min(420px,100%);margin:10px auto 4px;background:rgba(14,18,22,.78);border-radius:6px;padding:6px 8px;box-sizing:border-box}
 .mac .akis:not(.kucuk) svg{height:auto;aspect-ratio:400/196}
 .mac .akisCanli .akis{height:18px}
 
@@ -180,7 +181,7 @@ html[data-tema] .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}
 @media (max-width:480px){.mac .dv-oy table{font-size:13.5px}.mac .dv-oy .kb{width:30px}.mac .dv-oy td.ad{max-width:96px}}
 /* maç sonu oyuncu notları */
 .mac .son-oy{width:min(600px,100%);display:flex;flex-direction:column;gap:6px;align-items:stretch}
-.mac .son-oy .dv-oy{width:100%;max-height:none}
+.mac .son-oy .dv-oy{box-sizing:border-box;width:100%;max-height:none}
 .mac .son-sek{display:flex;gap:8px;justify-content:center}
 .mac .son-sek .mbtn.on{background:linear-gradient(#28752f,#1f5f28);border-color:#57bb63;color:#fff}
 .mac .dv-oy td.ol{text-align:left;font-size:13px;white-space:nowrap}

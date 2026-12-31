@@ -781,3 +781,10 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 @media (max-width:1000px){.oa-g{grid-template-columns:1fr;gap:0}}
 @media (max-width:900px){.mp-p select,.mp-p .btn,.oa-g .cap .sp{min-height:44px}}
 @media (max-width:560px){.mp-s,.mp-i{grid-template-columns:1fr}.mp-i>:nth-child(n+3){grid-column:1}.oa-s{grid-template-columns:78px 1fr 30px}.oa-s small{display:none}}
+
+/* 4.34: hepsini yardımcıya bırak */
+.hp-p .bd{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}.hp-p .bd>div:first-child{flex:1 1 260px;min-width:0}.hp-p{margin-bottom:14px}.hp-p small{display:block;margin-top:3px}.hp-p .row{flex-wrap:wrap}
+/* dar ekranda maç önü kartı: saat ve stat üstte tek satır, iki kulüp altta yan yana; form kutuları sığar */
+@media (max-width:600px){.fixcard.mo-kart{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 8px}.mo-kart .vs{grid-column:1/-1;grid-row:1;flex-flow:row wrap;justify-content:center;gap:2px 10px;text-align:center}.mo-kart .mo-b{max-width:100%}.mo-kart .mo-b>*{max-width:100%;flex-wrap:wrap;justify-content:center;text-align:center}}
+/* yazının içindeki oyuncu ve kulüp adları */
+.ad-b{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}.ad-b:hover{text-decoration-style:solid}.ad-b:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:3px}.tchip[data-kl]{cursor:pointer}

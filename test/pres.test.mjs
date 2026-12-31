@@ -19,6 +19,8 @@ assert.deepEqual([orta, dusuk], [0, 0], 'bedel yalnız yüksek preste'); assert.
 // sakatlık çarpanı: yalnız yüksek preste ve yorgunken %30 daha çok
 { const r = (pres, kond) => { const M = kur(1, pres, 0, kond); M.hava.w = 0; const p = M.players.find(p => p.team === 0 && !p.gk); p.kond = kond / 100; return M.sakatRiski(p) / macRiski(p.o, p.kond); };
   for (const [p, k, b] of [['orta', 60, 1], ['dusuk', 60, 1], ['yuksek', 90, 1], ['yuksek', 60, 1.3]]) assert.ok(Math.abs(r(p, k) - b) < 1e-9, `${p} preste kondisyon ${k}: çarpan ${b}`); }
+// maçın içi de bu riski kullanır (macRiski doğrudan çağrılırsa pres, bakım ve hava payı kaybolur): risk sıfırsa kimse, çok yüksekse hemen sakatlanır
+for (const [risk, var_] of [[0, false], [1e6, true]]) { const M = kur(5, 'yuksek', 0, 60); let sorulan = 0; M.sakatRiski = () => { sorulan++; return risk; }; for (let k = 0; k < 90 * 60 && M.clock < 20 * 60; k++) M.adim(1 / 30); assert.ok(sorulan > 0, 'sakatRiski hiç sorulmadı'); assert.equal(M.players.some(p => p.sakat) || M.degisiklik[0].sayi + M.degisiklik[1].sayi > 0, var_, `sakatRiski ${risk}`); }
 // yardımcı ve özet
 { const M = kur(1, 'yuksek'); while (M.clock < 25 * 60) M.adim(1 / 60); M.istat.arka[1] = 0; assert.ok(!oneriler(M, 0).some(o => o.id === 'p:arka')); M.istat.arka[1] = 3; M.skor = [0, 0];
   const o = oneriler(M, 0).find(o => o.id === 'p:arka'); assert.ok(o && /3 kez/.test(o.tr) && /3 times/.test(o.en)); assert.deepEqual(o.eylem, ['pres', 'orta']); }

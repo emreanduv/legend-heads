@@ -86,14 +86,16 @@ export const ROL = {
   KL: [['kaleci', 'Kaleci', 'Dengeli oynar.', {}], ['kurucu', 'Oyun kurucu kaleci', 'Kısa pasla oyunu geriden kurar.', { pas: -1 }], ['uzun', 'Klasik kaleci', 'Topu uzun vurur, risk almaz.', { pas: 1 }]],
   bek: [['bek', 'Bek', 'Hem savunur hem destek verir.', {}], ['bindiren', 'Bindiren bek', 'Kanattan sürekli hücuma çıkar.', { ileri: 1 }], ['savunan', 'Savunan bek', 'Geride kalır, güvenli oynar.', { ileri: -1, pas: -1 }]],
   STP: [['stoper', 'Stoper', 'Dengeli savunur.', {}], ['kurucu', 'Oyun kurucu stoper', 'Geriden ileri pas arar.', { pas: 1 }], ['kesici', 'Kesici stoper', 'Basit ve güvenli oynar.', { pas: -1, calim: -1 }]],
-  DOS: [['onlibero', 'Ön libero', 'Savunmanın önünde kalır.', { ileri: -1, pas: -1 }], ['derin', 'Derin oyun kurucu', 'Geriden oyunu yönlendirir.', { ileri: -1, pas: 1 }], ['topkapan', 'Top kapan', 'Her yere koşar, top kazanır.', { ileri: 1 }]],
-  MOS: [['ortasaha', 'Orta saha', 'Dengeli oynar.', {}], ['b2b', 'Box-to-box', 'İki ceza sahası arasında koşar.', { ileri: 1, sut: 1 }], ['kurucu', 'Oyun kurucu', 'Ara pası ve uzun pası sever.', { pas: 1 }]],
-  OOS: [['onnumara', 'On numara', 'Pas ve şut dengesi.', {}], ['golge', 'Gölge forvet', 'Ceza sahasına girer, şut arar.', { ileri: 1, sut: 1 }], ['kurucu', 'Serbest oyun kurucu', 'Top sürer, son pası arar.', { pas: 1, calim: 1 }]],
-  kanat: [['kanat', 'Kanat', 'Çizgiye iner, orta açar.', { calim: 1 }], ['ic', 'İçe kat eden kanat', 'İçeri girip şut çeker.', { sut: 1, calim: 1, ic: 1 }], ['savunan', 'Savunan kanat', 'Beke yardım eder.', { ileri: -1, pas: -1 }]],
-  SF: [['santrfor', 'Santrfor', 'Dengeli forvet.', {}], ['avci', 'Gol avcısı', 'Ofsayt çizgisinde bekler, her fırsatta şut.', { sut: 1, ileri: 1, pas: -1 }], ['hedef', 'Hedef forvet', 'Topu saklar, takımı oyuna sokar.', { calim: -1, pas: -1 }], ['sahte9', 'Sahte 9', 'Geriye gelip oyun kurar.', { ileri: -1, pas: 1 }]],
+  DOS: [['onlibero', 'Ön libero', 'Savunmanın önünde kalır.', { ileri: -1, pas: -1 }], ['derin', 'Derin oyun kurucu', 'Geriden oyunu yönlendirir.', { ileri: -1, pas: 1 }], ['topkapan', 'Top kapan', 'Her yere koşar, top kazanır.', { ileri: 1 }], ['b2b', 'Box-to-box', 'İki ceza sahası arasında koşar.', { ileri: 1, sut: 1, b2b: 1 }]],
+  MOS: [['ortasaha', 'Orta saha', 'Dengeli oynar.', {}], ['b2b', 'Box-to-box', 'İki ceza sahası arasında koşar.', { ileri: 1, sut: 1, b2b: 1 }], ['kurucu', 'Oyun kurucu', 'Ara pası ve uzun pası sever.', { pas: 1 }]],
+  OOS: [['onnumara', 'On numara', 'Pas ve şut dengesi.', {}], ['golge', 'Gölge forvet', 'Ceza sahasına girer, şut arar.', { ileri: 1, sut: 1 }], ['kurucu', 'Serbest oyun kurucu', 'Top sürer, son pası arar.', { pas: 1, calim: 1 }], ['b2b', 'Box-to-box', 'İki ceza sahası arasında koşar.', { ileri: 1, sut: 1, b2b: 1 }], ['uc', 'İleri uç', 'Önde bekler, üçüncü forvet gibi oynar; beke yardım etmez.', { calim: 1, uc: 1 }]],
+  kanat: [['kanat', 'Kanat', 'Çizgiye iner, orta açar.', { calim: 1 }], ['ic', 'İçe kat eden kanat', 'İçeri girip şut çeker.', { sut: 1, calim: 1, ic: 1 }], ['savunan', 'Savunan kanat', 'Beke yardım eder.', { ileri: -1, pas: -1 }], ['uc', 'İleri uç', 'Önde bekler, üçüncü forvet gibi oynar; beke yardım etmez.', { calim: 1, uc: 1 }]],
+  SF: [['santrfor', 'Santrfor', 'Dengeli forvet.', {}], ['avci', 'Gol avcısı', 'Ofsayt çizgisinde bekler, her fırsatta şut.', { sut: 1, ileri: 1, pas: -1 }], ['hedef', 'Hedef forvet', 'Topu saklar, takımı oyuna sokar.', { calim: -1, pas: -1 }], ['sahte9', 'Sahte 9', 'Geriye gelip oyun kurar.', { ileri: -1, pas: 1 }], ['uc', 'İleri uç', 'Önde bekler, üçüncü forvet gibi oynar; beke yardım etmez.', { calim: 1, uc: 1 }]],
 };
 export const rolGrubu = m => m === 'KL' ? 'KL' : (m === 'SĞB' || m === 'SLB') ? 'bek' : m === 'STP' ? 'STP' : m === 'DOS' ? 'DOS' : m === 'MOS' ? 'MOS' : m === 'OOS' ? 'OOS' : m === 'SF' ? 'SF' : 'kanat';
 export const rolBul = (m, k) => (ROL[rolGrubu(m)] || []).find(r => r[0] === k) || null;
+/* 4.34 ölçümü, 4-3-3, aynı tohumla eşli maçlar (± standart hata, maç başına): kanatlar ve santrfor ileri uç +0,24 ±0,05 gol, +0,08 ±0,05 yenen, +0,11 ±0,06 puan (960);
+   üç iki yönlü orta saha: şutları 1,5 → 3,3, yenen gol beklentisi +0,14 ±0,04, puan +0,02 ±0,07 (640); ikisi birlikte açık maç: +0,21 gol, +0,30 yenen, −0,06 ±0,06 puan (960) */
 /* özelliklere göre en uygun rol (yapay zekâ kulüpleri ve asistan için) */
 export function rolOner(o) {
   const z = o.oz || {}, g = rolGrubu(o.mevki), p = (...k) => k.reduce((t, x) => t + (z[x] || 10), 0) / k.length;
@@ -112,7 +114,8 @@ export function rolOner(o) {
   return en && en !== ROL[g][0][0] ? en : null;
 }
 export function rolleriSec(O) { const r = {}; for (const o of O) { if (!o) continue; const k = rolOner(o); if (k) r[o.id] = k; } return r; }
-export function rolAyarla(T, id, k) { const r = { ...(T.rol || {}) }; if (k) r[id] = k; else delete r[id]; return { ...T, rol: r }; }
+/* '' = menajer bilerek varsayılan rolü seçti; kaydın hiç olmaması = bu oyuncuya rol verilmedi (yerin rolünü alabilir) */
+export function rolAyarla(T, id, k) { return { ...T, rol: { ...(T.rol || {}), [id]: k || '' } }; }
 export const talimatSay = (T, id) => Object.values(T?.talimat?.[id] || {}).filter(Boolean).length;
 export function talimatAyarla(T, id, k, v) {
   const t = { ...(T.talimat || {}) }, o = { ...(t[id] || {}) };
@@ -195,6 +198,16 @@ export function gorevSec(ilk11Oyuncular) {
   };
 }
 
+/* menajerin verdiği rol yerle birlikte de hatırlanır (yerRol): aynı dizilişte kadro değişince yeni gelen, kendi rolü yoksa ve o rolü
+   oynayabiliyorsa yerin rolünü alır. Araya o rolü oynayamayan biri girse de yerin rolü kaybolmaz; eskiler kendi rolünü saklar */
+const yerRolAl = T => T.yerRol?.dz === T.dizilis ? T.yerRol.r : [];
+export function rolDevret(D, T, sonra) {
+  const rol = { ...(T.rol || {}) }, y = yerRolAl(T), r = T.ilk11.map((id, i) => y[i] || rol[id] || null);
+  sonra.forEach((id, i) => { if (id && rol[id] == null && r[i] && rolBul(D.oyuncular[id]?.mevki, r[i])) rol[id] = r[i]; });
+  return { rol, yerRol: { dz: T.dizilis, r } };
+}
+/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki; varsayılana dönülen yer boşalır */
+export const yerRolYenile = T => { const y = yerRolAl(T); return { ...T, yerRol: { dz: T.dizilis, r: T.ilk11.map((id, i) => (T.rol?.[id] ?? y[i]) || null) } }; };
 /* kayıtlı taktiği kadroya göre doğrula: ayrılan/sakat oyuncu varsa asistan boşluğu doldurur */
 export function taktikHazirla(D, kid, eski) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);
@@ -219,7 +232,7 @@ export function taktikHazirla(D, kid, eski) {
   for (const k of ['kaptan', 'penalti', 'korner', 'serbest']) if (!ilk11.includes(t[k])) t[k] = g[k];
   if (t.duran) for (const k of ['korner', 'serbest']) if (t.duran[k]?.hedef && !ilk11.includes(t.duran[k].hedef)) t.duran = { ...t.duran, [k]: { ...t.duran[k], hedef: null } };   // G130: hedef oyuncu ilk 11'de değilse otomatik
   t.zihniyet ??= 'dengeli'; t.pres ??= 'orta';
-  t.rol ??= rolleriSec(ilk11.map(id => D.oyuncular[id]));            // eski kayıtlar: asistanın önerdiği roller
+  if (t.rol) Object.assign(t, rolDevret(D, { ...eski, dizilis: dz }, ilk11)); else t.rol = rolleriSec(ilk11.map(id => D.oyuncular[id]));   // eski kayıtlar: asistanın önerdiği roller
   return t;
 }
 

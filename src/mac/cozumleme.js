@@ -21,7 +21,7 @@ export function cozumle(s, t, { devre = false, en_cok = 3 } = {}) {
 
   /* rakip hoca bizi okuyup önlem aldıysa bu her zaman yazılır (core/okuma.js): sürenin yarısından çoğunda işlediyse eksi, boşa çıktıysa artı */
   const on = s.onlem?.[r];
-  if (on?.bos) ek(20, '+', 'Rakip hoca bize önlem almıştı ama oturmuş oyunumuzu bozamadı.', 'Their manager had a plan for us, but could not break our settled game.');
+  if (on?.bos) ek(20, '+', 'Rakip hoca bize önlem almıştı ama oyunumuzu bozamadı.', 'Their manager had a plan for us, but could not break our game.');
   else if (on?.dz) on.d >= 50 ? ek(20, '-', `Rakip hoca hep aynı düzenle (${on.dz}) oynadığımızı görüp hazırlanmıştı, ona istediği maçı verdik.`, `Their manager had prepared for our usual set-up (${on.dz}), and we gave him the match he expected.`)
     : ek(20, '+', `Rakip hoca her zamanki düzenimize (${on.dz}) hazırlanmıştı. Farklı oynayınca hazırlığı boşa gitti.`, `Their manager had prepared for our usual set-up (${on.dz}). We played differently and that work was wasted.`);
   if (!on?.bos && on?.yan != null && !(on.dz && on.d >= 50)) on.y >= 50 ? ek(19, '-', `Rakip, sık kullandığımız ${on.yan ? 'sağ' : 'sol'} kanadı kapatmaya geldi.`, `They came to close our favourite side, the ${YAN[on.yan][1]}.`)

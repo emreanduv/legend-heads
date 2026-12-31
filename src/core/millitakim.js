@@ -15,6 +15,7 @@ import { pencereler, turnuvalar, konf } from './milli.js';
 import { asistanKur, gorevSec, DIZILIS, DIZILIS_SIRA, yayginlik, etkinlik } from './taktik.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { motorKur } from '../mac/motor.js';
+import { otoTaktikTercihi } from '../mac/tercih.js';
 import { sakatla, sakatlikUret } from './saglik.js';
 
 const gunEkle = (g, n) => new Date(Date.parse(g + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -298,7 +299,7 @@ export function macHazirla(S, x) {
 export function hizliOyna(S, x) {
   const H = macHazirla(S, x), r = rng(hash('mtsim' + x.id));
   const M = motorKur({ takimlar: H.takimlar, uzatmaFark: H.uzatmaFark, rnd: r });
-  M.adlar?.(H.ev.kisa, H.dep.kisa); M.baslat(0); M.sonucaGit();
+  M.menajer = H.benIdx; M.asistanTaktik[H.benIdx] = otoTaktikTercihi(); M.adlar?.(H.ev.kisa, H.dep.kisa); M.baslat(0); M.sonucaGit();
   return { sonuc: M.sonuc(), benIdx: H.benIdx };
 }
 /* maç bitti: kayıt, oyuncular, grup/turnuva ilerlemesi, federasyon güveni. Dönen: kısa bildirim metni */

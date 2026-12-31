@@ -33,7 +33,7 @@ export function acikYazi(hex) {
   for (let i = 0; i < 20 && _L(h) < 0.3; i++) { c = c.map(v => v + (255 - v) * 0.12); h = '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
   return h;
 }
-export const tchip = (k, kisa, lg) => `<span class="tchip${lg ? ' lg' : ''}" style="background:${chipZemin(k.renk1)};color:${inkFor(chipZemin(k.renk1))};--c2:${k.renk2}">${esc(kisa ? k.kisa : k.ad)}</span>`;
+export const tchip = (k, kisa, lg) => `<span class="tchip${lg ? ' lg' : ''}"${k.id ? ` data-kl="${esc(k.id)}"` : ''} style="background:${chipZemin(k.renk1)};color:${inkFor(chipZemin(k.renk1))};--c2:${k.renk2}">${esc(kisa ? k.kisa : k.ad)}</span>`;
 export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="background:linear-gradient(135deg,${k.renk1} 0 55%,${k.renk2} 55%);color:${inkFor(chipZemin(k.renk1))}"><span style="transform:translateY(-3px);background:${chipZemin(k.renk1)};padding:0 3px;border-radius:3px">${esc(k.kisa)}</span></div>`;
 
 /* Para: €12,5 M · €850 B · €4.500 */

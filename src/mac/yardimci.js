@@ -8,16 +8,18 @@ export function oneriler(M, t) {
   const T = M.T[t], r = 1 - t, dk = Math.floor(M.clock / 60) + 1, fark = M.skor[t] - M.skor[r], O = [];
   const saha = M.players.filter(p => p.team === t && !p.gk), as = !!M.asistan[t];
   const kond = saha.reduce((a, p) => a + p.kond, 0) / (saha.length || 1);
+  const ds = M.degSoru?.[t]; if (ds && M.degistirebilir(t)) O.push({ id: 'kural:' + ds.kural, tr: ds.tr, en: ds.en, eylem: ['degistir', ds.aday, ds.giren] });
   if (!as && M.degistirebilir(t)) {                             // asistan açıkken değişikliği zaten kendisi yapar
     const s = M.players.find(p => p.team === t && p.sakat);
     if (s) O.push({ id: 'sakat:' + s.o?.id, tr: `${s.ad} sakat, topallıyor. Hemen değiştirelim.`, en: `${s.ad} is injured and limping. Let us change him now.`, eylem: ['degistir', s, null] });
-    else if (dk >= 55) {
+    else if (dk >= 55 && !T.deg) {                             // değişiklik kurallarını menajer koyduysa yalnız sakatlık söylenir
       const x = M.degisiklikPlani(t, 1)[0];
       if (x) O.push({ id: 'deg:' + x.aday.o?.id, tr: `${x.aday.ad} çıksın, ${x.giren.soyad} girsin (${x.neden}).`, en: `Take off ${x.aday.ad}, bring on ${x.giren.soyad} (${x.neden}).`, eylem: ['degistir', x.aday, x.giren] });
     }
   }
   const planli = !!M.planVar?.(t);                             // menajerin maç planı bu skoru kapsıyorsa taktik önerisi verilmez: öncelik planın
-  if (!as && !planli) { const p = M.taktikPlani(t); if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
+  if (!M.asistanTaktik?.[t] && !planli) { const p = M.taktikPlani(t);   // izin verilmemişse yardımcı yalnız önerir
+     if (p) O.push({ id: 'dz:' + p[0], tr: `${p[0]} dizilişine geçelim: ${p[1]}.`, en: `Let us switch to ${p[0]}: ${p[1]}.`, eylem: ['dizilis', p[0]] }); }
   if (fark < 0 && dk >= 60 && T.zihniyet !== 'hucum') O.push({ id: 'z:hucum', tr: `${dk}. dakika ve gerideyiz. Hücuma çıkalım.`, en: `Minute ${dk} and we are behind. Let us attack.`, eylem: ['zihniyet', 'hucum'] });
   if (fark === 1 && dk >= 80 && T.zihniyet !== 'savunma') O.push({ id: 'z:savunma', tr: 'Tek farkla öndeyiz, süre azalıyor. Geriye yaslanalım.', en: 'One goal up with little time left. Let us sit deeper.', eylem: ['zihniyet', 'savunma'] });
   if (T.pres === 'yuksek' && dk >= 20 && fark > -2 && M.istat.arka[r] >= 2) O.push({ id: 'p:arka', tr: `Önde basınca arkamız açılıyor, rakip ${M.istat.arka[r]} kez arkaya kaçtı. Presi ortaya çekelim.`, en: `Pressing high leaves space behind us; they have got in ${M.istat.arka[r]} times. Let us ease the press.`, eylem: ['pres', 'orta'] });

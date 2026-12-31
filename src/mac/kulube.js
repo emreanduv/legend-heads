@@ -2,6 +2,7 @@
    Canlı talimat (zihniyet, pres, diziliş), yardımcının önerisi, son talimattan beri ölçülen sonuç; Takım, Sayılar, Anlatım ve Lig sekmeleri. */
 import { DIZILIS_SIRA, DIZILIS } from '../core/taktik.js';
 import { oneriler, olcum, sonuclar, cevapAcik } from './yardimci.js';
+import { dikkat } from './degisim.js';
 import { talimatVer } from './talimatPencere.js';
 
 export const kulubeSigar = () => typeof matchMedia === 'function' && matchMedia('(min-width:1180px) and (min-height:640px) and (hover:hover)').matches;
@@ -26,9 +27,10 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   const serit = document.createElement('div'); serit.className = 'yrd'; serit.hidden = true; serit.setAttribute('role', 'status'); mac.querySelector('.bot').prepend(serit); let seritId = null, seritDk = 0;
   const $ = s => el.querySelector(s), yaz = (s, h) => { if (imza[s] !== h) { imza[s] = h; $(s).innerHTML = h; } };
 
-  const takimHtml = () => `<table><thead><tr><th>${T_('Gör.', 'Pos')}</th><th class="ad">${T_('Oyuncu', 'Player')}</th><th>${T_('Kond.', 'Cond.')}</th><th>${T_('Not', 'Rtg')}</th></tr></thead><tbody>${M.players.filter(p => p.team === t).sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || a.bx - b.bx).map(p => {
+  const isaret = (X, p) => (X.yorgun === p ? `<span title="${T_('En yorgun', 'Most tired')}">😮‍💨</span> ` : '') + (X.etkisiz === p ? `<span title="${T_('En etkisiz', 'Least effective')}">📉</span> ` : '');
+  const takimHtml = (X = dikkat(M, t)) => `<table><thead><tr><th>${T_('Gör.', 'Pos')}</th><th class="ad">${T_('Oyuncu', 'Player')}</th><th>${T_('Kond.', 'Cond.')}</th><th>${T_('Not', 'Rtg')}</th></tr></thead><tbody>${M.players.filter(p => p.team === t).sort((a, b) => (b.gk ? 1 : 0) - (a.gk ? 1 : 0) || a.bx - b.bx).map(p => {
     const k = Math.round(p.kond * 100), n = M.not(p);
-    return `<tr data-k="oyuncu" data-kv="${p.o?.id ?? ''}" tabindex="0" title="${T_('Değiştirmek için tıkla', 'Click to substitute')}"><td><b>${p.i + 1}</b>${esc(p.gk ? 'KL' : p.rol)}</td><td class="ad">${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${esc(p.ad)}</td><td><i class="kl-k ${k < 65 ? 'az' : k < 80 ? 'orta' : ''}" style="--k:${k}%"></i>${k}</td><td class="${n >= 7 ? 'iyi' : n < 6 ? 'kotu' : ''}">${n.toFixed(1)}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr data-k="oyuncu" data-kv="${p.o?.id ?? ''}" tabindex="0" title="${T_('Değiştirmek için tıkla', 'Click to substitute')}"><td><b>${p.i + 1}</b>${esc(p.gk ? 'KL' : p.rol)}</td><td class="ad">${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${isaret(X, p)}${esc(p.ad)}</td><td><i class="kl-k ${k < 65 ? 'az' : k < 80 ? 'orta' : ''}" style="--k:${k}%"></i>${k}</td><td class="${n >= 7 ? 'iyi' : n < 6 ? 'kotu' : ''}">${n.toFixed(1)}</td></tr>`; }).join('')}</tbody></table>`;
   const sayiHtml = () => {
     const s = M.istat, tt = s.top[0] + s.top[1] || 1, pas = x => s.pas[x] ? Math.round(s.isabetliPas[x] / s.pas[x] * 100) : 0, f = [];
     f.push([T_('Topla oynama', 'Possession'), Math.round(s.top[t] / tt * 100), 100 - Math.round(s.top[t] / tt * 100), '%'], [T_('Şut', 'Shots'), s.sut[t], s.sut[r]], [T_('İsabetli şut', 'On target'), s.isabet[t], s.isabet[r]],
@@ -43,6 +45,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
   const planYeni = () => { const b = M.planBilgi?.[t]; return b && b !== planOk && !M.bitti && !M.penaltilar && Math.floor(M.clock / 60) - b.dk < 8 ? b : null; };
   const planYazi = b => `${T_('Maç planı devrede', 'Match plan in action')} · ${esc(en ? b.en : b.tr)}`, planDg = `<button type="button" data-k="plTamam">✔︎ ${T_('Tamam', 'OK')}</button><button type="button" data-k="plGeri">${T_('Geri al', 'Undo')}</button>`;
   const planCevap = geri => { const b = M.planBilgi?.[t]; if (!b) return; if (geri) { M.planGeri(t); degisti?.(); } else planOk = b; seritId = null; serit.hidden = true; guncelle(true); };
+  const atla = id => { gec.set(id, Math.floor(M.clock / 60)); if (id.startsWith('kural:')) M.degSoruGec(t); };   // geçilen kural sorusu düşer, sıradaki kurala yer açar
   function oneriCiz() {
     const dk = Math.floor(M.clock / 60);
     { const b = planYeni(); if (b) { oneri = null; return yaz('.kl-on', `<div class="kl-b">🗒️ ${T_('Maç planı', 'Match plan')}</div><p>${planYazi(b)}</p><div class="kl-d">${planDg}</div>`); } }
@@ -53,7 +56,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     const dk = Math.floor(M.clock / 60);
     if (acik || M.bitti || M.penaltilar || M.devreArasi || !M.clock) { serit.hidden = true; seritId = null; return; }
     { const b = planYeni(); if (b) { oneri = null; const id = 'plan:' + b.kural + b.dk; if (seritId !== id || serit.hidden) { seritId = id; seritDk = dk; serit.innerHTML = `<p><span aria-hidden="true">🗒️</span> ${planYazi(b)}</p><div>${planDg}</div>`; serit.hidden = false; } return; } if (seritId?.startsWith('plan:')) seritId = null; }
-    if (seritId && dk - seritDk >= 8) { gec.set(seritId, dk); seritId = null; }
+    if (seritId && dk - seritDk >= 8) { atla(seritId); seritId = null; }
     oneri = oneriler(M, t).find(o => !gec.has(o.id) || dk - gec.get(o.id) >= 20) || null;
     if (!oneri) { serit.hidden = true; seritId = null; return; }
     if (oneri.id === seritId && !serit.hidden) return;
@@ -88,7 +91,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     son = olcum(M); guncelle(true); degisti?.();
   }
   const uygula = o => { const [a, x, y] = o.eylem; gec.set(o.id, Math.floor(M.clock / 60)); if (a === 'degistir') degisiklikAc(x, y); else ver(a, x); guncelle(true); };
-  const cevap = (e, ust = {}) => { const o = oneri; if (!o || !cevapAcik({ ...ust, bitti: M.bitti, penalti: M.penaltilar, gizli: (acik ? el : serit).hidden })) return false; if (e) uygula(o); else { gec.set(o.id, Math.floor(M.clock / 60)); guncelle(true); } return true; };
+  const cevap = (e, ust = {}) => { const o = oneri; if (!o || !cevapAcik({ ...ust, bitti: M.bitti, penalti: M.penaltilar, gizli: (acik ? el : serit).hidden })) return false; if (e) uygula(o); else { atla(o.id); guncelle(true); } return true; };
   serit.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k.startsWith('pl')) planCevap(b.dataset.k === 'plGeri'); else cevap(b.dataset.k === 'uygula'); });
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.kv;
@@ -96,7 +99,7 @@ export function kulubeKur({ kok, M, t, dil, esc, renk, adlar, degisiklikAc, bilg
     else if (k === 'sekme') { sekme = v; guncelle(true); }
     else if (k === 'plTamam' || k === 'plGeri') planCevap(k === 'plGeri');
     else if (k === 'uygula' && oneri) uygula(oneri);
-    else if (k === 'gec' && oneri) { gec.set(oneri.id, Math.floor(M.clock / 60)); guncelle(true); }
+    else if (k === 'gec' && oneri) { atla(oneri.id); guncelle(true); }
     else if (k === 'oyuncu') { const p = M.players.find(p => p.team === t && String(p.o?.id) === v); if (p) degisiklikAc(p, null); }
   });
   el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.k === 'oyuncu') { e.preventDefault(); e.target.click(); } });
