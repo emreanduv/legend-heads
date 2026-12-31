@@ -32,14 +32,20 @@ export const olcekGoster = () => { try { return !!window.cbmMasaustu || (matchMe
 export function olcekUygula(v = olcekOku()) {
   if (typeof window === 'undefined') return;
   const [w, h] = v === 'oto' ? [0, 0] : v.split('x').map(Number);
-  if (window.cbmMasaustu?.olcek) { window.cbmMasaustu.olcek(w, h); window.__cbmZoom = 1; return; }   // Electron: gerçek yakınlaştırma
+  if (window.cbmMasaustu?.olcek) { window.cbmMasaustu.olcek(w, h); window.__cbmZoom = 1; kirilim(1); return; }   // Electron: gerçek yakınlaştırma
   const z = w ? Math.max(1, Math.min(3, Math.min(innerWidth / w, innerHeight / h))) : 1;
-  const H = document.documentElement; H.style.zoom = z === 1 ? '' : String(z); window.__cbmZoom = z;
-  const ew = innerWidth / z, eh = innerHeight / z, k = (ad, v) => H.classList.toggle(ad, z > 1 && v);
+  document.documentElement.style.zoom = z === 1 ? '' : String(z); window.__cbmZoom = z; kirilim(z);
+}
+/* ekran sorguları yakınlaştırmayı ve yazı boyunu bilmez: geniş ekran kırılımları sınıfla da uygulanır. Yazı büyüyünce ekran o kadar daralmış sayılır */
+export function kirilim(z = window.__cbmZoom || 1) {
+  const x = z * Math.max(1, window.YaziBoyutu?.oran() || 1), ew = innerWidth / x, eh = innerHeight / x, k = (ad, v) => document.documentElement.classList.toggle(ad, x > 1 && v);
   k('o-w1500', ew <= 1500); k('o-w1440', ew <= 1440); k('o-w1180', ew <= 1180); k('o-w1100', ew <= 1100); k('o-nw1700', ew < 1700); k('o-h980', eh <= 980); k('o-h800', eh <= 800);
 }
 export function olcekYaz(v) { try { localStorage.setItem(OLCEK, v); } catch { /* depolama yok */ } olcekUygula(v); }
-if (typeof window !== 'undefined') window.addEventListener?.('resize', () => { if (!window.cbmMasaustu?.olcek && olcekOku() !== 'oto') { document.documentElement.style.zoom = ''; olcekUygula(); } });
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('resize', () => { if (!window.cbmMasaustu?.olcek && olcekOku() !== 'oto') { document.documentElement.style.zoom = ''; olcekUygula(); } else kirilim(); });
+  window.addEventListener?.('mranduv-yazi', () => kirilim());
+}
 
 export function temaYaz(t) { try { localStorage.setItem(TEMA, t); } catch { /* depolama yok */ } temaUygula(t); }
 
@@ -48,7 +54,7 @@ export function ayarDegerleri(S, dil) {
   const kar = S.kariyer;
   const W = typeof window !== 'undefined' ? window : {}, SA = W.SesAyar, G = W.GrafikAyar, F = W.MrAnduvFM?.hazir?.() ? W.MrAnduvFM : null;
   const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
-  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: modernDustu() ? 'klasik' : gorunumSecim(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0',
+  return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: modernDustu() ? 'klasik' : gorunumSecim(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0', ...(W.YaziBoyutu ? { yazi: W.YaziBoyutu.secim() } : {}),
     sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri kaydet" her satırda aynı çalışır
     ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'oto', kayit: kar.ayar?.oto || 'oto', kadro: kar.otoKadro ? '1' : '0' } : {}) };
 }
@@ -62,7 +68,9 @@ export function ayarlar(S, UI, dil) {
   <div class="pnl"><div class="cap">🎮 Oyun</div><div class="bd ay">
     ${sat('dil', '🌐 Dil · Language', 'Arayüz, haberler, gelen kutusu ve maç anlatımı bu dilde yazılır.', b('dil', 'en', '🇬🇧 English', true) + b('dil', 'tr', '🇹🇷 Türkçe', true))}
     ${sat('tema', '🎨 Tema', 'Otomatik: cihazın açık/koyu ayarını izler. Maç ekranı değişmez.', b('tema', 'sistem', '🔁 Otomatik') + b('tema', 'acik', '☀️ Aydınlık') + b('tema', 'koyu', '🌙 Karanlık'))}
-    ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Yazıları ve ekranı büyütür: seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
+    ${window.YaziBoyutu ? (() => { const Y = window.YaziBoyutu, en = dil === 'en';
+      return sat('yazi', '🔠 Yazı boyutu', `Yalnız yazıları büyütür ya da küçültür. Orta, oyunun kendi görünümü.</small><small class="yz-ornek" data-ceviri="yok" style="${Y.stil(val('yazi'))}">${en ? '<b>Kick-off 20:45</b> The board expects a top-four finish.' : '<b>Başlama 20.45</b> Yönetim ilk dört bekliyor.'}`, Y.KADEME.map(k => b('yazi', k, Y.etiket(k, en), true)).join('')); })() : ''}
+    ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Bütün ekranı büyütür (yazı boyutundan ayrı): seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
     ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
     ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))
       + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', b('sese', '1', 'Açık') + b('sese', '0', 'Kapalı'))}
@@ -128,6 +136,7 @@ export function dilSecimi(secili = null) {
   const b = (v, et) => `<button class="btn ${(secili || 'tr') === v ? 'pri ' : ''}buyuk" data-act="dilSec" data-v="${v}">${et}</button>`;
   return `<div class="dil-perde" data-ceviri="yok"><div class="dil-kutu">${MASCOT}<h1>Champion <em>Battle</em> Manager</h1>
     <p>Choose your language<br><span>Dilini seç</span></p>
+    ${typeof window !== 'undefined' && window.YaziBoyutu ? `<div class="dil-y" role="group" aria-label="Text size · Yazı boyutu">${window.YaziBoyutu.KADEME.map(k => `<button class="sp${window.YaziBoyutu.secim() === k ? ' on' : ''}" data-act="yaziSec" data-v="${k}" title="${window.YaziBoyutu.etiket(k, true)} · ${window.YaziBoyutu.etiket(k)}" style="font-size:${Math.round(17 * window.YaziBoyutu.oran(k) ** 1.6)}px">Aa</button>`).join('')}</div>` : ''}
     <div class="dil-d">${b('en', '🇬🇧 English')}${b('tr', '🇹🇷 Türkçe')}</div>
     <small>You can change it later in Settings · Daha sonra Ayarlar'dan değiştirebilirsin</small>
     <div class="imza">A Mr. Anduv! production · Bir Mr. Anduv! yapımıdır.</div></div></div>`;

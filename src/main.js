@@ -602,6 +602,7 @@ function ayarKaydet(ciz = true) {
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
     if (deg('gorunum')) gorunumYaz(T.gorunum);
     if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
+    if (deg('yazi')) window.YaziBoyutu?.ayarla(T.yazi);
     if (deg('olcek')) olcekYaz(T.olcek);
     if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
     if (deg('sese')) window.SesAyar?.ayarla('efekt', T.sese === '1');
@@ -1341,6 +1342,7 @@ const EYLEM = {
   gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); setTimeout(kesintiSor, 900); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
   ayT: v => { const i = v.indexOf(':'); UI.ayarTaslak = { ...(UI.ayarTaslak || {}), [v.slice(0, i)]: v.slice(i + 1) }; render(); },
   ayVazgec: () => { UI.ayarTaslak = null; render(); },
+  yaziSec: v => { window.YaziBoyutu?.ayarla(v); render(); },
   ayUygula: () => ayarKaydet(),
   aySorKaydet: () => { const h = UI.modal?.hedef || ['menu']; UI.modal = null; ayarKaydet(false); git(...h); },
   aySorAt: () => { const h = UI.modal?.hedef || ['menu']; UI.modal = null; UI.ayarTaslak = null; git(...h); },
