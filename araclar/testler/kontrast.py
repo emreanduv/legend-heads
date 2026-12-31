@@ -114,7 +114,7 @@ ETIKET = r"""async () => { const { DIZILIS } = await import('/src/core/taktik.js
 
 # İngilizce arayüzde Türkçe kalan yazı: adlarda geçmeyen günlük sözlerden biri görünürse hata (iki dilli dil seçimi ve ortak vitrin penceresi dışında).
 # sözlükten çıkarılan Türkçe kelimeler: Türkçe kaynakta geçip İngilizcede geçmeyen, oyuncu ve kulüp adı da olmayanlar (yeni yazılan her metin kendiliğinden denetlenir)
-SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef', 'keskin', 'metin' /* soyadı */, 'edin' /* oyuncu adı; dünya kurulduktan sonra üretilen gençte de çıkar */, 'net' /* İngilizcesi de net */, 'arar' /* Suudi Arabistan'da şehir */]), tr = new Set(), en = new Set(), D = CBM.S.D;
+SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef', 'keskin', 'metin' /* soyadı */, 'ateş' /* soyadı; sonradan üretilen kişide çıkar */, 'edin' /* oyuncu adı; dünya kurulduktan sonra üretilen gençte de çıkar */, 'net' /* İngilizcesi de net */, 'arar' /* Suudi Arabistan'da şehir */]), tr = new Set(), en = new Set(), D = CBM.S.D;
   for (const o of Object.values(D.oyuncular)) tok(o.ad + ' ' + o.soyad).forEach(w => ad.add(w));
   for (const k of Object.values(D.kulupler)) tok(Z.tam(k.ad) + ' ' + Z.sehirEn(k.sehir)).forEach(w => ad.add(w));
   for (const [k, v] of Object.entries(Z.EN)) { if (k === v) continue; tok(k).forEach(w => tr.add(w)); (String(v).toLowerCase().match(/\p{L}+/gu) || []).forEach(w => en.add(w)); }
