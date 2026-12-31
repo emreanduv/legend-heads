@@ -11,7 +11,7 @@ import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.j
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
-import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
+import { oyuncuAdi, kulupGucu, yildiz, ekYer } from '../core/dunya.js';
 import { otoDegTercihi, atlaNot } from '../mac/tercih.js';
 import { DILK, T as TT, A as cevAd, C, paraYazi } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
@@ -1101,7 +1101,7 @@ export function finans(S) {
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
       ${g.acik ? `<p>Yönetimin hedefi: <b>${g.hedef}. sıra</b>. Daha iddialı bir hedef koyarsan bütçe artar; hedefi düşürürsen bütçe kısılır. Sezon sonunda bu hedefle değerlendirilirsin.</p>
-        <div class="row">${FN.gorusmeTutar(K, 'yukari') >= 1e5 || K.butce <= 0 ? `<button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +${paraYazi(FN.gorusmeTutar(K, 'yukari'))}</button>` : `<button class="btn kucuk" disabled data-ceviri="yok">${TT('📈 Kasa dolu · ek bütçe yok', '📈 Coffers full · no extra budget')}</button>`}<button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −${paraYazi(FN.gorusmeTutar(K, 'asagi'))}</button></div>`
+        <div class="row">${FN.gorusmeTutar(K, 'yukari') >= 1e5 ? `<button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +${paraYazi(FN.gorusmeTutar(K, 'yukari'))}</button>` : `<button class="btn kucuk" disabled data-ceviri="yok">${ekYer(K) < 1e5 ? TT('📈 Kasa dolu · ek bütçe yok', '📈 Coffers full · no extra budget') : TT('📈 Şu an ek bütçe yok', '📈 No extra budget right now')}</button>`}<button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −${paraYazi(FN.gorusmeTutar(K, 'asagi'))}</button></div>`
         : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
     </div></div>
     ${taksitPaneli(S, K)}${tesisPaneli(S, K)}

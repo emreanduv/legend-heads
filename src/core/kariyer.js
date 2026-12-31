@@ -170,7 +170,8 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   } catch (e) { console.warn('taksit', e); }
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)
   const rapor = yasla(D, r);
-  kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup);
+  const devir = kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup); delete kar.devirBildirim;
+  if (devir?.kesilen >= 1e5 && kar.kulup === oncekiKulup && !donus) kar.devirBildirim = devir;   // yeni geldiği kulübün parası onun biriktirdiği değil
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
   sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
   try { ffpTahsil(D); } catch (e) { console.warn('ffp', e); }   // CFCB cezaları yeni bütçeden düşer, maaş bütçesi uzlaşma şartına çekilir

@@ -113,6 +113,7 @@ export function altyapi(D, K, r, kullanilan) {
 /* menajerin yazın devreden parası: bir yazlık bütçeye kadar olanın %35'i, üstünün %10'u, toplam en çok yarım yazlık bütçe. Hedef: Türkiye'de on sezon hep kazanan menajer lig ortancasının en çok 5-8 katında kalsın */
 export const menajerDevri = (butce, taban) => Math.min(taban * 0.5, Math.min(butce, taban) * 0.35 + Math.max(0, butce - taban) * 0.1);
 export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
+  let devir = null;                                           // menajerin kasasından devreden ve kesilen (yeni sezon iletisi)
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);
     const g = L.kulupler.map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]), n = g.length;
@@ -124,6 +125,7 @@ export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
       const taban = yuvarla(kulupTaban(K) * (0.75 + odul * 0.5));
+      if (id === menajerKulup && K.butce > 0) { const x = menajerDevri(K.butce, taban); devir = { devreden: x, kesilen: K.butce - x }; }
       K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? menajerDevri(K.butce, taban) : K.butce) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği menajerDevri ile, eksisi (ödenen taksit borcu) tam devreder
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);
@@ -132,6 +134,7 @@ export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
       if (K.hafif) K.seviye = clamp(Math.round(K.seviye + (r() * 2 - 1) * 3 + (70 - K.seviye) * 0.05), 55, 110);
     });
   }
+  return devir;
 }
 
 /* sezon geçişi: yaşlanma, gelişim, emeklilik, altyapı. Dönen: rapor (emekliler, gençler) */

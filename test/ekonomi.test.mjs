@@ -70,4 +70,21 @@ assert.equal(menajerDevri(10e6, 10e6), 3.5e6); assert.equal(menajerDevri(20e6, 1
   const S8 = { D: D8, kariyer: kar }, h = ffpHesap(S8, K), bos = 0.7 * (h.gelir + h.satisKar) - h.kadroMaliyet; assert.ok(bos > 0);
   assert.equal(ffpCezaDogar(S8, K, bos * 4 * 0.9, 0, 4), false); assert.equal(ffpCezaDogar(S8, K, bos * 4 * 1.1, 0, 4), true); assert.equal(ffpCezaDogar(S8, K, 0, bos / 52 * 1.1, 4), true);
   K.ffp = { gecmis: [{ yil: kar.sezon.yil - 1, sonuc: -90e6 - h.sonuc }], ihlal: [] }; assert.equal(ffpCezaDogar(S8, K, 1e6, 0, 4), true, 'üç yıllık zarar'); }
+// hediye: bekleyen borç bire bir sayılır, başkan en çok yazlık bütçenin yarısını (popülist) ekler; sınırın bir tık altında aynı oyuncu alınmaz
+{ const D9 = dunyaUret(5, (await import('../src/data/turetilmis.js')).default), id = D9.ligler.tr.kulupler.find(k => /Rize/.test(D9.kulupler[k].ad)); let n = 0;
+  const hazir = (kasa, borc) => { const X = structuredClone(D9), K = X.kulupler[id]; K.butce = kasa; K.maasButcesi *= 6; K.itibar = 95; K.guc = 9; const yb = kapsamOf(X, K); let a = 0; K.oyuncular = K.oyuncular.filter(p => !yb(X.oyuncular[p]) || a++ < 8); (K.camia ||= {}).baskan = { ad: 'Deneme', tarz: 'populist' }; X.pencere = { pencere: 'yaz', bas: '2026-07-01', rezerve: [] };
+    X.taksitler = borc ? [{ alici: id, satan: D9.ligler.tr.kulupler[0], pid: 'x', ad: 'x', tutar: borc, sezon: X.sezon + 1, kalan: 1, oran: 0 }] : []; return [X, K]; };
+  const kos = (kasa, borc, t) => { const [X, K] = hazir(kasa, borc); let x = null; for (let g = t * 60; g < t * 60 + 60 && !x; g++) x = surprizGunluk({ D: X, kariyer: { kulup: id } }, new Date(Date.UTC(2026, 6, 2 + g)).toISOString().slice(0, 10), () => {}); return x && { ...x, bedel: X.oyuncular[x.pid].defter?.bedel || 0, maas: X.oyuncular[x.pid].sozlesme.maas, ek: K.butce + K.alimSezon - kasa }; };
+  for (let t = 0; t < 8; t++) { const z = kos(900e6, 0, t); if (z?.tur !== 'yildiz') continue; const [X0, K0] = hazir(0, 0), [X1, K1] = hazir(0, 30e6), ust = Math.round(kulupTaban(K0) * 0.5 / 1e5) * 1e5, g0 = hediyeGerek(X0, K0, z.bedel, z.maas, 3), g1 = hediyeGerek(X1, K1, z.bedel, z.maas, 3); assert.equal(g1 - g0, 30e6, 'bekleyen borç bire bir');
+    if (!hediyeYazlar(X1, K1, g1, z.bedel, 3)) continue; n++;
+    const y = kos(g1 - ust, 30e6, t); assert.ok(y?.pid === z.pid && Math.abs(y.ek - ust) < 5, `üst sınırda alınır, ek ${y?.ek / 1e6}`);
+    assert.notEqual(kos(g1 - ust - 1e4, 30e6, t)?.pid, z.pid, 'üst sınırın altında alınmaz'); assert.equal(kos(g1 - ust - 1e4, 0, t)?.pid, z.pid, 'borç yoksa aynı kasa yeter'); }
+  assert.ok(n >= 2, `sınır ${n} kez denendi`); }
+// küçük 2. lig: kasası boş her kulüp başkandan ek bütçe isteyebilir; kasası dolu olan isteyemez. Hedef düğmesi 0 paraya hedef yükseltmez
+{ const { altLigKur } = await import('../src/core/altlig.js'), DA = dunyaUret(5, (await import('../src/data/turetilmis.js')).default); altLigKur(DA); const L2 = Object.values(DA.kulupler).filter(K => DA.ligler[K.lig]).sort((x, y) => kulupTaban(x) - kulupTaban(y)); let verdi = 0; assert.ok(kulupTaban(L2[0]) < 2e5);
+  const kur = K => ({ D: DA, kariyer: { kulup: K.id, gun: '2027-08-01', sezon: { tur: 'serbest', yil: 2027, maclar: [], beklenti: { [K.id]: 6 }, ligler: { [K.lig]: DA.ligler[K.lig].kulupler } }, iliski: { yonetim: 95, taraftar: 95, soyunma: 95 } } });
+  for (const K of L2) { K.butce = 0; const m = gorus(kur(K), 'butce'); assert.ok(m && !/önce onu|Önce onu/.test(m.metin), `${K.ad}: ${m?.metin}`); if (m.ok) { verdi++; assert.ok(K.butce >= 5e4 && K.butce <= kulupTaban(K) * 2.1, `${K.ad} ${K.butce}`); }
+    K.butce = kulupTaban(K) * 2; const S = kur(K); assert.ok(/Önce onu/.test(gorus(S, 'butce').metin)); }
+  assert.ok(verdi > 100, `${verdi}`);
+  for (const K of [L2[0], L2[L2.length - 1]]) for (const b of [0, 1000, -1000, -40e6]) { K.butce = b; const S = kur(K), h = yonetimleGorus(S, 'yukari'), art = K.butce - b; assert.equal(!!h.hata, art === 0); assert.equal(S.kariyer.sezon.beklenti[K.id], art ? 4 : 6); assert.equal(S.kariyer.sezon.yonetimGorusme, art ? 'yukari' : undefined); } }
 console.log(`ekonomi testi tamam · yıldız ${dg(190) / 1e6} M · ortanca ${ilk / 1e6} → ${med('en') / 1e6} M`);

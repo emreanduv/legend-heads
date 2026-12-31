@@ -124,7 +124,7 @@ export function yonetimleGorus(S, yon) {
   const h = g.hedef ?? Math.ceil(g.n / 2), tutar = gorusmeTutar(K, yon);
   if (yon === 'yukari') {
     if (h <= 1) return { hata: T('Hedef zaten şampiyonluk.', 'The target is already the title.') };
-    if (tutar < 1e5 && K.butce > 0) return { hata: T('Kasada bu yaz için yeterince para var; yönetim ek bütçe vermiyor.', 'There is already enough money for this summer; the board will not add to the budget.') };
+    if (tutar < 1e5) return { hata: ekYer(K) < 1e5 ? T('Kasada bu yaz için yeterince para var; yönetim ek bütçe vermiyor.', 'There is already enough money for this summer; the board will not add to the budget.') : T('Yönetim şu an bu görüşmede ek bütçe vermiyor.', 'The board is not offering any extra budget in these talks right now.') };
     sz.beklenti[K.id] = Math.max(1, h - 2); K.butce += tutar; K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
   } else if (yon === 'asagi') {
     sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce -= tutar;
