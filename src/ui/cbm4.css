@@ -806,7 +806,7 @@ label>select{max-width:100%}
 /* uzun adlar kesilmez, alt satıra iner */
 .ka-t td.ka-s{white-space:normal}
 html:is([data-yazi="kucuk"],[data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(td.ad,td.adk,.oz-s b,.kadro .ikinci){white-space:normal!important;overflow-wrap:break-word}
-html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .fixcard .tchip{white-space:normal;text-align:center}
+html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(.fixcard,.hz-r) .tchip{white-space:normal;text-align:center}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust{flex-wrap:wrap}html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .ad{flex:1 1 260px;min-width:0}
 @media (max-width:600px){html[data-yazi="cokbuyuk"] .ed-form{grid-template-columns:minmax(0,1fr)}html[data-yazi="cokbuyuk"] .ed-form :is(label.gen,.ed-on){grid-column:auto}}
 /* alçak ekranda başlık bloğu küçülür: yer içeriğe kalır */
@@ -815,7 +815,7 @@ html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .tchip{overflow:v
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(.ka-yog,.kat-sec){flex-wrap:wrap}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ka-yog .sp{flex:1 0 auto}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-sec-s .sp{flex:0 0 auto}
-html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form label{overflow-wrap:anywhere}
+html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form label{overflow-wrap:anywhere;min-width:0}html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form input{width:100%;box-sizing:border-box}
 /* taktik tahtası yazıyla birlikte uzar: etiketler birbirinin üstüne binmez */
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-saha{aspect-ratio:68/calc(62*var(--yazi)*var(--yazi))}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-yer{line-height:1.2}
