@@ -67,7 +67,7 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
   // devre çizgileri
   for (let i = 1; i < n; i++) if (A[i][0] !== A[i - 1][0]) { const xx = (x(i - 1) + x(i)) / 2; svg += `<line x1="${xx}" x2="${xx}" y1="${ust}" y2="${H - alt}" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3"/>`; }
   if (!kucuk) {
-    svg += `<text x="0" y="11" fill="#c9cfc6" font-size="11" font-weight="600">Baskı</text>`;
+    svg += `<text x="0" y="11" fill="#c9cfc6" font-size="${yz(11)}" font-weight="600">Baskı</text>`;
     // xG yarışı: birikimli adım çizgisi + gol işaretleri
     const y0 = ust + Hm + 14, c = [0, 0], nok = [[], []], son = [0, 0];
     A.forEach((a, i) => { for (const t of [0, 1]) { const once = c[t]; c[t] += a[3 + t]; nok[t].push(`${(i / n * W).toFixed(1)},${once}`, `${(i / n * W).toFixed(1)},${c[t]}`); } });
@@ -81,14 +81,16 @@ export function akisGrafik(s, kit, adlar, { kucuk = false } = {}) {
       let cv = 0; for (let k = 0; k <= i; k++) cv += A[k][3 + g.t];
       svg += `<circle cx="${x(i).toFixed(1)}" cy="${yy(cv)}" r="4.2" fill="${g.t ? r1 : r0}" stroke="#fff" stroke-width="1.4"/>`;
     }
-    svg += `<text x="0" y="${y0 - 3}" fill="#c9cfc6" font-size="11" font-weight="600">xG yarışı</text>`;
-    svg += `<text x="${W}" y="${y0 - 3}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${acikYazi(r0)}">${esc(adlar[0])} ${son[0].toFixed(2)}</tspan><tspan fill="#c9cfc6"> · </tspan><tspan fill="${acikYazi(r1)}">${son[1].toFixed(2)} ${esc(adlar[1])}</tspan></text>`;
+    svg += `<text x="0" y="${y0 - 3}" fill="#c9cfc6" font-size="${yz(11)}" font-weight="600">xG yarışı</text>`;
+    svg += `<text x="${W}" y="${y0 - 3}" text-anchor="end" font-size="${yz(11)}" font-weight="700"><tspan fill="${acikYazi(r0)}">${esc(adlar[0])} ${son[0].toFixed(2)}</tspan><tspan fill="#c9cfc6"> · </tspan><tspan fill="${acikYazi(r1)}">${son[1].toFixed(2)} ${esc(adlar[1])}</tspan></text>`;
     const etk = [[0, "1'"], [A.findIndex(a => a[0] === 2), "46'"], [n - 1, A[n - 1][1] + "'"]].filter(([i]) => i > 0 || i === 0);
-    for (const [i, t] of etk) svg += `<text x="${Math.min(W - 12, x(i)).toFixed(1)}" y="${H - 4}" fill="#8f978d" font-size="10" text-anchor="${i === 0 ? 'start' : 'middle'}">${t}</text>`;
+    for (const [i, t] of etk) svg += `<text x="${Math.min(W - 12, x(i)).toFixed(1)}" y="${H - 4}" fill="#8f978d" font-size="${yz(11)}" text-anchor="${i === 0 ? 'start' : 'middle'}">${t}</text>`;
   }
   return `<div class="akis${kucuk ? ' kucuk' : ''}"${kucuk ? '' : ' data-baslik="Maçın akışı"'}><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Maçın akışı">${svg}</svg></div>`;
 }
 
+/* tuvale ve çizime yazılan yazılar da Yazı boyutu ayarını izler; 11'in altına inmez */
+const yz = n => Math.max(11, Math.round(n * (window.YaziBoyutu?.oran() || 1) * 10) / 10);
 /* maç hızı: son izlenen maçta seçilen hız sonraki maçlarda da geçerli (x1 / x2 / x4) */
 function izlemeOku() { try { return localStorage.getItem('cbm-izleme') === 'onemli' ? 'onemli' : 'tam'; } catch (e) { return 'tam'; } }
 const izlemeYazi = (v, en) => v === 'onemli' ? (en ? '🎬 Highlights' : '🎬 Önemli anlar') : (en ? '🎬 Full match' : '🎬 Tam maç');
@@ -428,8 +430,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     ctx.fillStyle = p.skin; ctx.beginPath(); ctx.arc(hd[0], hd[1], Math.max(1, 0.13 * s), 0, 6.283); ctx.fill();
     ctx.fillStyle = 'rgba(20,14,10,.75)'; ctx.beginPath(); ctx.arc(hd[0], hd[1] - 0.04 * s, Math.max(0.8, 0.12 * s), Math.PI, 0); ctx.fill();
     if ((p === M.ctl && oyna) || (p === M.poss && p.team !== 2 && !oyna)) {   // isim etiketi
-      ctx.font = `600 ${Math.max(11, Math.min(15, 0.5 * s))}px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = 'rgba(0,0,0,.55)'; const tw = ctx.measureText(p.ad).width + 8; ctx.fillRect(hd[0] - tw / 2, hd[1] - 0.25 * s - 16, tw, 16);
+      const eb = yz(Math.max(11, Math.min(15, 0.5 * s))), eh = eb + 1; ctx.font = `600 ${eb}px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; const tw = ctx.measureText(p.ad).width + 8; ctx.fillRect(hd[0] - tw / 2, hd[1] - 0.25 * s - eh, tw, eh);
       ctx.fillStyle = p === M.ctl && oyna ? '#f3d35a' : '#fff'; ctx.fillText(p.ad, hd[0], hd[1] - 0.25 * s - 1);
     }
   }
@@ -590,7 +592,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     { const r0 = r; r = r0 * 0.7; yuv(ref, '#f2c230', '#111', '#111', ''); r = r0; }   // hakem küçük ve sarı: siyah formalı takımla karışmasın
     let tasiyan = null;
     for (const p of players) { const kit = KIT[p.team], d = p.gk ? kit.gk : kit.shirt; const xy = yuv(p, d, p === M.poss ? '#f3d35a' : 'rgba(255,255,255,.9)', yaziRengi(d), String(p.i + 1)); if (p === M.poss) tasiyan = [p, xy]; }
-    if (tasiyan) { const [p, [x, y]] = tasiyan; ctx.font = `600 13px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const tw = ctx.measureText(p.ad).width + 8; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - tw / 2, y - r - 18, tw, 16); ctx.fillStyle = '#fff'; ctx.fillText(p.ad, x, y - r - 3); }
+    if (tasiyan) { const [p, [x, y]] = tasiyan; const eb = yz(13); ctx.font = `600 ${eb}px "Barlow Condensed",Arial,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; const tw = ctx.measureText(p.ad).width + 8; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - tw / 2, y - r - eb - 5, tw, eb + 3); ctx.fillStyle = '#fff'; ctx.fillText(p.ad, x, y - r - 3); }
     const [bx, by] = Q(ball.x, ball.y), bz = Math.min(6, ball.z || 0);
     ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(bx + 1, by + 1, Math.max(3, r * 0.42), 0, 6.283); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(bx, by - bz * k * 0.25, Math.max(3, r * 0.42) * (1 + bz * 0.05), 0, 6.283); ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.stroke();

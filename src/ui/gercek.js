@@ -52,7 +52,7 @@ export const GD = {
       const h = m.hafta ? m.hafta + '. hafta' : '';
       if (h !== son) { out += `<tr><td colspan="3" class="hafta">${h || 'Hafta bilinmiyor'}</td></tr>`; son = h; }
       const mid = m.s ? `<span class="scr">${m.s[0]} - ${m.s[1]}</span>` : m.durum === 'canli' ? `<span class="scr canli">CANLI</span>` : `<span class="scr saat">${this.saat(m.zaman)}</span>`;
-      out += `<tr><td class="r">${this.takim(m.evk ?? m.ev)}${m.s ? `<div class="dim" style="font-size:12px">${this.gun(m.zaman)}</div>` : ''}</td><td class="c">${mid}</td><td>${this.takim(m.depk ?? m.dep)}</td></tr>`;
+      out += `<tr><td class="r">${this.takim(m.evk ?? m.ev)}${m.s ? `<div class="dim" style="font-size:max(11px,calc(12px*var(--yazi)))">${this.gun(m.zaman)}</div>` : ''}</td><td class="c">${mid}</td><td>${this.takim(m.depk ?? m.dep)}</td></tr>`;
     }
     return `<div class="tw"><table class="gdm"><tbody>${out}</tbody></table></div>`;
   },
