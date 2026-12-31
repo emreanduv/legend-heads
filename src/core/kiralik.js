@@ -5,6 +5,7 @@ import { kurallariUygula, kadroDisilari } from './kural.js';
 import { ffpIzin } from './ffp.js';
 import { kiradanDondu } from './sure.js';
 import { numaraVer, haber } from './evrim.js';
+import { kiraMaasiGeri } from './sd.js';
 const EN_COK = 30, ad = o => [o.ad, o.soyad].filter(Boolean).join(' ');
 export const kiralikAcik = kar => kar?.sezon?.tur === 'serbest' && !kar.issiz && !kar.emekli;
 
@@ -41,7 +42,7 @@ export function geriCagir(D, kar, id) {
   const o = D.oyuncular[id], E = D.kulupler[o.kulup], K = D.kulupler[kar.kulup];
   E.oyuncular = E.oyuncular.filter(x => x !== id); kurallariUygula(D, E);
   kiradanDondu(kar.sezon, D, id, o.kiralik.t);
-  delete o.kiralik; o.geriCag = D.sezon; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
+  kiraMaasiGeri(o); delete o.kiralik; o.geriCag = D.sezon; K.oyuncular.push(id); o.kulup = K.id; numaraVer(D, K, o); kurallariUygula(D, K);
   if (Array.isArray(D.pencere?.rezerve) && !D.pencere.rezerve.includes(id)) D.pencere.rezerve.push(id);       // bu dönem yeniden gönderilmez
   kar.cikis = (kar.cikis || []).filter(x => x.pid !== id);
   haber(D, { tur: 'transfer', d: 'kis', kiralik: true, o: { id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: E.id, to: K.id, ucret: 0 });

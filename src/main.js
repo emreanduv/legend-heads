@@ -440,8 +440,8 @@ function dtAyarla(f) {                                         // G130: duran to
   taktikDegis(T => ({ ...T, duran: { ...(T.duran || {}), [tip]: f({ ...(T.duran?.[tip] || {}) }) } }));
 }
 function taktikDegis(f) {
-  const T = f(structuredClone(taktikAl()));
-  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yerRolYenile(T)); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
+  const once = taktikAl(), T = f(structuredClone(once));
+  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yerRolYenile(T, once.dizilis === T.dizilis ? once.ilk11 : [])); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
 }
 /* seçili yere (ilk 11 ya da yedek) oyuncuyu koy; oradaki oyuncuyla yer değiştirir */
 function oyuncuYerlestir(T, id) {
@@ -961,7 +961,7 @@ const EYLEM = {
     cevapla(S.kariyer, p => p.eylem?.act === 'isKabul');
     const K = S.D.kulupler[v]; UI.kLig = K.lig; UI.rakip = null; UI.sonMac = null;
     postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT(`${K.ad}'e hoş geldin`, `Welcome to ${AD(K.ad)}`), metin: TT(`Sözleşmeni imzaladın. ${K.ad} teknik direktörü olarak göreve başladın. Yardımcı antrenör kadroyu hazırladı; taktiğine göz at.`, `You have signed your contract and taken charge as ${AD(K.ad)} manager. Your assistant has prepared the squad; take a look at your tactics.`), eylem: { act: 'nav', v: 'taktik', etiket: TT('📋 Taktik', '📋 Tactics') } });
-    UI.bildirim = `✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`; S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
+    UI.bildirim = TT(`✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`, `✍️ You signed for ${AD(K.ad)}. Congratulations, boss!`); S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
   sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(); kaynakSil(); depoSil('dunya'); S.kariyer = null; UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
   grup: v => { UI.grup = v; render(); },
   kadroG: v => { UI.kadroG = v; render(); app.querySelector(`[data-act="kadroG"][data-v="${v}"]`)?.focus({ preventScroll: true }); },

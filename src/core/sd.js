@@ -170,7 +170,12 @@ export function taksitSecAI(D, K, ucret) {
   return 4;
 }
 /* menajer kulüp değiştirdi: yeni kulübünün o güne kadarki alımlarından kalan taksitler onun borcu değildir (miras) */
-export const taksitMiras = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid) t.miras = 1; };
+export const taksitMiras = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid && !t.ben) t.miras = 1; };
+/* menajer kulüpten ayrılıyor: kendi yaptığı alımların taksitleri işaretlenir; bir gün aynı kulübe dönerse borç yine onundur */
+export const taksitBenim = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid && !t.miras) t.ben = 1; };
+/* kiralık oyuncuyla görüşmede anlaşılan maaş yalnız kiralık süresince geçer; dönünce ya da satın alınırken eski sözleşmesi geri gelir (arada yenilendiyse yenisi kalır) */
+export const kiraMaasi = (o, maas) => { const m = o.sozlesme?.maas; if (m != null && maas > m) { o.kiralik.maas = [m, maas]; o.sozlesme.maas = maas; } };
+export const kiraMaasiGeri = o => { const m = o.kiralik?.maas; if (m && o.sozlesme?.maas === m[1]) o.sozlesme.maas = m[0]; };
 /* sezon başı: vadesi gelen taksitler → ödenen listesi */
 export function taksitOde(D) {
   const ode = [], kal = [];
@@ -522,7 +527,7 @@ function kiraliklarDoner(D, ctx) {
     const sahip = D.kulupler[o.kiralik.sahip], K = o.kulup ? D.kulupler[o.kulup] : null;
     if (K) { K.oyuncular = K.oyuncular.filter(y => y !== o.id); kurallariUygula(D, K); }
     else { D.yurtdisi = (D.yurtdisi || []).filter(y => y !== o.id); delete o.durum; }
-    delete o.kiralik;
+    kiraMaasiGeri(o); delete o.kiralik;
     if (!sahip) { o.kulup = null; o.durum = 'serbest'; (D.serbestler ||= []).push(o.id); continue; }
     sahip.oyuncular.push(o.id); o.kulup = sahip.id; numaraVer(D, sahip, o); kurallariUygula(D, sahip);
     if (ctx.kullanici?.kulup === sahip.id) ctx.rapor.push({ tur: 'dondu', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, neden: T(`kiralık döneminden döndü (${K?.ad || 'yurt dışı'})`, `returned from loan (${A(K?.ad) || 'abroad'})`) });

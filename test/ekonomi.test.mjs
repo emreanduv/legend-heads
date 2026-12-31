@@ -18,8 +18,8 @@ const kod = Object.keys(D.ligler).filter(l => D.ligler[l].kulupler.length > 9), 
 const [a, b] = [L[8], L[9]]; for (const k of L) D.kulupler[k].butce = 400e6;
 const s = Object.fromEntries(Object.entries(D.ligler).map(([l, x]) => [l, x.kulupler])); kulupleriGuncelle(D, s, rng(1), a);
 assert.ok(med('en') < ilk * 1.4, `biriken 400 milyon bütçeyi katlamaz: ${ilk / 1e6} → ${med('en') / 1e6}`); assert.ok(D.kulupler[a].butce - D.kulupler[b].butce > 25e6, 'menajerin parası devreder');
-// menajerin devri: üç yazlık bütçeye kadar %35 (eskisi gibi), üstü %10; daha çok biriktiren her zaman daha çok devreder
-assert.equal(menajerDevri(30e6, 10e6), 10.5e6); assert.equal(menajerDevri(130e6, 10e6), 20.5e6); for (let x = 0; x < 300e6; x += 5e6) assert.ok(menajerDevri(x + 5e6, 10e6) > menajerDevri(x, 10e6));
+// menajerin devri: bir yazlık bütçeye kadar %35 (eskisi gibi), üstü %10; daha çok biriktiren her zaman daha çok devreder
+assert.equal(menajerDevri(10e6, 10e6), 3.5e6); assert.equal(menajerDevri(110e6, 10e6), 13.5e6); for (let x = 0; x < 300e6; x += 5e6) assert.ok(menajerDevri(x + 5e6, 10e6) > menajerDevri(x, 10e6));
 // başkanın eklediği para kasa büyüdükçe büyümez: yıldız transferinde yalnız eksik kalan, yönetim görüşmesinde en çok bir buçuk yazlık bütçenin yüzdesi
 { const D0 = dunyaUret(7, (await import('../src/data/turetilmis.js')).default), id = [...D0.ligler.tr.kulupler].sort((x, y) => kulupGucu(D0, y) - kulupGucu(D0, x))[0], yazlik = kulupTaban(D0.kulupler[id]); let yildiz = 0, yardim = 0;
   const dene = (tarz, kasa, t) => { const D3 = structuredClone(D0), K = D3.kulupler[id]; K.butce = kasa; K.maasButcesi *= 4; K.itibar = 95; K.oyuncular = K.oyuncular.slice(0, 26); (K.camia ||= {}).baskan = { ad: 'Deneme', tarz }; K.alimSezon = 0; D3.pencere = { pencere: 'yaz', bas: '2026-07-01', rezerve: [] };

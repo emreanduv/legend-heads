@@ -1110,11 +1110,11 @@ export function finans(S) {
 /* 💳 bonservis taksitleri: ödeyeceklerimiz ve alacaklarımız */
 function taksitPaneli(S, K) {
   const D = S.D, L = (D.taksitler || []).filter(t => t.alici === K.id || t.satan === K.id); if (!L.length) return '';
-  const ver = L.filter(t => t.alici === K.id), al = L.filter(t => t.satan === K.id), top = a => a.reduce((s, t) => s + t.tutar, 0);
+  const ver = L.filter(t => t.alici === K.id && !t.miras), once = L.filter(t => t.alici === K.id && t.miras), al = L.filter(t => t.satan === K.id), top = a => a.reduce((s, t) => s + t.tutar, 0);
   const sat = t => `<tr><td>${esc(t.ad)}</td><td>${tchip(D.kulupler[t.alici === K.id ? t.satan : t.alici])}</td><td class="c">${t.sezon}-${String(t.sezon + 1).slice(2)}</td><td class="r">${para(t.tutar)}</td></tr>`;
   const tb = (b, a, eksi) => a.length ? `<tr class="toplam"><td colspan="3"><b>${b}</b></td><td class="r ${eksi ? 'kirmizi-y' : ''}"><b>${eksi ? '−' : ''}${para(top(a))}</b></td></tr>${a.sort((x, y) => x.sezon - y.sezon).map(sat).join('')}` : '';
   return `<div class="pnl"><div class="cap">💳 Bonservis taksitleri <span>sezon başlarında ödenir</span></div><div class="tw"><table class="lt"><thead><tr><th>Oyuncu</th><th>Kulüp</th><th class="c">Vade</th><th class="r">Tutar</th></tr></thead><tbody>
-    ${tb('Ödeyeceklerimiz', ver, true)}${tb('Alacaklarımız', al)}</tbody></table></div></div>`;
+    ${tb('Ödeyeceklerimiz', ver, true)}${tb(`<span data-ceviri="yok">${TT('Senden önceki alımlar', 'Signed before you arrived')}</span>`, once, true)}${tb('Alacaklarımız', al)}</tbody></table></div>${once.length ? `<p class="dim kucuk-yazi" data-ceviri="yok">${TT('Senden önceki alımların taksiti bütçeyi eksiye düşürürse farkı kulüp karşılar.', 'If instalments on signings made before you arrived push the budget below zero, the club covers the difference.')}</p>` : ''}</div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
 function scoutPaneli(S, o) {

@@ -380,7 +380,7 @@ export function sezonSonuHaberleri(S, oz) {
 }
 export function yeniSezonTakvim(S, oz, tr) {
   { const kar0 = S.kariyer, od = kar0?.taksitBildirim; if (od?.length) { delete kar0.taksitBildirim; const ben = kar0.kulup, F = x => paraYazi(x);
-    const ver = od.filter(t => t.alici === ben && !t.miras), once = od.filter(t => t.alici === ben && t.miras), al = od.filter(t => t.satan === ben), kn = k => S.D.kulupler[k]?.ad || '';
+    const ver = od.filter(t => t.alici === ben && !t.miras), once = od.filter(t => t.alici === ben && t.miras), al = od.filter(t => t.satan === ben), kn = k => AD(S.D.kulupler[k]?.ad || '');
     const sat = (t, en) => `• ${t.ad} → ${kn(t.satan)}: ${F(t.tutar)}${t.kalan > 1 ? en ? ` (${t.kalan - 1} ${t.kalan === 2 ? 'instalment' : 'instalments'} left)` : ` (${t.kalan - 1} taksit kaldı)` : en ? ' (last instalment)' : ' (son taksit)'}`;
     const bolum = (L, bas, en) => L.length ? `\n\n${bas}\n${L.map(t => sat(t, en)).join('\n')}` : '', gelen = bas => al.length ? `\n\n${bas}\n${al.map(t => `• ${t.ad} ← ${kn(t.alici)}: ${F(t.tutar)}`).join('\n')}` : '';
     postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'),

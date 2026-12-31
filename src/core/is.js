@@ -6,7 +6,7 @@ import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
 import { gunEkle } from './takvim.js';
 import { T, A as AD, gunAy, paraYazi } from './metin.js';
-import { taksitBorcu, taksitMiras } from './sd.js';
+import { taksitBorcu, taksitMiras, taksitBenim } from './sd.js';
 
 const ad = (D, id) => D.kulupler[id]?.ad || '—';
 export const isAktif = kar => kar?.sezon?.tur === 'serbest' && kar.sezon.v >= 2;
@@ -28,7 +28,7 @@ function maclariAl(sz, kid) { for (const m of sz.maclar) m.benim = !m.s && (m.ev
 export function istifaEt(S) {
   const D = S.D, kar = S.kariyer; if (!isAktif(kar) || kar.issiz) return false;
   gecmiseYaz(D, kar, 'istifa');
-  kar.issiz = { gun: kar.gun, neden: 'istifa', eski: kar.kulup };
+  taksitBenim(D, kar.kulup); kar.issiz = { gun: kar.gun, neden: 'istifa', eski: kar.kulup, borc: 1 };
   maclariBirak(kar.sezon, kar.kulup);
   kar.itibar = clamp((kar.itibar ?? 40) - 3, 5, 100);
   bosIsleriTazele(S, true);
@@ -37,7 +37,7 @@ export function istifaEt(S) {
 export function gorevdenAl(S, gerekce) {
   const D = S.D, kar = S.kariyer; if (!isAktif(kar) || kar.issiz) return false;
   gecmiseYaz(D, kar, 'kovuldu');
-  kar.issiz = { gun: kar.gun, neden: 'kovuldu', eski: kar.kulup, gerekce };
+  taksitBenim(D, kar.kulup); kar.issiz = { gun: kar.gun, neden: 'kovuldu', eski: kar.kulup, gerekce, borc: 1 };
   maclariBirak(kar.sezon, kar.kulup);
   kar.itibar = clamp((kar.itibar ?? 40) - 5, 5, 100);
   bosIsleriTazele(S, true);
@@ -115,8 +115,8 @@ export function isKabul(S, kid) {
   if (!isAktif(kar) || !D.kulupler[kid]) return 'Teklif geçersiz.';
   const b = (kar.basvurular || []).find(x => x.kulup === kid && x.sonuc === 'teklif');
   if (!b) return 'Bu kulübün geçerli bir teklifi yok.';
-  if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); }
-  b.sonuc = 'imza'; if (kid !== kar.issiz?.eski) taksitMiras(D, kid);
+  if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); taksitBenim(D, kar.kulup); }
+  b.sonuc = 'imza'; if (kid !== kar.issiz?.eski || kar.issiz.borc) taksitMiras(D, kid);   // borc: ayrılırken kendi taksitleri işaretlendi (4.36); daha eski kayıtta aynı kulübe dönüşte işaret konmaz
   kar.kulup = kid; kar.issiz = null; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; kar.ekipBaz = null; kar.ekipKarar = {};
   const lig = D.kulupler[kid].lig;
   sz.kulup = kid; if (sz.ligler?.[lig]) { sz.lig = lig; sz.kulupler = sz.ligler[lig]; }

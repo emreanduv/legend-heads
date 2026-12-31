@@ -30,6 +30,12 @@ assert.ok(degisen > 60, 'kadro gerçekten değişmeli'); assert.ok(tutan / yer >
   for (let k = 0; k < 3; k++) { T = kur(t => rolAyarla(t, id, 'b2b'))(T); assert.equal(T.rol[id], 'b2b'); T = yar(T); assert.equal(T.rol[id], 'b2b'); T = kur(t => rolAyarla(t, id, ''))(T); assert.ok(!T.rol[id], 'varsayılana dönmeli'); T = yar(T); assert.ok(!T.rol[id], 'yardımcı kurunca geri geldi'); }
   D.oyuncular[id].sakat = { ad: 'x', gun: 5 }; T = yar(T); const yeni = T.ilk11[yer]; assert.notEqual(yeni, id); assert.ok(!T.rol[yeni], 'boşaltılan yer eski rolü vermez');
   T = kur(t => rolAyarla(t, yeni, 'b2b'))(T); D.oyuncular[id].sakat = null; T = kur(t => ({ ...t, ilk11: t.ilk11.map((x, j) => j === yer ? id : x === id ? yeni : x), yedek: t.yedek.map(x => x === id ? yeni : x) }))(T); T = yar(T); assert.ok(!T.rol[id], 'bilerek varsayılan seçilen oyuncu dönünce de varsayılan oynar'); }
+// elle yer değişikliği: rolsüz oyuncu, geçtiği yerin rolünü almaz; kulübeden giren alır. Roller oyuncuyla gider
+{ const L = Object.values(D.oyuncular), [a, b, c] = L.filter(o => o.mevki === 'MOS').map(o => o.id), T = yerRolYenile({ dizilis: '4-3-3', ilk11: [a, b], rol: { [a]: 'b2b' } }), kur = (ilk11, t = T) => { const n = yerRolYenile({ ...t, ilk11 }, t.ilk11); return { ...n, ...rolDevret(D, n, ilk11) }; };
+  const s = kur([b, a]); assert.deepEqual([s.rol[a], s.rol[b] ?? null], ['b2b', null], 'yer değiştiren rolsüz oyuncu b2b olmaz'); assert.deepEqual(s.yerRol.r, [null, 'b2b']); assert.equal(kur([a, b], s).rol[b] ?? null, null, 'geri alınca da');
+  assert.equal(kur([c, b]).rol[c], 'b2b', 'kulübeden giren yerin rolünü alır');
+  // eski sürümde (yalnız rol kaydını siler, yer kaydını bilmez) bırakılan rol yeni sürümde geri gelmez; dokunulmayan rol durur
+  const e = JSON.parse(JSON.stringify(kur([a, b]))); delete e.rol[a]; assert.ok(!rolDevret(D, e, [a, b]).rol[a], 'bırakılan rol geri geldi'); assert.ok(!yerRolYenile(e).yerRol.r[0]); assert.equal(rolDevret(D, kur([a, b]), [a, b]).rol[a], 'b2b'); }
 // programlar
 { const kid = D.ligler.tr.kulupler[2], kar = { kulup: kid }, O = D.kulupler[kid].oyuncular.map(i => D.oyuncular[i]).filter(o => o.oz && o.mevki !== 'KL'), [a, b, c, d] = O, oku = o => { const s = progAl(o); return [s.otoO ? 'oto' : s.o, s.otoY ? 'oto' : s.y]; };
   const pa = programlar(a).find(k => k !== progAl(a).o); progYaz(a, pa, 'oto'); progYaz(b, programlar(b)[1]); progYaz(c, programlar(c)[2]); const ea = oku(a), eb = oku(b), ed = oku(d);

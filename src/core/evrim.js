@@ -110,9 +110,9 @@ export function altyapi(D, K, r, kullanilan) {
 }
 
 /* kulübün güç sırası (1–9), itibar ve sezon bütçesi */
-/* menajerin yazın devreden parası: üç yazlık bütçeye kadar olanın %35'i, üstünün %10'u */
-export const menajerDevri = (butce, taban) => Math.min(butce, taban * 3) * 0.35 + Math.max(0, butce - taban * 3) * 0.1;
-export function kulupleriGuncelle(D, siralar, r, menajerKulup = null, menajerKaldi = true) {
+/* menajerin yazın devreden parası: bir yazlık bütçeye kadar olanın %35'i, üstünün %10'u. Hedef: Türkiye'de on sezon hep kazanan menajer lig ortancasının en çok 5-8 katında kalsın */
+export const menajerDevri = (butce, taban) => Math.min(butce, taban) * 0.35 + Math.max(0, butce - taban) * 0.1;
+export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);
     const g = L.kulupler.map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]), n = g.length;
@@ -124,7 +124,7 @@ export function kulupleriGuncelle(D, siralar, r, menajerKulup = null, menajerKal
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
       const taban = yuvarla(kulupTaban(K) * (0.75 + odul * 0.5));
-      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? menajerDevri(K.butce, taban) : menajerKaldi ? K.butce : 0) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği menajerDevri ile, eksisi (ödenen taksit borcu) tam devreder; yeni geldiği kulübün eski eksisi ona kalmaz
+      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? menajerDevri(K.butce, taban) : K.butce) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği menajerDevri ile, eksisi (ödenen taksit borcu) tam devreder
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);
         K.maasButcesi = yuvarla(Math.max(maas * 1.06, taban * 0.012 + maas * 0.9));
