@@ -1342,15 +1342,18 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     for (const p of players) { if (!p.o || p.gk || p.sakat) continue; const y = yorgunluk(p, m), f = y - (p.yorA || 0); if (Math.abs(f) < 0.004) continue; p.a = { ...p.a }; for (const k in p.a) if (typeof p.a[k] === 'number' && k !== 'agr') p.a[k] -= f; p.yorA = y; }
   }
   /* menajerin değişiklik kuralları (mac/degisim.js): her kural maçta bir kez. Bir hak ve bir "ara" sakatlığa ayrılır; ikinci arada, on dakika içinde vakti gelecek kural da birlikte uygulanır.
-     "Bana sor" açıksa değişiklik yapılmaz, M.degSoru'da bekler (yardımcının şeridinde görünür); menajer maçı izlemiyorsa sorulmadan yapılır */
-  const degBitti = [new Set(), new Set()]; M.degSoru = [null, null]; let degDk = -1;
+     "Bana sor" açıksa değişiklik yapılmaz, M.degSoru'da on dakika bekler (yardımcının şeridinde görünür; Geç denince ya da süre dolunca düşer); menajer maçı izlemiyorsa sorulmadan yapılır */
+  const degBitti = [new Set(), new Set()], SORU_DK = 10; M.degSoru = [null, null]; M.degSoruGec = t => { M.degSoru[t] = null; }; let degDk = -1;
   function degBak(mola = false) {
     const m = mola ? 46 : dk(); if (!mola && (m === degDk || M.half !== 2 || M.duran || M.bekle || M.bitti)) return; if (!mola) degDk = m;
     for (let t = 0; t < 2; t++) {
       const g = T[t].deg; if (!g) continue;
-      const izliyor = (M.izleyici && t === M.yonetici) || t === M.benim, sor = g.sor && izliyor, son = !mola && M.kalanAra(t) <= 2;
+      const izliyor = (M.izleyici && t === M.yonetici) || t === M.benim, sor = g.sor && izliyor && !M.atlandi, son = !mola && M.kalanAra(t) <= 2;
       if (M.degSoru[t] && (!M.players.includes(M.degSoru[t].aday) || M.degSoru[t].aday.o !== M.degSoru[t].o || !M.yedek[t].includes(M.degSoru[t].giren))) M.degSoru[t] = null;
-      const uygun = () => M.degistirebilir(t) && M.kalanHak(t) > 1 && (mola || M.kalanAra(t) > 1), L = DEG_KURAL.filter(([k]) => g[k]?.on && !degBitti[t].has(k));
+      const uygun = () => M.degistirebilir(t) && M.kalanHak(t) > 1 && (mola || M.kalanAra(t) > 1), bekleyen = M.degSoru[t];
+      if (bekleyen && !sor) { if (uygun()) { M.degistir(t, bekleyen.aday, bekleyen.giren, false, TR_EN('📋 kural', '📋 rule')); M.degSoru[t] = null; } }   // menajer izlemeyi bıraktı: soru sorulmadan uygulanır
+      else if (bekleyen && m - bekleyen.dk >= SORU_DK) M.degSoru[t] = null;      // cevapsız soru düşer, sıradaki kurala yer açar
+      const L = DEG_KURAL.filter(([k]) => g[k]?.on && !degBitti[t].has(k));
       if (!uygun() || !L.some(([k]) => g[k].dk <= m)) continue;
       for (const [k, tr, en] of L) {
         if (g[k].dk > m + (son && !sor ? 10 : 0) || (sor && M.degSoru[t]) || M.kalanHak(t) <= 1) continue;
@@ -1525,6 +1528,6 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       ...(T[0].ev?.seyirci ? { ev: { k: T[0].ev.k, n: T[0].ev.seyirci, d: T[0].ev.doluluk } } : {}),
       notlar: players.concat(M.atilanlar).filter(p => p.o?.id).map(p => [p.team, p.o.id, Math.round(M.not(p) * 10) / 10]), onlem: [0, 1].map(t => { const o = T[t].onlem, s = onlemS[t], y = x => Math.round(x / (s.top || 1) * 100); return o ? { ...(o.etkisiz ? { bos: 1 } : {}), ...(o.dz ? { dz: o.dz, d: y(s.d) } : {}), ...(o.yan != null ? { yan: o.yan, y: y(s.y) } : {}) } : null; }), sari: [...M.istat.sari], kirmizi: [...M.istat.kirmizi], var: M.istat.var, degisiklik: M.degisiklik.map(x => x.sayi), degisimler: (M.degisimler || []).slice() };
   };
-  M.sonucaGit = () => { M.devreBekle = false; M.devreDevam(); let n = 0; while (!M.bitti && n++ < 2e6) adim(1 / 60); };
+  M.sonucaGit = () => { M.atlandi = true; M.devreBekle = false; M.devreDevam(); let n = 0; while (!M.bitti && n++ < 2e6) adim(1 / 60); };
   return M;
 }

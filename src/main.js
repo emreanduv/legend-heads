@@ -74,7 +74,7 @@ import { yedekEkran } from './ui/yedek.js';
 import { geriCagir } from './core/kiralik.js';
 import { macSay, sure } from './core/sure.js';
 import { alisOgret } from './core/aliskanlik.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoTaktikTercihi } from './mac/tercih.js';
@@ -121,7 +121,7 @@ import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
 import { macHavasi } from './core/hava.js';
-import { progYaz, yardimciAyarla, gelisimAcik } from './core/gelisim.js';
+import { progYaz, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './core/gelisim.js';
 
 const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
@@ -438,7 +438,7 @@ function dtAyarla(f) {                                         // G130: duran to
 }
 function taktikDegis(f) {
   const T = f(structuredClone(taktikAl()));
-  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, T); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
+  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yerRolYenile(T)); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
 }
 /* seçili yere (ilk 11 ya da yedek) oyuncuyu koy; oradaki oyuncuyla yer değiştirir */
 function oyuncuYerlestir(T, id) {
@@ -990,8 +990,8 @@ const EYLEM = {
   },
   dzGrup: v => { UI.dzGrup = v; render(); },
   dizilis: v => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, v, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, dizilis: v, ilk11: yeni.ilk11, yedek: yeni.yedek }; }); },
-  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
-  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },
+  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
+  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
   otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
   teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); kariyerYaz(S.kariyer); render(); },
@@ -1260,8 +1260,8 @@ const EYLEM = {
   hepsiAc: v => {
     const kar = S.kariyer; if (!kar || kar.issiz || kar.emekli) return;
     const a = kar.ayar || {};
-    if (a.hepsi) { const e = a.hepsi; kar.ayar = { ...a, basin: e.basin }; delete kar.ayar.hepsi; kar.otoKadro = e.kadro; if (kar.sd) kar.sd = { ...kar.sd, sozlesme: e.soz }; tost(TT('Ayarların eski haline döndü', 'Your previous settings are back')); kariyerYaz(kar); render(); return; }
-    kar.ayar = { ...a, basin: 'yardimci', hepsi: { basin: a.basin || 'oto', kadro: !!kar.otoKadro, soz: kar.sd?.sozlesme || 'sd' } };
+    if (a.hepsi) { const e = a.hepsi; kar.ayar = { ...a, basin: e.basin }; delete kar.ayar.hepsi; kar.otoKadro = e.kadro; if (kar.sd) kar.sd = { ...kar.sd, sozlesme: e.soz }; if (e.prog) { programlariGeri(S.D, kar, e.prog); dunyaKaydet(); } tost(TT('Ayarların eski haline döndü', 'Your previous settings are back')); kariyerYaz(kar); render(); return; }
+    kar.ayar = { ...a, basin: 'yardimci', hepsi: { basin: a.basin || 'oto', kadro: !!kar.otoKadro, soz: kar.sd?.sozlesme || 'sd', prog: programlariSakla(S.D, kar) } };
     kar.otoKadro = true; kar.sd = { ...(kar.sd || YONERGE_VARSAYILAN), sozlesme: 'sd' };
     if (gelisimAcik(kar)) yardimciAyarla(S.D, kar);
     if (kar.sezon?.tur === 'serbest') HZ.hazOto(S);

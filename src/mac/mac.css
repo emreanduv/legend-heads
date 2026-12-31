@@ -42,7 +42,7 @@
 .mac .tus.sut{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(126px + env(safe-area-inset-bottom,0px));background:rgba(184,20,28,.8)}
 .mac.dokunmatik .tus{display:flex}
 @media (max-width:520px){.mac .skor{font-size:18px}.mac .skor .t b{font-size:14px}.mbtn{font-size:14px;padding:5px 9px}}
-.mac .istat{border-collapse:collapse;font-size:17px;width:min(420px,92vw)}
+.mac .istat{border-collapse:collapse;font-size:17px;width:min(420px,92vw);max-width:100%}
 .mac .istat th{font-weight:600;color:#c9cfc6;padding:2px 14px;font-size:15px;background:none}
 .mac .istat td{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 6px;border:0;font-size:18px;text-align:center}
 .mac .istat tr:nth-child(even){background:rgba(255,255,255,.05)}

@@ -165,6 +165,11 @@ export function yardimciAyarla(D, kar) {
   for (const id of D.kulupler[kar.kulup].oyuncular) { const o = D.oyuncular[id]; if (!o?.oz) continue; const s = progAl(o); if (s.m || s.otoO && s.otoY) continue; progYaz(o, 'oto', 'oto'); n++; }
   return n;
 }
+/* yardımcıya devretmeden önce menajerin elle verdiği programlar; geri alınca yalnız hâlâ Otomatik'te duran ve kulüpte olan oyuncuya döner */
+export const programlariSakla = (D, kar) => Object.fromEntries(D.kulupler[kar.kulup].oyuncular.map(id => [id, D.oyuncular[id]]).filter(([, o]) => o?.oz).map(([id, o]) => [id, progAl(o)]).filter(([, s]) => !s.m && !(s.otoO && s.otoY)).map(([id, s]) => [id, [s.otoO ? 'oto' : s.o, s.otoY ? 'oto' : s.y]]));
+export function programlariGeri(D, kar, P) {
+  for (const [id, [v, y]] of Object.entries(P || {})) { const o = D.oyuncular[id]; if (!o?.oz || o.kulup !== kar.kulup) continue; const s = progAl(o); if (!s.m && s.otoO && s.otoY) progYaz(o, v, y); }
+}
 
 /* ayda bir: gelişim raporu (gelen kutusu) */
 export function gelisimRaporu(D, kar, gun) {

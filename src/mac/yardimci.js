@@ -9,10 +9,10 @@ export function oneriler(M, t) {
   const saha = M.players.filter(p => p.team === t && !p.gk), as = !!M.asistan[t];
   const kond = saha.reduce((a, p) => a + p.kond, 0) / (saha.length || 1);
   const ds = M.degSoru?.[t]; if (ds && M.degistirebilir(t)) O.push({ id: 'kural:' + ds.kural, tr: ds.tr, en: ds.en, eylem: ['degistir', ds.aday, ds.giren] });
-  if (!as && !T.deg && M.degistirebilir(t)) {                             // asistan açıkken değişikliği zaten kendisi yapar
+  if (!as && M.degistirebilir(t)) {                             // asistan açıkken değişikliği zaten kendisi yapar
     const s = M.players.find(p => p.team === t && p.sakat);
     if (s) O.push({ id: 'sakat:' + s.o?.id, tr: `${s.ad} sakat, topallıyor. Hemen değiştirelim.`, en: `${s.ad} is injured and limping. Let us change him now.`, eylem: ['degistir', s, null] });
-    else if (dk >= 55) {
+    else if (dk >= 55 && !T.deg) {                             // değişiklik kurallarını menajer koyduysa yalnız sakatlık söylenir
       const x = M.degisiklikPlani(t, 1)[0];
       if (x) O.push({ id: 'deg:' + x.aday.o?.id, tr: `${x.aday.ad} çıksın, ${x.giren.soyad} girsin (${x.neden}).`, en: `Take off ${x.aday.ad}, bring on ${x.giren.soyad} (${x.neden}).`, eylem: ['degistir', x.aday, x.giren] });
     }

@@ -757,7 +757,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   function sonucaGit() {                                        // kalan dakikaları ekrana çizmeden oyna
     if (!running) startMatch();
     SES.durdur();
-    tekrarBitir(); $('.devre').hidden = true; M.devreBekle = false; M.izleyici = false; M.devreDevam(); $('.dgp')?.remove();
+    tekrarBitir(); $('.devre').hidden = true; M.devreBekle = false; M.izleyici = false; M.atlandi = true; M.devreDevam(); $('.dgp')?.remove();
     hizli = true; let n = 0; while (!M.bitti && n++ < 2e6) M.adim(1 / 60); endMatch();
   }
   function durdur(v) { if (!running) return; paused = v ?? !paused; if (paused) SES.durdur(); else SES.baslat(); const b = $('[data-m=dur]'); if (b) b.textContent = paused ? 'Devam' : 'Duraklat'; if (paused) evt('Duraklatıldı'); }
