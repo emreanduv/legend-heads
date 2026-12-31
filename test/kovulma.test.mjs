@@ -21,6 +21,9 @@ assert.ok(kos([{ ...samp(1), kid: 'x' }, { ...samp(2), kid: 'x' }], kotu).kovuld
 { const o = kos([samp(1), samp(2)], n); assert.ok(o.kovuldu && !o.uyari, 'küme düşme ayrı'); }
 { const o = kos([samp(1), samp(2)], 3); assert.ok(!o.kovuldu && !o.uyari, 'iyi sezonda uyarı yok'); }
 { const b = sz0.beklenti[id], o = kos([g(1, { uyari: 1 }), samp(2), samp(3)], b + 4, 5); assert.ok(!o.kovuldu, 'uyarı mektubundaki en az sıra koltuğa yeter'); }
+// zincir: iki şampiyonluktan sonra her yıl kötü bitiren menajer kovulur; kredi tek sezonu korur, üç yılı değil. Kredisiz menajer ilk kötü sezonda gider
+{ const zincir = bas => { let h = bas; for (let y = 1; y <= 3; y++) { const o = kos(h, kotu); if (o.kovuldu) return y; h = [g(1, { sira: kotu, bek: sz0.beklenti[id], ...(o.uyari ? { uyari: 1 } : {}) }), ...h.map(k => ({ ...k, yil: k.yil - 1 }))]; } return 0; };
+  assert.equal(zincir([samp(1), samp(2)]), 2, 'uyarıdan sonraki kötü sezon'); assert.equal(zincir([samp(1), samp(2), samp(3)]), 2, 'üç şampiyonluk da ikinci kötü sezonu kurtarmaz'); assert.equal(zincir([]), 1); }
 const kar = x => ({ kulup: id, gecmis: x }); assert.equal(basariKredisi(kar([samp(1), g(2, { kupalar: ['ucl'] })]), yil), 4); assert.ok(uyarili(kar([g(1, { uyari: 1 })]), yil) && !krediVar(kar([g(1, { uyari: 1 }), samp(2), samp(3)]), yil));
 // sezon ortası: kredisi olan menajer kovulmaz, olmayan eskisi gibi
 { const ort = x => { const D = structuredClone(D0), sz = structuredClone(sz0); for (const m of sz.maclar) if (m.hafta <= 15 && m.lig === 'tr') m.s = m.ev === id ? [0, 3] : m.dep === id ? [3, 0] : [1, 1]; return gorevdenAlinmaKontrol({ D, kariyer: { kulup: id, gun: `${yil}-12-20`, itibar: 60, gecmis: x, iliski: { guven: 3 }, sezon: sz } }); };
