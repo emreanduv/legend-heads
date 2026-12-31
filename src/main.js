@@ -1731,7 +1731,7 @@ function otoGoster(kalan) {                                 // Devam düğmesind
   const n = otoDevamOku();
   if (kalan == null) {
     pr.style.width = '0';
-    const [uzun, kisa] = !OTO.hazir ? [TT('⏱ Otomatik: bir kez bas', '⏱ Auto: press once'), TT('⏱ Bir kez bas', '⏱ Press once')] : OTO.elle ? [TT('⏸ Otomatik beklemede · Devam\'a bas', '⏸ Auto paused · press Continue'), TT('⏸ Beklemede', '⏸ Paused')] : ['', ''];
+    const [uzun, kisa] = !OTO.hazir ? [TT('⏱ Otomatik: bir kez bas', '⏱ Auto: press once'), TT('⏱ Bir kez bas', '⏱ Press once')] : OTO.elle ? [TT('⏸\uFE0E Otomatik beklemede · Devam\'a bas', '⏸\uFE0E Auto paused · press Continue'), TT('⏸\uFE0E Beklemede', '⏸\uFE0E Paused')] : ['', ''];
     const iz = uzun + t.clientWidth; if (t.dataset.iz === iz && t.textContent) return;   // düğmeye sığan hâli yazılır
     t.textContent = uzun; t.title = uzun; if (t.scrollWidth > t.clientWidth) t.textContent = kisa; t.dataset.iz = iz; return;
   }
