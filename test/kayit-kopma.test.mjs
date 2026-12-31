@@ -40,6 +40,10 @@ assert.equal(K.kopukMu(kar, { sezon: 1 }), 'sezon'); assert.equal(K.kopukMu(kar,
 { let n = 0; const o = MEM.set; MEM.set = function (k, v) { if (k === 'dunya' || k === 'cbm4.kariyer') n++; return o.call(this, k, v); };
   for (let i = 0; i < 60; i++) { kar.not = 'k' + i; K.kariyerYaz(kar); await null; } await new Promise(r => setTimeout(r, 40)); assert.ok(n <= 3, `60 küçük değişiklik ${n} yazma`); assert.equal(MEM.get('cbm4.kariyer').not, 'k59');
   n = 0; for (let i = 0; i < 60; i++) { D.not = i; if (!K.siradaMi(kar, D)) kaydet(); await null; } await sira; assert.ok(n <= 6, `60 dünya kaydı ${n} yazma`); assert.equal(MEM.get('dunya').not, 59); assert.ok(!K.siradaMi(kar, D)); assert.ok(!K.siradaMi({ ...kar }, D)); MEM.set = o; }
+// önceki iş hatayla biterse kayıt yine yazılır; otomatik kayıt birikmez, sırası gelince bir kez çalışır
+{ D.not = 'hata'; assert.equal(await K.dunyaSiraya(Promise.reject(new Error('x')), kar, D), true); assert.equal(MEM.get('dunya').not, 'hata');
+  let s = Promise.reject(new Error('x')), n = 0; for (let i = 0; i < 20; i++) if (!K.otoSirada()) s = K.otoSiraya(s, async () => { n++; await kaydet(); }); assert.ok(K.otoSirada()); await s; assert.equal(n, 1); assert.ok(!K.otoSirada());
+  s = K.otoSiraya(s, async () => { n++; throw new Error('x'); }); await s.catch(() => {}); assert.ok(!K.otoSirada(), 'hatalı otomatik kayıt sonrakileri kilitlememeli'); }
 // yer yok: yeniden denenmez, söz sonuçlanır, sonraki kayıt iner
 { const a0 = acilis; hal = 'yer'; assert.equal(await kaydet(), false); assert.equal(sonHata.ad, 'QuotaExceededError'); assert.equal(acilis, a0); hal = 'saglam'; assert.equal(await kaydet(), true); assert.deepEqual(depoda(), [2029, 2029]); }
 // bir kez kesilen işlem depo yeniden açılıp kendiliğinden yazılır

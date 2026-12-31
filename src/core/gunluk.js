@@ -380,12 +380,16 @@ export function sezonSonuHaberleri(S, oz) {
 }
 export function yeniSezonTakvim(S, oz, tr) {
   { const kar0 = S.kariyer, od = kar0?.taksitBildirim; if (od?.length) { delete kar0.taksitBildirim; const ben = kar0.kulup, F = x => paraYazi(x);
-    const ver = od.filter(t => t.alici === ben && !t.miras), once = od.filter(t => t.alici === ben && t.miras), al = od.filter(t => t.satan === ben), kn = k => S.D.kulupler[k]?.ad || '';
+    const ver = od.filter(t => t.alici === ben && !t.miras), once = od.filter(t => t.alici === ben && t.miras), al = od.filter(t => t.satan === ben), kn = k => AD(S.D.kulupler[k]?.ad || '');
     const sat = (t, en) => `• ${t.ad} → ${kn(t.satan)}: ${F(t.tutar)}${t.kalan > 1 ? en ? ` (${t.kalan - 1} ${t.kalan === 2 ? 'instalment' : 'instalments'} left)` : ` (${t.kalan - 1} taksit kaldı)` : en ? ' (last instalment)' : ' (son taksit)'}`;
     const bolum = (L, bas, en) => L.length ? `\n\n${bas}\n${L.map(t => sat(t, en)).join('\n')}` : '', gelen = bas => al.length ? `\n\n${bas}\n${al.map(t => `• ${t.ad} ← ${kn(t.alici)}: ${F(t.tutar)}`).join('\n')}` : '';
     postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'),
       metin: T(`Hocam, yeni sezonla birlikte vadesi gelen bonservis taksitleri işlendi.${bolum(ver, 'Ödediklerimiz:', false)}${bolum(once, 'Senden önceki alımlar (bütçeyi eksiye düşürürse farkı kulüp karşılar):', false)}${gelen('Aldıklarımız:')}`,
         `Boss, the transfer instalments due this season have been processed.${bolum(ver, 'We paid:', true)}${bolum(once, 'Signings made before you arrived (if they push the budget below zero, the club covers the difference):', true)}${gelen('We received:')}`) }); } }
+  { const kar0 = S.kariyer, d = kar0?.devirBildirim; if (d) { delete kar0.devirBildirim;   // kasanın yazın düşmesi kayıt hatası sanılmasın
+    postaEkle(kar0, { kat: 'yonetim', onem: 2, anahtar: `devir-${S.D.sezon}`, baslik: T('💰 Yeni sezonun transfer bütçesi', '💰 Transfer budget for the new season'),
+      metin: T(`Hocam, kasandan ${paraYazi(d.devreden)} yeni sezona devretti; ${paraYazi(d.kesilen)} yeni bütçeye katılmadı. Biriken paranın yalnız bir bölümü devreder, bu kural her yaz uygulanır. Yönetimin yeni sezon için ayırdığı para bunun üstüne eklendi.`,
+        `Boss, ${paraYazi(d.devreden)} of your budget carried over; ${paraYazi(d.kesilen)} was not added to the new budget. Only part of what you have saved carries over, and the rule applies every summer. The board's money for the new season has been added on top.`) }); } }
   try { for (const m of ffpPostalari(S)) postaEkle(S.kariyer, m); } catch (e) { console.warn('ffp', e); }
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');

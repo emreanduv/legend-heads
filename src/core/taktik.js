@@ -200,14 +200,17 @@ export function gorevSec(ilk11Oyuncular) {
 
 /* menajerin verdiği rol yerle birlikte de hatırlanır (yerRol): aynı dizilişte kadro değişince yeni gelen, kendi rolü yoksa ve o rolü
    oynayabiliyorsa yerin rolünü alır. Araya o rolü oynayamayan biri girse de yerin rolü kaybolmaz; eskiler kendi rolünü saklar */
-const yerRolAl = T => T.yerRol?.dz === T.dizilis ? T.yerRol.r : [];
+/* k: yazıldığında o rolü kendi kaydında taşıyan oyuncu. Kaydı sonradan silinmişse rolü eski bir sürüm kaldırmıştır, yer de unutur */
+const yerRolAl = T => T.yerRol?.dz === T.dizilis ? T.yerRol.r.map((x, i) => { const k = T.yerRol.k?.[i]; return k && T.rol?.[k] == null ? null : x; }) : [];
+const yerRolYaz = (T, rol, ilk11, r) => ({ dz: T.dizilis, r, k: ilk11.map((id, i) => id && r[i] && rol[id] === r[i] ? id : null) });
 export function rolDevret(D, T, sonra) {
   const rol = { ...(T.rol || {}) }, y = yerRolAl(T), r = T.ilk11.map((id, i) => y[i] || rol[id] || null);
   sonra.forEach((id, i) => { if (id && rol[id] == null && r[i] && rolBul(D.oyuncular[id]?.mevki, r[i])) rol[id] = r[i]; });
-  return { rol, yerRol: { dz: T.dizilis, r } };
+  return { rol, yerRol: yerRolYaz(T, rol, sonra, r) };
 }
-/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki; varsayılana dönülen yer boşalır */
-export const yerRolYenile = T => { const y = yerRolAl(T); return { ...T, yerRol: { dz: T.dizilis, r: T.ilk11.map((id, i) => (T.rol?.[id] ?? y[i]) || null) } }; };
+/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki; varsayılana dönülen yer boşalır.
+   once: dokunmadan önceki ilk 11. Sahada zaten rolsüz oynayan biri yer değiştirince yeni yerinin rolünü almaz; kulübeden giren alır */
+export const yerRolYenile = (T, once = []) => { const y = yerRolAl(T), r = T.ilk11.map((id, i) => (T.rol?.[id] ?? (once.includes(id) && once[i] !== id ? null : y[i])) || null); return { ...T, yerRol: yerRolYaz(T, T.rol || {}, T.ilk11, r) }; };
 /* kayıtlı taktiği kadroya göre doğrula: ayrılan/sakat oyuncu varsa asistan boşluğu doldurur */
 export function taktikHazirla(D, kid, eski) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);

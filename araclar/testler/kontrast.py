@@ -122,7 +122,8 @@ SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok =
 TURKCE = r"""() => { const k = /(^|[^\p{L}'’])(ve|ile|bir|bu|için|yok|maç|maçı|maçın|maçlar|oyuncu|oyuncusu|kulüp|kulüpler|takım|takımı|takımlar|sezon|sezonu|sonu|devre|uzatmalara|soyunma|sahada|çıkacak|girecek|kadro|yedek|yedekler|kupa|kupası|ligi|hafta|sakat|sözleşme|sözleşmesi|değil|sonra|önce|değişiklik|değişikliği|kaydet|gelen|giden|kiralık|asist|yıl|puan|bütçe|görüşme|beklenti|itibar|oynayamayacaklar|otomatik|cezalı|ceza|isabetli|elendi|yeniden)(?=$|[^\p{L}])/iu, o = new Set();
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const e = n.parentElement, t = n.nodeValue.trim(); if (t && t !== 'VE' /* Venezuela */ && (k.test(t) || window.__trk && (t.replace(/@\S+/g, '') /* kullanıcı adı çevrilmez */.toLocaleLowerCase('tr').match(/\p{L}+/gu) || []).some(w => window.__trk.has(w)) && !/^(?:Olay şeridi|Ücretsiz bölüm|Yaşam Rehberi|Dönen Sofra|(?:Kervan|Kurt|Tamga|Yokuş) Yolu)/.test(t)) && !/Deneme/.test(t) && !e.closest('script,style,textarea,[data-ceviri="yok"],.vtPerde')) o.add('Türkçe kaldı: ' + t.slice(0, 90));
-    if (/€\s?[\d.,]+ ?B(?!\p{L})/u.test(t) && !e.closest('script,style')) o.add('bin "B" kaldı, İngilizcede milyar okunur: ' + t.slice(0, 90)); }   /* çevrilmez işaretli alan da bakılır */
+    if (/€\s?[\d.,]+ ?B(?!\p{L})/u.test(t) && !e.closest('script,style')) o.add('bin "B" kaldı, İngilizcede milyar okunur: ' + t.slice(0, 90));
+    if (/\d\s?(?:[MBKmk]|milyon|bin)?\s?€(?!\s?[\d.])|€\s?[\d.,]+\s?(?:M|milyon|bin)(?!\p{L})/u.test(t) && !e.closest('script,style')) o.add('para Türkçe biçimde kaldı: ' + t.slice(0, 90)); }   /* çevrilmez işaretli alan da bakılır */
   return [...o]; }"""
 
 def kos(ayar):

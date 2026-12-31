@@ -6,7 +6,7 @@
    Sportif direktör yerinde durur: menajer isterse transferleri ona bırakır (temsilci), isterse kendisi yürütür. */
 import { uyum } from './taktik.js';
 import { pencereTarih, pencereAcikMi } from '../data/pencereler.js';
-import { istenenUcret, gelmeIhtimali, transferEt, ilkTaksit } from './sd.js';
+import { istenenUcret, gelmeIhtimali, transferEt, ilkTaksit, kiraMaasi } from './sd.js';
 import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
 import { OZELLIK } from '../data/ozellikler.js';
 import { kurallariUygula, adayKurali } from './kural.js';
@@ -145,7 +145,7 @@ function uygula(S, a) {
       K.butce -= a.kira; K.alimSezon = (K.alimSezon || 0) + a.kira; sahip.butce += a.kira; sahip.satisSezon = (sahip.satisSezon || 0) + a.kira;
     }
     sahip.oyuncular = sahip.oyuncular.filter(x => x !== o.id); kurallariUygula(D, sahip);
-    K.oyuncular.push(o.id); o.kulup = K.id; o.kiralik = { sahip: sahip.id, numara: o.numara, donus: D.sezon + 1, ...(a.opsiyon != null ? { opsiyon: a.opsiyon } : {}) };
+    K.oyuncular.push(o.id); o.kulup = K.id; o.kiralik = { sahip: sahip.id, numara: o.numara, donus: D.sezon + 1, ...(a.opsiyon != null ? { opsiyon: a.opsiyon } : {}) }; kiraMaasi(o, a.maas);
     numaraVer(D, K, o); kurallariUygula(D, K);
     haber(D, { tur: 'transfer', d: pencereAdi(kar.gun), kiralik: true, o: { id: o.id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: sahip.id, to: K.id, ucret: 0 });
   } else {

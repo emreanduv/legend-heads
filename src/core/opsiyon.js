@@ -2,7 +2,7 @@
    Karşılığı peşin kiralama bedelidir. Kayıt: o.kiralik.opsiyon = bedel. Sezonun bitmesine üç maç kala sportif direktör kararı sorar
    (zorunlu mesaj): oyun kendi kendine ilerlerken opsiyon sessizce yanmasın.
    ORAN ve KIRA oyun içi tahmindir, belirli bir sözleşmeden alınmadı. */
-import { istenenUcret, transferEt, ilkTaksit, taksitPrim, vadeOrani } from './sd.js';
+import { istenenUcret, transferEt, ilkTaksit, taksitPrim, vadeOrani, kiraMaasiGeri } from './sd.js';
 import { yuvarla } from './dunya.js';
 import { istenenMaas, para } from './muzakere.js';
 import { benimMaclar } from './sezon.js';
@@ -37,7 +37,8 @@ export function opsiyonKullan(S, pid, taksit = 1) {
   const pesin = ilkTaksit(bedel, taksit);
   const [ger, var_] = ikiTutar(pesin, K.butce);
   if (K.butce < pesin) return { ok: false, metin: T(`Transfer bütçen yetmiyor: ${ger} gerekiyor, ${var_} var.`, `Your transfer budget is too small: you need ${ger} and have ${var_}.`) };
-  const maas = istenenMaas(D, o, K);
+  const simdi = o.kiralik.maas?.[1] || 0; kiraMaasiGeri(o);
+  const maas = Math.max(istenenMaas(D, o, K), simdi);          // kiralıkta aldığından aza imza atmaz
   K.oyuncular = K.oyuncular.filter(x => x !== pid); delete o.kiralik; sahip.oyuncular.push(pid); o.kulup = sahip.id;   // satış kaydı gerçek sahibinden yazılsın
   transferEt(D, o, K, bedel, maas, { pencere: String(kar.gun || '').slice(5, 7) === '01' ? 'kis' : 'yaz', taksit });
   yanitla(kar, pid);

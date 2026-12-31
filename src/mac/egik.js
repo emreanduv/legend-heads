@@ -7,7 +7,7 @@ import { dikkat, uygunYedek } from './degisim.js';
 import { motorKur, L, WD, KALE_Y0, KALE_Y1 } from './motor.js';
 import { stadyumKur, stadyumCiz, ledKur, ledTuval, ledCiz } from './stadyum.js';
 import { tribunSesi } from './tribunSes.js';
-import { otoDegTercihi, otoDegTercihiYaz, otoTaktikTercihi, otoTaktikTercihiYaz } from './tercih.js';
+import { otoDegTercihi, otoDegTercihiYaz, otoTaktikTercihi, otoTaktikTercihiYaz, atlaNot } from './tercih.js';
 import { anlatimKur } from './anlatim.js';
 import { kulubeKur } from './kulube.js';
 import { cozumle, cozumHtml } from './cozumleme.js';
@@ -120,6 +120,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       <div class="sub">${oyna ? (dokunmatik ? 'Ekranın sol yarısında parmağını kaydır: koş · PAS · ŞUT<br>Topsuzken PAS oyuncu değiştirir, ŞUT top kapar.' : 'Yön tuşları / WASD koş · X pas · Z şut · P duraklat<br>Topsuzken X oyuncu değiştirir, Z top kapar.') : 'Maç kendi kendine oynanır, kamera topu takip eder.'}</div>
       <div class="row"><button class="mbtn big" data-m="basla" type="button">${oyna ? '🎮 Maça çık' : '▶︎ Maçı başlat'}</button>${oyna ? '' : '<button class="mbtn" data-m="sonuc" type="button">⏩ Sonucu gör</button>'}<button class="mbtn" data-m="cik" type="button">Vazgeç</button></div>
       <div class="row"><button class="mbtn ses-ov" data-m="ses" type="button">🔊 Tribün sesi: açık</button>${yonetici >= 0 && takimlar ? '<button class="mbtn as-ov" data-m="asistan" type="button"></button><button class="mbtn as-ov" data-m="asTaktik" type="button"></button>' : ''}</div>
+      ${yonetici >= 0 && takimlar && !oyna ? '<div class="dv-not atla-not" data-ceviri="yok"></div>' : ''}
       ${uzatmaFark != null ? '<div class="dv-not">Eleme maçı: eşitlikte 2×15 dakika uzatma (+1 değişiklik hakkı), sonra penaltılar.</div>' : ''}
       <div class="sig">Bir Mr. Anduv! yapımıdır.</div></div>
   </div>`;
@@ -206,9 +207,11 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   /* yardımcının iki ayrı izni: oyuncu değişikliği; diziliş ve zihniyet. Düğme şu an ne olduğunu yazar */
   const asYazi = () => M.asistan[yonetici] ? '🤖 Oyuncu değişikliği: yardımcı yapar' : '🤖 Oyuncu değişikliği: sen yaparsın';
   const atYazi = () => M.asistanTaktik[yonetici] ? '📐 Dizilişi de değiştirebilir: açık' : '📐 Dizilişi de değiştirebilir: kapalı';
+  const atla_ = () => '⏩ ' + atlaNot(dil === 'en', { ad: dil === 'en' ? 'Skip to result' : 'Sonuca gidersen', kural: !!M.T[yonetici].deg, elle: !!M.degisiklik[yonetici].elle, taktik: !!M.asistanTaktik[yonetici] });
   function asistanDugme() {
     const a = !!M.asistan[yonetici], k = !!M.asistanTaktik[yonetici];
     for (const b of (kok.querySelectorAll?.('[data-m="asistan"]') || [])) { b.textContent = b.classList.contains('as-d') ? '🤖' : asYazi(); b.classList.toggle('on', a); b.title = a ? 'Değişiklikleri yardımcı antrenör yapıyor (yorgunluk, sakatlık, maç notu, skor). Kapatmak için tıkla.' : 'Değişiklikleri sen yapıyorsun. Yardımcı antrenöre bırakmak için tıkla.'; }
+    for (const b of (kok.querySelectorAll?.('.atla-not') || [])) b.textContent = atla_();
     for (const b of (kok.querySelectorAll?.('[data-m="asTaktik"]') || [])) { b.textContent = atYazi(); b.classList.toggle('on', k); b.title = k ? 'Yardımcın skora göre dizilişi ve zihniyeti kendisi değiştirir. Kapatmak için tıkla.' : 'Dizilişini ve zihniyetini yalnız sen değiştirirsin. Yardımcına izin vermek için tıkla.'; }
   }
   function evt(t, tur = '', takim = null) {
@@ -824,6 +827,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
     d.innerHTML = `<div class="dg-ic">${sakatlar.length ? `<div class="dg-sakat">🩹 ${sakatlar.map(p => esc(p.ad)).join(', ')} sakatlandı${M.degistirebilir(t) ? ' — değiştirmen gerekiyor' : '; değişiklik hakkın kalmadığı için sahada topallayarak devam ediyor'}.</div>` : ''}<div class="dg-bas"><b>🔁 Oyuncu değişikliği</b><span>${M.degistirebilir(t) ? `Kalan hak <b>${M.kalanHak(t)}</b>/${M.hak.sayi} · ara <b>${M.kalanAra(t)}</b>/${M.hak.ara}${M.uzatmaVar ? ' · uzatma +1' : uzatmaFark != null ? ' · uzatmada +1' : ''}` : 'Değişiklik hakkı kalmadı'}</span></div>
       <div class="dg-as"><button class="mbtn as-ov ${M.asistan[t] ? 'on' : ''}" data-m="asistan" type="button">${asYazi()}</button><small>${M.asistan[t] ? 'Yardımcı antrenör yorgunluğa, sakatlığa, maç notuna ve skora bakarak değişiklik yapar; sen de istediğin an değişiklik yapabilirsin.' : 'Sakatlıkta ve yorgunlukta kararı sen verirsin.'}</small></div>
       <div class="dg-as"><button class="mbtn as-ov ${M.asistanTaktik[t] ? 'on' : ''}" data-m="asTaktik" type="button">${atYazi()}</button><small>${M.asistanTaktik[t] ? 'Yardımcın skora göre dizilişi ve zihniyeti kendisi değiştirir. Maç planın yine önce gelir.' : 'Diziliş ve zihniyet sende; yardımcın yalnız önerir.'}</small></div>
+      <small class="atla-not" data-ceviri="yok">${atla_()}</small>
       ${kart ? `<div class="dg-dk" data-ceviri="yok">${kart}</div>` : ''}
       <div class="dg-iki"><div><div class="dg-b">Sahada · çıkacak</div>${sahada.map((p, i) => `<button class="dg-s ${dgSecim.cik === i ? 'on' : ''} ${p.sakat ? 'sakat' : ''}" data-m="dgCik" data-v="${i}" type="button"><i>${MVKSA[p.rol]}</i><span>${p.sakat ? '🩹 ' : ''}${p.sari ? '🟨 ' : ''}${(rz.get(p) || '').replace('🟨', '')}${esc(p.ad)}</span><small class="nt" title="Maç notu">${M.not(p).toFixed(1)}</small>${kond(p.kond)}</button>`).join('')}</div>
       <div><div class="dg-b">Yedekler · girecek</div>${yedek.length ? yedek.map((o, i) => `<button class="dg-s ${dgSecim.gir === i ? 'on' : ''}" data-m="dgGir" data-v="${i}" type="button"><i>${o.mevki}</i><span>${o === onerilen ? '✔︎ ' : ''}${esc(o.soyad)}</span><small>${yildiz(o.ca)}</small>${kond(Math.min(1, (o.kondisyon ?? 100) / 100))}</button>`).join('') : '<p class="dg-yok">Yedek kalmadı</p>'}</div></div>

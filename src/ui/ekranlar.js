@@ -11,9 +11,9 @@ import { OZELLIK, OZ_AD, MEVKI, MEVKI_SIRA, KISILIK } from '../data/ozellikler.j
 import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
-import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
-import { otoDegTercihi } from '../mac/tercih.js';
-import { DILK, T as TT, A as cevAd, C } from '../core/metin.js';
+import { oyuncuAdi, kulupGucu, yildiz, ekYer } from '../core/dunya.js';
+import { otoDegTercihi, atlaNot } from '../mac/tercih.js';
+import { DILK, T as TT, A as cevAd, C, paraYazi } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
@@ -318,7 +318,7 @@ function sezonPaneli(S, UI, { sm, oynanabilir, bildirim, macGunu = true }) {
     const ev = D.kulupler[sm.ev], dep = D.kulupler[sm.dep];
     mac = `<div class="bd"><div class="fixcard"><div class="side">${rozet(ev, true)}${tchip(ev)}</div><div class="vs">${sm.kupa ? yarisma(sm) + `<small>${esc(asamaAdi(sm))}</small>` : sm.hafta + '. hafta'}<small>${tarihSaat(sm.zaman)}</small></div><div class="side">${rozet(dep, true)}${tchip(dep)}</div></div>
       ${!macGunu ? `<p class="dim merkez">Maç günü: <b>${tarihSaat(sm.zaman)}</b>. ${TT('O güne kadar <b>Devam</b> ile gün gün ilerle ya da <b>⏩ Maça kadar</b> ile atla; bu arada taktiğini ve antrenmanı hazırlayabilirsin.', 'Until then, press <b>Continue</b> to go day by day or <b>⏩ To match day</b> to skip ahead; meanwhile you can set up tactics and training.')}</p><div class="row merkez"><button class="btn pri" data-act="macaKadar">⏩ Maç gününe ilerle</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button><button class="btn" data-act="nav" data-v="antrenman">🏋️ Antrenman</button></div>`
-        : oynanabilir ? `<div class="row merkez"><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maçı izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button></div>`
+        : oynanabilir ? `<div class="row merkez"><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maçı izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button><button class="btn" data-act="nav" data-v="taktik">📋 Taktik</button></div>${hizliNot(S.kariyer)}`
         : `<p class="dim merkez">Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta oynanınca bu maç açılır. Challenge'da gerçeğin en fazla bir hafta önüne geçebilirsin.</p><div class="row merkez"><button class="btn" data-act="nav" data-v="taktik">📋 Taktiği hazırla</button></div>`}</div>`;
   }
   const sonHtml = son && son.macId ? (() => { const r = D.kulupler[son.rakip]; return `<div class="sonmac"><b>${son.ev ? `${esc(D.kulupler[ben].kisa)} ${son.skor[0]} - ${son.skor[1]} ${esc(r.kisa)}` : `${esc(r.kisa)} ${son.skor[1]} - ${son.skor[0]} ${esc(D.kulupler[ben].kisa)}`}</b><span class="dim">${(son.goller || []).map(g => `${esc(g.ad)} ${g.dk}${g.ek ? '+' + g.ek : ''}'`).join(', ') || 'Golsüz'}</span>${S.kariyer.sezon?.maclar.find(x => x.id === son.macId)?.s ? `<button class="btn kucuk" data-act="macRapor" data-v="${esc(son.macId)}">📋 Maç raporu</button>` : ''}${son.skor[0] > son.skor[1] ? `<button class="btn kucuk" data-act="paylas" data-v="${encodeURIComponent(DILK.en ? `I just beat ${r.ad} ${son.skor[0]}-${son.skor[1]} with ${D.kulupler[ben].ad} in Champion Battle Manager!` : `Champion Battle Manager'da ${D.kulupler[ben].ad} ile ${r.ad}'ı ${son.skor[0]}-${son.skor[1]} yendim!`)}">📣 Zaferi paylaş</button>` : ''}</div>`; })() : '';
@@ -363,6 +363,7 @@ function haftaPaneli(S, UI, sz, lig) {
 
 /* ---------- Fikstür ---------- */
 /* sezon öncesi hazırlık maçları: yalnız ilk resmî maça kadar */
+const hizliNot = kar => `<p class="dim merkez kucuk-yazi" data-ceviri="yok">⏩ ${atlaNot(DILK.en, { ad: TT('Hızlı sonuçta', 'Quick result'), kural: MP.degAl(kar).acik })}</p>`;   // hızlı sonuçta değişikliği kim yapar
 function hazirlikPaneli(S) {
   const D = S.D, kar = S.kariyer, H = kar.hazirlik; if (!H || H.sezon !== kar.sezon?.sezon || H.kulup !== kar.kulup || !HZ.hazAcik(kar, H)) return '';
   const bugun = HZ.hazBugun(kar, H), K = D.kulupler[kar.kulup], say = [0, 0, 0, 0]; for (const id of K.oyuncular) if (D.oyuncular[id]) say[HZ.hazSeviye(H, id)]++;
@@ -371,7 +372,7 @@ function hazirlikPaneli(S) {
       : m === bugun ? `<span class="hz-d" data-ceviri="yok"><span>${m.ev ? `🏟️ ${TT('Ev', 'Home')}` : `✈️ ${TT('Deplasman', 'Away')}`}</span><button class="btn birincil" data-act="mac" data-v="izle:#${m.id}">⚽ ${TT('Maça çık', 'Play match')}</button><button class="btn" data-act="mac" data-v="hizli:#${m.id}">⏩ ${TT('Hızlı sonuç', 'Quick result')}</button></span>`
       : acik ? `<span class="hz-d" data-ceviri="yok">${Object.keys(HZ.HAZ_TUR).map(t => `<button class="sp ${m.tur === t ? 'on' : ''}" data-act="hazTur" data-v="${m.id}:${t}" aria-pressed="${m.tur === t}">${HZ.hazTurYazi(t)}</button>`).join('')}<button class="sp" data-act="hazSaha" data-v="${m.id}">${m.ev ? `🏟️ ${TT('Ev', 'Home')}` : `✈️ ${TT('Deplasman', 'Away')}`}</button><button class="sp" data-act="hazSil" data-v="${m.id}" aria-label="${TT('Maçı iptal et', 'Cancel match')}">✕</button></span>` : ''}</div>`; };
   return `<div class="pnl hz"><div class="cap" data-ceviri="yok">🏕️ ${TT('Sezon öncesi hazırlık', 'Pre-season')}<span class="row"><button class="sp ${H.oto ? 'on' : ''}" data-act="hazOto" aria-pressed="${!!H.oto}">${TT('Otomatik', 'Automatic')}</button>${HZ.hazEklenir(kar, H) ? `<button class="sp" data-act="hazEkle">＋ ${TT('Maç ekle', 'Add match')}</button>` : ''}</span></div>
-    <div class="bd"><p class="dim" data-ceviri="yok">${H.oto ? TT('Rakipleri yardımcın seçti. Değiştirmek için bir seçeneğe dokun.', 'Your assistant chose the opponents. Tap an option to change them.') : TT('Programı sen kurdun. Otomatik dersen yardımcın yeniden kurar.', 'You set this programme. Choose Automatic to let your assistant rebuild it.')} ${TT('Güçlü rakip daha çok tempo kazandırır ama ağır yenilgi moral bozar.', 'Stronger sides build more sharpness, but a heavy defeat hurts morale.')}</p>${H.L.map(satir).join('') || `<p class="dim" data-ceviri="yok">${TT('Hazırlık maçı yok. Oyuncular sezona maç eksiğiyle girer.', 'No friendlies. The players will start the season short of match practice.')}</p>`}
+    <div class="bd"><p class="dim" data-ceviri="yok">${H.oto ? TT('Rakipleri yardımcın seçti. Değiştirmek için bir seçeneğe dokun.', 'Your assistant chose the opponents. Tap an option to change them.') : TT('Programı sen kurdun. Otomatik dersen yardımcın yeniden kurar.', 'You set this programme. Choose Automatic to let your assistant rebuild it.')} ${TT('Güçlü rakip daha çok tempo kazandırır ama ağır yenilgi moral bozar.', 'Stronger sides build more sharpness, but a heavy defeat hurts morale.')}</p>${H.L.map(satir).join('') + (bugun ? hizliNot(kar) : '') || `<p class="dim" data-ceviri="yok">${TT('Hazırlık maçı yok. Oyuncular sezona maç eksiğiyle girer.', 'No friendlies. The players will start the season short of match practice.')}</p>`}
     <div class="hz-t" data-ceviri="yok"><b>${TT('Maç temposu', 'Match sharpness')}</b>${[3, 2, 1, 0].map(i => `<span>${HZ.hazSeviyeYazi(i)}: <b>${say[i]}</b></span>`).join('')}</div></div></div>`;
 }
 export function fikstur(S, UI) {
@@ -904,12 +905,12 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
     ${(() => { const L = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(o => o.sakat); return L.length ? `<p class="merkez mo-sakat">🩹 Oynayamayacaklar: ${L.map(o => `<b>${esc(o.soyad)}</b> <span class="dim">(${esc(o.sakat.tur)}, ${donusYazi(o.sakat)})</span>`).join(', ')}</p>` : ''; })()}
     <p class="merkez mo-son">Son kontrol: ilk 11'ini, yedeklerini ve görevleri aşağıdan gözden geçir. İstersen asistanın kadrosuyla çık.</p>
     ${macGunu ? '' : `<div class="bildirim">Maç günü ${esc(tarihSaat(sm.zaman))}. Kadronu ve taktiğini şimdiden hazırlayabilirsin; maç günü <b>Devam</b> seni buraya getirir.</div>`}
-    <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div></div></div>
+    <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>${macGunu ? hizliNot(S.kariyer) : ''}</div></div>
   ${raporPaneli(S, sm, benT, rakT, rakip)}
   ${hocaPanel(S, sm, rakip)}
   <div class="mo-taktik">${taktik(S, UI, benT)}</div>
   <div class="grid2">${liste(rakip)}<div class="pnl"><div class="cap">Rakip analizi</div><div class="bd"><div class="kv"><div><span>Diziliş</span><b>${rakT.dizilis}</b></div>${oyunYazi(rakT.oyun) ? `<div><span>${TT('Oyun tarzı', 'Style')}</span><b>${oyunYazi(rakT.oyun)}</b></div>` : ''}<div><span>İlk 11 gücü</span><b>${yildizHtml(yildiz(guc(rakT), YREF))}</b></div><div><span>Form</span><b>${fm(satir(rakip.id).form)}</b></div><div><span>Sıra</span><b>${satir(rakip.id).sira ?? '-'}.</b></div></div></div></div>${ozelPaneli(D, benT, rakT)}</div>
-  <div class="row merkez mo-alt" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>`;
+  <div class="row merkez mo-alt" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>${macGunu ? hizliNot(S.kariyer) : ''}`;
 }
 
 /* ---------- Sezon sonu ---------- */
@@ -922,7 +923,7 @@ export function sezonSonuEkran(S, oz) {
       ${l.asistKrali ? `<div><span class="dim">🎯 Asist kralı</span> <b class="click" data-act="oyuncu" data-v="${l.asistKrali.id}">${esc(l.asistKrali.ad)}</b> <span class="dim">${l.asistKrali.n} asist</span></div>` : ''}
       <div><span class="dim">⬇️ Düşen</span> ${l.dusen.map(kulupAd).join(' ')}</div>
       <div><span class="dim">⬆️ Çıkan</span> ${l.cikan.map(kulupAd).join(' ')}</div></div></div>`;
-  const teklif = id => { const k = K(id); return `<button class="btn teklif sezon-dugme" data-act="sezonBitir" data-v="${id}">${rozet(k)}<span><b>${esc(k.ad)}</b><small>${esc(D.ligler[k.lig].ad)} · itibar ${k.itibar}</small></span></button>`; };
+  const teklif = id => { const k = K(id), borc = (D.taksitler || []).filter(t => t.alici === id && t.sezon > D.sezon + 1).reduce((s, t) => s + t.tutar, 0); return `<button class="btn teklif sezon-dugme" data-act="sezonBitir" data-v="${id}">${rozet(k)}<span><b>${esc(k.ad)}</b><small>${esc(D.ligler[k.lig].ad)} · itibar ${k.itibar}</small>${borc ? `<small data-ceviri="yok">💳 ${TT(`Sonraki yazlara kalan taksit: ${para(borc)}`, `Instalments left for later summers: ${para(borc)}`)}</small>` : ''}</span></button>`; };
   return `<div class="ph"><h2>🏁 Sezon sonu · <g>${oz.sezon}</g></h2><span class="r">Menajer itibarı ${oz.itibar}</span></div>
   <div class="pnl span2 ss-ozet ${oz.kovuldu ? 'kotu' : b.sira === 1 ? 'iyi' : ''}"><div class="bd">
     ${oz.milliYalniz && S.kariyer.milli ? `<div class="ss-buyuk"><span class="bayrak" style="font-size:54px">${MT.ulkeBayrak(S.kariyer.milli.uy)}</span><div><div class="ss-sira" style="font-size:26px">${esc(MT.ulkeAd(S.kariyer.milli.uy))}</div><div class="dim">federasyon güveni ${S.kariyer.milli.guven} · ${S.kariyer.milli.maclar.filter(x => x.s).length} maç${S.kariyer.milli.gecmis.length ? ' · ' + esc(S.kariyer.milli.gecmis.at(-1).ad + ': ' + S.kariyer.milli.gecmis.at(-1).sonuc) : ''}</div></div></div>` : `<div class="ss-buyuk">${rozet(K(b.kulup), true)}<div><div class="ss-sira">${b.sira}.</div><div class="dim">${esc(D.ligler[b.lig].ad)} · ${b.puan} puan · beklenti ${b.beklenti}.</div></div></div>`}
@@ -1100,7 +1101,7 @@ export function finans(S) {
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
       ${g.acik ? `<p>Yönetimin hedefi: <b>${g.hedef}. sıra</b>. Daha iddialı bir hedef koyarsan bütçe artar; hedefi düşürürsen bütçe kısılır. Sezon sonunda bu hedefle değerlendirilirsin.</p>
-        <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +%30</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −%25</button></div>`
+        <div class="row">${FN.gorusmeTutar(K, 'yukari') >= 1e5 ? `<button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +${paraYazi(FN.gorusmeTutar(K, 'yukari'))}</button>` : `<button class="btn kucuk" disabled data-ceviri="yok">${ekYer(K) < 1e5 ? TT('📈 Kasa dolu · ek bütçe yok', '📈 Coffers full · no extra budget') : TT('📈 Şu an ek bütçe yok', '📈 No extra budget right now')}</button>`}<button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −${paraYazi(FN.gorusmeTutar(K, 'asagi'))}</button></div>`
         : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
     </div></div>
     ${taksitPaneli(S, K)}${tesisPaneli(S, K)}
@@ -1109,11 +1110,11 @@ export function finans(S) {
 /* 💳 bonservis taksitleri: ödeyeceklerimiz ve alacaklarımız */
 function taksitPaneli(S, K) {
   const D = S.D, L = (D.taksitler || []).filter(t => t.alici === K.id || t.satan === K.id); if (!L.length) return '';
-  const ver = L.filter(t => t.alici === K.id), al = L.filter(t => t.satan === K.id), top = a => a.reduce((s, t) => s + t.tutar, 0);
+  const ver = L.filter(t => t.alici === K.id && !t.miras), once = L.filter(t => t.alici === K.id && t.miras), al = L.filter(t => t.satan === K.id), top = a => a.reduce((s, t) => s + t.tutar, 0);
   const sat = t => `<tr><td>${esc(t.ad)}</td><td>${tchip(D.kulupler[t.alici === K.id ? t.satan : t.alici])}</td><td class="c">${t.sezon}-${String(t.sezon + 1).slice(2)}</td><td class="r">${para(t.tutar)}</td></tr>`;
   const tb = (b, a, eksi) => a.length ? `<tr class="toplam"><td colspan="3"><b>${b}</b></td><td class="r ${eksi ? 'kirmizi-y' : ''}"><b>${eksi ? '−' : ''}${para(top(a))}</b></td></tr>${a.sort((x, y) => x.sezon - y.sezon).map(sat).join('')}` : '';
   return `<div class="pnl"><div class="cap">💳 Bonservis taksitleri <span>sezon başlarında ödenir</span></div><div class="tw"><table class="lt"><thead><tr><th>Oyuncu</th><th>Kulüp</th><th class="c">Vade</th><th class="r">Tutar</th></tr></thead><tbody>
-    ${tb('Ödeyeceklerimiz', ver, true)}${tb('Alacaklarımız', al)}</tbody></table></div></div>`;
+    ${tb('Ödeyeceklerimiz', ver, true)}${tb(`<span data-ceviri="yok">${TT('Senden önceki alımlar', 'Signed before you arrived')}</span>`, once, true)}${tb('Alacaklarımız', al)}</tbody></table></div>${once.length ? `<div class="bd"><p class="dim kucuk-yazi" data-ceviri="yok">${TT('Senden önceki alımların taksiti bütçeyi eksiye düşürürse farkı kulüp karşılar.', 'If instalments on signings made before you arrived push the budget below zero, the club covers the difference.')}</p></div>` : ''}</div>`;
 }
 /* scout gönder satırı (özellikleri bilinmeyen oyuncu) */
 function scoutPaneli(S, o) {

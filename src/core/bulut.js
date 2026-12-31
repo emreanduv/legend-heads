@@ -58,7 +58,8 @@ export async function bulutOku() {
   const P = eklenti(); if (!P) return null;
   try {
     const b = await bulutBilgi(); if (!b) return null;
-    const r = await sureli(P.oku({ ad: DOSYA })); if (!r?.veri) return null;
+    /* büyük dosya yavaş ağda geç iner; bilgi dosyası cevap verdiyse iCloud ayaktadır */
+    const r = await sureli(P.oku({ ad: DOSYA }), 120000); if (!r?.veri) return null;
     const paket = JSON.parse(await ac(b.z, r.veri));
     return paket?.kariyer ? { ...paket, bilgi: b } : null;
   } catch (e) { console.warn('iCloud okunamadı', e); return null; }

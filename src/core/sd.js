@@ -170,7 +170,12 @@ export function taksitSecAI(D, K, ucret) {
   return 4;
 }
 /* menajer kulüp değiştirdi: yeni kulübünün o güne kadarki alımlarından kalan taksitler onun borcu değildir (miras) */
-export const taksitMiras = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid) t.miras = 1; };
+export const taksitMiras = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid && !t.ben) t.miras = 1; };
+/* menajer kulüpten ayrılıyor: kendi yaptığı alımların taksitleri işaretlenir; bir gün aynı kulübe dönerse borç yine onundur */
+export const taksitBenim = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid && !t.miras) t.ben = 1; };
+/* kiralık oyuncuyla görüşmede anlaşılan maaş yalnız kiralık süresince geçer; dönünce ya da satın alınırken eski sözleşmesi geri gelir (arada yenilendiyse yenisi kalır) */
+export const kiraMaasi = (o, maas) => { const m = o.sozlesme?.maas; if (m != null && maas > m) { o.kiralik.maas = [m, maas]; o.sozlesme.maas = maas; } };
+export const kiraMaasiGeri = o => { const m = o.kiralik?.maas; if (m && o.sozlesme?.maas === m[1]) o.sozlesme.maas = m[0]; };
 /* sezon başı: vadesi gelen taksitler → ödenen listesi */
 export function taksitOde(D) {
   const ode = [], kal = [];
@@ -185,6 +190,8 @@ export function taksitOde(D) {
   return ode;
 }
 
+/* yeni sözleşme kaç yıllık olur (yaşa göre); bonservis bu yıllara bölünür */
+export const sozlesmeYil = yas => yas <= 24 ? 5 : yas <= 28 ? 4 : yas <= 31 ? 3 : 2;
 export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const satan = o.kulup ? D.kulupler[o.kulup] : null, kaynak = satan ? satan.id : o.durum || 'yurtdisi';
   /* sonraki satıştan pay: eski kulübü bedelin payını alır; genç oyuncu satılınca satan kulüp yeni bir pay koyar */
@@ -211,7 +218,7 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   alici.butce -= pesin; alici.oyuncular.push(o.id);
   o.onceki = { kulup: satan?.id || null, durum: satan ? null : (o.durum || 'serbest'), sezon: D.sezon };   // nereden geldi (posta ve kariyer geçmişi için)
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
-  o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 5 : o.yas <= 28 ? 4 : o.yas <= 31 ? 3 : 2), maas };
+  o.sozlesme = { bitis: D.sezon + sozlesmeYil(o.yas), maas };
   defterYaz(o, ucret, D.sezon, o.sozlesme.bitis); o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
   o.deger = degerHesapla(o, alici.lig);
   numaraVer(D, alici, o);
@@ -522,7 +529,7 @@ function kiraliklarDoner(D, ctx) {
     const sahip = D.kulupler[o.kiralik.sahip], K = o.kulup ? D.kulupler[o.kulup] : null;
     if (K) { K.oyuncular = K.oyuncular.filter(y => y !== o.id); kurallariUygula(D, K); }
     else { D.yurtdisi = (D.yurtdisi || []).filter(y => y !== o.id); delete o.durum; }
-    delete o.kiralik;
+    kiraMaasiGeri(o); delete o.kiralik;
     if (!sahip) { o.kulup = null; o.durum = 'serbest'; (D.serbestler ||= []).push(o.id); continue; }
     sahip.oyuncular.push(o.id); o.kulup = sahip.id; numaraVer(D, sahip, o); kurallariUygula(D, sahip);
     if (ctx.kullanici?.kulup === sahip.id) ctx.rapor.push({ tur: 'dondu', pid: o.id, ad: `${o.ad} ${o.soyad}`, mevki: o.mevki, neden: T(`kiralık döneminden döndü (${K?.ad || 'yurt dışı'})`, `returned from loan (${A(K?.ad) || 'abroad'})`) });

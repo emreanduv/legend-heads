@@ -1052,7 +1052,10 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         hx = hx * 0.35 + dx * 0.65; hy = hy * 0.35 + dy * 0.65;
       }
       const uz = hyp(hx - p.x, hy - p.y);
-      if (uz > 12) v = hizMax(p, 2); else if (uz < 2.5) v = 3;
+      /* top kaybedilince önde kalan iki yönlü orta saha yerine deparla döner (4.36). Eşli 960 maç, üç iki yönlü + üç ileri uç, rolsüz 4-3-3'e göre:
+         puan −0,03 → +0,05 (±0,06), attığı +0,26, yediği +0,27 gol; depardan hızlı dönüş (%8, %18) ek fark getirmedi */
+      const geri = !c.att && ikiYonlu(p) && rel(t, p.x, p.y)[0] > rel(t, hx, hy)[0] + 4;
+      if (uz > 12 || geri) v = hizMax(p, 2); else if (uz < 2.5) v = 3;
       git(p, hx, hy, v, dt);
     }
     // top sahibi

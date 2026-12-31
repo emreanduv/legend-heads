@@ -1,7 +1,7 @@
 /* Serbest kariyer döngüsü: sezon sonu (tablolar, krallar, kupalar, düşme/çıkma, yönetim kararı, iş teklifleri)
    ve yeni sezona geçiş (dünya evrimi + yaz transfer dönemi + yeni fikstür ve kupalar). Sonsuza kadar döner. */
 import { sezonArsivle } from './arsiv.js';
-import { T, A, sira as SR } from './metin.js';
+import { T, A, sira as SR, paraYazi } from './metin.js';
 import { ligOdulleri, menajerKarnesi } from './oduller.js';
 import { ulkePuaniYaz } from './ulkePuani.js';
 import { rng, hash, clamp } from './rng.js';
@@ -16,7 +16,7 @@ import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
 import { sayacSifirla } from './finans.js';
 import { ffpSezonSonu, ffpTahsil } from './ffp.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
-import { taksitOde, taksitMiras } from './sd.js';
+import { taksitOde, taksitMiras, taksitBenim } from './sd.js';
 const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
@@ -155,7 +155,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
     siralar[lk] = l.sira; if (l.altSira.length) siralar[altKod(lk)] = l.altSira;
   }
   // kulüp değişikliği
-  const oncekiKulup = kar.kulup, eskiKulup = ozet.issiz ? null : kar.kulup;
+  const oncekiKulup = kar.kulup, eskiKulup = ozet.issiz ? null : kar.kulup, donus = !!kar.issiz;   // donus: kulüpsüzdü; eski kulübüne dönse de arada yapılan alımlar onun değil
   if (yeniKulup && yeniKulup !== kar.kulup) { kar.kulup = yeniKulup; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; }
   kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
   if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
@@ -163,14 +163,15 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   // evrim
   D.sezon += 1;
   try {
-    const K = D.kulupler[kar.kulup]; if (kar.kulup !== oncekiKulup) taksitMiras(D, kar.kulup);
+    const K = D.kulupler[kar.kulup]; if (kar.kulup !== oncekiKulup || donus) { if (eskiKulup) taksitBenim(D, eskiKulup); taksitMiras(D, kar.kulup); K.butce = Math.max(0, K.butce); }   // geldiği kulübün eski eksisi ona kalmaz; aşağıda eksiye düşerse kendi taksidindendir
     if (K.butce < 0 && K.ffpCeza) K.butce = Math.min(0, K.butce + K.ffpCeza);              // mali kural cezasından kalan eksi ertesi yaz silinir
     const od = taksitOde(D).filter(t => t.alici === kar.kulup || t.satan === kar.kulup); if (od.length) kar.taksitBildirim = od;
     if (K.butce < 0) K.butce = Math.min(0, K.butce + od.reduce((s, t) => s + (t.miras && t.alici === kar.kulup ? t.tutar : 0), 0));   // önceki yönetimin alımı eksiye düşüremez; menajerin kendi borcu devreder
   } catch (e) { console.warn('taksit', e); }
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)
   const rapor = yasla(D, r);
-  kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup, kar.kulup === eskiKulup);
+  const devir = kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup); delete kar.devirBildirim;
+  if (devir?.kesilen >= 1e5 && kar.kulup === oncekiKulup && !donus) kar.devirBildirim = devir;   // yeni geldiği kulübün parası onun biriktirdiği değil
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
   sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
   try { ffpTahsil(D); } catch (e) { console.warn('ffp', e); }   // CFCB cezaları yeni bütçeden düşer, maaş bütçesi uzlaşma şartına çekilir
@@ -241,7 +242,7 @@ export const cikisListesi = kar => (kar.cikis || []).filter(x => !x.sonuc).map(x
 export function listeGuncelle(kar, rapor) {
   for (const x of rapor.filter(r => r.cikis)) {                       // satış / kiralık önerileri
     const l = (kar.cikis || []).find(y => y.pid === x.pid && !y.sonuc); if (!l) continue;
-    if (x.tur !== 'olmadi') { l.sonuc = 'tamam'; l.sonucNeden = x.neden[0].toLocaleUpperCase('tr') + x.neden.slice(1) + (x.ucret ? ` (${Math.round(x.ucret / 1e5) / 10} M €).` : '.'); }
+    if (x.tur !== 'olmadi') { l.sonuc = 'tamam'; l.sonucNeden = T(x.neden[0].toLocaleUpperCase('tr'), x.neden[0].toUpperCase()) + x.neden.slice(1) + (x.ucret ? ` (${paraYazi(x.ucret)}).` : '.'); }
     else { l.deneme = (l.deneme || 0) + 1; l.sonNeden = x.neden; if (l.deneme >= 2) { l.sonuc = 'olmadi'; l.sonucNeden = T(`İki dönemde de olmadı (${x.neden}). Listeden çıkardım.`, `It didn't happen in either window (${x.neden}). Removed from the list.`); } }
   }
   for (const x of rapor.filter(r => r.tavsiye)) {

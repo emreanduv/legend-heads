@@ -26,13 +26,17 @@ export const dunyaBekler = () => bekleyen > 0 || yazilamadi;
 export const siradaMi = (k, D) => siradaki?.k === k && siradaki.D === D;
 export function dunyaSiraya(sira, k, D, sure) {
   bekleyen++; const is = siradaki = { k, D };
-  return sira.then(async () => {
+  return sira.catch(() => {}).then(async () => {               // önceki iş hatayla bittiyse de kayıt sürer
     if (siradaki === is) siradaki = null;
     if (silinen.has(k)) return true;                          // sıradayken silinen kariyer geri gelmesin
     k._t = Date.now(); k._kn = D._kn = Math.max(k._kn || 0, D._kn || 0) + 1; k._kg = k.gun || ''; kirli = false;
     const ok = await depoYazCok([['dunya', D], [ANAHTAR, k]], sure); yazilamadi = !ok; if (ok) kariyerBellek = k; return ok;
   }).finally(() => { bekleyen--; });
 }
+/* otomatik kayıt da birikmez: başlamamış biri sıradaysa yenisi eklenmez, başlayınca o anki hâli yazar */
+let otoBekler = false;
+export const otoSirada = () => otoBekler;
+export function otoSiraya(sira, is) { otoBekler = true; return sira.catch(() => {}).then(() => { otoBekler = false; return is(); }); }
 export const kayitDinle = { f: null };   // tek başına kariyer yazımının sonucu (uyarı için)
 /* kariyer ile dünya birbirini tutuyor mu: '' tutuyor · 'sezon' ayrı sezondalar, açılırsa oyun ilerlemez · 'gun' aynı sezonda ama biri geride.
    Numara 4.35.1'den önceki kayıtta yok; orada dünyanın son günü (D.bugun) kariyerin gününe bakar. Yeni sezonda ilk gün geçene kadar D.bugun geçen sezonda kalır */

@@ -76,7 +76,7 @@ export function araEkran(S, UI) {
       <label>${T('Yaş', 'Age')}<span class="row">${sec('yasA', F.yasA, [['', T('en az', 'min')], ...[16, 18, 20, 21, 23, 25, 28, 30].map(x => [x, x])])}${sec('yasB', F.yasB, [['', T('en çok', 'max')], ...[19, 21, 23, 25, 28, 30, 33, 35].map(x => [x, x])])}</span></label>
       <label>${T('Uyruk', 'Nationality')}${sec('uy', F.uy, [['', T('Hepsi', 'All')], ...uyruklar.map(u => [u, MT.ulkeAd(u)])])}</label>
       <label>${T('Lig', 'League')}${sec('lig', F.lig, [['', T('Hepsi', 'All')], ...Object.values(D.ligler).map(l => [l.kod, l.ad])])}</label>
-      <label>${T('Değer en çok', 'Max value')}${sec('deger', F.deger, [['', T('sınırsız', 'any')], ...[0.5, 1, 2, 5, 10, 20, 50, 100].map(x => [x, `${x} M €`])])}</label>
+      <label>${T('Değer en çok', 'Max value')}${sec('deger', F.deger, [['', T('sınırsız', 'any')], ...[0.5, 1, 2, 5, 10, 20, 50, 100].map(x => [x, T(`${String(x).replace('.', ',')} M €`, x < 1 ? `€${x * 1e3}k` : `€${x}m`)])])}</label>
       <label>${T('Sırala', 'Sort by')}${sec('sira', F.sira, [['ca', T('Güç', 'Ability')], ['pa', T('Potansiyel', 'Potential')], ['deger', T('Değer', 'Value')], ['yas', T('Yaş', 'Age')], ['milli', T('Milli maç', 'Caps')]])}</label>
     </div>
     <div class="row"><label class="ara-c"><input type="checkbox" data-araf="biten" ${F.biten ? 'checked' : ''}> ${T('Sözleşmesi bu sezon bitenler', 'Contract expiring this season')}</label><label class="ara-c"><input type="checkbox" data-araf="serbest" ${F.serbest ? 'checked' : ''}> ${T('Yalnız serbest oyuncular', 'Free agents only')}</label></div>

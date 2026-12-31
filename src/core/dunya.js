@@ -100,6 +100,14 @@ const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6,
    Ölçüm (3 dünya, 10 sezon): Avustralya'da ortanca 1,1 → 4,6 milyon, Güney Afrika'da 0,7 → 4,4; en değerli oyuncu 240-270 milyonda kaldı */
 const BUTCE_TABAN = .9;
 export const butceK = lk => EKO === 2 ? DEGER_K * Math.max(BUTCE_TABAN, BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
+/* kulübün bir yazlık transfer bütçesi (lig ve güce göre, sıra ödülü hariç). Başkanın eklediği para ve menajerin devri buna göre ölçülür:
+   4.36'ya kadar ikisi de kasadaki paranın yüzdesiydi, zengin kulübün bütçesi kendi kendini büyütüyordu */
+export const kulupTaban = K => { const it = ligItibar(K.lig); return Math.exp(0.62 * (K.guc ?? 5)) * 9e4 * it * it * butceK(K.lig); };
+/* yönetimin yüzdeyle verdiği ek paranın hesaplandığı tutar: kasadaki para, en çok bir buçuk yazlık bütçe */
+export const ekEsas = K => Math.min(Math.max(0, K.butce), kulupTaban(K) * 1.5);
+/* menajerin istediği ek paralar tek tek ölçülüydü ama üst üste binince (hedef görüşmesi + ek bütçe + yıldız parası) bütçe yine ortancanın 13 katına çıkıyordu:
+   yönetim kasayı en çok iki yazlık bütçeye tamamlar, dolu kasaya para eklemez */
+export const ekYer = K => Math.max(0, kulupTaban(K) * 2 - K.butce);
 const MAAS_K_VARSAYILAN = 2.5;
 /* üst liglerde her kulübün maaş katsayısı: kulüpler maaş sırasına göre gerçek eğriye oturur */
 function maasKalibre(D) {

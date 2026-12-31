@@ -47,6 +47,15 @@ export function ffpHesap(S, K) {
   return { gelir, satisKar, maas, amort, kadroMaliyet, oran: kadroMaliyet / payda, sonuc: gelir + satisKar - maas - amort - (h.gider.ceza || 0) };
 }
 
+/* bu alım sezon sonunda ceza doğurur mu? Kadro maliyeti sınırı (Avrupa'da oynamayan kulüpte yerel sınır) ya da üç yıllık zarar sınırı aşılıyorsa evet */
+export function ffpCezaDogar(S, K, ucret, maas, yil) {
+  const sz = S.kariyer?.sezon; if (!sz) return false;
+  const h = ffpHesap(S, K), ek = maas * 52 + ucret / Math.max(1, yil), payda = Math.max(1, h.gelir + Math.max(0, h.satisKar));
+  if ((h.kadroMaliyet + ek) / payda > (uefadaMi(sz, K.id) ? KADRO_SINIR : YURTICI_SINIR)) return true;
+  const G = (K.ffp?.gecmis || []).filter(x => x.yil !== sz.yil).slice(-2);
+  return G.length > 0 && -(G.reduce((s, x) => s + x.sonuc, 0) + h.sonuc - ek) > SAPMA_TABAN + SAPMA_SAGLAM * (G.length + 1);
+}
+
 const yuzde = x => `%${Math.round(x * 100)}`;
 
 /* sezon sonu: UEFA'da oynayan her kulübü CFCB değerlendirir. Kullanıcının kulübüne ayrıntılı rapor, diğerleri için haber. */

@@ -5,8 +5,8 @@ import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
 import { gunEkle } from './takvim.js';
-import { T, A as AD, gunAy } from './metin.js';
-import { taksitMiras } from './sd.js';
+import { T, A as AD, gunAy, paraYazi } from './metin.js';
+import { taksitBorcu, taksitMiras, taksitBenim } from './sd.js';
 
 const ad = (D, id) => D.kulupler[id]?.ad || '—';
 export const isAktif = kar => kar?.sezon?.tur === 'serbest' && kar.sezon.v >= 2;
@@ -28,7 +28,7 @@ function maclariAl(sz, kid) { for (const m of sz.maclar) m.benim = !m.s && (m.ev
 export function istifaEt(S) {
   const D = S.D, kar = S.kariyer; if (!isAktif(kar) || kar.issiz) return false;
   gecmiseYaz(D, kar, 'istifa');
-  kar.issiz = { gun: kar.gun, neden: 'istifa', eski: kar.kulup };
+  taksitBenim(D, kar.kulup); kar.issiz = { gun: kar.gun, neden: 'istifa', eski: kar.kulup, borc: 1 };
   maclariBirak(kar.sezon, kar.kulup);
   kar.itibar = clamp((kar.itibar ?? 40) - 3, 5, 100);
   bosIsleriTazele(S, true);
@@ -37,7 +37,7 @@ export function istifaEt(S) {
 export function gorevdenAl(S, gerekce) {
   const D = S.D, kar = S.kariyer; if (!isAktif(kar) || kar.issiz) return false;
   gecmiseYaz(D, kar, 'kovuldu');
-  kar.issiz = { gun: kar.gun, neden: 'kovuldu', eski: kar.kulup, gerekce };
+  taksitBenim(D, kar.kulup); kar.issiz = { gun: kar.gun, neden: 'kovuldu', eski: kar.kulup, gerekce, borc: 1 };
   maclariBirak(kar.sezon, kar.kulup);
   kar.itibar = clamp((kar.itibar ?? 40) - 5, 5, 100);
   bosIsleriTazele(S, true);
@@ -102,9 +102,9 @@ export function basvuruIsle(S, posta) {
     const p = clamp(0.2 + (it - (K.itibar ?? 50)) / 35 + (bos.has(b.kulup) ? 0.3 : -0.2) + (kar.issiz ? 0.06 : 0), 0.02, 0.93);
     const kabul = (hash(b.kulup + b.gun + 'cvp') % 1000) / 1000 < p;
     b.sonuc = kabul ? 'teklif' : 'red';
-    if (kabul) { b.son = gunEkle(kar.gun, 7);
-      posta({ kat: 'yonetim', onem: 2, baslik: T(`${K.ad} sana iş teklif etti`, `${AD(K.ad)} offer you the job`), metin: T(`Başkan ve yönetim kurulu görüşmeden sonra seni teknik direktör olarak istiyor.\n\nKulüp: ${K.ad} (${D.ligler[K.lig]?.ad || ''})\nTransfer bütçesi: yaklaşık ${Math.round((K.butce || 0) / 1e5) / 10} M €\n\nTeklif ${b.son} tarihine kadar geçerli.${kar.issiz ? '' : `\n\nKabul edersen ${ad(D, kar.kulup)} ile yolların ayrılır.`}`,
-        `After the interview, the chairman and the board want you as their manager.\n\nClub: ${AD(K.ad)} (${AD(D.ligler[K.lig]?.ad || '')})\nTransfer budget: about €${Math.round((K.butce || 0) / 1e5) / 10}m\n\nThe offer is valid until ${gunAy(b.son)}.${kar.issiz ? '' : `\n\nIf you accept, you will leave ${AD(ad(D, kar.kulup))}.`}`), zorunlu: true, eylem: { act: 'isKabul', v: b.kulup, etiket: T('✍️ Sözleşmeyi imzala', '✍️ Sign the contract') }, eylem2: { act: 'isRed', v: b.kulup, etiket: T('✖ Teklifi reddet', '✖ Decline offer') } });
+    if (kabul) { b.son = gunEkle(kar.gun, 7); const borc = taksitBorcu(D, K.id);
+      posta({ kat: 'yonetim', onem: 2, baslik: T(`${K.ad} sana iş teklif etti`, `${AD(K.ad)} offer you the job`), metin: T(`Başkan ve yönetim kurulu görüşmeden sonra seni teknik direktör olarak istiyor.\n\nKulüp: ${K.ad} (${D.ligler[K.lig]?.ad || ''})\nTransfer bütçesi: yaklaşık ${paraYazi(K.butce || 0)}${borc ? `\nEski transferlerden kalan taksit borcu: ${paraYazi(borc)}` : ''}\n\nTeklif ${b.son} tarihine kadar geçerli.${kar.issiz ? '' : `\n\nKabul edersen ${ad(D, kar.kulup)} ile yolların ayrılır.`}`,
+        `After the interview, the chairman and the board want you as their manager.\n\nClub: ${AD(K.ad)} (${AD(D.ligler[K.lig]?.ad || '')})\nTransfer budget: about ${paraYazi(K.butce || 0)}${borc ? `\nInstalments still owed on earlier transfers: ${paraYazi(borc)}` : ''}\n\nThe offer is valid until ${gunAy(b.son)}.${kar.issiz ? '' : `\n\nIf you accept, you will leave ${AD(ad(D, kar.kulup))}.`}`), zorunlu: true, eylem: { act: 'isKabul', v: b.kulup, etiket: T('✍️ Sözleşmeyi imzala', '✍️ Sign the contract') }, eylem2: { act: 'isRed', v: b.kulup, etiket: T('✖ Teklifi reddet', '✖ Decline offer') } });
     } else posta({ kat: 'yonetim', onem: 1, baslik: T(`${K.ad} başvuruna olumsuz cevap verdi`, `${AD(K.ad)} turn down your application`), metin: T(`${K.ad} yönetimi şu an başka adaylarla ilerlemeye karar verdi. ${(K.itibar ?? 50) > it + 8 ? 'Kulübün beklentisi şimdiki itibarının üstünde.' : 'Teknik direktörlük koltuğu dolu ya da kulüp değişiklik düşünmüyor.'}`, `The ${AD(K.ad)} board have decided to go with other candidates. ${(K.itibar ?? 50) > it + 8 ? "The club's expectations are above your current reputation." : 'The post is filled, or the club is not planning a change.'}`) });
   }
   for (const b of kar.basvurular || []) if (b.sonuc === 'teklif' && b.son && b.son < kar.gun) { b.sonuc = 'sure'; for (const p of kar.posta || []) if (p.zorunlu && p.eylem?.act === 'isKabul' && p.eylem.v === b.kulup) p.cevaplandi = true; }
@@ -115,8 +115,8 @@ export function isKabul(S, kid) {
   if (!isAktif(kar) || !D.kulupler[kid]) return 'Teklif geçersiz.';
   const b = (kar.basvurular || []).find(x => x.kulup === kid && x.sonuc === 'teklif');
   if (!b) return 'Bu kulübün geçerli bir teklifi yok.';
-  if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); }
-  b.sonuc = 'imza'; if (kid !== kar.issiz?.eski) taksitMiras(D, kid);
+  if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); taksitBenim(D, kar.kulup); }
+  b.sonuc = 'imza'; if (kid !== kar.issiz?.eski || kar.issiz.borc) taksitMiras(D, kid);   // borc: ayrılırken kendi taksitleri işaretlendi (4.36); daha eski kayıtta aynı kulübe dönüşte işaret konmaz
   kar.kulup = kid; kar.issiz = null; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; kar.ekipBaz = null; kar.ekipKarar = {};
   const lig = D.kulupler[kid].lig;
   sz.kulup = kid; if (sz.ligler?.[lig]) { sz.lig = lig; sz.kulupler = sz.ligler[lig]; }

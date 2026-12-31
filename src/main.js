@@ -30,7 +30,7 @@ import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekon
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
 function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
-import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle, dunyaSiraya, dunyaBekler, kariyerKirli, siradaMi, kayitDinle, kopukMu } from './core/kayit.js';
+import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle, dunyaSiraya, dunyaBekler, kariyerKirli, otoSirada, otoSiraya, siradaMi, kayitDinle, kopukMu } from './core/kayit.js';
 import TURETILMIS from './data/turetilmis.js';
 import { goc as sesGocu } from './mac/tribunSes.js';
 sesGocu();   // G150: eski tribün sesi tercihi Ayarlar çizilmeden SesAyar'a taşınır (ChatGPT incelemesi, KM PR #90)
@@ -219,7 +219,7 @@ let sonGizli = 0;
 function gizlenirken() {
   if (!S.kariyer?.kulup || !S.D || Date.now() - sonGizli < 1000) return; sonGizli = Date.now();
   const k = S.kariyer, d = k.degisti; dunyaKaydet(false); k.degisti = d;
-  kayitSirasi = kayitSirasi.then(() => bulutaYaz(true));
+  kayitSirasi = kayitSirasi.catch(() => {}).then(() => bulutaYaz(true));
 }
 if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gizlenirken(); }); window.addEventListener('pagehide', gizlenirken); try { window.Capacitor?.Plugins?.App?.addListener?.('appStateChange', x => { if (!x?.isActive) gizlenirken(); }); } catch (e) { /* eklenti yok: visibilitychange yeter */ } }
 async function bulutKontrol(elle = false) {
@@ -380,13 +380,12 @@ function sonMacTarihi() {
   return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => (m.zaman || '') > a ? m.zaman : a, '');
 }
 function sonMacim() { const sz = S.kariyer?.sezon; if (!sz) return null; return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => !a || (m.zaman || '') > (a.zaman || '') ? m : a, null); }
-let otoSirada = false;
 function otoKontrol() {
   const k = S.kariyer, sec = k.ayar?.oto || 'oto', sik = sec === 'oto' ? (buyukMac(sonMacim()) && sonMacTarihi() !== k.sonOto ? 'mac' : 'hafta') : sec, t = sik === 'mac' ? sonMacTarihi() : oyunTarihi();   // G163 Otomatik: haftada bir, büyük maçtan sonra hemen
   if (sik === 'mac' ? (!t || t === k.sonOto) : !KY.otoGerekli(sik, k.sonOto, t)) return;
-  if (otoSirada) return;                                       // başlamamış otomatik kayıt zaten sırada: başlayınca o anki hâli yazar
-  const onceki = k.sonOto; k.sonOto = t; otoSirada = true;
-  kayitSirasi = kayitSirasi.then(async () => { otoSirada = false; const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()).catch(() => null); kayitUyar('oto', !!m); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); else k.sonOto = onceki; }).catch(e => console.error('otomatik kayıt', e));
+  if (otoSirada()) return;                                       // başlamamış otomatik kayıt zaten sırada: başlayınca o anki hâli yazar
+  const onceki = k.sonOto; k.sonOto = t;
+  kayitSirasi = otoSiraya(kayitSirasi, async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()).catch(() => null); kayitUyar('oto', !!m); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); else k.sonOto = onceki; }).catch(e => console.error('otomatik kayıt', e));
 }
 async function yuvayaKaydet(id, ad, yuva) {
   const k = S.kariyer; if (!k) return null;
@@ -544,8 +543,8 @@ function dtAyarla(f) {                                         // G130: duran to
   taktikDegis(T => ({ ...T, duran: { ...(T.duran || {}), [tip]: f({ ...(T.duran?.[tip] || {}) }) } }));
 }
 function taktikDegis(f) {
-  const T = f(structuredClone(taktikAl()));
-  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yerRolYenile(T)); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
+  const once = taktikAl(), T = f(structuredClone(once));
+  S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yerRolYenile(T, once.dizilis === T.dizilis ? once.ilk11 : [])); S.kariyer.taktikElle = true; kariyerYaz(S.kariyer); render();   // menajerin dokunduğu kadroyu yardımcı maçta bozmaz
 }
 /* seçili yere (ilk 11 ya da yedek) oyuncuyu koy; oradaki oyuncuyla yer değiştirir */
 function oyuncuYerlestir(T, id) {
@@ -964,7 +963,7 @@ const EYLEM = {
   baslat: () => {
     if (kopukKopya) {                                         // yeni kariyer kopuk kariyerin üstüne yazmadan önce kopyası alınır; alınamazsa başlamaz
       if (kopukSuruyor) return; kopukSuruyor = true;
-      kayitSirasi = kayitSirasi.then(kopukSakla).then(ok => { kopukSuruyor = false; if (ok) EYLEM.baslat(); else { UI.modal = kopyaOlmadi(); render(); } }); return;
+      kayitSirasi = kayitSirasi.then(kopukSakla).then(ok => { kopukSuruyor = false; if (ok) EYLEM.baslat(); else { UI.modal = kopyaOlmadi(); render(); } }).catch(e => { kopukSuruyor = false; console.error('yeni kariyer', e); }); return;
     }
     if (UI.yeniMod === 'milli') {                             // kulüpsüz milli takım kariyeri: dünya bir kulübün ligiyle kurulur, menajer o kulübü yönetmez
       if (!UI.yeniMilli || !UI.yeniD) return;
@@ -1074,8 +1073,8 @@ const EYLEM = {
     cevapla(S.kariyer, p => p.eylem?.act === 'isKabul');
     const K = S.D.kulupler[v]; UI.kLig = K.lig; UI.rakip = null; UI.sonMac = null;
     postaEkle(S.kariyer, { kat: 'yonetim', onem: 1, baslik: TT(`${K.ad}'e hoş geldin`, `Welcome to ${AD(K.ad)}`), metin: TT(`Sözleşmeni imzaladın. ${K.ad} teknik direktörü olarak göreve başladın. Yardımcı antrenör kadroyu hazırladı; taktiğine göz at.`, `You have signed your contract and taken charge as ${AD(K.ad)} manager. Your assistant has prepared the squad; take a look at your tactics.`), eylem: { act: 'nav', v: 'taktik', etiket: TT('📋 Taktik', '📋 Tactics') } });
-    UI.bildirim = `✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`; S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
-  sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(S.kariyer); kaynakSil(); depoSil('dunya'); S.kariyer = null; kayitSirasi = kayitSirasi.then(async () => { if (!S.kariyer) { await depoSil('cbm4.kariyer'); await depoSil('dunya'); } }); UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
+    UI.bildirim = TT(`✍️ ${K.ad} ile sözleşme imzaladın. Hayırlı olsun hocam!`, `✍️ You signed for ${AD(K.ad)}. Congratulations, boss!`); S.kariyer.degisti = true; dunyaKaydet(); git('genel'); },
+  sil: () => { if (!confirm('Kariyer silinsin mi? Bu işlem geri alınamaz.')) return; kariyerSil(S.kariyer); kaynakSil(); depoSil('dunya'); S.kariyer = null; kayitSirasi = kayitSirasi.then(async () => { if (!S.kariyer) { await depoSil('cbm4.kariyer'); await depoSil('dunya'); } }).catch(e => console.error('silme', e)); UI.gecmis = []; UI.ileri = []; git('menu', null, false); },
   grup: v => { UI.grup = v; render(); },
   kadroG: v => { UI.kadroG = v; render(); app.querySelector(`[data-act="kadroG"][data-v="${v}"]`)?.focus({ preventScroll: true }); },
   sirala: v => { UI.sira = UI.sira.a === v ? { a: v, y: -UI.sira.y } : { a: v, y: v.startsWith('oz:') || ['ca', 'pa', 'deger', 'maas', 'mac', 'gol', 'asist', 'sari', 'kir', 'form', 'milli', 'sk'].includes(v) ? -1 : 1 }; render(); },
@@ -1111,7 +1110,7 @@ const EYLEM = {
   asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
   otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
-  teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); kariyerYaz(S.kariyer); render(); },
+  teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); dunyaKaydet(); render(); },   // satış kadroyu ve kasayı da değiştirir
   duzenSekme: v => { UI.duzenSekme = v; render(); },
   duzenOy: v => { UI.bildirim = DZ.oyVer(S, v); kariyerYaz(S.kariyer); dunyaKaydet(); render(); },
   duzenItiraz: v => { UI.bildirim = DZ.itirazEt(S, v); kariyerYaz(S.kariyer); render(); },
