@@ -6,7 +6,7 @@ import { rakipTaktik } from '../src/core/taktik.js';
 import { oneriler } from '../src/mac/yardimci.js';
 import { motorKur } from '../src/mac/motor.js';
 import { rng } from '../src/core/rng.js';
-import { otoDegTercihi, otoTaktikTercihi, otoTaktikTercihiYaz } from '../src/mac/tercih.js';
+import { otoDegTercihi, otoTaktikTercihi, otoTaktikTercihiYaz, atlaNot } from '../src/mac/tercih.js';
 const D = dunyaUret(7, (await import('../src/data/turetilmis.js')).default), L = D.ligler.tr.kulupler, A = rakipTaktik(D, L[1]), R = rakipTaktik(D, L[6]);
 const P = t => ({ ...t, xi: t.ilk11.map(k => D.oyuncular[k]), yedek: t.yedek.map(k => D.oyuncular[k]), gorev: {}, zihniyet: 'dengeli', pres: 'orta' });
 /* yol: izle (devre arasında durur), sonuc (izlerken sonuca atla), hizli (ekransız); izin: [oyuncu, taktik] */
@@ -27,6 +27,13 @@ for (const yol of ['izle', 'sonuc', 'hizli']) for (const fark of [-3, -1, 0, 1, 
   const a = oyna(yol, [false, true], fark, s); acik += a.dz; if (yol === 'izle') assert.equal(a.deg, 0, 'oyuncu izni kapalıyken değişiklik yapıldı');
 }
 assert.ok(rakip > 0, 'rakip kendi dizilişini değiştirebilmeli'); assert.ok(oneri > 0, 'izin kapalıyken yardımcı dizilişi önermeli'); assert.ok(deg > 0, 'oyuncu izni açıkken yardımcı değişiklik yapar'); assert.ok(acik > 0, 'taktik izni açıkken yardımcı dizilişi değiştirir');
+// düğmenin yanındaki yazı ne diyorsa o olur: iki izin de kapalıyken "sonuca git" ve hızlı sonuçta yardımcı değiştirir, dizilişe dokunmaz
+{ let n = 0; for (const yol of ['sonuc', 'hizli']) for (const fark of [-1, 0, 1]) { const x = oyna(yol, [false, false], fark, 90 + fark); n += x.deg; assert.ok(!x.dz && !x.zh); } assert.ok(n >= 12, `atlanan altı maçta ${n} değişiklik`);
+  const yaz = (en, x = {}) => atlaNot(en, { ad: '', taktik: false, ...x }); assert.ok(/yardımcın yapar.*dokunmaz/.test(yaz(false)) && /assistant makes.*does not touch/.test(yaz(true)));
+  assert.ok(/kuralların işler/.test(yaz(false, { kural: true })) && /yaptığın değişiklikler kalır/.test(yaz(false, { elle: true })) && /Dizilişi ve zihniyeti de değiştirebilir/.test(yaz(false, { taktik: true }))); }
+// menajer izlerken kendisi değiştirip sonuca giderse yardımcı yalnız sakatlıkta karışır
+{ const M = motorKur({ takimlar: [P(A), P(R)], rnd: rng(33) }); M.adlar('A', 'B'); M.menajer = 0; M.izleyici = true; M.yonetici = 0; M.devreBekle = false; M.baslat(0); while (M.clock < 50 * 60) M.adim(1 / 30);
+  const c = M.players.find(p => p.team === 0 && p.hat === 'O'); assert.ok(M.degistir(0, c, M.T[0].yedek.find(o => o.mevki !== 'KL'), true)); assert.ok(M.degisiklik[0].elle); M.izleyici = false; M.sonucaGit(); const sak = M.sakatlar.filter(x => x[0] === 0).length; assert.ok(M.degisiklik[0].sayi <= 1 + sak, `${M.degisiklik[0].sayi} değişiklik, ${sak} sakat`); }
 // maç planı üç yolda da işler ve korunur: plan ne dediyse maç öyle biter, yardımcının taktik izni açık olsa bile
 { const DZ = A.dizilis === '5-4-1' ? '4-4-2' : '5-4-1', is = { dk: 60, is: 'iki' }, plan = { iki: { dizilis: DZ, zihniyet: 'savunma', pres: 'dusuk' }, onde: is, geride: is, sonra: { dk: 60, is: '' } }, hucum = { ...plan, onde: { dk: 60, is: 'hucum' }, geride: { dk: 60, is: 'hucum' } };
   for (const yol of ['izle', 'sonuc', 'hizli']) for (const fark of [-3, 1]) for (const ac of [false, true]) {

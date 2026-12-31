@@ -5,7 +5,8 @@ import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
 import { gunEkle } from './takvim.js';
-import { T, A as AD, gunAy } from './metin.js';
+import { T, A as AD, gunAy, paraYazi } from './metin.js';
+import { taksitBorcu } from './sd.js';
 
 const ad = (D, id) => D.kulupler[id]?.ad || '—';
 export const isAktif = kar => kar?.sezon?.tur === 'serbest' && kar.sezon.v >= 2;
@@ -101,9 +102,9 @@ export function basvuruIsle(S, posta) {
     const p = clamp(0.2 + (it - (K.itibar ?? 50)) / 35 + (bos.has(b.kulup) ? 0.3 : -0.2) + (kar.issiz ? 0.06 : 0), 0.02, 0.93);
     const kabul = (hash(b.kulup + b.gun + 'cvp') % 1000) / 1000 < p;
     b.sonuc = kabul ? 'teklif' : 'red';
-    if (kabul) { b.son = gunEkle(kar.gun, 7);
-      posta({ kat: 'yonetim', onem: 2, baslik: T(`${K.ad} sana iş teklif etti`, `${AD(K.ad)} offer you the job`), metin: T(`Başkan ve yönetim kurulu görüşmeden sonra seni teknik direktör olarak istiyor.\n\nKulüp: ${K.ad} (${D.ligler[K.lig]?.ad || ''})\nTransfer bütçesi: yaklaşık ${Math.round((K.butce || 0) / 1e5) / 10} M €\n\nTeklif ${b.son} tarihine kadar geçerli.${kar.issiz ? '' : `\n\nKabul edersen ${ad(D, kar.kulup)} ile yolların ayrılır.`}`,
-        `After the interview, the chairman and the board want you as their manager.\n\nClub: ${AD(K.ad)} (${AD(D.ligler[K.lig]?.ad || '')})\nTransfer budget: about €${Math.round((K.butce || 0) / 1e5) / 10}m\n\nThe offer is valid until ${gunAy(b.son)}.${kar.issiz ? '' : `\n\nIf you accept, you will leave ${AD(ad(D, kar.kulup))}.`}`), zorunlu: true, eylem: { act: 'isKabul', v: b.kulup, etiket: T('✍️ Sözleşmeyi imzala', '✍️ Sign the contract') }, eylem2: { act: 'isRed', v: b.kulup, etiket: T('✖ Teklifi reddet', '✖ Decline offer') } });
+    if (kabul) { b.son = gunEkle(kar.gun, 7); const borc = taksitBorcu(D, K.id);
+      posta({ kat: 'yonetim', onem: 2, baslik: T(`${K.ad} sana iş teklif etti`, `${AD(K.ad)} offer you the job`), metin: T(`Başkan ve yönetim kurulu görüşmeden sonra seni teknik direktör olarak istiyor.\n\nKulüp: ${K.ad} (${D.ligler[K.lig]?.ad || ''})\nTransfer bütçesi: yaklaşık ${paraYazi(K.butce || 0)}${borc ? `\nEski transferlerden kalan taksit borcu: ${paraYazi(borc)}` : ''}\n\nTeklif ${b.son} tarihine kadar geçerli.${kar.issiz ? '' : `\n\nKabul edersen ${ad(D, kar.kulup)} ile yolların ayrılır.`}`,
+        `After the interview, the chairman and the board want you as their manager.\n\nClub: ${AD(K.ad)} (${AD(D.ligler[K.lig]?.ad || '')})\nTransfer budget: about ${paraYazi(K.butce || 0)}${borc ? `\nInstalments still owed on earlier transfers: ${paraYazi(borc)}` : ''}\n\nThe offer is valid until ${gunAy(b.son)}.${kar.issiz ? '' : `\n\nIf you accept, you will leave ${AD(ad(D, kar.kulup))}.`}`), zorunlu: true, eylem: { act: 'isKabul', v: b.kulup, etiket: T('✍️ Sözleşmeyi imzala', '✍️ Sign the contract') }, eylem2: { act: 'isRed', v: b.kulup, etiket: T('✖ Teklifi reddet', '✖ Decline offer') } });
     } else posta({ kat: 'yonetim', onem: 1, baslik: T(`${K.ad} başvuruna olumsuz cevap verdi`, `${AD(K.ad)} turn down your application`), metin: T(`${K.ad} yönetimi şu an başka adaylarla ilerlemeye karar verdi. ${(K.itibar ?? 50) > it + 8 ? 'Kulübün beklentisi şimdiki itibarının üstünde.' : 'Teknik direktörlük koltuğu dolu ya da kulüp değişiklik düşünmüyor.'}`, `The ${AD(K.ad)} board have decided to go with other candidates. ${(K.itibar ?? 50) > it + 8 ? "The club's expectations are above your current reputation." : 'The post is filled, or the club is not planning a change.'}`) });
   }
   for (const b of kar.basvurular || []) if (b.sonuc === 'teklif' && b.son && b.son < kar.gun) { b.sonuc = 'sure'; for (const p of kar.posta || []) if (p.zorunlu && p.eylem?.act === 'isKabul' && p.eylem.v === b.kulup) p.cevaplandi = true; }

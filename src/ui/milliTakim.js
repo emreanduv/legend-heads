@@ -2,7 +2,8 @@
 import { esc } from './parca.js';
 import { MEVKI, MEVKI_SIRA } from '../data/ozellikler.js';
 import { DIZILIS, ZIHNIYET, PRES } from '../core/taktik.js';
-import { T, A, gunAy } from '../core/metin.js';
+import { T, A, gunAy, DILK } from '../core/metin.js';
+import { atlaNot } from '../mac/tercih.js';
 import * as MT from '../core/millitakim.js';
 
 const mevkiEt = m => `<span class="mv g-${MEVKI[m]?.grup || 'O'}">${m}</span>`;
@@ -34,7 +35,7 @@ export function milliTakimEkran(S, UI, { evUlke = null, sezonBitti = false, bild
   if (!m) return not + teklifEkrani(S, UI, evUlke);
   const gun = kar.gun || '', x = MT.siradaki(kar), hazir = MT.bekleyen(S, sezonBitti);
   const sonraki = x ? `<div class="mt-mac"><div class="mt-takim">${B(m.uy)}<b>${esc(MT.ulkeAd(m.uy))}</b></div><div class="mt-orta"><div class="dim kucuk-yazi">${esc(x.asama ? `${x.ad} · ${x.asama}` : x.ad)}</div><b>vs</b><div class="dim kucuk-yazi">${esc(gunAy(x.gun))} · ${yerYazi(x)}</div></div><div class="mt-takim">${B(x.rak)}<b>${esc(MT.ulkeAd(x.rak))}</b></div></div>
-    ${hazir ? `<div class="row merkez"><button class="btn pri" data-act="milliMac" data-v="izle">▶️ ${T('Maça çık (izle)', 'Kick off (watch)')}</button><button class="btn" data-act="milliMac" data-v="hizli">⏩ ${T('Hızlı sonuç', 'Quick result')}</button></div>` : `<p class="dim merkez kucuk-yazi">${x.gun > gun ? T(`Maça ${Math.max(1, Math.round((Date.parse(x.gun) - Date.parse(gun)) / 864e5))} gün var. Devam ile o güne gelince takımın başına geçersin.`, `${Math.max(1, Math.round((Date.parse(x.gun) - Date.parse(gun)) / 864e5))} days to go. Press Continue; on the day you take charge.`) : ''}</p>`}`
+    ${hazir ? `<div class="row merkez"><button class="btn pri" data-act="milliMac" data-v="izle">▶️ ${T('Maça çık (izle)', 'Kick off (watch)')}</button><button class="btn" data-act="milliMac" data-v="hizli">⏩ ${T('Hızlı sonuç', 'Quick result')}</button></div><p class="dim merkez kucuk-yazi">⏩ ${atlaNot(DILK.en, { ad: T('Hızlı sonuçta', 'Quick result') })}</p>` : `<p class="dim merkez kucuk-yazi">${x.gun > gun ? T(`Maça ${Math.max(1, Math.round((Date.parse(x.gun) - Date.parse(gun)) / 864e5))} gün var. Devam ile o güne gelince takımın başına geçersin.`, `${Math.max(1, Math.round((Date.parse(x.gun) - Date.parse(gun)) / 864e5))} days to go. Press Continue; on the day you take charge.`) : ''}</p>`}`
     : `<p class="dim">${T('Planlanmış maç yok; takvim yılı başında yeni maçlar belli olur.', 'No matches scheduled; new fixtures are set at the start of the calendar year.')}</p>`;
   const E = m.eleme, Tn = m.turnuva;
   const eleme = E ? `<div class="pnl"><div class="cap">🗺️ ${esc(E.ad)} <span>${E.bitti ? (E.son?.cikti ? '✅ ' + T('katıldık', 'qualified') : '❌ ' + T('elendik', 'out')) : T(`ilk ${E.cikan} turnuvaya gider`, `top ${E.cikan} qualify`)}</span></div><div class="tw">${tabloHtml(MT.elemeTablo(E), m.uy, E.cikan)}</div></div>` : '';

@@ -1,7 +1,7 @@
 /* Serbest kariyer döngüsü: sezon sonu (tablolar, krallar, kupalar, düşme/çıkma, yönetim kararı, iş teklifleri)
    ve yeni sezona geçiş (dünya evrimi + yaz transfer dönemi + yeni fikstür ve kupalar). Sonsuza kadar döner. */
 import { sezonArsivle } from './arsiv.js';
-import { T, A, sira as SR } from './metin.js';
+import { T, A, sira as SR, paraYazi } from './metin.js';
 import { ligOdulleri, menajerKarnesi } from './oduller.js';
 import { ulkePuaniYaz } from './ulkePuani.js';
 import { rng, hash, clamp } from './rng.js';
@@ -236,7 +236,7 @@ export const cikisListesi = kar => (kar.cikis || []).filter(x => !x.sonuc).map(x
 export function listeGuncelle(kar, rapor) {
   for (const x of rapor.filter(r => r.cikis)) {                       // satış / kiralık önerileri
     const l = (kar.cikis || []).find(y => y.pid === x.pid && !y.sonuc); if (!l) continue;
-    if (x.tur !== 'olmadi') { l.sonuc = 'tamam'; l.sonucNeden = x.neden[0].toLocaleUpperCase('tr') + x.neden.slice(1) + (x.ucret ? ` (${Math.round(x.ucret / 1e5) / 10} M €).` : '.'); }
+    if (x.tur !== 'olmadi') { l.sonuc = 'tamam'; l.sonucNeden = T(x.neden[0].toLocaleUpperCase('tr'), x.neden[0].toUpperCase()) + x.neden.slice(1) + (x.ucret ? ` (${paraYazi(x.ucret)}).` : '.'); }
     else { l.deneme = (l.deneme || 0) + 1; l.sonNeden = x.neden; if (l.deneme >= 2) { l.sonuc = 'olmadi'; l.sonucNeden = T(`İki dönemde de olmadı (${x.neden}). Listeden çıkardım.`, `It didn't happen in either window (${x.neden}). Removed from the list.`); } }
   }
   for (const x of rapor.filter(r => r.tavsiye)) {

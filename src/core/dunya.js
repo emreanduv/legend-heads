@@ -96,7 +96,9 @@ const MAAS_US = { en: .6, it: .45, de: .4, es: .35, fr: .35, tr: .3 };   // eğr
 const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6,
   /* 4.35: küçük pazarlar büyük liglerden her yaz yüzlerce milyonluk oyuncu alıyor, o para büyük kulüplerin bütçesini şişiriyordu. Oranlar tahmindir (pazarın büyüklüğüne göre). */
   be: .9, sc: .6, at: .5, gr: .6, br: 1.1, ar: .4, mx: .8, us: .8, co: .25, jp: .35, kr: .3, sa: 1.2, qa: .7, cn: .3, au: .2, eg: .2, ma: .2, za: .15, dz: .15, tn: .12 };
-export const butceK = lk => EKO === 2 ? DEGER_K * (BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
+/* bütün ülkelere aynı taban: pazar ne kadar küçük olsa da kulüp bütçesi bu oranın altına inmez, orada da kariyer oynanabilsin */
+export const BUTCE_TABAN = .6;
+export const butceK = lk => EKO === 2 ? DEGER_K * Math.max(BUTCE_TABAN, BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
 const MAAS_K_VARSAYILAN = 2.5;
 /* üst liglerde her kulübün maaş katsayısı: kulüpler maaş sırasına göre gerçek eğriye oturur */
 function maasKalibre(D) {
