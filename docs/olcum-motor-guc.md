@@ -2,15 +2,16 @@
 
 **Sonuç:** Menajerin maçları gerçek motorda, rakiplerin kendi maçları hızlı formülde (`sezon.js` `hizliSkor`) hesaplanıyor. Gerçek liglere göre motor takımları fazla eşitliyor, formül fazla ayırıyor. Güçlü kadronun menajeri bu yüzden beklentinin altında kalıyor. Motorda en belirgin tek kusur: **Pas ve Vizyon artınca takım kötüleşiyor.**
 
-Kaynak: 4.36 (`src` e67d607). Motor ekransız, `M.sonucaGit()` ile; herkes sağlam ve %100 kondisyonla. Yaklaşık 90 bin maç.
+Kaynak: 4.36 (`src` e67d607). Motor ekransız, `M.sonucaGit()` ile; herkes sağlam ve %100 kondisyonla. Yaklaşık 115 bin maç.
 
 ## 1. Hangisi gerçeğe yakın?
 
-Maç başına puan 34 maça ölçeklendi. Gerçek: openfootball (kamu malı), 2021-24, 7 lig, 21 sezon (Türkiye verisi yok).
+Maç başına puan 34 maça ölçeklendi. Gerçek: openfootball (kamu malı), 2021-24, 7 lig, 21 sezon. Türkiye satırı ayrı eklendi: açık kaynakta (openfootball/europe, CC0) 2021-22 ve 2022-23 yok, 2025-26 yarım; 2024-25'te 4 maç eksik, hükmen sonuçlar dâhil.
 
 | | Şampiyon | 4. | Orta | Sondan 3. | Son | Yayılım (std) | Gol/maç | Beraberlik |
 |---|---|---|---|---|---|---|---|---|
 | **Gerçek ligler** | 81,8 | 63,9 | 43,2 | 29,9 | 21,4 | **16,5** | 2,83 | %25 |
+| Türkiye (2020-21, 2023-24, 2024-25) | 84,1 | 57,4 | 43,0 | 34,0 | 17,8 | 15,6 | 2,80 | %26 |
 | Motor (5 dünya x 8 sezon) | 69-77 | 57-59 | 45-48 | 32-35 | 24-28 | **10,8-13,6** | 2,77-3,02 | %23-25 |
 | Formül (5 dünya x 200) | 83-92 | 62-70 | 45-47 | 25-27 | 15-19 | **18,5-20,1** | 2,84-2,91 | %20-21 |
 
@@ -81,7 +82,27 @@ Deney (6'şar sezon, kopya kaynakta; oyuna girecek çözüm değil, nedeni sına
 | Özellik ölçeği x1,5 (`st`: 10 yerine 6,7) | 0,0103 / 0,0122 | 13,8 / 15,7 | 2,90 / 3,13 | %25 / %22 |
 | İkisi birlikte | 0,0132 / 0,0133 | **14,4 / 16,2** | 2,99 / 3,20 | %21 / %21 |
 
-## 6. Öneri
+## 6. Oynama yolu, yorgunluk, taktik alışkanlığı, kart (1 Ocak eki)
+
+Menajer takımı (Rize kariyeri; yeni Türkiye liginin en güçlü, orta ve en zayıf takımı) bütün lige karşı, kol başına 1632 maç. Fark "Sonuca git"e göre, 34 maçlık puan; hata ±1,6.
+
+| Kol | Puan farkı |
+|---|---|
+| İzlenen maç, değişikliği yardımcı yapar | −0,6 (fark yok) |
+| 60. dakikaya kadar izle, sonra "Sonuca git" | −0,6 (izlenenle birebir aynı skorlar) |
+| İzlenen maç, yardımcı kapalı ve menajer hiç değişiklik yapmıyor | **−4,8** |
+| "Dizilişi de değiştirebilir" açık: "Sonuca git" / izlenen | −1,8 / −3,4 |
+| Devre arası konuşması (öndeyse övgü, değilse eleştiri) | −1,3 (ölçülemedi) |
+| İlk 11 maça %85 kondisyonla çıkıyor, rakip %100 | **−9,5** |
+| Taktik alışkanlığı 50 / 0 puan | **−5,9 / −10,4** |
+| Tam ekol (+0,03) | −1,1 (ölçülemedi) |
+
+- "Sonuca git" ile yardımcılı izleme eşdeğer: aynı tohumla 24 öbeğin 13'ünde toplam skorlar birebir aynı.
+- Yardımcıya diziliş izni vermek kazandırmıyor, büyük olasılıkla biraz kaybettiriyor.
+- Kart kapatılınca b = 0,0080 / 0,0069, maç içi yorgunluk kapatılınca 0,0072 / 0,0084 (taban 0,0069 / 0,0085; 6'şar sezon). İkisi de güç farkının kaybolma nedeni değil.
+- Hızlı formül kondisyonu ve alışkanlığı görmez, menajerin maçı görür. İki yolu eşitlerken bu da sayılmalı: yorgun kadroyla çıkılan maçlar iki hesabı ayrıca ayırır.
+
+## 7. Öneri
 
 1. Pas ve Vizyon sonucu iyileştirsin: isabet, savunmayı yaran pas, alıcının önüne düşme. Seçimi tek başına şişirmesin.
 2. CA'da ağırlığı olan her özelliğin motorda ölçülebilir karşılığı olsun; olmayanın ağırlığı insin (o zaman bütün CA'lar değişir, eski kayıtlar düşünülmeli).
@@ -90,9 +111,8 @@ Deney (6'şar sezon, kopya kaynakta; oyuna girecek çözüm değil, nedeni sına
 
 ## Sınırlar
 
-- "Sonuca git" ile izlenen maç ve kart etkisi ayrı ölçülmedi.
-- Yorgunluk, moral, taktik alışkanlığı ve sakatlık içinde yok; kabul ölçümü gerçek sezon akışıyla yapılmalı.
+- 1-5. bölümlerde yorgunluk birikimi, moral, taktik alışkanlığı ve sakatlık yok; 6. bölüm bunların birkaçını tek tek ölçer. Kabul ölçümü gerçek sezon akışıyla yapılmalı.
 - Tek özellik ölçümleri tek kadroda ve 4-3-3'te; 0,10'un altındaki farklar şans payı içinde.
 - Deneyler 6 sezonluk; yayılımın kendi oynaklığı büyük.
 
-Araçlar: `araclar/olcum/motor-lig.mjs`, `araclar/olcum/motor-ozellik.mjs`.
+Araçlar: `araclar/olcum/motor-lig.mjs`, `araclar/olcum/motor-ozellik.mjs`, `araclar/olcum/motor-izleme.mjs`.
