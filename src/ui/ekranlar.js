@@ -33,6 +33,7 @@ import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
+import { taksitOzet } from '../core/opsiyon.js';
 import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN, ilkTaksit, taksitPrim, vadeOrani } from '../core/sd.js';
 import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
@@ -1136,10 +1137,11 @@ function muzakerePaneli(S, o) {
   if (bekl) return `<div class="pnl tv-pnl"><div class="cap">🤝 Görüşmeler</div><div class="bd"><p>✅ Anlaşma tamam: ${esc(o.soyad)} ${tarihKisa(bekl.gun)} günü ${bekl.kiralik ? 'kiralık olarak ' : ''}kadrona katılacak.</p></div></div>`;
   if (o.kulup === K.id) {
     if (o.kiralik) {
-      const b = o.kiralik.opsiyon; if (b == null) return '';
+      const b = o.kiralik.opsiyon; if (b == null) return ''; const tk = taksitOzet(D, K, b);
       return `<div class="pnl tv-pnl"><div class="cap">🔁 ${TT('Kiralık · satın alma opsiyonu', 'Loan · option to buy')}</div><div class="bd" data-ceviri="yok">
       <div class="kv tv-kv"><div><span>${TT('Opsiyon bedeli', 'Option fee')}</span><b>${para(b)}</b></div><div><span>${TT('Piyasa değeri', 'Market value')}</span><b>${para(o.deger)}</b></div><div><span>${TT('Bütçen', 'Your budget')}</span><b>${para(K.butce)}</b></div></div>
       <p class="dim kucuk-yazi">${TT('Bedel sezon sonuna kadar değişmez. Kullanmazsan oyuncu kulübüne döner; sezonun son üç maçında sportif direktör ayrıca sorar.', 'The fee does not change before the end of the season. If you do not use it he returns to his club; the director of football will ask you during the last three matches.')}</p>
+      <p class="dim kucuk-yazi">💳 ${TT(`3 taksit: şimdi ${para(tk.pesin)}, iki yaz boyunca kalanı; toplam ${para(tk.toplam)}.`, `3 instalments: ${para(tk.pesin)} now, the rest over the next two summers; ${para(tk.toplam)} in total.`)}</p>
       <div class="row"><button class="btn pri" data-act="opsiyon" data-v="${o.id}:1">${TT('Satın al, peşin', 'Buy, pay now')}</button><button class="btn" data-act="opsiyon" data-v="${o.id}:3">${TT('Satın al, 3 taksit', 'Buy, 3 instalments')}</button></div></div></div>`;
     }
     const kalan = o.sozlesme.bitis - D.sezon;

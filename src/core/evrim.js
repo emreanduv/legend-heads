@@ -110,7 +110,7 @@ export function altyapi(D, K, r, kullanilan) {
 }
 
 /* kulübün güç sırası (1–9), itibar ve sezon bütçesi */
-export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
+export function kulupleriGuncelle(D, siralar, r, menajerKulup = null, menajerKaldi = true) {
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);
     const g = L.kulupler.map(id => [id, kulupGucu(D, id)]).sort((a, b) => b[1] - a[1]), n = g.length;
@@ -122,7 +122,7 @@ export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
       const taban = yuvarla(Math.exp(0.62 * K.guc) * 9e4 * it * it * (0.75 + odul * 0.5) * butceK(K.lig));
-      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? K.butce * 0.35 : K.butce) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği eskisi gibi, eksisi (ödenen taksit borcu) tam devreder
+      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? K.butce * 0.35 : menajerKaldi ? K.butce : 0) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği eskisi gibi, eksisi (ödenen taksit borcu) tam devreder; yeni geldiği kulübün eski eksisi ona kalmaz
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);
         K.maasButcesi = yuvarla(Math.max(maas * 1.06, taban * 0.012 + maas * 0.9));

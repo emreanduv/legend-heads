@@ -17,6 +17,9 @@ assert.equal(tr.top, Math.round((11.8 + 12 + 10.3 + 11.075 + 6.75) * 1000) / 100
 ulkePuaniYaz(D, sz); const R2 = ulkeSirala(D, { ...sz, yil: 2027, maclar: [] }); assert.equal(R2.L.find(x => x.lig === 'tr').y[3], 6.75, 'biten sezon kayıttan okunur');
 { const x = R2.L.find(x => x.lig === 'tr'); assert.deepEqual(R2.yillar, [2023, 2024, 2025, 2026, 2027]); assert.equal(x.top, Math.round((12 + 10.3 + 11.075 + 6.75 + x.y[4]) * 1000) / 1000, 'en eski sezon düşer, yenisi eklenir');
   for (const r of R2.L) assert.equal(r.top, Math.round(r.y.reduce((s, v) => s + (v || 0), 0) * 1000) / 1000, r.lig); assert.deepEqual(R2.L.map(r => r.sira), R2.L.map((_, i) => i + 1)); }
+// ülke toplamları elle toplanmış sabitlerle: beş gerçek sezon (2021-2025)
+{ const D0 = { ...D, ulkePuan: {} }, B = { en: 119.519, it: 99.946, es: 97.046, de: 92.902, fr: 83.498, pt: 73.166, nl: 67.929, be: 62.25, tr: 51.875, gr: 48.412, at: 33.85, sc: 32.05 }, L = Object.keys(B).filter(k => D.ligler[k]);
+  const yil = 2026, R0 = ulkeSirala(D0, { yil, kupalar: {}, maclar: [] }).L; for (const r of R0) assert.equal(r.top, Math.round((B[r.lig] - GECMIS[2021][r.lig]) * 1000) / 1000, r.lig); assert.equal(R0.length, L.length); }
 const Y = yurtDisindakiler(D); assert.ok(Y.length >= 20, `yurt dışında ${Y.length}`); assert.ok(Y.every(o => o.uyruk === 'TR' && !D.kulupler[o.kulup].lig.startsWith('tr')));
 const S = { D, kariyer: { kulup: a, gun: '2026-10-01', sezon: sz } };
 const h = turkFutboluEkran(S, {}); assert.ok(h.includes('Yurt dışındaki Türkler') && !/undefined|NaN/.test(h));

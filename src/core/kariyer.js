@@ -155,6 +155,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
     siralar[lk] = l.sira; if (l.altSira.length) siralar[altKod(lk)] = l.altSira;
   }
   // kulüp değişikliği
+  const eskiKulup = ozet.issiz ? null : kar.kulup;
   if (yeniKulup && yeniKulup !== kar.kulup) { kar.kulup = yeniKulup; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; }
   kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
   if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
@@ -164,7 +165,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   try { const od = taksitOde(D).filter(t => t.alici === kar.kulup || t.satan === kar.kulup); if (od.length) kar.taksitBildirim = od; } catch (e) { console.warn('taksit', e); }
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)
   const rapor = yasla(D, r);
-  kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup);
+  kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup, kar.kulup === eskiKulup);
   ekipSezonSonu(D, siralar, r);                               // diğer kulüplerin teknik ekipleri
   sayacSifirla(D);                                            // sezon hesapları (satış, alım, ödül) sıfırdan
   try { ffpTahsil(D); } catch (e) { console.warn('ffp', e); }   // CFCB cezaları yeni bütçeden düşer, maaş bütçesi uzlaşma şartına çekilir

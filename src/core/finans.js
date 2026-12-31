@@ -122,9 +122,9 @@ export function yonetimleGorus(S, yon) {
   const h = g.hedef ?? Math.ceil(g.n / 2);
   if (yon === 'yukari') {
     if (h <= 1) return { hata: T('Hedef zaten şampiyonluk.', 'The target is already the title.') };
-    sz.beklenti[K.id] = Math.max(1, h - 2); K.butce = yuvarla(K.butce * 1.3); K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
+    sz.beklenti[K.id] = Math.max(1, h - 2); K.butce = yuvarla(K.butce + Math.abs(K.butce) * 0.3); K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
   } else if (yon === 'asagi') {
-    sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce = yuvarla(K.butce * 0.75);
+    sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce = yuvarla(K.butce - Math.abs(K.butce) * 0.25);
   } else return { hata: '?' };
   sz.yonetimGorusme = yon;
   return { metin: yon === 'yukari'

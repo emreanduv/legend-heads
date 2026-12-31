@@ -2,7 +2,7 @@
    Karşılığı peşin kiralama bedelidir. Kayıt: o.kiralik.opsiyon = bedel. Sezonun bitmesine üç maç kala sportif direktör kararı sorar
    (zorunlu mesaj): oyun kendi kendine ilerlerken opsiyon sessizce yanmasın.
    ORAN ve KIRA oyun içi tahmindir, belirli bir sözleşmeden alınmadı. */
-import { istenenUcret, transferEt, ilkTaksit } from './sd.js';
+import { istenenUcret, transferEt, ilkTaksit, taksitPrim, vadeOrani } from './sd.js';
 import { yuvarla } from './dunya.js';
 import { istenenMaas, para } from './muzakere.js';
 import { benimMaclar } from './sezon.js';
@@ -23,6 +23,8 @@ export function opsiyonSart(D, o) {
 }
 /* kadromuzda, opsiyonu duran kiralıklar */
 export const opsiyonlular = (D, kar) => (D.kulupler[kar?.kulup]?.oyuncular || []).map(id => D.oyuncular[id]).filter(o => o?.kiralik?.opsiyon != null && o.kiralik.sahip !== kar.kulup);
+/* taksitli alımın peşinatı ve vade farkıyla toplamı */
+export const taksitOzet = (D, K, bedel, n = 3) => ({ pesin: ilkTaksit(bedel, n), toplam: Math.round(bedel * taksitPrim(n, vadeOrani(D, K))) });
 const yanitla = (kar, pid) => cevapla(kar, p => p.ref?.opsiyon === pid);
 
 export function opsiyonKullan(S, pid, taksit = 1) {
@@ -53,11 +55,11 @@ export function opsiyonIsle(S, gun) {
   if (!L.length || benimMaclar(kar.sezon).filter(m => !m.s).length > KALAN_MAC) return;
   const K = D.kulupler[kar.kulup];
   for (const o of L) {
-    const b = o.kiralik.opsiyon, m = kar.sezon.mac?.[o.id] || 0, g = kar.sezon.gol?.[o.id] || 0;
+    const b = o.kiralik.opsiyon, tk = taksitOzet(D, K, b), m = kar.sezon.mac?.[o.id] || 0, g = kar.sezon.gol?.[o.id] || 0;
     postaEkle(kar, { gun, kat: 'sd', onem: 2, zorunlu: true, anahtar: `opsiyon-${o.id}-${D.sezon}`, ref: { opsiyon: o.id },
       baslik: T(`🔁 ${adi(o)}: satın alma opsiyonu`, `🔁 ${adi(o)}: option to buy`),
-      metin: T(`Hocam, ${adi(o)} için satın alma opsiyonumuz sezon sonunda bitiyor.\n\n• Opsiyon bedeli: ${para(b)}\n• Bugünkü değeri: ${para(o.deger)}\n• Bu sezon: ${m} maç${g ? `, ${g} gol` : ''}\n• Transfer bütçemiz: ${para(K.butce)}\n\nKullanmazsak yazın kulübüne döner.`,
-        `Boss, our option to buy ${adi(o)} runs out at the end of the season.\n\n• Option fee: ${para(b)}\n• Value today: ${para(o.deger)}\n• This season: ${m} ${m === 1 ? 'match' : 'matches'}${g ? `, ${g} ${g === 1 ? 'goal' : 'goals'}` : ''}\n• Our transfer budget: ${para(K.butce)}\n\nIf we do not use it, he goes back to his club in the summer.`),
+      metin: T(`Hocam, ${adi(o)} için satın alma opsiyonumuz sezon sonunda bitiyor.\n\n• Opsiyon bedeli: ${para(b)}\n• Bugünkü değeri: ${para(o.deger)}\n• Bu sezon: ${m} maç${g ? `, ${g} gol` : ''}\n• 3 taksit: şimdi ${para(tk.pesin)}, iki yaz boyunca kalanı; toplam ${para(tk.toplam)}\n• Transfer bütçemiz: ${para(K.butce)}\n\nKullanmazsak yazın kulübüne döner.`,
+        `Boss, our option to buy ${adi(o)} runs out at the end of the season.\n\n• Option fee: ${para(b)}\n• Value today: ${para(o.deger)}\n• This season: ${m} ${m === 1 ? 'match' : 'matches'}${g ? `, ${g} ${g === 1 ? 'goal' : 'goals'}` : ''}\n• 3 instalments: ${para(tk.pesin)} now, the rest over the next two summers; ${para(tk.toplam)} in total\n• Our transfer budget: ${para(K.butce)}\n\nIf we do not use it, he goes back to his club in the summer.`),
       eylem: { act: 'opsiyon', v: `${o.id}:1`, etiket: T('Satın al, peşin', 'Buy, pay now') }, eylem2: { act: 'opsiyon', v: `${o.id}:3`, etiket: T('Satın al, 3 taksit', 'Buy, 3 instalments') }, eylem3: { act: 'opsiyon', v: `${o.id}:0`, etiket: T('Kullanma', 'Do not use') } });
   }
 }
