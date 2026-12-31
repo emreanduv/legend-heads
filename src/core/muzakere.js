@@ -13,6 +13,7 @@ import { kurallariUygula, adayKurali } from './kural.js';
 import { numaraVer, haber } from './evrim.js';
 import { hash, clamp } from './rng.js';
 import { raporYaz } from './scout.js';
+import { opsiyonSart } from './opsiyon.js';
 import { T, A, paraYazi } from './metin.js';
 
 export const ROLLER = [['yildiz', 'Takımın yıldızı'], ['ilk11', 'İlk 11 oyuncusu'], ['rotasyon', 'Rotasyon oyuncusu'], ['yedek', 'Yedek'], ['genc', 'Gelecek vaat eden genç']];
@@ -59,7 +60,7 @@ export function teklifYap(S, pid, ucret, { kiralik = false, taksit = 1 } = {}) {
     if (!satan) return { tur: 'ret', metin: T('Yurt dışındaki kulübü oyuncuyu kiralamıyor.', 'His club abroad will not loan him out.') };
     if (ilk11(D, satan).has(o.id)) return { tur: 'ret', metin: T(`${satan.ad} ilk 11 oyuncusunu kiralık vermiyor.`, `${A(satan.ad)} will not loan out a first-team regular.`) };
     if (satan.oyuncular.length <= 20) return { tur: 'ret', metin: T(`${satan.ad} kadrosu dar olduğu için kiralık vermiyor.`, `${A(satan.ad)} has too small a squad to loan players out.`) };
-    return { tur: 'kabul', ucret: 0, kiralik: true, metin: T(`${satan.ad} sezon sonuna kadar kiralamayı kabul etti; maaşını sen ödeyeceksin.`, `${A(satan.ad)} agreed to a season-long loan; you will pay his wages.`) };
+    return { tur: 'kabul', ucret: 0, kiralik: true, opsiyon: opsiyonSart(D, o), metin: T(`${satan.ad} sezon sonuna kadar kiralamayı kabul etti; maaşını sen ödeyeceksin.`, `${A(satan.ad)} agreed to a season-long loan; you will pay his wages.`) };
   }
   if (ilkTaksit(ucret, taksit) > K.butce) return { tur: 'hata', metin: taksit > 1 ? T('Transfer bütçen bu teklifin peşinatına yetmiyor.', 'Your transfer budget does not cover the down payment.') : T('Transfer bütçen bu teklife yetmiyor; taksitli ödemeyi dene.', 'Your transfer budget does not cover this bid; try paying in instalments.') };
   const satan = o.kulup ? D.kulupler[o.kulup] : null;
@@ -93,8 +94,11 @@ export function maddeEtkisi(o, { imza = 0, sk = 0, prim = 0 }, maas) {
   return p;
 }
 const maddeler = (o, sk, prim) => ({ ...(sk ? { sk: yuvarla(o.deger * sk) } : {}), ...(prim ? { prim } : {}) });
-export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0, taksit = 1 }) {
+export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0, taksit = 1, opsiyon = false }) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
+  const ops = kiralik && opsiyon ? opsiyonSart(D, o) : null;
+  if (ops && ops.bedel == null) return { tur: 'hata', metin: ops.neden };
+  if (ops && K.butce < ops.kira) return { tur: 'hata', metin: T('Transfer bütçen kiralama bedeline yetmiyor.', 'Your transfer budget does not cover the loan fee.') };
   const ister = istenenMaas(D, o, K), bekl = beklenenRol(D, o, K);
   if (!kiralik && maasToplam(D, K) + maas > K.maasButcesi * 1.1) return { tur: 'hata', metin: T('Maaş bütçen bu sözleşmeye yetmiyor.', 'Your wage budget does not cover this contract.') };
   // isteklilik: kulübün çekiciliği (itibar, forma şansı, karakter) + maaş + rol
@@ -108,7 +112,7 @@ export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = fa
   const zar = (hash(`${pid}|${K.id}|${D.sezon}`) % 1000) / 1000 * 0.16 - 0.08;   // oyuncuya özgü sabit sapma
   p += zar;
   if (p >= 0.55) {
-    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, taksit, kiralik, ...(kiralik ? {} : { imza, ...maddeler(o, sk, prim) }) });
+    const sonuc = tamamla(S, pid, { maas, yil, rol, ucret, taksit, kiralik, ...(kiralik ? (ops ? { opsiyon: ops.bedel, kira: ops.kira } : {}) : { imza, ...maddeler(o, sk, prim) }) });
     return { tur: 'kabul', ...sonuc };
   }
   if (p >= 0.38) {
@@ -136,8 +140,12 @@ function uygula(S, a) {
   if (!o || (o.kulup || null) !== (a.kulup || null)) return T(`${o ? `${adi(o)}` : 'Oyuncu'} bu arada başka bir kulübe gitti; anlaşma bozuldu.`, `${o ? `${adi(o)}` : 'The player'} moved elsewhere in the meantime; the deal collapsed.`);
   if (a.kiralik) {
     const sahip = D.kulupler[o.kulup];
+    if (a.kira) {
+      if (K.butce < a.kira) return T('Bütçe artık kiralama bedeline yetmiyor; anlaşma bozuldu.', 'The budget no longer covers the loan fee; the deal collapsed.');
+      K.butce -= a.kira; K.alimSezon = (K.alimSezon || 0) + a.kira; sahip.butce += a.kira; sahip.satisSezon = (sahip.satisSezon || 0) + a.kira;
+    }
     sahip.oyuncular = sahip.oyuncular.filter(x => x !== o.id); kurallariUygula(D, sahip);
-    K.oyuncular.push(o.id); o.kulup = K.id; o.kiralik = { sahip: sahip.id, numara: o.numara, donus: D.sezon + 1 };
+    K.oyuncular.push(o.id); o.kulup = K.id; o.kiralik = { sahip: sahip.id, numara: o.numara, donus: D.sezon + 1, ...(a.opsiyon != null ? { opsiyon: a.opsiyon } : {}) };
     numaraVer(D, K, o); kurallariUygula(D, K);
     haber(D, { tur: 'transfer', d: pencereAdi(kar.gun), kiralik: true, o: { id: o.id, ad: o.ad, soyad: o.soyad, mevki: o.mevki, uyruk: o.uyruk, yas: o.yas }, from: sahip.id, to: K.id, ucret: 0 });
   } else {

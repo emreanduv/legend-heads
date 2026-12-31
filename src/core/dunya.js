@@ -93,8 +93,13 @@ export const DEGER_K = 2.3;
 export const MAAS_HEDEF = { en: [252e6, 60e6], es: [295e6, 15e6], it: [148e6, 12e6], de: [236e6, 12e6], fr: [189e6, 8e6], tr: [110e6, 6e6], nl: [60e6, 5e6], pt: [80e6, 4e6], be: [55e6, 6e6], sc: [55e6, 3e6] };
 export const GELIR_ORAN = { en: .68, es: .65, it: .66, de: .55, fr: .70, tr: .88, nl: .71, pt: .75, be: .86, sc: .63 };
 const MAAS_US = { en: .6, it: .45, de: .4, es: .35, fr: .35, tr: .3 };   // eğri: küçük üs = birkaç dev, geri kalanı çok geride (gerçek dağılım)
-const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6 };
-export const butceK = lk => EKO === 2 ? DEGER_K * (BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
+const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6,
+  /* 4.35: küçük pazarlar büyük liglerden her yaz yüzlerce milyonluk oyuncu alıyor, o para büyük kulüplerin bütçesini şişiriyordu. Oranlar tahmindir (pazarın büyüklüğüne göre). */
+  be: .9, sc: .6, at: .5, gr: .6, br: 1.1, ar: .4, mx: .8, us: .8, co: .25, jp: .35, kr: .3, sa: 1.2, qa: .7, cn: .3, au: .2, eg: .2, ma: .2, za: .15, dz: .15, tn: .12 };
+/* bütün ülkelere tek taban: pazar ne kadar küçük olsa da kulüp bütçesi bu oranın altına inmez, orada da kariyer oynanabilsin.
+   Ölçüm (3 dünya, 10 sezon): Avustralya'da ortanca 1,1 → 4,6 milyon, Güney Afrika'da 0,7 → 4,4; en değerli oyuncu 240-270 milyonda kaldı */
+const BUTCE_TABAN = .9;
+export const butceK = lk => EKO === 2 ? DEGER_K * Math.max(BUTCE_TABAN, BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
 const MAAS_K_VARSAYILAN = 2.5;
 /* üst liglerde her kulübün maaş katsayısı: kulüpler maaş sırasına göre gerçek eğriye oturur */
 function maasKalibre(D) {
@@ -112,12 +117,15 @@ function maasKalibre(D) {
   }
 }
 
+/* yıldız değeri dizi (4.35): bunun üstü yavaş büyür. Gerçekte rekor 250 milyon € (Transfermarkt, Aralık 2026: 250, 220, 200, 200, 200); oyunda on sezonda 450 milyonu geçiyordu */
+const DEGER_DIZ = { 1: 87e6, 2: 200e6 };
 export function degerHesapla(o, lig) {
   let v = 80e6 * Math.exp(-0.045 * (170 - o.ca)) * (EKO === 2 ? DEGER_K : 1);
   const y = o.yas;
   v *= y <= 21 ? 1 + Math.max(0, o.pa - o.ca) / 55 : y <= 27 ? 1 : y <= 30 ? .75 : y <= 32 ? .45 : .2;
   v *= LIG_DEGER[lig] ?? (lig ? (LIG_DEGER[lig.slice(0, 2)] ?? 1) * .6 : 1);
   if (o.mevki === 'KL') v *= .7;
+  if (v > DEGER_DIZ[EKO]) v = DEGER_DIZ[EKO] * Math.pow(v / DEGER_DIZ[EKO], .3);
   return Math.max(25000, yuvarla(v));
 }
 

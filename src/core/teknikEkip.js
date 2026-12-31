@@ -102,13 +102,13 @@ export function ekipKurPostasi(S, yeni) {
 }
 
 /* teknik direktörün isteği: yönetim bütçeye, sınıra ve güvene bakar */
-export function ekIste(S, rol, odak = null) {
+export function ekIste(S, rol, odak = null, aday = null) {   // aday: personel aramasında seçilen kişi (personelPazari.js)
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup]; if (!UYE[rol]) return { ok: false, metin: T('Bilinmeyen görev.', 'Unknown role.') };
   const U = uyeler(K), ek = U.filter(u => u.rol === rol && u.kim === 'menajer').length;
   if (ek >= EK_SINIR[rol]) return { ok: false, metin: T(`Yönetim: bu alanda zaten ${ek} ek eleman aldık; daha fazlası kulübün yapısını aşar.`, `Board: we already added ${ek} extra staff here; more would exceed the club's structure.`) };
   if (rol === 'scout' && !odak?.hedef) return { ok: false, metin: T('Scoutun bakacağı pazarı seç.', 'Choose the scout\'s market.') };
   const p = clamp(Math.round((K.ekip[UYE[rol].alan] ?? 8) - 1 + (hash(K.id + rol + kar.gun) % 4)), 1, 20);
-  const x = { ...kisi(D, K, rol, p, hash(K.id + rol + kar.gun + ek)), kim: 'menajer', istek: kar.gun };
+  const x = { ...kisi(D, K, rol, p, hash(K.id + rol + kar.gun + ek)), ...(aday || {}), kim: 'menajer', istek: kar.gun };
   const yillik = x.maas * 52, guven = kar.iliski?.guven ?? 55;
   if (guven < 30) return { ok: false, metin: T('Yönetim: sonuçlar düzelmeden yeni harcamaya onay vermiyoruz.', 'Board: no new spending until results improve.') };
   if (K.butce < yillik * 3) return { ok: false, metin: T(`Yönetim: bütçe yetmiyor (yıllık maliyet ${paraYazi(yillik)}).`, `Board: the budget does not allow it (annual cost ${paraYazi(yillik)}).`) };

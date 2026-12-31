@@ -38,8 +38,8 @@ export function hocaOkur(D, kar, kid) {
   return duzen || kanat ? { hoca: h.ad, soyad: h.soyad, guc: O.guc, duzen, kanat } : null;
 }
 /* ekol ve kadro üstünlüğü önlemi söndürür (0–1): oturmuş, güçlü takım okunsa da oyununu oynar; yeni ya da zayıf takımı ısırır. fark: rakibin gücü − bizimki.
-   Çarpan 5: önlem 24 oturmuş haftada söner. Hiç değişmeyen 4-3-3, önlem ve ekol açık − ikisi de kapalı, eşli maç, %95 aralık: ilk sezon +0,06 (−0,04…+0,17; 1009), 2-3. sezon +0,00 (−0,07…+0,08; 2012);
-   ev avantajı kapalıyken +0,10 (−0,01…+0,20) ve +0,10 (+0,02…+0,18) puan. */
+   Çarpan 5: önlem 24 oturmuş haftada söner. Hiç değişmeyen 4-3-3, önlem ve ekol açık − ikisi de kapalı, eşli maç, %95 aralık: ilk sezon −0,01 (−0,11…+0,09; 1009), 2-3. sezon +0,04 (−0,04…+0,11; 2012);
+   ev avantajı kapalıyken +0,08 (−0,03…+0,19) ve +0,08 (−0,00…+0,16) puan (diziliş kilitli ölçüm). */
 export const direnc = (kar, tak, fark) => Math.min(1, ekolPay(kar, tak) * 5 + Math.max(0, Math.min(1, -fark / 12)) * 0.5);
 export const onlemAl = (D, kar, kid, tak, fark) => { if (kar?.oturma?.kapali) return null; const o = hocaOkur(D, kar, kid); if (!o) return null; const k = 1 - direnc(kar, tak, fark); return { ...o, guc: o.guc * k, etkisiz: k < 0.25, kadro: ekolPay(kar, tak) * 5 < 0.75 }; };   // kadro: önlemi tek başına ekol değil, kadro üstünlüğüyle birlikte söndürüyor
 /* motora giden önlem (rakibin paketine konur) */

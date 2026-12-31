@@ -14,4 +14,4 @@ export const sira = n => { const k = n % 100; return n + (k >= 11 && k <= 13 ? '
 export const SAYI_EN = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
 /* tarih: '2026-08-14' → "14 Ağustos" / "14 August" */
 export const gunAy = iso => { const d = new Date(iso + 'T12:00:00Z'); return DILK.en ? `${d.getUTCDate()} ${AY[d.getUTCMonth()]}` : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' }); };
-export const paraYazi = v => DILK.en ? (v >= 1e6 ? `€${(v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 1 })}m` : `€${Math.round(v / 1e3)}k`) : (v >= 1e6 ? `${(v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} milyon €` : `${Math.round(v / 1e3)} bin €`);
+export const paraYazi = v => v < 0 ? '−' + paraYazi(-v) : DILK.en ? (v >= 1e6 ? `€${(v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: 1 })}m` : `€${Math.round(v / 1e3)}k`) : (v >= 1e6 ? `${(v / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} milyon €` : `${Math.round(v / 1e3)} bin €`);

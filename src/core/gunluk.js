@@ -45,6 +45,7 @@ import { yonetimSezonSonu } from './yonetim.js';
 import { duzenGunluk, duzenMacSonrasi } from './duzen.js';
 import { scoutHaftalik, agHaftalik } from './scout.js';
 import { macSonrasiCamia, aylikCamia, sezonSonuCamia } from './camia.js';
+import { opsiyonIsle } from './opsiyon.js';
 import { anlasmalariIsle, gozlemleriIsle, sozlesmeUyarisi, kesifRaporu, serbestKalmaHaftalik, payOdemeleri, primOde } from './muzakere.js';
 import { sezonHesap, biletMac } from './finans.js';
 import { ffpAylik, ffpPostalari } from './ffp.js';
@@ -148,6 +149,7 @@ export function gunGec(S, hook = {}) {
   // menajerin dönem dışında anlaştığı transferler: dönem açılınca kadroya katılır
   if (sz.tur === 'serbest') for (const m of anlasmalariIsle(S, yarin)) posta({ kat: 'sd', ...m });
   for (const m of gozlemleriIsle(S, yarin)) posta({ kat: 'sd', ...m });
+  opsiyonIsle(S, yarin);
   for (const m of payOdemeleri(S)) posta(m);
   if (yarin.slice(8) === '01' && !kar.issiz) {                       // ayda bir: Kıta Federasyonu kadro maliyeti oranı (maaş + amortisman / gelir + satış kârı)
     try { const m = ffpAylik(S, yarin); if (m) { posta(m); if (kar.iliski && kar.ffp / 100 > (GELIR_ORAN[String(D.kulupler[kar.kulup]?.lig).slice(0, 2)] ?? 0.7) + 0.1) kar.iliski.guven = clamp(kar.iliski.guven - 3, 0, 100); } } catch (e) { /* */ }   // ligin olağan oranının epey üstündeysek yönetim kızar
@@ -378,9 +380,12 @@ export function sezonSonuHaberleri(S, oz) {
 }
 export function yeniSezonTakvim(S, oz, tr) {
   { const kar0 = S.kariyer, od = kar0?.taksitBildirim; if (od?.length) { delete kar0.taksitBildirim; const ben = kar0.kulup, F = x => paraYazi(x);
-    const ver = od.filter(t => t.alici === ben), al = od.filter(t => t.satan === ben);
-    postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'), metin: T(`Hocam, yeni sezonla birlikte vadesi gelen bonservis taksitleri işlendi.${ver.length ? `\n\nÖdediklerimiz:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}${t.kalan > 1 ? ` (${t.kalan - 1} taksit kaldı)` : ' (son taksit)'}`).join('\n')}` : ''}${al.length ? `\n\nAldıklarımız:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`,
-      `Boss, the transfer instalments due this season have been processed.${ver.length ? `\n\nWe paid:\n${ver.map(t => `• ${t.ad} → ${S.D.kulupler[t.satan]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}${al.length ? `\n\nWe received:\n${al.map(t => `• ${t.ad} ← ${S.D.kulupler[t.alici]?.ad || ''}: ${F(t.tutar)}`).join('\n')}` : ''}`) }); } }
+    const ver = od.filter(t => t.alici === ben && !t.miras), once = od.filter(t => t.alici === ben && t.miras), al = od.filter(t => t.satan === ben), kn = k => S.D.kulupler[k]?.ad || '';
+    const sat = (t, en) => `• ${t.ad} → ${kn(t.satan)}: ${F(t.tutar)}${t.kalan > 1 ? en ? ` (${t.kalan - 1} ${t.kalan === 2 ? 'instalment' : 'instalments'} left)` : ` (${t.kalan - 1} taksit kaldı)` : en ? ' (last instalment)' : ' (son taksit)'}`;
+    const bolum = (L, bas, en) => L.length ? `\n\n${bas}\n${L.map(t => sat(t, en)).join('\n')}` : '', gelen = bas => al.length ? `\n\n${bas}\n${al.map(t => `• ${t.ad} ← ${kn(t.alici)}: ${F(t.tutar)}`).join('\n')}` : '';
+    postaEkle(kar0, { kat: 'yonetim', onem: 1, baslik: T('💳 Bonservis taksitleri', '💳 Transfer instalments'),
+      metin: T(`Hocam, yeni sezonla birlikte vadesi gelen bonservis taksitleri işlendi.${bolum(ver, 'Ödediklerimiz:', false)}${bolum(once, 'Senden önceki alımlar (bütçeyi eksiye düşürürse farkı kulüp karşılar):', false)}${gelen('Aldıklarımız:')}`,
+        `Boss, the transfer instalments due this season have been processed.${bolum(ver, 'We paid:', true)}${bolum(once, 'Signings made before you arrived (if they push the budget below zero, the club covers the difference):', true)}${gelen('We received:')}`) }); } }
   try { for (const m of ffpPostalari(S)) postaEkle(S.kariyer, m); } catch (e) { console.warn('ffp', e); }
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   const ilk = sz.maclar.filter(m => m.zaman).reduce((a, m) => !a || m.zaman < a ? m.zaman : a, '');

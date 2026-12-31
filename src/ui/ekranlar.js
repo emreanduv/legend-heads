@@ -33,6 +33,7 @@ import { ROLLER, personelHazirla, ekipGostergeleri, beklenenPuan } from '../core
 import { bosIsleriTazele, isAktif } from '../core/is.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
+import { taksitOzet } from '../core/opsiyon.js';
 import { ihtiyaclar, kulupDizilisi, ONCELIK, POLITIKA, YONERGE_VARSAYILAN, ilkTaksit, taksitPrim, vadeOrani } from '../core/sd.js';
 import { TV } from '../core/transferVeri.js';
 import { gecmis } from '../core/gecmis.js';
@@ -1135,7 +1136,14 @@ function muzakerePaneli(S, o) {
   const bekl = (kar.anlasmalar || []).find(a => a.pid === o.id);
   if (bekl) return `<div class="pnl tv-pnl"><div class="cap">🤝 Görüşmeler</div><div class="bd"><p>✅ Anlaşma tamam: ${esc(o.soyad)} ${tarihKisa(bekl.gun)} günü ${bekl.kiralik ? 'kiralık olarak ' : ''}kadrona katılacak.</p></div></div>`;
   if (o.kulup === K.id) {
-    if (o.kiralik) return '';
+    if (o.kiralik) {
+      const b = o.kiralik.opsiyon; if (b == null) return ''; const tk = taksitOzet(D, K, b);
+      return `<div class="pnl tv-pnl"><div class="cap">🔁 ${TT('Kiralık · satın alma opsiyonu', 'Loan · option to buy')}</div><div class="bd" data-ceviri="yok">
+      <div class="kv tv-kv"><div><span>${TT('Opsiyon bedeli', 'Option fee')}</span><b>${para(b)}</b></div><div><span>${TT('Piyasa değeri', 'Market value')}</span><b>${para(o.deger)}</b></div><div><span>${TT('Bütçen', 'Your budget')}</span><b>${para(K.butce)}</b></div></div>
+      <p class="dim kucuk-yazi">${TT('Bedel sezon sonuna kadar değişmez. Kullanmazsan oyuncu kulübüne döner; sezonun son üç maçında sportif direktör ayrıca sorar.', 'The fee does not change before the end of the season. If you do not use it he returns to his club; the director of football will ask you during the last three matches.')}</p>
+      <p class="dim kucuk-yazi">💳 ${TT(`3 taksit: şimdi ${para(tk.pesin)}, iki yaz boyunca kalanı; toplam ${para(tk.toplam)}.`, `3 instalments: ${para(tk.pesin)} now, the rest over the next two summers; ${para(tk.toplam)} in total.`)}</p>
+      <div class="row"><button class="btn pri" data-act="opsiyon" data-v="${o.id}:1">${TT('Satın al, peşin', 'Buy, pay now')}</button><button class="btn" data-act="opsiyon" data-v="${o.id}:3">${TT('Satın al, 3 taksit', 'Buy, 3 instalments')}</button></div></div></div>`;
+    }
     const kalan = o.sozlesme.bitis - D.sezon;
     return `<div class="pnl tv-pnl"><div class="cap">✍️ Sözleşme <span>${kalan <= 0 ? 'bu yaz bitiyor' : kalan === 1 ? 'son yılı' : `${kalan} yıl kaldı`}</span></div><div class="bd">
       <div class="kv tv-kv"><div><span>Maaş</span><b>${para(o.sozlesme.maas)}/hf</b></div><div><span>Bitiş</span><b>${o.sozlesme.bitis} yazı</b></div></div>
@@ -1163,18 +1171,20 @@ export function muzakereHtml(S, m) {
     return `${ust}<div class="kv tv-kv"><div><span>Piyasa değeri</span><b>${para(o.deger)}</b></div><div><span>Bütçen</span><b>${para(K.butce)}</b></div></div>
       ${adim('Bonservis teklifi', m.ucret, [['ucret:-10', '−10%'], ['ucret:-2', '−2%'], ['ucret:2', '+2%'], ['ucret:10', '+10%']], para)}
       <div class="mzk-satir"><span>Ödeme</span><div class="mzk-rol">${[[1, 'Peşin'], [2, '2 taksit'], [3, '3 taksit'], [4, '4 taksit']].map(([k, ad]) => `<button class="sp ${(m.taksit || 1) === k ? 'on' : ''}" data-act="mzk" data-v="taksit:${k}">${ad}</button>`).join('')}</div></div>
-      ${(m.taksit || 1) > 1 ? (() => { const r = vadeOrani(S.D, S.D.kulupler[S.kariyer.kulup]), top = Math.round(m.ucret * taksitPrim(m.taksit, r)); return `<p class="dim kucuk-yazi">💳 Şimdi ${para(ilkTaksit(m.ucret, m.taksit))}, kalan ${m.taksit - 1} taksit sonraki sezonların başında. Toplam ${para(top)}: vade farkı yıllık %${(r * 100).toFixed(2).replace('.', ',')} (12 aylık Euribor + kulübümüzün kredi marjı).</p>`; })() : ''}
+      ${(m.taksit || 1) > 1 ? (() => { const r = vadeOrani(S.D, S.D.kulupler[S.kariyer.kulup]), top = Math.round(m.ucret * taksitPrim(m.taksit, r)); return `<p class="dim kucuk-yazi" data-ceviri="yok">${TT(`💳 Şimdi ${para(ilkTaksit(m.ucret, m.taksit))}, kalan ${m.taksit - 1} taksit sonraki sezonların başında. Toplam ${para(top)}: vade farkı yıllık %${(r * 100).toFixed(2).replace('.', ',')} (12 aylık Euribor + kulübümüzün kredi marjı).`, `💳 ${para(ilkTaksit(m.ucret, m.taksit))} now, ${m.taksit === 2 ? 'the other instalment at the start of next season' : `the other ${m.taksit - 1} instalments at the start of the following seasons`}. ${para(top)} in total: ${(r * 100).toFixed(2)}% interest a year (12-month Euribor + our club's credit margin).`)}</p>`; })() : ''}
       ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Teklifi gönder</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
   }
   const ister = m.asama === 'uzat' ? Math.max(o.sozlesme.maas, 0) : MZ.istenenMaas(D, o, K);
-  return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi">${m.kiralik ? 'Kiralık: sezon sonuna kadar, maaşını sen ödersin.' : `Bonservis: ${para(m.ucret)}${(m.taksit || 1) > 1 ? ` · ${m.taksit} taksit, peşinat ${para(ilkTaksit(m.ucret, m.taksit))}` : ''} (kulübüyle anlaşıldı)`} · Beklediği rol: ${esc(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1])}</p>` : `<p class="dim kucuk-yazi">Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.</p>`}
+  return `${ust}${m.asama === 'sozlesme' ? `<p class="dim kucuk-yazi" data-ceviri="yok">${m.kiralik ? TT('Kiralık: sezon sonuna kadar, maaşını sen ödersin.', 'Loan: until the end of the season, you pay his wages.') : TT(`Bonservis: ${para(m.ucret)}${(m.taksit || 1) > 1 ? ` · ${m.taksit} taksit, peşinat ${para(ilkTaksit(m.ucret, m.taksit))}` : ''} (kulübüyle anlaşıldı)`, `Fee: ${para(m.ucret)}${(m.taksit || 1) > 1 ? ` · ${m.taksit} instalments, ${para(ilkTaksit(m.ucret, m.taksit))} now` : ''} (agreed with his club)`)} · ${TT('Beklediği rol', 'Role he expects')}: ${esc(cevAd(MZ.ROLLER.find(r => r[0] === MZ.beklenenRol(D, o, K))[1]))}</p>` : `<p class="dim kucuk-yazi" data-ceviri="yok">${TT(`Şu anki maaşı ${para(o.sozlesme.maas)}/hf · sözleşmesi ${o.sozlesme.bitis} yazında bitiyor.`, `Current wage ${para(o.sozlesme.maas)}/wk · contract ends in summer ${o.sozlesme.bitis}.`)}</p>`}
     ${adim('Haftalık maaş', m.maas, [['maas:-10', '−10%'], ['maas:-2', '−2%'], ['maas:2', '+2%'], ['maas:10', '+10%']], v => para(v) + '/hf')}
+    ${m.kiralik && m.ops ? (m.ops.bedel != null ? `<div class="mzk-satir" data-ceviri="yok"><span>${TT('Satın alma opsiyonu', 'Option to buy')}</span><div class="mzk-rol"><button class="sp ${m.opsiyon ? '' : 'on'}" data-act="mzk" data-v="opsiyon:0">${TT('Yok', 'None')}</button><button class="sp ${m.opsiyon ? 'on' : ''}" data-act="mzk" data-v="opsiyon:1">${para(m.ops.bedel)}</button></div></div>
+    <p class="dim kucuk-yazi" data-ceviri="yok">${m.opsiyon ? TT(`Şimdi ${para(m.ops.kira)} kiralama bedeli ödersin; sezon sonuna kadar ${para(m.ops.bedel)} karşılığında satın alabilirsin.`, `You pay a ${para(m.ops.kira)} loan fee now and can buy him for ${para(m.ops.bedel)} until the end of the season.`) : TT('Opsiyonsuz kiralıkta oyuncu sezon sonunda kulübüne döner.', 'Without an option he returns to his club at the end of the season.')}</p>` : m.ops.neden ? `<p class="dim kucuk-yazi" data-ceviri="yok">🔁 ${esc(m.ops.neden)}</p>` : '') : ''}
     ${m.kiralik ? '' : adim('Süre', m.yil, [['yil:-1', '−'], ['yil:1', '+']], v => `${v} yıl`)}
     ${m.kiralik ? '' : `${adim('İmza parası', m.imza || 0, [['imza:-1', '−'], ['imza:1', '+']], v => v ? para(v) : 'Yok')}
     <div class="mzk-satir"><span>Serbest kalma bedeli</span><div class="mzk-rol">${MZ.SK_SEC.map(([k, ad]) => `<button class="sp ${(m.sk || 0) === k ? 'on' : ''}" data-act="mzk" data-v="sk:${k}">${ad}</button>`).join('')}</div></div>
     <div class="mzk-satir"><span>Maç primi</span><div class="mzk-rol">${MZ.PRIM_SEC.map(([k, ad]) => `<button class="sp ${(m.prim || 0) === k ? 'on' : ''}" data-act="mzk" data-v="prim:${k}">${ad}</button>`).join('')}</div></div>`}
     ${m.asama === 'sozlesme' ? `<div class="mzk-satir"><span>Rol</span><div class="mzk-rol">${MZ.ROLLER.map(([k, ad]) => `<button class="sp ${m.rol === k ? 'on' : ''}" data-act="mzk" data-v="rol:${k}">${ad}</button>`).join('')}</div></div>` : ''}
-    <p class="dim kucuk-yazi">Menajerinin ilk isteği: ${para(ister)}/hf civarı.</p>
+    <p class="dim kucuk-yazi" data-ceviri="yok">${TT(`Menajerinin ilk isteği: ${para(ister)}/hf civarı.`, `His agent's first demand: about ${para(ister)}/wk.`)}</p>
     ${msj}<div class="row"><button class="btn pri" data-act="mzk" data-v="gonder">📨 Sözleşmeyi teklif et</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
 }
 function tavsiyePaneli(S, o) {

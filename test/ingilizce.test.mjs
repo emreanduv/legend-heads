@@ -14,4 +14,8 @@ for (const [a, b] of [['🏆 Şampiyon: Milano Siyah-Mavi', '🏆 Champions: Mil
 for (const [k, v] of Object.entries(EN)) assert.ok(typeof v === 'string' && v.length, 'boş çeviri: ' + k);
 { const { baskaDilde, DILK } = await import('../src/core/metin.js'), tr = 'Patron, sağlık ekibinden haber var. Oyuncu bir hafta yok, yerine bir isim bul.', en = 'Boss, news from the medical team. Your player is out for a week.';
   DILK.en = true; assert.ok(baskaDilde(tr) && !baskaDilde(en) && !baskaDilde('') && !baskaDilde(null)); DILK.en = false; assert.ok(baskaDilde(en) && !baskaDilde(tr)); }
+/* İngilizcede tutarın bini "k", milyonu "m": "B" milyar okunur; Türkçede bin "B", milyon "M" kalır */
+{ const { DILK } = await import('../src/core/metin.js'), { para, haftalik } = await import('../src/ui/parca.js');
+  DILK.en = true; assert.deepEqual([275e3, 4.7e6, 23e6, 9500].map(para), ['€275k', '€4.7m', '€23m', '€9,500']); assert.equal(metinCevir(haftalik(22e3)), '€22k/wk'); assert.equal(metinCevir(haftalik(1.2e6)), '€1.2m/wk');
+  DILK.en = false; assert.deepEqual([275e3, 4.7e6].map(para), ['€275 B', '€4,7 M']); }
 console.log('İngilizce ad testi tamam');

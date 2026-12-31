@@ -77,6 +77,8 @@ const g0 = FN.gorusmeDurumu(S); if (!g0.acik) throw new Error('görüşme açık
 if (g0.hedef <= 1 && !FN.yonetimleGorus(S, 'yukari').hata) throw new Error('şampiyonluk hedefi yükseltilemez');
 const y = FN.yonetimleGorus(S, 'asagi'); if (y.hata || S.kariyer.sezon.beklenti[ben] !== Math.min(g0.n - 3, g0.hedef + 2)) throw new Error('görüşme hedefi');
 if (!FN.yonetimleGorus(S, 'yukari').hata) throw new Error('ikinci görüşme engellenmeli');
+// eksi bütçede de "arttı" artırır, "azaldı" azaltır
+for (const [yon, bek] of [['yukari', -14e6], ['asagi', -25e6]]) { delete S.kariyer.sezon.yonetimGorusme; S.kariyer.sezon.beklenti[ben] = 6; const b = K.butce; K.butce = -20e6; if (FN.yonetimleGorus(S, yon).hata || K.butce !== bek) throw new Error(`eksi bütçe ${yon}: ${K.butce}`); K.butce = b; }
 const h = FN.sezonHesap(S); console.log('finans: hafta', h.hafta, 'maaş', h.gider.maas, 'alım', h.gider.alim, 'satış', h.gelir.satis);
 // gençler: forma süresi gelişimi hızlandırır; scout keşif raporu
 const EV = await import('../src/core/evrim.js');

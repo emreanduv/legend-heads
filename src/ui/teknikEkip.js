@@ -1,9 +1,10 @@
 /* 👥 Teknik ekip: baş isimler + altlarındaki ekip (scout ağı ve pazarları, ek kondisyoner/fizyo/antrenör).
    Asgari ekibi kulüp kurar; teknik direktör scoutun pazarını değiştirir, ek eleman ister, kendi istediğini gönderebilir. */
 import { esc } from './parca.js';
-import { T, paraYazi } from '../core/metin.js';
+import { T, C, paraYazi } from '../core/metin.js';
 import { personelHazirla, ROLLER } from '../core/ekip.js';
 import { UYE, ODAK, uyeler, asgari, odakAdi } from '../core/teknikEkip.js';
+import { OZ, ara, basMaliyet, ekOlur } from '../core/personelPazari.js';
 import * as ML from '../core/milli.js';
 import * as MT from '../core/millitakim.js';
 
@@ -27,8 +28,16 @@ export function teknikEkipEkran(S, UI) {
     ${UI.bildirim ? `<div class="bildirim">${esc(UI.bildirim)}</div>` : ''}
     <p class="dim kucuk-yazi">${T('Asgari ekibi başkan, yönetim ve sportif direktör kurar; scoutları pazarlara SD dağıtır. İnce işçilik sende: bir scoutun pazarını değiştir, gerek görürsen ek eleman iste. Ek kondisyoner, fizyoterapist ya da antrenör o alanı güçlendirir (en çok +2). Her scout her pazartesi kendi pazarından rapor yazar.', 'The chairman, board and director of football set up the minimum staff, and the DoF assigns scouts to markets. The fine-tuning is yours: change a scout\'s market or ask for extra staff. An extra fitness coach, physio or coach strengthens that area (up to +2). Every scout files reports from his market each Monday.')}</p>`;
   UI.bildirim = null;
+  const oz = OZ[F.oz] ? F.oz : 'kondisyon', min = +(F.ozMin || 15), bulunan = ara(S, oz, min), rolAd = ROLLER[OZ[oz].rol].ad;
+  const pazar = `<div class="pnl"><div class="cap">🔎 ${T('Özelliğe göre personel ara', 'Search staff by attribute')} <span>${bulunan.length}</span></div><div class="bd"><div class="ara-f">
+      <label>${T('Özellik', 'Attribute')}${sec('data-tef', 'oz', oz, Object.keys(OZ).map(k => [k, `${OZ[k].ikon} ${OZ[k].ad()}`]))}</label>
+      <label>${T('En az', 'At least')}${sec('data-tef', 'ozMin', min, [8, 10, 12, 13, 14, 15, 16, 17, 18].map(n => [n, `${n}/20`]))}</label></div>
+      <p class="dim kucuk-yazi">${T(`Bu özellik şu görevde işe yarar: ${rolAd}. Şu anki isim ${P[OZ[oz].rol].ad}, ${P[OZ[oz].rol].puan}/20. Adaylar Temmuz ve Ocak aylarında yenilenir.`, `This attribute matters for the role: ${C(rolAd)}. In charge now: ${P[OZ[oz].rol].ad}, ${P[OZ[oz].rol].puan}/20. Candidates change every July and January.`)}</p></div>
+      <div class="tw"><table class="lt pz-t"><tbody>${bulunan.slice(0, 12).map(a => `<tr${a.gelir ? '' : ' class="dim"'}><td><b>${esc(a.ad)}</b> <span class="dim">${a.yas}</span><div class="dim kucuk-yazi">${Object.keys(OZ).filter(k => k !== oz).map(k => `${OZ[k].ad()} ${a.oz[k]}`).join(' · ')}</div>
+        ${a.gelir ? `<div class="row"><button class="btn kucuk pri" data-act="pzBas" data-v="${a.id}:${oz}">${T('Göreve getir', 'Put in charge')} · ${paraYazi(basMaliyet(S, a, oz))}</button>${ekOlur(oz) ? `<button class="btn kucuk" data-act="pzEk" data-v="${a.id}:${oz}">${T('Ek eleman', 'Extra staff')} · ${paraYazi(a.maas * 52)}</button>` : ''}</div>` : `<div class="kucuk-yazi">${T('Daha büyük bir kulüp bekliyor', 'Waiting for a bigger club')}</div>`}</td><td class="c"><b>${a.oz[oz]}</b></td></tr>`).join('') || `<tr><td class="dim">${T('Bu ölçüde aday yok; alt sınırı düşür.', 'No candidate at this level; lower the minimum.')}</td></tr>`}</tbody></table></div></div>`;
   return `${ust}
     <div class="pnl"><div class="cap">🧭 ${T('Baş isimler', 'Heads of department')}</div><div class="tw"><table class="lt"><tbody>${bas}</tbody></table></div></div>
+    ${pazar}
     <div class="pnl">${['scout', 'kondisyoner', 'fizyo', 'antrenor'].map(grup).join('')}</div>
     <div class="pnl"><div class="cap">➕ ${T('Ek eleman iste', 'Request extra staff')}</div><div class="bd"><div class="ara-f">
       <label>${T('Görev', 'Role')}${sec('data-tef', 'rol', F.rol, Object.keys(UYE).map(r => [r, `${UYE[r].ikon} ${UYE[r].ad()}`]))}</label>${istekHedef}</div>

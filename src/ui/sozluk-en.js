@@ -482,7 +482,7 @@ export const KALIP = [
   [/^Lig aşaması (\d+)\.$/, (m, n) => `League phase: ${sira(+n)}`], [/^Şampiyon: (.+)$/, (m, k) => `Champions: ${kulupEn(k) ?? k}`],
   [/^Sıradaki: (.+)$/, (m, a) => `Next: ${tam(a)}`], [/^Son (\d+)$/, (m, n) => `Last ${n}`], [/^Lig aşaması (\d+)\. maç$/, (m, n) => `League phase match ${n}`],
   [/^(\d+)\. sıra$/, (m, n) => `${sira(+n)} place`], [/^(\d+)\. sıradayız$/, (m, n) => `We're ${sira(+n)}`],
-  [/^€([\d.,]+) ?([MB])?\/hf$/, (m, v, u) => `€${v}${u === 'B' ? 'K' : u || ''}/wk`], [/^€([\d.,]+) B$/, (m, v) => `€${v}K`],
+  [/^€([\d.,]+[mk]?)\/hf$/, (m, v) => `€${v}/wk`],
   [/^Otomatik kaydedildi · Otomatik kayıt (\d+)$/, (m, n) => `Autosaved · Autosave ${n}`],
   [/^((?:KL|SĞB|SLB|STP|DOS|MOS|OOS|SĞO|SLO|SĞK|SLK|SF)(?: (?:KL|SĞB|SLB|STP|DOS|MOS|OOS|SĞO|SLO|SĞK|SLK|SF))*)$/, (m, a) => a.split(' ').map(x => MEVKI_EN[x]).join(' ')],
   [/^(\d+)\. sıra · (\d+) puan$/, (m, a, b) => `${sira(+a)} · ${b} pts`],

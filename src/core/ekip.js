@@ -1,5 +1,5 @@
 /* Teknik ekip: yardımcı antrenör, antrenörler, kondisyoner, fizyoterapist (sağlık ekibi), baş scout ve sportif direktör.
-   Bu kişileri teknik direktör (kullanıcı) seçmez; başkan, yönetim ve sportif direktör kulübün hedefleri, bütçesi,
+   Teknik direktör isterse personel aramasından kendi adayını getirir (personelPazari.js); istemezse başkan, yönetim ve sportif direktör kulübün hedefleri, bütçesi,
    sezon içi gidişat (sakatlık yükü, maç sonlarında düşen kondisyon, transferde isabet) ve kulübün gerçek dünyadaki
    gidişatına göre işe alır ya da yollarını ayırır. Adlar kurmacadır. */
 import { rng, hash, clamp } from './rng.js';
@@ -31,6 +31,7 @@ export function personelHazirla(D, K) {
   const P = K.personel ||= {};
   for (const [rol, R] of Object.entries(ROLLER)) {
     if (P[rol] && P[rol].puan === K.ekip[R.alan]) continue;
+    if (P[rol]?.kim === 'menajer') { P[rol].puan = K.ekip[R.alan]; continue; }   // teknik direktörün seçtiği kişi: puanı oynasa da adı değişmez
     P[rol] = { ...kisiUret(D, K, rol, K.ekip[R.alan], hash(K.id + rol + (P[rol]?.ad || ''))), bas: P[rol]?.bas ?? D.sezon };
     { const g = K.gercekAtandi ||= {}, ad = rol === 'sd' ? K.yonetim?.sd : K.yonetim?.ekip?.[rol]?.[0];   // kulübün gerçek ekibi (Vikipedi), türetilmiş adla; ilk atamada
       if (ad && !g[rol]) { P[rol].ad = ad; P[rol].gercek = 1; g[rol] = 1; } }
@@ -108,6 +109,7 @@ export function ekipDegerlendir(S, donem, { gm = GM_, posta = null } = {}) {
   };
   for (const [rol, R] of Object.entries(ROLLER)) {
     const eski = K.personel[rol], p = eski.puan;
+    if (eski.kim === 'menajer' && eski.bas >= D.sezon) continue;   // yönetim, teknik direktörün bu sezon seçtiği kişiye dokunmaz
     if (sinir[rol] === `${D.sezon}-${donem === 'yaz' ? 'yaz' : 'ic'}`) continue;   // aynı dönemde bir kez
     let yeni = null, gerekce = '';
     if (neden[rol] && (p < bek + 3 || kotuGidiyor)) {        // sorun var: daha iyisi
