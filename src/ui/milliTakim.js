@@ -78,7 +78,7 @@ export function milliYeniEkran(D, UI) {
   <div class="grid g2">
     <div class="pnl"><div class="cap">🏳️ ${T('Ülkeni seç', 'Pick your nation')}</div><div class="tw mt-kadro"><table class="lt mt-tb"><tbody>${L.map(satir).join('')}</tbody></table></div></div>
     <div class="pnl"><div class="cap">✍️ ${T('Göreve başla', 'Take the job')}</div><div class="bd">
-      ${sec ? `<p style="font-size:20px">${U(sec)}</p>` : `<p class="dim">${T('Soldan bir ülke seç.', 'Pick a nation from the list.')}</p>`}
+      ${sec ? `<p style="font-size:calc(20px*var(--yazi))">${U(sec)}</p>` : `<p class="dim">${T('Soldan bir ülke seç.', 'Pick a nation from the list.')}</p>`}
       <label class="alan${UI.adUyari ? ' hata' : ''}"><span>${T('Menajer adı', 'Manager name')}</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd || '')}" placeholder="${T('Adınız ve soyadınız', 'Your full name')}" autocomplete="name"></label>
       <button class="btn pri buyuk" data-act="baslat" ${sec ? '' : 'disabled'}>✔ ${sec ? esc(T(`${MT.ulkeAd(sec)} ile göreve başla`, `Start with ${MT.ulkeAd(sec)}`)) : T('Göreve başla', 'Start')}</button>
     </div></div>

@@ -12,15 +12,15 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.36.0';
+export const SURUM = '4.36.1';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
 
 /* ekran → [başlık, ipucu] (TR, EN) */
 const IPUCU = {
-  genel: [['🏠 Genel bakış', 'Kulübünün özeti burada. Devam bir sonraki olaya kadar, ⏩ Maça kadar maç gününe kadar götürür. Maç günü gelince Maça çık · izle ile sahaya çıkarsın. Kendi sahanda tribün takımını iter: dolu ve büyük stat, iyi iç saha formu daha çok. Hepsini yardımcıya bırakırsan Devam seni doğrudan sıradaki resmî maça götürür. 🔎 ile her ekrandan arama yapılır; yazılarda geçen oyuncu ve kulüp adlarına dokunabilirsin.'],
-    ['🏠 Overview', 'Your club at a glance. Continue moves to the next event, ⏩ To match day jumps to match day. On match day use Kick off · watch to go to the pitch. At home the crowd lifts your team: more so in a big, full stadium and on a good home run. Leave it all to your assistant and Continue takes you straight to the next competitive match. Use 🔎 to search from any screen; player and club names in the text can be tapped.']],
+  genel: [['🏠 Genel bakış', 'Kulübünün özeti burada. Devam bir sonraki olaya kadar, ⏩ Maça kadar maç gününe kadar götürür. Maç günü gelince Maça çık · izle ile sahaya çıkarsın. Kendi sahanda tribün takımını iter: dolu ve büyük stat, iyi iç saha formu daha çok. Hepsini yardımcıya bırakırsan Devam seni doğrudan sıradaki resmî maça götürür. ⏱ Otomatik devam yalnız burada ve oyunun kendi açtığı ekranlarda sayar; kendi açtığın ekranda acele ettirmez. 🔎 ile her ekrandan arama yapılır; yazılarda geçen oyuncu ve kulüp adlarına dokunabilirsin.'],
+    ['🏠 Overview', 'Your club at a glance. Continue moves to the next event, ⏩ To match day jumps to match day. On match day use Kick off · watch to go to the pitch. At home the crowd lifts your team: more so in a big, full stadium and on a good home run. Leave it all to your assistant and Continue takes you straight to the next competitive match. ⏱ Auto-continue only counts here and on screens the game opens itself; it never rushes you on a screen you opened. Use 🔎 to search from any screen; player and club names in the text can be tapped.']],
   kadro: [['👕 Kadro', 'Oyuncuya dokununca kartı açılır: özellikler, form, kondisyon, sözleşme. Kadro dışı ve sakat oyuncular rozetle görünür.'],
     ['👕 Squad', 'Tap a player to open his card: attributes, form, fitness and contract. Players out of the squad or injured carry a badge.']],
   taktik: [['📋 Taktik', 'Üçlü, dörtlü ve beşli savunmanın 34 dizilişi burada. Sahada bir oyuncuya, sonra gideceği yere dokun. Asistan kursun dersen kadroyu form, kondisyon ve morale göre kurar. Takım talimatlarında tempo, genişlik, savunma hattı ve pas tarzını seçersin; Otomatik\'te yardımcın rakibe göre karar verir. Taktik alışkanlığı takımın bu düzeni ne kadar bildiğini gösterir; aynı taktikte kaldıkça oturur. Oturmuş dizilişte ısrar ettikçe ekolün büyür ve rakip hocaların sana özel önlemi işlemez olur. Yüksek pres hattı öne taşır ama arkada boşluk bırakır ve yorar. Maç planında önde ya da gerideyken ne yapılacağını önceden söyler, ikinci bir taktik saklarsın. Değişiklik kuralları yorgun orta sahayı, notu düşük forveti ve sarı kartlı savunmacıyı dakikası gelince çıkarır; istersen önce sana sorar. Oyuncunun sayfasında rol seç: Box-to-box orta saha iki ceza sahası arasında koşar, İleri uç önde bekler.'],
@@ -159,7 +159,7 @@ export async function puanVer() {
 /* verilerimi sil: kayıtlar, ayarlar, rehber; satın alma (Tam Sürüm) korunur, mağazadan geri yüklenebilir */
 export async function verileriSil() {
   try { for (const k of Object.keys(localStorage)) if (/^cbm/.test(k) && k !== 'cbm.tam') localStorage.removeItem(k); } catch { /* */ }
-  try { localStorage.removeItem('mranduv_ses_ayar'); } catch { /* */ }   // G150: ses ayarları varsayılana (hepsi açık) döner
+  try { localStorage.removeItem('mranduv_ses_ayar'); localStorage.removeItem('mranduvYaziBoyutu'); window.YaziBoyutu?.uygula(); } catch { /* */ }   // G150: ses ayarları varsayılana (hepsi açık) döner
   try { sessionStorage.clear(); } catch { /* */ }
   try { window.GrafikAyar?.ayarla('oto'); } catch { /* */ }
   await depoTemizle();
