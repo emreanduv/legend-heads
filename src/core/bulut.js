@@ -23,12 +23,14 @@ async function sik(metin) {
 }
 async function ac(z, b) {
   const ham = Uint8Array.from(atob(b), c => c.charCodeAt(0));
-  if (!z) return decodeURIComponent(escape(String.fromCharCode.apply(null, ham)));
+  if (!z) return new TextDecoder().decode(ham);   // fromCharCode.apply büyük kayıtta (16 MB) yığını taşırıyordu: eski iPhone'da iCloud kaydı okunamıyordu
   const akis = new Blob([ham]).stream().pipeThrough(new DecompressionStream('gzip'));
   return await new Response(akis).text();
 }
 
 let yaziyor = false, sonYazim = 0;
+/* iCloud cevap vermezse bekleme biter: yoksa "yazıyor" açık kalıyor, o oturumda bir daha yazılmıyordu */
+const sureli = (p, ms = 30000) => { let z; return Promise.race([p, new Promise((_, h) => { z = setTimeout(() => h(new Error('iCloud süre doldu')), ms); })]).finally(() => clearTimeout(z)); };
 /* son kaydı iCloud'a yaz. paket: { kariyer, dunya, kaynak }, meta: kayıt bilgisi (kulüp, sezon, hafta…) */
 export async function bulutYaz(paket, meta, zorla = false) {
   const P = eklenti(); if (!P || !bulutAcik() || yaziyor) return false;
@@ -37,8 +39,8 @@ export async function bulutYaz(paket, meta, zorla = false) {
   try {
     const t = paket.kariyer?._t || Date.now();
     const { z, b } = await sik(JSON.stringify(paket));
-    await P.yaz({ ad: DOSYA, veri: b });
-    await P.yaz({ ad: BILGI, veri: btoa(unescape(encodeURIComponent(JSON.stringify({ t, z, cihaz: cihazKimligi(), meta }))) ) });
+    await sureli(P.yaz({ ad: DOSYA, veri: b }));
+    await sureli(P.yaz({ ad: BILGI, veri: btoa(unescape(encodeURIComponent(JSON.stringify({ t, z, cihaz: cihazKimligi(), meta }))) ) }));
     sonYazim = Date.now(); return true;
   } catch (e) { console.warn('iCloud yazılamadı', e); return false; } finally { yaziyor = false; }
 }

@@ -11,6 +11,7 @@ import { basinKur, basinUygula } from '../src/core/basin.js';
 import { gunAl } from '../src/core/takvim.js';
 import { takimMorali, moralYazi } from '../src/core/iliski.js';
 import { trKayitlari } from '../src/core/arsiv.js';
+import { kopukMu } from '../src/core/kayit.js';
 const SEZON = +(process.argv[2] || 2);
 const D = dunyaUret(11, T); altLigKur(D);
 const kid = D.ligler.tr.kulupler[3];
@@ -19,6 +20,7 @@ S.kariyer.sezon = SZ.serbestKur(D, 'tr', kid, 77); kupalariKur(S.kariyer.sezon, 
 takvimHazirla(S, { yeniKariyer: true });
 const hata = [];
 const kontrol = (kosul, mesaj) => { if (!kosul) hata.push(mesaj); };
+const tutuyor = yer => { S.kariyer.sezon.tur = 'serbest'; const x = kopukMu(S.kariyer, D); kontrol(!x, `sağlam kariyer kopuk sayıldı (${yer}): kariyer ${S.kariyer.gun}, dünya ${D.bugun}`); };   // eski, numarasız kayıt denetimi yanlış alarm vermesin
 const t0 = Date.now();
 for (let s = 0; s < SEZON; s++) {
   const kar = S.kariyer, sz = kar.sezon; let gun = 0, mac = 0, guard = 0;
@@ -41,7 +43,7 @@ for (let s = 0; s < SEZON; s++) {
     const kisOnce = sz.kis;
     const yeni = gunGec(S, { kis: () => kisDonemi(S, [], { canli: true }) });
     if (!kisOnce && sz.kis) { console.log(`  kış dönemi açıldı ${kar.gun}: pencere ${D.pencere?.bas}–${D.pencere?.son}`); kontrol(!!D.pencere, 'kış dönemi canlı açılmadı'); }
-    gun++;
+    gun++; tutuyor('gün');
   }
   // sezon sonunda kalan günler
   SZ.ilerle(sz, D);
@@ -59,7 +61,7 @@ for (let s = 0; s < SEZON; s++) {
   for (const p of ['yaz', 'kis']) { const L = trKayitlari(D).filter(x => x.s === D.sezon && x.p === p && !x.sb), g = new Set(L.map(x => x.g)); if (L.length) { console.log(`  ${p} dönemi: ${L.length} transfer, ${g.size} farklı gün, son gün ${L.filter(x => x.g === [...g].sort().at(-1)).length}`); kontrol(g.size >= (p === 'yaz' && s === 0 ? 1 : 5), `${p} transferleri günlere yayılmadı (${g.size} gün)`); } }
   kontrol(!D.pencere, 'sezon sonunda dönem açık kaldı');
   const { tr } = yeniSezon(S, oz, { yeniKulup: oz.kovuldu ? oz.teklifler[0] : null, canli: true });
-  yeniSezonTakvim(S, oz, tr);
+  yeniSezonTakvim(S, oz, tr); tutuyor('yeni sezon');
   kontrol(!!D.pencere && S.kariyer.gun === D.pencere.bas, `yaz dönemi canlı açılmadı (gün ${S.kariyer.gun})`);
   console.log(`  sezon sonu: ${oz.benim.sira}. · ${oz.karar}`);
 }

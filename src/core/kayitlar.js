@@ -54,12 +54,13 @@ export function bosYuva(l) { const dolu = new Set(l.filter(x => x.tur !== 'oto' 
 function yeniId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* anlık görüntü → yuva; meta: liste satırında gösterilenler */
-export async function yuvaYaz({ id, ad, tur, yuva }, paket, meta) {
+/* tasabilir: 10 yuva doluysa "yuvaya sığmayan" olarak yazılır (kopuk kariyerin kopyası için) */
+export async function yuvaYaz({ id, ad, tur, yuva, tasabilir }, paket, meta) {
   const l = await kayitListesi(); let sahibi = null;
   if (tur !== 'oto') {
     const eski = id && l.find(x => x.id === id);
     yuva ??= eski?.yuva ?? bosYuva(l);   // yuvasız eski kayıt yeniden kaydedilince boş bir yuvaya geçer
-    if (yuva == null && !eski) return { dolu: true };   // 10 yuva dolu: önce birini seç ya da sil
+    if (yuva == null && !eski && !tasabilir) return { dolu: true };   // 10 yuva dolu: önce birini seç ya da sil
     sahibi = yuva != null && l.find(x => x.tur !== 'oto' && x.yuva === yuva && x.id !== id);
   }
   id ||= yeniId();

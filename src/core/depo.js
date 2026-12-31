@@ -4,6 +4,8 @@ const DB = 'cbm4', ST = 'kv';
 const SURE = 30000;   // bu sürede bitmeyen işlem iptal edilir: tek takılan yazma sıradaki bütün kayıtları bekletmesin
 let baglanti = null;
 const bellek = new Map();
+/* son yazma hatasının adı: uyarı nedenine göre konuşur (yer yok mu, başka bir şey mi) */
+export const sonHata = { ad: null };
 function ac() {
   if (baglanti) return baglanti;
   const b = baglanti = new Promise((res) => {
@@ -23,15 +25,17 @@ async function islem(kip, f, sure = SURE) {
   for (let deneme = 0; deneme < 2; deneme++) {
     const db = await ac(); if (!db) return { ok: false };
     const r = await new Promise((res) => {
-      let t, q, z; const bit = r => { clearTimeout(z); res(r); }, iptal = son => { try { t.abort(); } catch (e) { /* bitmiş */ } bit({ ok: false, son }); };
-      try { t = db.transaction(ST, kip); } catch (e) { return bit({ ok: false }); }   // kapanmış bağlantı
+      let t, q, z; const bit = r => { clearTimeout(z); res(r); }, iptal = son => { try { t.abort(); } catch (e) { /* bitmiş */ } bit({ ok: false, son, ad: 'sure' }); };
+      try { t = db.transaction(ST, kip); } catch (e) { return bit({ ok: false, ad: e.name }); }   // kapanmış bağlantı
       t.oncomplete = () => bit({ ok: true, v: q?.result ?? null });
-      t.onerror = t.onabort = () => bit({ ok: false, son: t.error?.name === 'QuotaExceededError' });
+      t.onerror = t.onabort = () => bit({ ok: false, son: t.error?.name === 'QuotaExceededError', ad: t.error?.name || 'kesildi' });
       z = setTimeout(iptal, sure, true);
-      try { q = f(t.objectStore(ST)); } catch (e) { iptal(true); }
+      try { q = f(t.objectStore(ST)); } catch (e) { try { t.abort(); } catch (e2) { /* bitmiş */ } bit({ ok: false, son: true, ad: e.name }); }
     });
-    if (r.ok || r.son) return r;
-    baglanti = null; try { db.close(); } catch (e) { /* kapalı */ }
+    if (!r.ok) { sonHata.ad = r.ad; console.warn('depo', kip, r.ad, deneme + 1); }
+    if (r.ok) return r;
+    baglanti = null; try { db.close(); } catch (e) { /* kapalı */ }   // süre dolunca da bırakılır: takılan bağlantıda kalınırsa sonraki her kayıt da takılıyordu
+    if (r.son) return r;
   }
   return { ok: false };
 }
