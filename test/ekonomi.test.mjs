@@ -31,4 +31,7 @@ assert.equal(menajerDevri(10e6, 10e6), 3.5e6); assert.equal(menajerDevri(110e6, 
     const f = dene(tarz, Math.round(z.bedel - yazlik * oran * 1.2), t); assert.ok(!f || f.pid !== z.pid, 'üst sınırdan çok eksikse alınmaz'); }
   assert.ok(yildiz >= 3 && yardim >= 3, `yıldız ${yildiz}, yardım ${yardim}`);
   const K = D0.kulupler[id]; K.butce = yazlik; const dar = gorusmeTutar(K, 'yukari'); assert.ok(Math.abs(dar - yazlik * 0.3) < 5e5, 'olağan kasada %30'); K.butce = yazlik * 20; assert.equal(ekEsas(K), yazlik * 1.5); assert.ok(gorusmeTutar(K, 'yukari') < dar * 1.6 && gorusmeTutar(K, 'asagi') < dar * 1.6, 'dolu kasada katlanmaz'); }
+// Türkiye'nin en güçlü kulübü şampiyon olsa ve kasada 300 milyon biriktirse de yeni sezon bütçesi lig ortancasının 8 katını geçmez; kasası boş kalan da yazlık bütçesini alır
+{ const D4 = dunyaUret(7, (await import('../src/data/turetilmis.js')).default), tr = [...D4.ligler.tr.kulupler].sort((x, y) => kulupGucu(D4, y) - kulupGucu(D4, x)), kat = kasa => { const X = structuredClone(D4); X.kulupler[tr[0]].butce = kasa; kulupleriGuncelle(X, { tr }, rng(3), tr[0]); const v = tr.map(k => X.kulupler[k].butce).sort((x, y) => x - y); return X.kulupler[tr[0]].butce / v[v.length >> 1]; };
+  const [bos, dolu] = [kat(0), kat(300e6)]; console.log(`ortancanın katı: boş kasa ${bos.toFixed(1)}, 300 milyon ${dolu.toFixed(1)}`); assert.ok(dolu > bos + 1 && dolu < 8, `${bos} → ${dolu}`); assert.ok(bos > 2); }
 console.log(`ekonomi testi tamam · yıldız ${dg(190) / 1e6} M · ortanca ${ilk / 1e6} → ${med('en') / 1e6} M`);
