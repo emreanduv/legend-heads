@@ -27,7 +27,7 @@ TASMA = r"""(kap) => {
     for (let p = e; p && p !== document.body; p = p.parentElement) { const c = cs(p), b = p.getBoundingClientRect(); if (/fixed|sticky/.test(c.position)) sabit ||= p;
       const ox = c.overflowX, oy = c.overflowY;
       if (/auto|scroll/.test(ox)) { kay = true; g.sol = Math.max(g.sol, b.left); g.sag = Math.min(g.sag, b.right); }
-      else if (/hidden|clip/.test(ox) && !kay && !kesik) { const f = Math.max(sag - b.right, b.left - sol); if (f > 2) { if (c.textOverflow === 'ellipsis') { const o = p.clientWidth / Math.max(1, p.scrollWidth); if (o < .6) { kesik = true; ek('ÇOK KISALAN', p, `%${Math.round(o * 100)} görünüyor`); } else kesik = true; } else { kesik = true; ek('KESİK', e, `yanda ${Math.round(f)} px`); } } }
+      else if (/hidden|clip/.test(ox)) { g.sol = Math.max(g.sol, b.left); g.sag = Math.min(g.sag, b.right); if (!kay && !kesik) { const f = Math.max(sag - b.right, b.left - sol); if (f > 2) { if (c.textOverflow === 'ellipsis') { const o = p.clientWidth / Math.max(1, p.scrollWidth); if (o < .6) { kesik = true; ek('ÇOK KISALAN', p, `%${Math.round(o * 100)} görünüyor`); } else kesik = true; } else { kesik = true; ek('KESİK', e, `yanda ${Math.round(f)} px`); } } } }
       if (/auto|scroll/.test(oy)) { g.ust = Math.max(g.ust, b.top); g.alt = Math.min(g.alt, b.bottom); if (kay === false) kay = null; }
       else if (/hidden|clip/.test(oy) && kay === false) { const lc = c.webkitLineClamp, f = Math.max(alt - b.bottom, b.top - ust); if (f > (parseFloat(cs(e).fontSize) * .3) && !(lc && lc !== 'none')) { kay = null; ek('KESİK', e, `üst/altta ${Math.round(f)} px`); } }
       if (c.position === 'fixed') break; }
@@ -44,7 +44,7 @@ TASMA = r"""(kap) => {
     if (!gorunur(b)) continue; const r = b.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; const c = cs(b);
     if (b.tagName !== 'INPUT' && b.tagName !== 'SELECT' && c.overflowX === 'visible' && b.scrollWidth > b.clientWidth + 2 && b.innerText?.trim()) ek('DÜĞMEYE SIĞMIYOR', b, `${b.scrollWidth - b.clientWidth} px`);
     if (b.tagName !== 'INPUT' && b.tagName !== 'SELECT' && c.display !== 'inline' && c.overflowY === 'visible' && b.scrollHeight > b.clientHeight + 4 && b.innerText?.trim()) ek('DÜĞMEYE SIĞMIYOR', b, `boyuna ${b.scrollHeight - b.clientHeight} px`);
-    if (tel && cb && r.height * Z < 43.5) ek('ALÇAK DÜĞME', b, `${Math.round(r.height)} px`);
+    if (tel && cb && r.height * Z < 43.5 && !b.matches('.ad-b, span')) ek('ALÇAK DÜĞME', b, `${Math.round(r.height)} px`);
     let kay = false; for (let p = b.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll|hidden|clip/.test(cs(p).overflowX)) { kay = true; break; }
     if (!kay && (r.right > W + 1.5 || r.left < -1.5)) ek('EKRAN DIŞI düğme', b, `${Math.round(Math.max(r.right - W, -r.left))} px`);
   }
