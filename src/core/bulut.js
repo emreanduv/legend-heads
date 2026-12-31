@@ -23,12 +23,14 @@ async function sik(metin) {
 }
 async function ac(z, b) {
   const ham = Uint8Array.from(atob(b), c => c.charCodeAt(0));
-  if (!z) return decodeURIComponent(escape(String.fromCharCode.apply(null, ham)));
+  if (!z) return new TextDecoder('utf-8', { fatal: true }).decode(ham);   // fromCharCode.apply büyük kayıtta (16 MB) yığını taşırıyordu: eski iPhone'da iCloud kaydı okunamıyordu
   const akis = new Blob([ham]).stream().pipeThrough(new DecompressionStream('gzip'));
   return await new Response(akis).text();
 }
 
 let yaziyor = false, sonYazim = 0;
+/* iCloud cevap vermezse bekleme biter: yoksa "yazıyor" açık kalıyor, o oturumda bir daha yazılmıyordu */
+const sureli = (p, ms = 30000) => { let z; return Promise.race([p, new Promise((_, h) => { z = setTimeout(() => h(new Error('iCloud süre doldu')), ms); })]).finally(() => clearTimeout(z)); };
 /* son kaydı iCloud'a yaz. paket: { kariyer, dunya, kaynak }, meta: kayıt bilgisi (kulüp, sezon, hafta…) */
 export async function bulutYaz(paket, meta, zorla = false) {
   const P = eklenti(); if (!P || !bulutAcik() || yaziyor) return false;
@@ -37,8 +39,8 @@ export async function bulutYaz(paket, meta, zorla = false) {
   try {
     const t = paket.kariyer?._t || Date.now();
     const { z, b } = await sik(JSON.stringify(paket));
-    await P.yaz({ ad: DOSYA, veri: b });
-    await P.yaz({ ad: BILGI, veri: btoa(unescape(encodeURIComponent(JSON.stringify({ t, z, cihaz: cihazKimligi(), meta }))) ) });
+    await sureli(P.yaz({ ad: DOSYA, veri: b }));
+    await sureli(P.yaz({ ad: BILGI, veri: btoa(unescape(encodeURIComponent(JSON.stringify({ t, z, cihaz: cihazKimligi(), meta }))) ) }));
     sonYazim = Date.now(); return true;
   } catch (e) { console.warn('iCloud yazılamadı', e); return false; } finally { yaziyor = false; }
 }
@@ -46,8 +48,8 @@ export async function bulutYaz(paket, meta, zorla = false) {
 export async function bulutBilgi() {
   const P = eklenti(); if (!P || !bulutAcik()) return null;
   try {
-    const d = await P.durum(); if (!d?.var) return null;
-    const r = await P.oku({ ad: BILGI }); if (!r?.veri) return null;
+    const d = await sureli(P.durum()); if (!d?.var) return null;
+    const r = await sureli(P.oku({ ad: BILGI })); if (!r?.veri) return null;
     return JSON.parse(decodeURIComponent(escape(atob(r.veri))));
   } catch { return null; }
 }
@@ -56,7 +58,8 @@ export async function bulutOku() {
   const P = eklenti(); if (!P) return null;
   try {
     const b = await bulutBilgi(); if (!b) return null;
-    const r = await P.oku({ ad: DOSYA }); if (!r?.veri) return null;
+    /* büyük dosya yavaş ağda geç iner; bilgi dosyası cevap verdiyse iCloud ayaktadır */
+    const r = await sureli(P.oku({ ad: DOSYA }), 120000); if (!r?.veri) return null;
     const paket = JSON.parse(await ac(b.z, r.veri));
     return paket?.kariyer ? { ...paket, bilgi: b } : null;
   } catch (e) { console.warn('iCloud okunamadı', e); return null; }
