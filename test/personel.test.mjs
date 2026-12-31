@@ -23,5 +23,9 @@ assert.equal(ekYap(S, ara(S, 'taktik', 8)[0].id, 'taktik').ok, false, 'yardımc�
 assert.ok(adaylar(S).some(x => !gelirMi(kucuk, x)), `küçük kulübe (${beklenenPuan(kucuk)}) en iyiler gelmez`);
 kar.kulup = kucuk.id; const z = adaylar(S).find(x => !gelirMi(kucuk, x)); kucuk.butce = 1e9; assert.equal(basYap(S, z.id, z.as).ok, false); kar.kulup = K.id;
 ekipDegerlendir(S, 'yaz'); assert.equal(K.personel.kondisyoner.ad, a.ad, 'yönetim bu sezon dokunmaz'); ekipSezonSonu(D, {}, rng(2)); personelHazirla(D, K); assert.equal(K.personel.kondisyoner.ad, a.ad);
+// aynı şartta yönetim kendi getirdiği pahalı ismi küçültür, menajerin bu sezon seçtiğine dokunmaz
+for (const [kim, degisir] of [['yonetim', true], ['menajer', false]]) { K.butce = -1e6; kar.ekipKarar = {}; K.ekip.kondisyoner = 20; K.personel.kondisyoner = { ...K.personel.kondisyoner, ad: 'Deneme Hoca', puan: 20, bas: D.sezon, kim };
+  ekipDegerlendir(S, 'yaz'); assert.equal(K.personel.kondisyoner.ad !== 'Deneme Hoca', degisir, `${kim}: yönetim kararı`); assert.equal(K.ekip.kondisyoner !== 20, degisir); }
+K.butce = 50e6;
 const ilk = adaylar(S)[0].id; kar.gun = '2027-01-15'; assert.notEqual(adaylar(S)[0].id, ilk, 'ocakta yeni adaylar');
 console.log('personel arama testi tamam ·', a.ad, a.oz.kondisyon, `${(mal / 1e6).toFixed(2)} M`);

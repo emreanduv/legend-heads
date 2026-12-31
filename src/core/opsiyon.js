@@ -10,6 +10,8 @@ import { postaEkle, cevapla } from './posta.js';
 import { T, A } from './metin.js';
 const ORAN = 1.1, KIRA = 0.06, KALAN_MAC = 3, adi = o => [o.ad, o.soyad].filter(Boolean).join(' ');
 
+/* yetmeyen para: iki tutar yuvarlanınca aynı görünüyorsa ("1 milyon gerekiyor, 1 milyon var") bin olarak yazılır */
+export const ikiTutar = (a, b) => { const x = [para(a), para(b)], bin = v => T(`${v.toLocaleString('tr-TR')} bin €`, `€${v.toLocaleString('en-GB')}k`); return x[0] === x[1] ? [bin(Math.ceil(a / 1e3)), bin(Math.floor(b / 1e3))] : x; };
 /* kulüp opsiyon verir mi: { bedel, kira } ya da { neden } */
 export function opsiyonSart(D, o) {
   const satan = D.kulupler[o.kulup]; if (!satan) return { neden: '' };
@@ -25,11 +27,14 @@ const yanitla = (kar, pid) => cevapla(kar, p => p.ref?.opsiyon === pid);
 
 export function opsiyonKullan(S, pid, taksit = 1) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], o = opsiyonlular(D, kar).find(x => x.id === pid);
+  if (!o) yanitla(kar, pid);                                   // opsiyon kalmamışsa zorunlu soru da kapanır, kariyer beklemesin
   if (!o) return { ok: false, metin: T('Bu oyuncu için kullanılabilecek bir opsiyon yok.', 'There is no option to use for this player.') };
   const bedel = o.kiralik.opsiyon, sahip = D.kulupler[o.kiralik.sahip];
+  if (!sahip) { yanitla(kar, pid); delete o.kiralik.opsiyon; }
   if (!sahip) return { ok: false, metin: T('Kulübü artık oyunda değil.', 'His club is no longer in the game.') };
   const pesin = ilkTaksit(bedel, taksit);
-  if (K.butce < pesin) return { ok: false, metin: T(`Transfer bütçen yetmiyor: ${para(pesin)} gerekiyor, ${para(K.butce)} var.`, `Your transfer budget is too small: you need ${para(pesin)} and have ${para(K.butce)}.`) };
+  const [ger, var_] = ikiTutar(pesin, K.butce);
+  if (K.butce < pesin) return { ok: false, metin: T(`Transfer bütçen yetmiyor: ${ger} gerekiyor, ${var_} var.`, `Your transfer budget is too small: you need ${ger} and have ${var_}.`) };
   const maas = istenenMaas(D, o, K);
   K.oyuncular = K.oyuncular.filter(x => x !== pid); delete o.kiralik; sahip.oyuncular.push(pid); o.kulup = sahip.id;   // satış kaydı gerçek sahibinden yazılsın
   transferEt(D, o, K, bedel, maas, { pencere: String(kar.gun || '').slice(5, 7) === '01' ? 'kis' : 'yaz', taksit });

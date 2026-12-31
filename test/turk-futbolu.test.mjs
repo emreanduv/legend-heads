@@ -15,6 +15,8 @@ assert.deepEqual(sezonPuani(sz, D).tr, (10.5 + 3) / 2, 'katılan kulüp sayısı
 const R = ulkeSirala(D, sz), tr = R.L.find(x => x.lig === 'tr'); assert.deepEqual(R.yillar, [2022, 2023, 2024, 2025, 2026]);
 assert.equal(tr.top, Math.round((11.8 + 12 + 10.3 + 11.075 + 6.75) * 1000) / 1000); assert.equal(tr.y[3], GECMIS[2025].tr); assert.ok(R.L.every((x, i) => !i || R.L[i - 1].top >= x.top));
 ulkePuaniYaz(D, sz); const R2 = ulkeSirala(D, { ...sz, yil: 2027, maclar: [] }); assert.equal(R2.L.find(x => x.lig === 'tr').y[3], 6.75, 'biten sezon kayıttan okunur');
+{ const x = R2.L.find(x => x.lig === 'tr'); assert.deepEqual(R2.yillar, [2023, 2024, 2025, 2026, 2027]); assert.equal(x.top, Math.round((12 + 10.3 + 11.075 + 6.75 + x.y[4]) * 1000) / 1000, 'en eski sezon düşer, yenisi eklenir');
+  for (const r of R2.L) assert.equal(r.top, Math.round(r.y.reduce((s, v) => s + (v || 0), 0) * 1000) / 1000, r.lig); assert.deepEqual(R2.L.map(r => r.sira), R2.L.map((_, i) => i + 1)); }
 const Y = yurtDisindakiler(D); assert.ok(Y.length >= 20, `yurt dışında ${Y.length}`); assert.ok(Y.every(o => o.uyruk === 'TR' && !D.kulupler[o.kulup].lig.startsWith('tr')));
 const S = { D, kariyer: { kulup: a, gun: '2026-10-01', sezon: sz } };
 const h = turkFutboluEkran(S, {}); assert.ok(h.includes('Yurt dışındaki Türkler') && !/undefined|NaN/.test(h));

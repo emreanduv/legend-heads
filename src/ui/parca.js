@@ -39,6 +39,7 @@ export const rozet = (k, lg) => `<div class="badge${lg ? ' lg' : ''}" style="bac
 
 /* Para: €12,5 M · €850 B · €4.500 */
 export function para(v) {
+  if (v < 0) return '−' + para(-v);
   if (DILK.en) {   // "B" İngilizcede milyar okunur: bin k, milyon m; çevirici buna dokunmaz
     if (v >= 1e6) return '€' + (v / 1e6).toLocaleString('en-GB', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + 'm';
     return v >= 1e4 ? '€' + Math.round(v / 1e3).toLocaleString('en-GB') + 'k' : '€' + Math.round(v).toLocaleString('en-GB');
