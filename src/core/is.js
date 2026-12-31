@@ -4,6 +4,7 @@ import { menajerKarnesi } from './oduller.js';
 import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
+import { krediVar, uyarili } from './kariyer.js';
 import { gunEkle } from './takvim.js';
 import { T, A as AD, gunAy, paraYazi } from './metin.js';
 import { taksitBorcu, taksitMiras, taksitBenim } from './sd.js';
@@ -48,7 +49,8 @@ export function gorevdenAlinmaKontrol(S) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon; if (!isAktif(kar) || kar.issiz || !kar.iliski) return null;
   const d = anlikDurum(D, kar), bek = sz.beklenti?.[kar.kulup]; if (!bek || d.o < 10) return null;
   const ilkSezon = !(kar.gecmis || []).some(g => g.kid === kar.kulup);
-  if (kar.iliski.guven < (ilkSezon ? 8 : 12) && d.sira > bek + (ilkSezon ? 5 : 3)) {
+  if (kar.iliski.guven < (ilkSezon ? 8 : 12) && d.sira > bek + (ilkSezon ? 5 : uyarili(kar, sz.yil) ? 4 : 3)) {
+    if (krediVar(kar, sz.yil)) return null;                      // son yılların başarısı: sezon ortasında kovmaz, kararı sezon sonuna bırakır
     const g = `Ligde ${d.sira}. sıradayız; sezon öncesi beklenti ${bek}. sıraydı. Yönetimin güveni tükendi.`;
     gorevdenAl(S, g); return g;
   }

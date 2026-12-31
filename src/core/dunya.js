@@ -385,6 +385,9 @@ export function ekipUret(r, itibar) {
 /* ---------- Yardımcılar ---------- */
 export const oyuncuAdi = o => `${o.ad} ${o.soyad}`;
 export const yildiz = (ca, ref = 150) => clamp(Math.round((ca / ref) * 10) / 2, 0.5, 5);   // 0,5 – 5 yıldız
+/* güç farkından iki takımın gol beklentisi (ev, deplasman). Bölen 4.37'de 42'den 56'ya: gerçek liglerin puan dağılımına (21 sezon, yayılım 16,5) ve maç motoruna yaklaşsın */
+export const GUC_BOLEN = 56;
+export const golBeklenti = fark => [clamp(1.48 * Math.exp(fark / GUC_BOLEN), 0.25, 4), clamp(1.13 * Math.exp(-fark / GUC_BOLEN), 0.2, 3.6)];
 export function kulupGucu(D, kid, musait = false) {        // en iyi 11'in ortalama yeteneği (musait: sakatlar hariç)
   const K = D.kulupler[kid];
   if (K.hafif || K.oyuncular.length < 11) return K.seviye ?? 80;

@@ -7,7 +7,7 @@ const gunOf = z => (z || '').slice(0, 10);
 import { aradaMi } from './milli.js';
 import { hash, rng, clamp } from './rng.js';
 import { istSikistir } from '../mac/macIstat.js';
-import { kulupGucu, SEZON } from './dunya.js';
+import { kulupGucu, golBeklenti, SEZON } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { iyilestir, simMac } from './saglik.js';
@@ -38,7 +38,7 @@ export function oynanabilir(sz, m) { return !!m; }        // gerçeğin önüne 
 /* simüle maçın gol beklentisi: skorun çekildiği Poisson ortalaması ile atılan gollerin karışımı (gerçek maçlarda xG ile skor böyle ilişkilidir) */
 export function hizliBeklenti(D, evId, depId) {
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
-  return [clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6)];
+  return golBeklenti(ge - gd);
 }
 function simXg(D, m) {
   const l = hizliBeklenti(D, m.ev, m.dep), r = rapRng('x' + m.id);
@@ -46,7 +46,7 @@ function simXg(D, m) {
 }
 export function hizliSkor(D, evId, depId, r) {               // güç farkından Poisson skor
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
-  const lh = clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), la = clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6);
+  const [lh, la] = golBeklenti(ge - gd);
   const p = l => { let k = 0, t = Math.exp(-l), s = t, u = r(); while (u > s && k < 9) { k++; t *= l / k; s += t; } return k; };
   return [p(lh), p(la)];
 }

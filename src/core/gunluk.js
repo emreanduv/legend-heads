@@ -398,6 +398,10 @@ export function yeniSezonTakvim(S, oz, tr) {
   const I = iliskiHazirla(kar, D);
   I.guven = clamp(Math.round(45 + (oz.benim.beklenti - oz.benim.sira) * 3 + (oz.benimKupa?.length ? 8 : 0) + (oz.kovuldu ? 15 : 0)), 35, 85);
   I.taraftar = clamp(Math.round(I.taraftar * 0.5 + 30), 30, 80);
+  if (oz.uyari && kar.gecmis?.[0]?.kid === kar.kulup && kar.gecmis[0].uyari) { const b = sz.beklenti?.[kar.kulup], n = sz.kulupler?.length || 18, en = Math.min(n, (b || 1) + 4);   // uyarıdan sonraki yeni hedef
+    if (b) postaEkle(kar, { gun: kar.gun, kat: 'yonetim', onem: 2, anahtar: `uyari-${sz.yil}`, baslik: T('⚠️ Yönetimin uyarısı ve yeni hedef', '⚠️ A warning from the board and a new target'),
+      metin: T(`Hocam, geçen sezon beklentinin çok gerisinde kaldık. Kazandığın kupalar sana bir sezon daha kazandırdı.\n\n• Yeni hedef: ${b}. sıra\n• Koltuğun için en az: ${en}. sıra ya da bir kupa\n\nBunun altında kalırsak ya da küme düşersek yollarımızı ayıracağız.`,
+        `Boss, last season we finished far below expectations. The trophies you have won have earned you one more season.\n\n• New target: position ${b}\n• Minimum to keep your job: position ${en}, or a trophy\n\nIf we finish below that or go down, we will part ways.`) }); }
   kar.basinIddia = null; kar.soz = {};
   for (const id of D.kulupler[kar.kulup].oyuncular) { (kar.kond ||= {})[id] = 100; if (D.oyuncular[id]) D.oyuncular[id].kondisyon = 100; }
   const ctx = { D, sz, kar, gun: kar.gun };

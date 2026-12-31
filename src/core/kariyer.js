@@ -77,9 +77,11 @@ export function sezonSonu(S) {
   const benimKupa = Object.entries(kupalar).filter(([, id]) => id === kar.kulup).map(([k]) => k);
   const kotuLig = fark <= (ilkSezon ? -7 : -5);
   const guven = kar.iliski?.guven;                                                // gün gün kariyerde yönetim güveni de söz sahibi
-  const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2;
+  const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2 && !uyarili(kar, sz.yil);   // uyarı mektubundaki söz: beklentinin 4 sıra gerisi koltuğa yeter
   const dusus = dustu && (bek <= n - 6 || (guven ?? 50) < 30);                     // küme düşen menajer: beklenti zaten alttaysa yönetim devam eder
-  const kovuldu = !!kar.issiz || dusus || (kotuLig && !benimKupa.length) || guvenBitti;
+  /* son üç sezonun başarısı kredi: tek kötü sezon önce uyarı ve yeni hedef getirir. Uyarılı sezonun ardından yine kötü geçerse ya da takım düşerse kredi sayılmaz */
+  const kotu = (kotuLig && !benimKupa.length) || guvenBitti, uyari = kotu && !dustu && !kar.issiz && krediVar(kar, sz.yil);
+  const kovuldu = !!kar.issiz || dusus || (kotu && !uyari);
   const mi = menajerItibari(kar, D);
   const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
   const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? (altta ? 4 : 8) : 0) + (sira <= 4 ? 2 : 0) + (cikti ? 3 : 0) - (dustu ? 4 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
@@ -87,6 +89,7 @@ export function sezonSonu(S) {
   let karar = kar.issiz?.neden === 'milli' ? T('Sezonu kulüpsüz, milli takımla geçirdin. İstersen gelen kulüp tekliflerinden birini kabul et ya da yalnız milli takımla devam et.', 'You spent the season without a club, in charge of your national team. Accept one of the club offers or carry on with the national team only.')
     : kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
     : dusus ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
+    : uyari ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim son yıllardaki başarını unutmadı: bu bir uyarı. Gelecek sezon hedefin gerisinde kalırsak yollar ayrılır.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has not forgotten your recent success, so this is a warning. Fall well short again next season and you will be out.`)
     : guvenBitti && !kotuLig ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik ama yönetimin güveni tükendi. Yollarımızı ayırdık.`, `The target was ${SR(bek)}; we finished ${SR(sira)}, but the board has lost faith. We have parted ways.`)
     : kovuldu ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim yollarımızı ayırdı.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has parted ways with you.`)
     : dustu ? T(`Takım küme düştü ama yönetim sana güveniyor: hedef hemen geri dönmek. Yeni sezonda yerimiz: ${D.ligler[altKod(sz.lig)].ad}.`, `The team was relegated, but the board still trusts you: the aim is an immediate return. Next season we play in the ${D.ligler[altKod(sz.lig)].ad}.`)
@@ -98,8 +101,23 @@ export function sezonSonu(S) {
     : T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim gelecek sezon daha fazlasını bekliyor.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board expects more next season.`);
   if (benimKupa.length && !kotuLig) karar += T(` Üstelik ${kupaYazi} kazandık! 🏆`, ` And we won the ${kupaYazi}! 🏆`);
   const teklifler = teklifUret(D, kar, yeniItibar, kovuldu, r, ligler);
-  return { issiz: !!kar.issiz, milliYalniz: kar.issiz?.neden === 'milli' && !!kar.milli, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, karar, itibar: yeniItibar, teklifler };
+  return { issiz: !!kar.issiz, milliYalniz: kar.issiz?.neden === 'milli' && !!kar.milli, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, uyari, karar, itibar: yeniItibar, teklifler };
 }
+
+/* menajerin bu kulüpteki son üç sezonundan kalan kredi: lig şampiyonluğu 2 (2. ligde 1), kıta kupası 2, öteki kupa 1, beklentinin 4+ sıra üstü 1.
+   Koruma için 3 puan gerekir: iki şampiyonluk ya da bir şampiyonluk ve bir kupa. Geçen sezon uyarı aldıysa koruma yoktur */
+const KITA_KUPA = new Set(['ucl', 'uel', 'uecl', 'lib', 'cnc', 'ipek', 'savana', 'kik']);
+export function basariKredisi(kar, yil) {
+  let k = 0;
+  for (const g of (kar.gecmis || []).filter(g => g.kid === kar.kulup && !g.ayrilis && g.yil >= yil - 3 && g.yil < yil)) {
+    if (g.sira === 1) k += altMi(g.lig) ? 1 : 2;
+    for (const x of g.kupalar || []) k += KITA_KUPA.has(x) ? 2 : 1;
+    if (g.bek && g.bek - g.sira >= 4) k += 1;
+  }
+  return k;
+}
+export const uyarili = (kar, yil) => (kar.gecmis || []).some(g => g.kid === kar.kulup && g.yil === yil - 1 && g.uyari);
+export const krediVar = (kar, yil) => basariKredisi(kar, yil) >= 3 && !uyarili(kar, yil);
 
 function teklifUret(D, kar, mi, kovuldu, r, ligler) {
   const dusenler = new Set(Object.values(ligler).flatMap(l => l.dusen));
@@ -139,7 +157,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
     ...(Object.keys(KITA).some(k => ozet.kupalar?.[k]) ? { kita: Object.fromEntries(Object.keys(KITA).map(k => [k, ozet.kupalar?.[k] ? D.kulupler[ozet.kupalar[k]]?.ad : null])) } : {}) });
   if (D.tarihce.length > 250) D.tarihce.length = 250;
   D.sonSampiyon = Object.fromEntries(['ucl', 'lib', 'cnc', 'ipek', 'savana'].map(k => [k, ozet.kupalar?.[k] || null]));   // Kıtalar Arası Kupa'ya gidecekler
-  if (!ozet.issiz) (kar.gecmis ||= []).unshift({ yil: ozet.yil, kulup: D.kulupler[kar.kulup].ad, kid: kar.kulup, lig: ozet.benim.lig, sira: ozet.benim.sira, n: ozet.benim.n, puan: ozet.benim.puan, kovuldu: ozet.kovuldu, kupalar: ozet.benimKupa || [], karne: menajerKarnesi(sz, kar.kulup), menajerOdul: ozet.ligler[ozet.benim.lig]?.odul?.menajer?.kulup === kar.kulup });
+  if (!ozet.issiz) (kar.gecmis ||= []).unshift({ yil: ozet.yil, kulup: D.kulupler[kar.kulup].ad, kid: kar.kulup, lig: ozet.benim.lig, sira: ozet.benim.sira, n: ozet.benim.n, puan: ozet.benim.puan, bek: ozet.benim.beklenti, ...(ozet.uyari ? { uyari: 1 } : {}), kovuldu: ozet.kovuldu, kupalar: ozet.benimKupa || [], karne: menajerKarnesi(sz, kar.kulup), menajerOdul: ozet.ligler[ozet.benim.lig]?.odul?.menajer?.kulup === kar.kulup });
   if (!ozet.issiz && ozet.ligler[ozet.benim.lig]?.odul?.menajer?.kulup === kar.kulup) (kar.oduller ||= []).push({ yil: ozet.yil, tur: 'menajer', lig: ozet.benim.lig, kulup: D.kulupler[kar.kulup].ad });
   if (ozet.benim.sira === 1 && !ozet.issiz) (kar.kupalar ||= []).push({ yil: ozet.yil, lig: ozet.benim.lig, kulup: D.kulupler[kar.kulup].ad });
   for (const k of ozet.issiz ? [] : ozet.benimKupa || []) (kar.kupalar ||= []).push({ yil: ozet.yil, kupa: k, kulup: D.kulupler[kar.kulup].ad });
