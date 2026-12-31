@@ -1,13 +1,13 @@
 /* 🎁 Sürpriz transfer: başkan ya da sportif direktör, transfer döneminde bir fırsat görünce teknik direktöre sormadan
    oyuncuyu alır (gerçekte de olur: başkanın "jest" transferi, SD'nin son gün bulduğu bonservissiz oyuncu).
    - 🌟 Dünya yıldızı: başkan. Popülist/sabırsız başkan daha istekli, mali disiplinci asla. Bütçe yetmezse başkan ek kaynak
-     bulur (en çok bütçenin yarısı) ve bedeli taksitlendirir.
+     bulur: yalnız eksik kalan kadar, en çok bir yazlık bütçenin yarısı (kasa büyüdükçe büyümez); bedeli taksitlendirir.
    - 💎 Geleceğin yıldızı: SD. 20 yaş altı, potansiyeli kadronun çok üstünde, bedeli bütçenin en çok %35'i.
    - 🏷️ Fırsat: SD. Sözleşmesi biten ya da serbest, kadromuzdaki o mevkinin en iyisine yakın, ucuz.
    Her transfer döneminde en çok bir sürpriz. Maaş bütçesine ve kadro sınırına uyulur. */
 import { rng, hash } from './rng.js';
 import { T } from './metin.js';
-import { kulupGucu, maasHesapla } from './dunya.js';
+import { kulupGucu, maasHesapla, kulupTaban } from './dunya.js';
 import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
 import { paraYazi } from './metin.js';
 import { adayKurali, kuralDurumu } from './kural.js';
@@ -58,14 +58,14 @@ export function surprizGunluk(S, gun, posta) {
   const deneme = [ilk, ...turler.filter(t => t !== ilk && w[turler.indexOf(t)] > 0)];
   const bosMaas = K.maasButcesi - K.oyuncular.reduce((s, id) => s + (D.oyuncular[id]?.sozlesme?.maas || 0), 0);
   for (const tur of deneme) {
-    const katki = tur === 'yildiz' ? Math.round(Math.max(0, K.butce) * (tarz === 'populist' ? 0.5 : 0.35)) : 0;
+    const enCok = tur === 'yildiz' ? Math.round(kulupTaban(K) * (tarz === 'populist' ? 0.5 : 0.35) / 1e5) * 1e5 : 0;
     for (const o of adaylar(D, K, tur)) {
       const biten = !o.kulup || o.sozlesme?.bitis <= D.sezon;
       const ucret = !o.kulup ? 0 : Math.round(istenenUcret(D, o) * (biten ? 0.35 : 1) / 5e4) * 5e4;
       const maas = Math.round(Math.max(maasHesapla(o, K), (o.sozlesme?.maas || 0) * 1.1) / 500) * 500;
-      const sinir = tur === 'yildiz' ? K.butce + katki : tur === 'genc' ? K.butce * 0.35 : K.butce * 0.3;
+      const sinir = tur === 'yildiz' ? K.butce + enCok : tur === 'genc' ? K.butce * 0.35 : K.butce * 0.3;
       if (ucret > sinir || maas > bosMaas * (tur === 'yildiz' ? 1.6 : 1) || gelmeIhtimali(D, o, K) < 0.45) continue;
-      const eski = o.kulup ? D.kulupler[o.kulup] : null;
+      const eski = o.kulup ? D.kulupler[o.kulup] : null, katki = Math.max(0, tur === 'yildiz' ? ucret - K.butce : 0);
       if (katki) K.butce += katki;                                // başkanın bulduğu ek kaynak
       if (tur === 'yildiz' && maas > bosMaas) K.maasButcesi += maas - Math.max(0, bosMaas);
       const taksit = tur === 'yildiz' && ucret > K.butce * 0.6 ? 3 : 1;

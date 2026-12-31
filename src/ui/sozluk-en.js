@@ -617,7 +617,7 @@ const ligAd = s => EN[s] ?? s, MV_RE = '(?:KL|SĞB|SLB|STP|DOS|MOS|OOS|SĞO|SLO|
 KALIP.unshift(
   [/^TEKRAR · x(\d+)$/, (m, a) => `REPLAY · x${a}`], [/^Hız x(\d)$/, (m, a) => `Speed x${a}`],
   [/^(.+) ile yeni sezona başla$/, (m, k) => `Start the new season with ${kulupEn(k) ?? k}`], [/^Menajer itibarı (\d+)$/, (m, a) => `Manager reputation ${a}`],
-  [/^Hedef (\d+)\. sıra · bütçe ([+−])%(\d+)$/, (m, a, i, b) => `Target: ${sira(+a)} place · budget ${i}${b}%`],
+  [/^Hedef (\d+)\. sıra · bütçe ([+−])(.+)$/, (m, a, i, b) => `Target: ${sira(+a)} place · budget ${i}${b}`],
   [/^Sıradaki mesaj \((\d+)\)$/, (m, a) => `Next message (${a})`], [/^(\d+) taksit$/, (m, a) => `${a} instalments`], [/^(\d+) yıl kaldı$/, (m, a) => `${a} years left`], [/^(\d+) yedek eksik$/, (m, a) => `${a} short on cover`],
   [/^(.+) hak ederek kazandı: pozisyon kalitesinde de üstündü \(xG (.+)\)\.$/, (m, k, x) => `${kulupEn(k) ?? k} deserved the win: they were better on chance quality too (xG ${x}).`],
   [/^(.+)\. (Kulübün yok|Şu an işsizsin); dünya akmaya devam ediyor\. Boş kulüplere başvur, teklif gelirse imzala\. Sezon sonuna kadar iş bulamazsan sezon sonunda gelen tekliflerden birini seçersin\.$/, (m, a, b) => `${a.replace(/^([^\p{L}]*)(.+)$/u, (n, x, y) => x + tam(y))}. ${b === 'Kulübün yok' ? 'You have no club' : 'You are out of work'}; the world moves on. Apply to vacant clubs and sign if an offer comes. If you have no job by the end of the season, you choose from the offers you get then.`],

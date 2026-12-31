@@ -2,7 +2,7 @@
    Sözleşmeler ve transferler sportif direktörde (sd.js). */
 import { trKaydet } from './arsiv.js';
 import { clamp, rng, hash } from './rng.js';
-import { oyuncuUret, yetenekHesapla, degerHesapla, maasHesapla, yasHesapla, kulupGucu, ligItibar, yuvarla, butceK } from './dunya.js';
+import { oyuncuUret, yetenekHesapla, degerHesapla, maasHesapla, yasHesapla, kulupGucu, ligItibar, yuvarla, kulupTaban } from './dunya.js';
 import { AGIRLIK, TUM, KALECI_OZ } from '../data/ozellikler.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { altMi } from './altlig.js';
@@ -110,6 +110,8 @@ export function altyapi(D, K, r, kullanilan) {
 }
 
 /* kulübün güç sırası (1–9), itibar ve sezon bütçesi */
+/* menajerin yazın devreden parası: üç yazlık bütçeye kadar olanın %35'i, üstünün %10'u */
+export const menajerDevri = (butce, taban) => Math.min(butce, taban * 3) * 0.35 + Math.max(0, butce - taban * 3) * 0.1;
 export function kulupleriGuncelle(D, siralar, r, menajerKulup = null, menajerKaldi = true) {
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);
@@ -121,8 +123,8 @@ export function kulupleriGuncelle(D, siralar, r, menajerKulup = null, menajerKal
       const hedefItibar = K.guc * 10 * it + (sira >= 0 ? (n / 2 - sira) * 0.8 : 0);
       K.itibar = clamp(Math.round(K.itibar * 0.8 + hedefItibar * 0.2), 5, 99);
       const odul = sira >= 0 ? (n - sira) / n : 0.5;
-      const taban = yuvarla(Math.exp(0.62 * K.guc) * 9e4 * it * it * (0.75 + odul * 0.5) * butceK(K.lig));
-      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? K.butce * 0.35 : menajerKaldi ? K.butce : 0) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği eskisi gibi, eksisi (ödenen taksit borcu) tam devreder; yeni geldiği kulübün eski eksisi ona kalmaz
+      const taban = yuvarla(kulupTaban(K) * (0.75 + odul * 0.5));
+      K.butce = yuvarla(taban + (id === menajerKulup ? (K.butce > 0 ? menajerDevri(K.butce, taban) : menajerKaldi ? K.butce : 0) : clamp(K.butce, 0, taban) * 0.15));   // 4.35: yapay zekâ kulübünde biriken para bütçeyi katlamaz; menajerin biriktirdiği menajerDevri ile, eksisi (ödenen taksit borcu) tam devreder; yeni geldiği kulübün eski eksisi ona kalmaz
       if (!K.hafif) {
         const maas = K.oyuncular.reduce((s, x) => s + D.oyuncular[x].sozlesme.maas, 0);
         K.maasButcesi = yuvarla(Math.max(maas * 1.06, taban * 0.012 + maas * 0.9));

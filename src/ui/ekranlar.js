@@ -13,7 +13,7 @@ import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz } from '../core/dunya.js';
 import { otoDegTercihi, atlaNot } from '../mac/tercih.js';
-import { DILK, T as TT, A as cevAd, C } from '../core/metin.js';
+import { DILK, T as TT, A as cevAd, C, paraYazi } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
 import * as SZ from '../core/sezon.js';
@@ -1101,7 +1101,7 @@ export function finans(S) {
       <div class="row"><button class="btn kucuk" data-act="butceAktar" data-v="1000000">💶 1 M → maaşa</button><button class="btn kucuk" data-act="butceAktar" data-v="-1000000">💶 maaştan → 1 M</button></div></div></div>
     <div class="pnl"><div class="cap">🏛️ Yönetimle görüşme <span>${g.acik ? 'sezon öncesi' : 'kapalı'}</span></div><div class="bd">
       ${g.acik ? `<p>Yönetimin hedefi: <b>${g.hedef}. sıra</b>. Daha iddialı bir hedef koyarsan bütçe artar; hedefi düşürürsen bütçe kısılır. Sezon sonunda bu hedefle değerlendirilirsin.</p>
-        <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +%30</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −%25</button></div>`
+        <div class="row"><button class="btn pri kucuk" data-act="yonetimGorus" data-v="yukari">📈 Hedef ${Math.max(1, g.hedef - 2)}. sıra · bütçe +${paraYazi(FN.gorusmeTutar(K, 'yukari'))}</button><button class="btn kucuk" data-act="yonetimGorus" data-v="asagi">📉 Hedef ${Math.min(g.n - 3, g.hedef + 2)}. sıra · bütçe −${paraYazi(FN.gorusmeTutar(K, 'asagi'))}</button></div>`
         : g.yapildi ? `<p class="dim">Bu sezon yönetimle görüştün (${g.yapildi === 'yukari' ? 'hedef yükseltildi' : 'hedef düşürüldü'}).</p>` : '<p class="dim">Görüşme sezon öncesinde, ilk lig maçına kadar yapılabilir.</p>'}
     </div></div>
     ${taksitPaneli(S, K)}${tesisPaneli(S, K)}

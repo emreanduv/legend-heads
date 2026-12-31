@@ -4,9 +4,9 @@
    - Bütçe aktarımı: transfer bütçesinden maaş bütçesine (ya da tersi), yıllık karşılık 52 hafta.
    - Sezon öncesi yönetimle görüşme: hedefi yükselt (daha çok bütçe) ya da düşür (daha az bütçe); sezon başına bir kez, ilk lig maçına kadar. */
 import { kanun } from './duzen.js';
-import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar, EKO, GELIR_ORAN } from './dunya.js';
+import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar, EKO, GELIR_ORAN, ekEsas } from './dunya.js';
 import { clamp } from './rng.js';
-import { T } from './metin.js';
+import { T, paraYazi } from './metin.js';
 
 const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 const lk2 = lk => String(lk).slice(0, 2);
@@ -108,7 +108,9 @@ export function butceAktar(S, miktar) {
   K.maasButcesi -= haftalik; K.butce += Math.abs(miktar); return null;
 }
 
-/* yönetimle görüşme: 'yukari' (hedef 2 sıra yukarı, bütçe +%30) · 'asagi' (hedef 2 sıra aşağı, bütçe −%25) */
+/* yönetimle görüşme: 'yukari' (hedef 2 sıra yukarı, bütçe +%30) · 'asagi' (hedef 2 sıra aşağı, bütçe −%25).
+   Yüzde, kasadaki paranın en çok bir buçuk yazlık bütçelik bölümünden hesaplanır; düğmede tutar yazar */
+export const gorusmeTutar = (K, yon) => yuvarla((K.butce > 0 ? ekEsas(K) : -K.butce) * (yon === 'yukari' ? 0.3 : 0.25));
 export function gorusmeDurumu(S) {
   const kar = S.kariyer, sz = kar.sezon, K = S.D.kulupler[kar.kulup];
   if (!sz || sz.tur !== 'serbest' || kar.issiz) return { acik: false };
@@ -119,15 +121,15 @@ export function gorusmeDurumu(S) {
 export function yonetimleGorus(S, yon) {
   const kar = S.kariyer, sz = kar.sezon, K = S.D.kulupler[kar.kulup], g = gorusmeDurumu(S);
   if (!g.acik) return { hata: T('Bu sezon yönetimle bütçe görüşmesi artık yapılamaz.', 'Budget talks with the board are no longer possible this season.') };
-  const h = g.hedef ?? Math.ceil(g.n / 2);
+  const h = g.hedef ?? Math.ceil(g.n / 2), tutar = gorusmeTutar(K, yon);
   if (yon === 'yukari') {
     if (h <= 1) return { hata: T('Hedef zaten şampiyonluk.', 'The target is already the title.') };
-    sz.beklenti[K.id] = Math.max(1, h - 2); K.butce = yuvarla(K.butce + Math.abs(K.butce) * 0.3); K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
+    sz.beklenti[K.id] = Math.max(1, h - 2); K.butce += tutar; K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
   } else if (yon === 'asagi') {
-    sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce = yuvarla(K.butce - Math.abs(K.butce) * 0.25);
+    sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce -= tutar;
   } else return { hata: '?' };
   sz.yonetimGorusme = yon;
   return { metin: yon === 'yukari'
-    ? T(`Yönetim kabul etti: hedef ${sz.beklenti[K.id]}. sıra, transfer bütçesi %30, maaş bütçesi %5 arttı. Sezon sonunda bu hedefle değerlendirileceksin.`, `The board agreed: target ${sz.beklenti[K.id]}th place; transfer budget up 30%, wage budget up 5%. You will be judged against this target.`)
-    : T(`Yönetim kabul etti: hedef ${sz.beklenti[K.id]}. sıra, transfer bütçesi %25 azaldı.`, `The board agreed: target ${sz.beklenti[K.id]}th place; transfer budget cut by 25%.`) };
+    ? T(`Yönetim kabul etti: hedef ${sz.beklenti[K.id]}. sıra, transfer bütçesi ${paraYazi(tutar)}, maaş bütçesi %5 arttı. Sezon sonunda bu hedefle değerlendirileceksin.`, `The board agreed: target ${sz.beklenti[K.id]}th place; transfer budget up ${paraYazi(tutar)}, wage budget up 5%. You will be judged against this target.`)
+    : T(`Yönetim kabul etti: hedef ${sz.beklenti[K.id]}. sıra, transfer bütçesi ${paraYazi(tutar)} azaldı.`, `The board agreed: target ${sz.beklenti[K.id]}th place; transfer budget cut by ${paraYazi(tutar)}.`) };
 }

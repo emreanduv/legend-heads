@@ -6,7 +6,7 @@ import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
 import { gunEkle } from './takvim.js';
 import { T, A as AD, gunAy, paraYazi } from './metin.js';
-import { taksitBorcu } from './sd.js';
+import { taksitBorcu, taksitMiras } from './sd.js';
 
 const ad = (D, id) => D.kulupler[id]?.ad || '—';
 export const isAktif = kar => kar?.sezon?.tur === 'serbest' && kar.sezon.v >= 2;
@@ -116,7 +116,7 @@ export function isKabul(S, kid) {
   const b = (kar.basvurular || []).find(x => x.kulup === kid && x.sonuc === 'teklif');
   if (!b) return 'Bu kulübün geçerli bir teklifi yok.';
   if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); }
-  b.sonuc = 'imza';
+  b.sonuc = 'imza'; if (kid !== kar.issiz?.eski) taksitMiras(D, kid);
   kar.kulup = kid; kar.issiz = null; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; kar.ekipBaz = null; kar.ekipKarar = {};
   const lig = D.kulupler[kid].lig;
   sz.kulup = kid; if (sz.ligler?.[lig]) { sz.lig = lig; sz.kulupler = sz.ligler[lig]; }

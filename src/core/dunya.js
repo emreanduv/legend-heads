@@ -96,9 +96,15 @@ const MAAS_US = { en: .6, it: .45, de: .4, es: .35, fr: .35, tr: .3 };   // eğr
 const BUTCE_EK = { en: 2.5, es: 1.5, it: 1.5, de: 1.5, fr: 1.5, tr: 1.6,
   /* 4.35: küçük pazarlar büyük liglerden her yaz yüzlerce milyonluk oyuncu alıyor, o para büyük kulüplerin bütçesini şişiriyordu. Oranlar tahmindir (pazarın büyüklüğüne göre). */
   be: .9, sc: .6, at: .5, gr: .6, br: 1.1, ar: .4, mx: .8, us: .8, co: .25, jp: .35, kr: .3, sa: 1.2, qa: .7, cn: .3, au: .2, eg: .2, ma: .2, za: .15, dz: .15, tn: .12 };
-/* bütün ülkelere aynı taban: pazar ne kadar küçük olsa da kulüp bütçesi bu oranın altına inmez, orada da kariyer oynanabilsin */
-export const BUTCE_TABAN = .6;
+/* bütün ülkelere tek taban: pazar ne kadar küçük olsa da kulüp bütçesi bu oranın altına inmez, orada da kariyer oynanabilsin.
+   Ölçüm (3 dünya, 10 sezon): Avustralya'da ortanca 1,1 → 4,6 milyon, Güney Afrika'da 0,7 → 4,4; en değerli oyuncu 240-270 milyonda kaldı */
+const BUTCE_TABAN = .9;
 export const butceK = lk => EKO === 2 ? DEGER_K * Math.max(BUTCE_TABAN, BUTCE_EK[String(lk).slice(0, 2)] ?? 1.2) : 1;
+/* kulübün bir yazlık transfer bütçesi (lig ve güce göre, sıra ödülü hariç). Başkanın eklediği para ve menajerin devri buna göre ölçülür:
+   4.36'ya kadar ikisi de kasadaki paranın yüzdesiydi, zengin kulübün bütçesi kendi kendini büyütüyordu */
+export const kulupTaban = K => { const it = ligItibar(K.lig); return Math.exp(0.62 * (K.guc ?? 5)) * 9e4 * it * it * butceK(K.lig); };
+/* yönetimin yüzdeyle verdiği ek paranın hesaplandığı tutar: kasadaki para, en çok bir buçuk yazlık bütçe */
+export const ekEsas = K => Math.min(Math.max(0, K.butce), kulupTaban(K) * 1.5);
 const MAAS_K_VARSAYILAN = 2.5;
 /* üst liglerde her kulübün maaş katsayısı: kulüpler maaş sırasına göre gerçek eğriye oturur */
 function maasKalibre(D) {

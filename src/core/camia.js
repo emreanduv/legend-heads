@@ -7,7 +7,7 @@
    - Kongre: üç sezonda bir seçim; karşı aday vaatleriyle çıkar, kazanırsa yeni başkan yeni tarzla gelir.
    Kalıcı durum: kulübün kimliği K.camia (dünyada), menajerin ilişkisi kar.camia (kariyerde). Güven ve taraftar nabzı mevcut kar.iliski ile birlikte işler. */
 import { rng, hash, clamp } from './rng.js';
-import { isimUret } from './dunya.js';
+import { isimUret, ekEsas } from './dunya.js';
 import { T, A, paraYazi } from './metin.js';
 import * as SZ from './sezon.js';
 import { gencMac } from './sure.js';
@@ -104,7 +104,7 @@ export function gorus(S, tur) {
     const buyuk = tur === 'yildiz', p = clamp(0.15 + (g - 50) / 60 + Z.comert / 40 + (K.butce > 0 ? 0.1 : -0.15) - (buyuk ? 0.2 : 0), 0.03, 0.9);
     ok = r() < p;
     if (ok) {
-      const ek = Math.round(Math.max(1e6, Math.max(0, K.butce) * (buyuk ? 0.35 : 0.15), (K.itibar ?? 50) * (buyuk ? 0.3e6 : 0.1e6) * (D.ligler[K.lig]?.itibar ?? 70) / 100) / 1e5) * 1e5;
+      const ek = Math.round(Math.max(1e6, ekEsas(K) * (buyuk ? 0.35 : 0.15), (K.itibar ?? 50) * (buyuk ? 0.3e6 : 0.1e6) * (D.ligler[K.lig]?.itibar ?? 70) / 100) / 1e5) * 1e5;
       K.butce += ek;
       soz = buyuk ? { tur: 'sira', hedef: Math.max(1, Math.min(bek, sira) - 1), sezon: D.sezon, metin: T(`Ligi ${Math.max(1, Math.min(bek, sira) - 1)}. sıra ya da üstünde bitireceğim`, `I will finish ${Math.max(1, Math.min(bek, sira) - 1)}${['st', 'nd', 'rd'][Math.max(1, Math.min(bek, sira) - 1) - 1] || 'th'} or higher`) }
         : { tur: 'sira', hedef: Math.max(1, bek), sezon: D.sezon, metin: T(`Ligi ${Math.max(1, bek)}. sıra ya da üstünde bitireceğim`, `I will finish ${Math.max(1, bek)}${['st', 'nd', 'rd'][Math.max(1, bek) - 1] || 'th'} or higher`) };
