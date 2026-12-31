@@ -114,7 +114,8 @@ export function rolOner(o) {
   return en && en !== ROL[g][0][0] ? en : null;
 }
 export function rolleriSec(O) { const r = {}; for (const o of O) { if (!o) continue; const k = rolOner(o); if (k) r[o.id] = k; } return r; }
-export function rolAyarla(T, id, k) { const r = { ...(T.rol || {}) }; if (k) r[id] = k; else delete r[id]; return { ...T, rol: r }; }
+/* '' = menajer bilerek varsayılan rolü seçti; kaydın hiç olmaması = bu oyuncuya rol verilmedi (yerin rolünü alabilir) */
+export function rolAyarla(T, id, k) { return { ...T, rol: { ...(T.rol || {}), [id]: k || '' } }; }
 export const talimatSay = (T, id) => Object.values(T?.talimat?.[id] || {}).filter(Boolean).length;
 export function talimatAyarla(T, id, k, v) {
   const t = { ...(T.talimat || {}) }, o = { ...(t[id] || {}) };
@@ -202,11 +203,11 @@ export function gorevSec(ilk11Oyuncular) {
 const yerRolAl = T => T.yerRol?.dz === T.dizilis ? T.yerRol.r : [];
 export function rolDevret(D, T, sonra) {
   const rol = { ...(T.rol || {}) }, y = yerRolAl(T), r = T.ilk11.map((id, i) => y[i] || rol[id] || null);
-  sonra.forEach((id, i) => { if (id && !rol[id] && r[i] && rolBul(D.oyuncular[id]?.mevki, r[i])) rol[id] = r[i]; });
+  sonra.forEach((id, i) => { if (id && rol[id] == null && r[i] && rolBul(D.oyuncular[id]?.mevki, r[i])) rol[id] = r[i]; });
   return { rol, yerRol: { dz: T.dizilis, r } };
 }
-/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki */
-export const yerRolYenile = T => { const y = yerRolAl(T); return { ...T, yerRol: { dz: T.dizilis, r: T.ilk11.map((id, i) => T.rol?.[id] || y[i] || null) } }; };
+/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki; varsayılana dönülen yer boşalır */
+export const yerRolYenile = T => { const y = yerRolAl(T); return { ...T, yerRol: { dz: T.dizilis, r: T.ilk11.map((id, i) => (T.rol?.[id] ?? y[i]) || null) } }; };
 /* kayıtlı taktiği kadroya göre doğrula: ayrılan/sakat oyuncu varsa asistan boşluğu doldurur */
 export function taktikHazirla(D, kid, eski) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);
