@@ -802,6 +802,7 @@ export function render() {
   const ms = MS.masaustuMu() && !(menu && !S.kariyer);
   document.documentElement.classList.toggle('ms-on', ms);
   if (UI.modal?.tip === 'muzakere' && S.kariyer) UI.modal.html = E.muzakereHtml(S, UI.modal);
+  const pim = UI.modal && [UI.modal.tip, UI.modal.asama, UI.modal.pid, UI.modal.baslik, UI.modal.mesaj].join('|'), pk = app.querySelector('.kyt-kutu'), pkY = pk && UI.pencereIm === pim ? pk.scrollTop : 0; UI.pencereIm = pim;   // kaydırılan pencerede − / + basınca başa dönmesin
   if (ms) {
     const kar = S.kariyer;
     const kn = MS.kenar({ kar: !!kar, cur: kenarSekme(), pn: kar ? okunmamis(kar) : 0, menajer: kar?.menajer, kulupAd: kar ? S.D.kulupler[kar.kulup]?.ad : '' });
@@ -809,6 +810,7 @@ export function render() {
   } else app.innerHTML = `<div class="frame${menu ? ' menu-ekran' : ''}">${serit()}${arac()}${baslik()}${menu ? '' : altSerit()}<main class="content">${menu ? '' : RH.kart(UI.ekran)}${govde()}</main></div>${KE.pencere(UI)}`;
   MS.sonrasi(app, UI);
   { const tl = app.querySelector('.cb-sol'); if (tl) { const x = tlSol, yap = () => { tl.scrollLeft = x; cubukOk(tl); }; yap(); requestAnimationFrame(() => { yap(); menuKonum(); }); } }   // her çizimde çubuk başa dönmesin; İngilizcede yazılar çizimden sonra çevrilir, genişlik değişir: bir kare sonra yeniden
+  if (pkY) app.querySelector('.kyt-kutu').scrollTop = pkY;
   menuKonum();
   { const sb = app.querySelector('.subbar'), on = sb?.querySelector('.sp.on');   // seçili lig/sekme şeritte görünür kalsın (11 lig telefona sığmaz)
     if (on && sb.scrollWidth > sb.clientWidth) { const x = on.offsetLeft - sb.offsetLeft, w = on.offsetWidth; if (x < sb.scrollLeft || x + w > sb.scrollLeft + sb.clientWidth) sb.scrollLeft = Math.max(0, x - (sb.clientWidth - w) / 2); } }

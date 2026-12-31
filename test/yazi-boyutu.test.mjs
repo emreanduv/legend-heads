@@ -15,11 +15,11 @@ const bir = cevir('.a{font-size:13px}.b{font-size:12px}.c{font-size:30px}');
 assert.equal(bir, '.a{font-size:calc(13px*var(--yazi))}.b{font-size:max(11px,calc(12px*var(--yazi)))}.c{font-size:calc(30px*var(--yazi-b))}');
 assert.equal(cevir(bir), bir);
 
-function kur({ kayit = {}, ua = 'iPhone', sistem = 1 } = {}) {
+function kur({ kayit = {}, ua = 'iPhone', sistem = 1, zoom = 1 } = {}) {
   const st = {}, at = {}, olay = [];
   const w = { dispatchEvent: e => olay.push(e.detail) };
   const document = { hidden: false, addEventListener() {}, body: { appendChild() {} }, documentElement: { style: { setProperty: (k, v) => { st[k] = +v; } }, setAttribute: (k, v) => { at[k] = v; } },
-    createElement: t => t === 'canvas' ? { getContext: () => ({ measureText: () => ({ width: 240 }) }) } : { style: {}, remove() {}, getBoundingClientRect: () => ({ width: 240 * sistem }) } };
+    createElement: t => t === 'canvas' ? { getContext: () => ({ measureText: () => ({ width: 240 }) }) } : { style: {}, remove() {}, offsetWidth: 240 * sistem, getBoundingClientRect: () => ({ width: 240 * sistem * zoom }) } };
   vm.runInNewContext(oku('public/yazi-boyutu.js'), { window: w, document, navigator: { userAgent: ua }, localStorage: { getItem: k => kayit[k] ?? null, setItem: (k, v) => { kayit[k] = v; } }, CustomEvent: class { constructor(t, o) { this.detail = o.detail; } } });
   return { Y: w.YaziBoyutu, st, at, olay, kayit };
 }
@@ -36,5 +36,9 @@ assert.equal(kur({ kayit: { mranduvYaziBoyutu: 'bozuk' } }).at['data-yazi'], 'or
 { const { Y, st } = kur({ ua: 'Linux; Android 15', sistem: 1.3 });
   assert.equal(Y.sistem(), 1.3); assert.equal(Y.secim(), 'cokbuyuk'); assert.ok(Math.abs(st['--yazi'] * 1.3 - 1.3) < .01);
   Y.ayarla('orta'); assert.ok(Math.abs(st['--yazi'] * 1.3 - 1) < .01); }
+{ const { Y, st } = kur({ ua: 'Linux; Android 15', zoom: 1.25 }); assert.equal(Y.sistem(), 1, 'sayfa yakınlaştırması sistem yazısı değildir'); assert.equal(Y.secim(), 'orta'); assert.equal(st['--yazi'], 1); }
+/* sistem yazısı 1,3'ten büyük: seçim yapmayanın yazısı küçülmez, seçince seçtiği kademe geçerli olur */
+{ const { Y, st } = kur({ ua: 'Linux; Android 15', sistem: 1.8 }); assert.deepEqual([st['--yazi'], st['--yazi-b'], Y.oran(), Y.secim()], [1, 1, 1.8, 'cokbuyuk']);
+  Y.ayarla('cokbuyuk'); assert.ok(Math.abs(st['--yazi'] * 1.8 - 1.3) < .01); }
 assert.equal(kur({ ua: 'iPhone', sistem: 1.3 }).Y.sistem(), 1);
 console.log('yazı boyutu testi tamam');

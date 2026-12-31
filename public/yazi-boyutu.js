@@ -21,15 +21,17 @@
   var olcek = 1, son = '';
   function kayitli() { try { var v = localStorage.getItem(K); return KADEME.indexOf(v) >= 0 ? v : null; } catch (e) { return null; } }
   function secim() { return kayitli() || (olcek >= 1.22 ? 'cokbuyuk' : olcek >= 1.07 ? 'buyuk' : olcek <= 0.93 ? 'kucuk' : 'orta'); }
-  function oran(k) { return ORAN[k || secim()] || 1; }
-  function buyukOran(k) { return 1 + (oran(k) - 1) / 2; }
+  /* sistem yazısı en büyük kademeden de büyükse ve oyuncu seçim yapmadıysa sistemin boyu korunur, yazı küçülmez */
+  function serbest(k) { return !k && olcek > ORAN.cokbuyuk && !kayitli(); }
+  function oran(k) { return serbest(k) ? olcek : ORAN[k || secim()] || 1; }
+  function buyukOran(k) { return serbest(k) ? olcek : 1 + (oran(k) - 1) / 2; }
   function stil(k) { return '--yazi:' + +(oran(k) / olcek).toFixed(4) + ';--yazi-b:' + +(buyukOran(k) / olcek).toFixed(4); }   // örnek satırı o kademede çizmek için
   function uygula() {
     var H = document.documentElement, k = secim(), im = k + olcek;
-    H.style.setProperty('--yazi', String(+(oran(k) / olcek).toFixed(4)));
-    H.style.setProperty('--yazi-b', String(+(buyukOran(k) / olcek).toFixed(4)));
+    H.style.setProperty('--yazi', String(+(oran() / olcek).toFixed(4)));
+    H.style.setProperty('--yazi-b', String(+(buyukOran() / olcek).toFixed(4)));
     H.setAttribute('data-yazi', k);
-    if (son && son !== im) try { window.dispatchEvent(new CustomEvent('mranduv-yazi', { detail: { kademe: k, oran: oran(k) } })); } catch (e) {}
+    if (son && son !== im) try { window.dispatchEvent(new CustomEvent('mranduv-yazi', { detail: { kademe: k, oran: oran() } })); } catch (e) {}
     son = im;
   }
   function ayarla(k) { if (KADEME.indexOf(k) < 0) return; try { localStorage.setItem(K, k); } catch (e) {} uygula(); }
@@ -38,8 +40,8 @@
     if (!/Android/i.test(navigator.userAgent || '') || !document.body) return;
     try {
       var e = document.createElement('span'); e.textContent = 'MMMMMMMMMM';
-      e.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;letter-spacing:0;font:400 40px monospace';
-      document.body.appendChild(e); var w = e.getBoundingClientRect().width; e.remove();
+      e.style.cssText = 'position:absolute!important;left:0;top:0;display:inline-block!important;width:auto!important;max-width:none!important;padding:0!important;border:0!important;transform:none!important;visibility:hidden;white-space:nowrap!important;letter-spacing:0!important;font:400 40px monospace!important';   // oyunun kendi stili ölçümü bozmasın
+      document.body.appendChild(e); var w = e.offsetWidth; e.remove();   // offsetWidth: sayfa yakınlaştırması (zoom) sistem yazısı sanılmaz
       var x = document.createElement('canvas').getContext('2d'); x.font = '400 40px monospace'; var c = x.measureText('MMMMMMMMMM').width;
       var y = w > 0 && c > 0 ? Math.round(w / c * 100) / 100 : 1; if (Math.abs(y - 1) < 0.03) y = 1;
       y = Math.max(0.5, Math.min(3, y)); if (y !== olcek) { olcek = y; uygula(); }
