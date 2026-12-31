@@ -10,6 +10,8 @@ import { transferDonemi, taksitOde, taksitBorcu, tavsiyeDegerlendir } from '../s
 import * as SZ from '../src/core/sezon.js';
 import { altLigKur } from '../src/core/altlig.js';
 import { kupalariKur } from '../src/core/kupa.js';
+import { isKabul } from '../src/core/is.js';
+import { yeniSezonTakvim } from '../src/core/gunluk.js';
 import { sezonSonu, yeniSezon } from '../src/core/kariyer.js';
 import { kulupleriGuncelle } from '../src/core/evrim.js';
 import { paraYazi, DILK } from '../src/core/metin.js';
@@ -55,10 +57,25 @@ const x = D.oyuncular[D.kulupler[D.ligler.es.kulupler[3]].oyuncular[5]]; x.sozle
     const B2 = structuredClone(D2); B2.kulupler[ben].butce = 0; kulupleriGuncelle(B2, null, rng(4), ben); kulupleriGuncelle(D2, null, rng(4), ben); const taban = B2.kulupler[ben].butce;
     assert.ok(eksi < 0 || y, 'ilk yaz bütçe yetmez'); assert.ok(Math.abs(K2.butce - (taban + (eksi > 0 ? eksi * 0.35 : eksi))) <= 5e5, `yaz ${y + 1}: ${eksi / 1e6} + ${taban / 1e6} → ${K2.butce / 1e6}`); }
   assert.equal(odenen, borc, 'ödenen = borç'); assert.equal(taksitBorcu(D2, ben), 0); }
-// sezon arasında kulüp değişirse: yeni kulübün eski taksit borcu menajere kalmaz; aynı kulüpte kalırsa kalır
-{ const son = (kid, degis, issiz) => { const D3 = dunyaUret(5, T), [a, b] = D3.ligler.tr.kulupler.slice(4, 6), kul = degis ? b : a, kar3 = { kulup: degis || issiz ? a : kul, menajer: 'Test', sezon: null, sd: { oncelik: 'oto', politika: 'dengeli', onay: false } }, S3 = { D: D3, kariyer: kar3 }; altLigKur(D3);
-    kar3.sezon = SZ.serbestKur(D3, 'tr', a, 99); kupalariKur(kar3.sezon, D3, { r: rng(5) }); for (const m of kar3.sezon.maclar) m.benim = false; if (issiz) kar3.issiz = { neden: 'istifa', eski: a, gun: '2027-03-01' };
+// ilk sezonu oynanmış ortak dünya: her durum kopyasından başlar (sezonu her seferinde yeniden oynatmak testi uzatıyordu)
+const KUR = (() => { const D3 = dunyaUret(5, T), a = D3.ligler.tr.kulupler[4], kar = { kulup: a, menajer: 'Test', gun: '2026-10-01', sezon: null, posta: [], sd: { oncelik: 'oto', politika: 'dengeli', onay: false } }; altLigKur(D3); kar.sezon = SZ.serbestKur(D3, 'tr', a, 99); kupalariKur(kar.sezon, D3, { r: rng(5) }); for (const m of kar.sezon.maclar) m.benim = false; const S3 = { D: D3, kariyer: kar }; SZ.ilerle(kar.sezon, D3, '2027-07-01'); return S3; })();
+// işsiz kalıp yazın aynı kulübe dönen menajere eski borç kalmaz
+{ const son = (kid, degis, issiz) => { const S3 = structuredClone(KUR), D3 = S3.D, kar3 = S3.kariyer, [a, b] = D3.ligler.tr.kulupler.slice(4, 6); if (issiz) kar3.issiz = { neden: 'istifa', eski: a, gun: '2027-03-01' };
     const oz = sezonSonu(S3), y = degis ? b : a; D3.kulupler[y].butce = 0; (D3.taksitler ||= []).push({ alici: y, satan: D3.ligler.es.kulupler[0], pid: 'x', ad: 'x', tutar: kid, sezon: D3.sezon + 1, kalan: 1, oran: 0 });
     yeniSezon(S3, oz, { yeniKulup: degis ? b : issiz ? a : null, canli: true }); assert.equal(kar3.kulup, y); return D3.kulupler[y].butce; };
-  for (const [ad, x, y, kalir] of [['kalan', false, false, true], ['geçen', true, false, false], ['işsizken dönen', false, true, false]]) { const f = son(0, x, y) - son(80e6, x, y); assert.ok(Math.abs(f - (kalir ? 80e6 : 0)) <= 1e6, `${ad}: fark ${f / 1e6} M`); } }
+  for (const [ad, x, y, kalir] of [['işsizken dönen', false, true, false]]) { const f = son(0, x, y) - son(80e6, x, y); assert.ok(Math.abs(f - (kalir ? 80e6 : 0)) <= 1e6, `${ad}: fark ${f / 1e6} M`); } }
+// eski yönetimin taksiti (miras): sezon içinde ya da yazın geçen menajerin bütçesini iki yaz boyunca eksiye düşüremez; kendi aldığının borcu durur. Mali kural cezasının eksisi ertesi yaz silinir
+{ const oyna = ({ yol, eski = 0, kendi = 0, ceza = 0 }) => { const S3 = structuredClone(KUR), D3 = S3.D, kar3 = S3.kariyer, [a, b] = D3.ligler.tr.kulupler.slice(4, 6); const y = yol === 'kalan' ? a : b, K3 = D3.kulupler[y], yaz = (tutar, ad) => { for (const n of [1, 2]) (D3.taksitler ||= []).push({ alici: y, satan: D3.ligler.es.kulupler[0], pid: ad, ad, tutar, sezon: D3.sezon + n, kalan: 3 - n, oran: 0 }); };
+    if (eski) yaz(eski, 'Eski Alım'); if (yol === 'içinde') { kar3.basvurular = [{ kulup: b, sonuc: 'teklif' }]; assert.equal(isKabul(S3, b), null); } if (kendi) yaz(kendi, 'Kendi Alımım');
+    const cik = [], posta = [], fark = [];   // fark: aynı dünyanın taksitsiz ve cezasız kopyasına göre (M €)
+    for (let i = 0; i < 2; i++) { for (const m of kar3.sezon.maclar) m.benim = false; const oz = sezonSonu(S3), ops = () => ({ yeniKulup: yol === 'yazın' && !i ? b : null, canli: true }); if (!i || !ceza) K3.butce = 0; if (ceza && !i) K3.ffp = { ...(K3.ffp || {}), gecmis: K3.ffp?.gecmis || [], odenecek: ceza };
+      const R = structuredClone(S3), KR = R.D.kulupler[y]; R.D.taksitler = (R.D.taksitler || []).filter(t => t.alici !== y); if (KR.ffp) delete KR.ffp.odenecek; delete KR.ffpCeza; KR.butce = 0; yeniSezon(R, structuredClone(oz), ops());
+      const { tr } = yeniSezon(S3, oz, ops()); cik.push(K3.butce); fark.push(Math.round((KR.butce - K3.butce) / 1e6)); DILK.en = !!i; yeniSezonTakvim(S3, oz, tr); DILK.en = false; posta.push(kar3.posta.find(p => /taksitleri|instalments/.test(p.baslik))?.metin || ''); kar3.posta = []; }
+    assert.equal(kar3.kulup, y); return { cik, posta, fark }; };
+  const yakin = (x, B, ad) => assert.ok(x.fark.every((f, i) => Math.abs(f - B[i]) <= 1), `${ad}: ${x.fark} (beklenen ${B})`);
+  const y = oyna({ yol: 'yazın', eski: 80e6 }); yakin(y, [0, 0], 'yazın geçen, eski yönetimin taksiti');
+  assert.ok(/Senden önceki alımlar.*\n• Eski Alım.*1 taksit kaldı/.test(y.posta[0]) && !y.posta[0].includes('Ödediklerimiz'), y.posta[0]); assert.ok(/before you arrived.*\n• Eski Alım.*last instalment/.test(y.posta[1]) && !y.posta[1].includes('We paid'), y.posta[1]);
+  const k = oyna({ yol: 'içinde', eski: 80e6, kendi: 60e6 }); yakin(k, [60, 60], 'sezon içinde geçen: eski yönetimin taksiti kalmaz, kendi aldığının borcu durur');
+  assert.ok(/Ödediklerimiz:\n• Kendi Alımım.*\n\nSenden önceki/.test(k.posta[0]), k.posta[0]); assert.ok(/We paid:\n• Kendi Alımım.*last instalment/.test(k.posta[1]), k.posta[1]);
+  const c = oyna({ yol: 'kalan', ceza: 90e6, kendi: 60e6 }); assert.ok(c.cik[0] < -90e6); yakin(c, [150, Math.round(-(c.cik[0] + 90e6) / 1e6) + 60], 'kulüpte kalan: ceza eksisi ertesi yaz silinir, taksit eksisi devreder'); }
 console.log('opsiyon testi tamam ·', al.map(a => `${(bedel / 1e6).toFixed(1)}`)[0], 'M opsiyon');

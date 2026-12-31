@@ -169,6 +169,8 @@ export function taksitSecAI(D, K, ucret) {
   for (const n of [2, 3, 4]) if (ilkTaksit(ucret, n) <= K.butce * 0.6) return n;
   return 4;
 }
+/* menajer kulüp değiştirdi: yeni kulübünün o güne kadarki alımlarından kalan taksitler onun borcu değildir (miras) */
+export const taksitMiras = (D, kid) => { for (const t of D.taksitler || []) if (t.alici === kid) t.miras = 1; };
 /* sezon başı: vadesi gelen taksitler → ödenen listesi */
 export function taksitOde(D) {
   const ode = [], kal = [];

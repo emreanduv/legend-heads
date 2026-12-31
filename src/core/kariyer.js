@@ -16,7 +16,7 @@ import { kupalariKur, ULUSAL, AVRUPA, KITA, kupaBilgi } from './kupa.js';
 import { sayacSifirla } from './finans.js';
 import { ffpSezonSonu, ffpTahsil } from './ffp.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
-import { taksitOde } from './sd.js';
+import { taksitOde, taksitMiras } from './sd.js';
 const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
@@ -155,14 +155,19 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
     siralar[lk] = l.sira; if (l.altSira.length) siralar[altKod(lk)] = l.altSira;
   }
   // kulüp değişikliği
-  const eskiKulup = ozet.issiz ? null : kar.kulup;
+  const oncekiKulup = kar.kulup, eskiKulup = ozet.issiz ? null : kar.kulup;
   if (yeniKulup && yeniKulup !== kar.kulup) { kar.kulup = yeniKulup; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; }
   kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
   if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
   if (altMi(D.kulupler[kar.kulup].lig)) altKadroHazirla(D, D.kulupler[kar.kulup].lig, r, kullanilan);   // menajer 2. ligde: rakiplere kadro
   // evrim
   D.sezon += 1;
-  try { const od = taksitOde(D).filter(t => t.alici === kar.kulup || t.satan === kar.kulup); if (od.length) kar.taksitBildirim = od; } catch (e) { console.warn('taksit', e); }
+  try {
+    const K = D.kulupler[kar.kulup]; if (kar.kulup !== oncekiKulup) taksitMiras(D, kar.kulup);
+    if (K.butce < 0 && K.ffpCeza) K.butce = Math.min(0, K.butce + K.ffpCeza);              // mali kural cezasından kalan eksi ertesi yaz silinir
+    const od = taksitOde(D).filter(t => t.alici === kar.kulup || t.satan === kar.kulup); if (od.length) kar.taksitBildirim = od;
+    if (K.butce < 0) K.butce = Math.min(0, K.butce + od.reduce((s, t) => s + (t.miras && t.alici === kar.kulup ? t.tutar : 0), 0));   // önceki yönetimin alımı eksiye düşüremez; menajerin kendi borcu devreder
+  } catch (e) { console.warn('taksit', e); }
   for (const o of Object.values(D.oyuncular)) delete o.sariSay;   // sarı kart sayımı sezonla sıfırlanır (cezalar devreder)
   const rapor = yasla(D, r);
   kulupleriGuncelle(D, siralar, r, kar.issiz ? null : kar.kulup, kar.kulup === eskiKulup);

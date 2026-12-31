@@ -97,8 +97,8 @@ export function ffpSezonSonu(S) {
    Sezon sonu bütçe yenilendikten sonra çağrılır (yoksa ceza yeni bütçenin içinde kaybolur). */
 export function ffpTahsil(D) {
   for (const K of Object.values(D.kulupler)) {
-    const F = K.ffp; if (!F) continue;
-    if (F.odenecek) { K.butce -= F.odenecek; K.cezaSezon = (K.cezaSezon || 0) + F.odenecek; delete F.odenecek; }
+    delete K.ffpCeza; const F = K.ffp; if (!F) continue;
+    if (F.odenecek) { K.butce -= F.odenecek; K.ffpCeza = F.odenecek; K.cezaSezon = (K.cezaSezon || 0) + F.odenecek; delete F.odenecek; }
     if (F.tavan != null && K.maasButcesi > F.tavan) { const maas = K.oyuncular.reduce((s, id) => s + (D.oyuncular[id]?.sozlesme?.maas || 0), 0); K.maasButcesi = Math.max(F.tavan, Math.round(maas * 0.95)); }
   }
 }
