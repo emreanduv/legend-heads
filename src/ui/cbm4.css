@@ -260,6 +260,7 @@ details.havuz>summary{cursor:pointer;font-weight:800;padding:10px 12px;border-to
 .kyt-kutu .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .btn.kirmizi{background:linear-gradient(180deg,#c43d30,#a32f24);border-color:#9c2f23;color:#fff;box-shadow:0 2px 0 #82271d}
 .kyt-cikis{max-width:520px;margin:40px auto;text-align:center}
+.kyt-uyari{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);min-height:44px;background:#8c1d1d;color:#fff;border:1px solid #fff8;font-family:inherit;font-weight:800;font-size:14px;line-height:1.35;padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px #0009;z-index:211;cursor:pointer;text-align:left}
 .kyt-tost{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--teal);color:#fff;font-weight:800;padding:9px 16px;border-radius:10px;box-shadow:0 8px 24px #0007;z-index:210;animation:kytTost 2.6s ease forwards;pointer-events:none}
 @keyframes kytTost{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .pnl .bd.kyt-ust,.pnl .bd.kyt-ayar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left}

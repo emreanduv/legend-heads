@@ -4,7 +4,7 @@
    - Dışa/içe aktarma: tek dosya (.cbm, gzip'li JSON); başka cihaza taşımak ya da yedek almak için.
    Her yuva tam anlık görüntüdür: kariyer + (Serbest'te) yaşayan dünya + (Challenge'da) kariyerin başladığı veri.
    Etkin oyun ayrıca her adımda kendiliğinden saklanır (sekme kapanırsa kaybolmasın); yuvalar bunun üstündeki kalıcı kayıtlardır. */
-import { depoOku, depoYaz, depoSil, depoAnahtarlar } from './depo.js';
+import { depoOku, depoOkuKesin, depoYaz, depoYazCok, depoSil, depoAnahtarlar } from './depo.js';
 
 export const OTO_SAYI = 3;
 export const YUVA_SAYI = 10;   // elle kayıt yuvası (FM gibi sınırlı; sınırsız kayıt cihazı doldurmasın, Emre 23 Ara 2026)
@@ -25,7 +25,7 @@ export function yuvalariDuzenle(l) {
   }
   return degisti;
 }
-export async function kayitListesi() { const l = (await depoOku(LISTE)) || []; let d = yuvalariDuzenle(l); if (!tarandi) { tarandi = true; d = (await artikTopla(l)) || d; } if (d) await listeYaz(l); return l; }
+export async function kayitListesi() { const l = (await depoOkuKesin(LISTE)) || []; let d = yuvalariDuzenle(l); if (!tarandi) { tarandi = true; d = (await artikTopla(l)) || d; } if (d) await listeYaz(l); return l; }
 /* oturumda bir kez: listede olmayan "yuva:" dosyaları (yarım kalmış kayıt, liste yazılamamış) cihazda yer kaplıyor ama görünmüyordu.
    Okunabilenler "yuvaya sığmayan" olarak listeye geri gelir (oyuncu görür, isterse siler); bozuk olanlar silinir. Dosyası olmayan
    liste satırı da düşer. Hiçbir okunabilir kayıt kendiliğinden silinmez. */
@@ -39,7 +39,7 @@ export async function artikTopla(l) {
   const bilinen = new Set(l.map(x => 'yuva:' + x.id));
   for (const k of an) {
     if (!k.startsWith('yuva:') || bilinen.has(k)) continue;
-    const y = await depoOku(k);
+    let y; try { y = await depoOkuKesin(k); } catch (e) { continue; }   // şu an okunamadı: bozuk sayılıp silinmez
     if (y?.format === FORMAT && y.meta && y.kariyer) {
       const m = { ...y.meta, id: k.slice(5) };
       if (m.tur !== 'oto') { m.yuva = null; m.fazla = true; }
@@ -54,22 +54,21 @@ export function bosYuva(l) { const dolu = new Set(l.filter(x => x.tur !== 'oto' 
 function yeniId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
 /* anlık görüntü → yuva; meta: liste satırında gösterilenler */
-export async function yuvaYaz({ id, ad, tur, yuva }, paket, meta) {
-  const l = await kayitListesi();
+/* tasabilir: 10 yuva doluysa "yuvaya sığmayan" olarak yazılır (kopuk kariyerin kopyası için) */
+export async function yuvaYaz({ id, ad, tur, yuva, tasabilir }, paket, meta) {
+  const l = await kayitListesi(); let sahibi = null;
   if (tur !== 'oto') {
     const eski = id && l.find(x => x.id === id);
     yuva ??= eski?.yuva ?? bosYuva(l);   // yuvasız eski kayıt yeniden kaydedilince boş bir yuvaya geçer
-    if (yuva == null && !eski) return { dolu: true };   // 10 yuva dolu: önce birini seç ya da sil
-    const sahibi = yuva != null && l.find(x => x.tur !== 'oto' && x.yuva === yuva && x.id !== id);
-    if (sahibi) { await depoSil('yuva:' + sahibi.id); l.splice(l.indexOf(sahibi), 1); }   // seçilen yuvanın üstüne yazılır
+    if (yuva == null && !eski && !tasabilir) return { dolu: true };   // 10 yuva dolu: önce birini seç ya da sil
+    sahibi = yuva != null && l.find(x => x.tur !== 'oto' && x.yuva === yuva && x.id !== id);
   }
   id ||= yeniId();
   const m = { ...meta, id, ad, tur, ...(tur !== 'oto' ? { yuva: yuva ?? null, fazla: yuva == null } : {}), zaman: new Date().toISOString() };
-  const ok = await depoYaz('yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket });
-  if (!ok) return null;
-  const i = l.findIndex(x => x.id === id);
-  if (i >= 0) l[i] = m; else l.push(m);
-  await listeYaz(l);
+  const l2 = l.filter(x => x !== sahibi), i = l2.findIndex(x => x.id === id);
+  if (i >= 0) l2[i] = m; else l2.push(m);
+  if (!await depoYazCok([['yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket }], [LISTE, l2]])) return null;   // dosya ile liste tek işlemde
+  if (sahibi) await depoSil('yuva:' + sahibi.id);              // seçilen yuvanın üstüne yazılır: eskisi ancak yenisi yazılınca silinir
   return m;
 }
 export async function yuvaOku(id) { const y = await depoOku('yuva:' + id); return y?.format === FORMAT ? y : null; }

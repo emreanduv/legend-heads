@@ -104,10 +104,16 @@ const sehirleri = u => DIS_SEHIR[u] || AMR_SEHIR[u];
 const DIS_RENK = [['Kırmızı', '#C8102E'], ['Beyaz', '#F2F2F2'], ['Mavi', '#1F5FB4'], ['Siyah', '#141414'], ['Sarı', '#F5C400'], ['Yeşil', '#0B7A3B'], ['Lacivert', '#0B2A6B'], ['Bordo', '#7A1F3D'], ['Mor', '#5B2A86'], ['Turuncu', '#E35205']];
 const ULKE_GUC = { AE: 0, IR: 1, UZ: -2, AU: -1, IQ: -3, NG: -2, GH: -3, CI: -2, SN: -2, CM: -3, ML: -4, UY: 2, CL: 0, EC: 1, PY: 0, PE: -3, BO: -6, VE: -6, CR: 0, HN: -3, PA: -3, JM: -6, CA: 0, PT: 8, NL: 7, BE: 4, SC: 1, AT: 2, GR: 2, CZ: 1, HR: 0, RS: 0, DK: 1, NO: 0, SE: -2, UA: 1, PL: -3, CH: 0, IL: -3, CY: -4, HU: -3 };
 function yabanciLig(D) { D.ligler.yd ||= { kod: 'yd', ad: 'Yabancı kulüpler', ulke: 'Avrupa', itibar: 60, kulupler: [], yabanci: true }; return D.ligler.yd; }
-export function yabanciKulup(D, { tsdb = null, sehir, ulke, renk = [], renkAd = [], seviye }, r) {
+/* kopuk kariyerde: sezonda geçen ama eski dünyada henüz üretilmemiş dış kulüpler eklenir; yoksa gün ilerlerken oyun hata veriyordu. Adları bilinmediği için yenidir */
+export function eksikKulupler(D, sezon) {
+  const ids = [...new Set((JSON.stringify(sezon || {}).match(/"yd-[^"]+"/g) || []).map(x => x.slice(1, -1)))].filter(id => !D.kulupler[id]);
+  for (const id of ids) yabanciKulup(D, { kimlik: id, seviye: 90 }, rng(hash(id)));
+  return ids.length;
+}
+export function yabanciKulup(D, { tsdb = null, sehir, ulke, renk = [], renkAd = [], seviye, kimlik }, r) {
   const L = yabanciLig(D);
   if (!ulke || !sehir && !sehirleri(ulke)) ulke = r.pick(Object.keys(DIS_SEHIR));   // bilgi gelmediyse kurmaca bir Avrupa kulübü
-  const id = tsdb != null ? `yd-${tsdb}` : `yd-g${L.kulupler.length + 1}`;
+  const id = kimlik ? kimlik : tsdb != null ? `yd-${tsdb}` : `yd-g${L.kulupler.length + 1}`;
   if (D.kulupler[id]) return D.kulupler[id];
   const kisalar = new Set(Object.values(D.kulupler).map(k => k.kisa));
   const [r1, r2] = renkAd.length >= 2 ? [[renkAd[0], renk[0]], [renkAd[1], renk[1]]] : r.shuffle(DIS_RENK.slice()).slice(0, 2);
