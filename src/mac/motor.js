@@ -1242,7 +1242,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     M.cikanIst.push([t, cikan.o?.id ?? null, cikan.ist || {}, Math.round(M.not(cikan) * 10) / 10]);
     if (M.poss === cikan) M.poss = null;
     if (M.ctl === cikan) M.ctl = null;
-    const eskiAd = cikan.ad, er = T[t].rol?.[cikan.o?.id]; if (er && giren.id && !T[t].rol[giren.id] && rolBul(giren.mevki, er)) T[t].rol = { ...T[t].rol, [giren.id]: er };   // giren, çıkanın görevini devralır
+    const eskiAd = cikan.ad, er = T[t].rol?.[cikan.o?.id]; if (er && giren.id && T[t].rol[giren.id] == null && rolBul(giren.mevki, er)) T[t].rol = { ...T[t].rol, [giren.id]: er };   // giren, çıkanın görevini devralır
     Object.assign(cikan, { o: giren, a: ozellik(giren, t), ad: giren.soyad, kond: Math.min(1, (giren.kondisyon ?? 100) / 100), kosu: 0, kc: 0.5, sakat: false, yorA: 0, pf: 0, ist: {}, girdi: dk() });
     if (cikan.rol === 'KL' !== (giren.mevki === 'KL')) cikan.a = { ...cikan.a };   // mevki dışı oynatma serbest, bedeli uyumda
     yaz(TR_EN(`🔁 ${TAKIM_ADI[t]}: ${giren.soyad} oyuna girdi, ${eskiAd} çıktı${neden ? ' · ' + neden : ''}`, `🔁 ${TAKIM_ADI[t]}: ${giren.soyad} on, ${eskiAd} off${neden ? ' · ' + neden : ''}`), 'degisiklik');
