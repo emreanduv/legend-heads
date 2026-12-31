@@ -4,11 +4,15 @@
      bulur: yalnız eksik kalan kadar, en çok bir yazlık bütçenin yarısı (kasa büyüdükçe büyümez); bedeli taksitlendirir.
    - 💎 Geleceğin yıldızı: SD. 20 yaş altı, potansiyeli kadronun çok üstünde, bedeli bütçenin en çok %35'i.
    - 🏷️ Fırsat: SD. Sözleşmesi biten ya da serbest, kadromuzdaki o mevkinin en iyisine yakın, ucuz.
-   Her transfer döneminde en çok bir sürpriz. Maaş bütçesine ve kadro sınırına uyulur. */
+   Her transfer döneminde en çok bir sürpriz. Maaş bütçesine, kadro sınırına ve yabancı kuralına uyulur (kimse listeden çıkarılmaz).
+   Menajer istemediği alımla borca girmez: bütün taksitler, bekleyen öteki taksitler ve bir yıllık maaş düşülünce kasada pay
+   kalmıyorsa ya da alım finansal kural cezası doğuruyorsa sürpriz yapılmaz. */
 import { rng, hash } from './rng.js';
 import { T } from './metin.js';
 import { kulupGucu, maasHesapla, kulupTaban } from './dunya.js';
-import { istenenUcret, gelmeIhtimali, transferEt } from './sd.js';
+import { istenenUcret, gelmeIhtimali, transferEt, taksitBorcu, vadeOrani, sozlesmeYil, TAKSIT } from './sd.js';
+import { menajerDevri } from './evrim.js';
+import { ffpCezaDogar } from './ffp.js';
 import { paraYazi } from './metin.js';
 import { adayKurali, kuralDurumu } from './kural.js';
 import { AB } from '../data/kurallar.js';
@@ -25,13 +29,30 @@ const AGIRLIK = {   // başkanın tarzına göre: [yıldız, geleceğin yıldız
   populist: [3, 1, 1], sabirsiz: [2.5, 0.5, 1.5], mali: [0, 1, 3], altyapici: [0.5, 3, 1], vizyoner: [1, 2, 1.5],
 };
 
+/* alımın gerektirdiği para: bütün taksitler + bekleyen borç + bir yıllık maaş + güvenli pay (yazlık bütçenin %20'si) */
+const PAY = 0.2;
+export function hediyeGerek(D, K, ucret, maas, taksit = 1) {
+  const r = vadeOrani(D, K), prim = TAKSIT[taksit].reduce((s, p, i) => s + p * (1 + r) ** i, 0);
+  return Math.round(ucret * prim + taksitBorcu(D, K.id) + (K.ffp?.kosullu?.tutar || 0) + maas * 52 + kulupTaban(K) * PAY);
+}
+/* sonraki yazlarda da eksiye düşmez mi? Her yaz önce taksitler ödenir, kalanın bir bölümü devreder (menajerDevri); kötü sezonun bütçesiyle hesaplanır */
+export function hediyeYazlar(D, K, kasa, ucret, taksit = 1) {
+  const t = kulupTaban(K) * 0.75, r = vadeOrani(D, K), plan = TAKSIT[taksit]; let b = kasa - ucret * plan[0];
+  for (let y = 1; y < 5; y++) {
+    b -= (D.taksitler || []).reduce((s, x) => s + (x.alici === K.id && x.sezon === D.sezon + y ? x.tutar : 0), 0) + ucret * (plan[y] || 0) * (1 + r) ** y;
+    if (b < 0) return false;
+    b = t + menajerDevri(b, t);
+  }
+  return true;
+}
+
 function adaylar(D, K, tur) {
   const hedef = kulupGucu(D, K.id), mev = {}, kt = kontenjan(D, K);
   for (const id of K.oyuncular) { const o = D.oyuncular[id]; if (o) mev[o.mevki] = Math.max(mev[o.mevki] || 0, o.ca); }
-  const L = [];
+  const L = [], kurala = k => k.ok && !(k.bonus < 0);         // kontenjan doluysa, daha iyisi için de kimse listeden çıkarılmaz
   for (const o of Object.values(D.oyuncular)) {
     if (o.kulup === K.id || o.emekli || o.sakat || (!o.kulup && o.durum !== 'serbest')) continue;
-    if (D.pencere?.rezerve?.includes(o.id) || !adayKurali(D, K, o).ok) continue;   // kontenjan doluysa kuralı aşacak oyuncu alınmaz
+    if (D.pencere?.rezerve?.includes(o.id) || !kurala(adayKurali(D, K, o))) continue;
     const biten = !o.kulup || o.sozlesme?.bitis <= D.sezon;
     if (tur === 'yildiz' && o.ca >= Math.max(hedef + 6, (mev[o.mevki] || 0) + 4) && o.yas >= 22 && o.yas <= 30) L.push([o, o.ca]);
     else if (tur === 'genc' && o.yas <= 20 && o.pa >= hedef + 12 && o.ca >= hedef - 25) L.push([o, o.pa]);
@@ -65,10 +86,12 @@ export function surprizGunluk(S, gun, posta) {
       const maas = Math.round(Math.max(maasHesapla(o, K), (o.sozlesme?.maas || 0) * 1.1) / 500) * 500;
       const sinir = tur === 'yildiz' ? K.butce + enCok : tur === 'genc' ? K.butce * 0.35 : K.butce * 0.3;
       if (ucret > sinir || maas > bosMaas * (tur === 'yildiz' ? 1.6 : 1) || gelmeIhtimali(D, o, K) < 0.45) continue;
-      const eski = o.kulup ? D.kulupler[o.kulup] : null, katki = Math.max(0, tur === 'yildiz' ? ucret - K.butce : 0);
+      const taksit = tur === 'yildiz' && ucret > K.butce * 0.6 ? 3 : 1, gerek = ucret ? hediyeGerek(D, K, ucret, maas, taksit) : 0;
+      const katki = tur === 'yildiz' && ucret ? Math.max(0, gerek - K.butce) : 0;   // başkan yalnız eksik kalanı, en çok enCok kadar bulur
+      if (gerek > K.butce + enCok || (ucret && !hediyeYazlar(D, K, K.butce + katki, ucret, taksit)) || ffpCezaDogar(S, K, ucret, maas, sozlesmeYil(o.yas))) continue;
+      const eski = o.kulup ? D.kulupler[o.kulup] : null;
       if (katki) K.butce += katki;                                // başkanın bulduğu ek kaynak
       if (tur === 'yildiz' && maas > bosMaas) K.maasButcesi += maas - Math.max(0, bosMaas);
-      const taksit = tur === 'yildiz' && ucret > K.butce * 0.6 ? 3 : 1;
       transferEt(D, o, K, ucret, maas, { pencere: D.pencere.pencere, taksit });
       if (D.pencere) D.pencere.rezerve = [...new Set([...(D.pencere.rezerve || []), o.id])];
       kar.surpriz[anahtar] = { pid: o.id, tur, gun, n: n + 1, bos0: once?.bos0 ?? kt.bos };

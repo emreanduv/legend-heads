@@ -190,6 +190,8 @@ export function taksitOde(D) {
   return ode;
 }
 
+/* yeni sözleşme kaç yıllık olur (yaşa göre); bonservis bu yıllara bölünür */
+export const sozlesmeYil = yas => yas <= 24 ? 5 : yas <= 28 ? 4 : yas <= 31 ? 3 : 2;
 export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   const satan = o.kulup ? D.kulupler[o.kulup] : null, kaynak = satan ? satan.id : o.durum || 'yurtdisi';
   /* sonraki satıştan pay: eski kulübü bedelin payını alır; genç oyuncu satılınca satan kulüp yeni bir pay koyar */
@@ -216,7 +218,7 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   alici.butce -= pesin; alici.oyuncular.push(o.id);
   o.onceki = { kulup: satan?.id || null, durum: satan ? null : (o.durum || 'serbest'), sezon: D.sezon };   // nereden geldi (posta ve kariyer geçmişi için)
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
-  o.sozlesme = { bitis: D.sezon + (o.yas <= 24 ? 5 : o.yas <= 28 ? 4 : o.yas <= 31 ? 3 : 2), maas };
+  o.sozlesme = { bitis: D.sezon + sozlesmeYil(o.yas), maas };
   defterYaz(o, ucret, D.sezon, o.sozlesme.bitis); o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
   o.deger = degerHesapla(o, alici.lig);
   numaraVer(D, alici, o);
