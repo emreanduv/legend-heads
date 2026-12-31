@@ -1,0 +1,1033 @@
+== 375x667 tr orta: 408 ekran, maçta 22 durum (karşılaştırma tabanı, 11 tür)
+== 375x667 tr kucuk: 408 ekran, maçta 22 durum, 0 bulgu
+== 375x667 tr buyuk: 408 ekran, maçta 22 durum, 18 bulgu
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Karadeniz Bordo-Mavi" %52 görünüyor  (+5)
+   kariyer/lig: ÜST ÜSTE tr.click.z-champ>td.c "0" <> "Alanya Turuncu-Yeşil" 10x16  (+1)
+   kariyer/lig: ÜST ÜSTE tr.click.me>td.c "0" <> "İstanbul Sarı-Kırmızı" 7x16
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 37 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 49 px  (+5)
+   taktik oyuncu seçme: ÜST ÜSTE button.tk-aday>b. "Devinson Sánkhaz" <> "STP" 4x14
+   oyuncu kartı: ÜST ÜSTE div.oz>b.rt.r4 "16" <> "Pozisyon alma" 9x14  (+8)
+   oyuncu kartı: EKRAN DIŞI div.gezin>button.tb "☆ Takibe al" 27 px  (+6)
+   maç önü: ÜST ÜSTE div.side>span.tchip "Karadeniz Bordo-Mavi" <> "İstanbul Sarı-Kırmızı" 15x16  (+24)
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Ruslon Molinovzkyi" 20x17  (+49)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-orta "6.4" <> "Mustefe Escihelloç" 13x16  (+4)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-kotu "5.9" <> "Lisliy Ugochokwo" 5x16
+   maç sonrası/kadro: ÇOK KISALAN tr.click>td.adk "🇹🇷 Diniz Gol 🩹 ~3 hafta🟨1" %58 görünüyor  (+3)
+   maç sonrası/kadro: ÜST ÜSTE td.c>span.mrl.iyi "İyi" <> "🟨1" 9x13
+   maç sonrası/taktik: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🟨1" 11x13
+   sezon sonrası/kadro: ÜST ÜSTE td.adk>span.kd-r "🚫 Kadro dışı" <> "İyi" 15x14
+   sezon sonrası/taktik: ÇOK KISALAN tr.click>td.ad "Kezımcen Kereteş 🚫 Kadro dışı" %55 görünüyor  (+1)
+   sezon sonrası/taktik: ÜST ÜSTE span.yildiz>span.bos "★" <> "🚫 Kadro dışı" 14x14  (+2)
+== 375x667 tr cokbuyuk: 406 ekran, maçta 22 durum, 83 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 30 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Ana Menü" 39 px  (+1325)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ Nasıl Oynanır" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anadolu Ligi" 35 px  (+2292)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 35 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Sil" 35 px  (+5)
+   menü/editor: KESİK div.bd.ed-form>label. "Kısaltma" yanda 24 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+231)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Geçmiş sezonlar" 35 px  (+209)
+   menü/tarihce: EKRAN DIŞI span.r>button.sp.kucuk "📚 Arşiv: tablolar, transferler, k" 31 px  (+3)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Arşiv: tablolar, transferler, k" 35 px  (+3)
+   menü/tarihce: EKRAN DIŞI düğme span.r>button.sp.kucuk "📚 Arşiv: tablolar, transferler, k" 43 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Kırmızı · Ada Ligi (156)" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 1. lig" 35 px  (+23)
+   kariyer/genel: EKRAN DIŞI div.cell.now>span.stat.ok "ANTRENMAN · MAÇA 55 GÜN" 22 px  (+145)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "İstanbul Sarı-Kırmızı" %47 görünüyor  (+6)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Aç" 34 px  (+35)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Başkanla görüş" 34 px  (+207)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Hepsini okundu say" 34 px  (+11)
+   kariyer/posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "İstanbul Sarı-Kırmızı" 32 px  (+49)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "Bütün ligler" 35 px  (+173)
+   kariyer/haberler: ALÇAK DÜĞME h3.>button.ad-b "Tunus Kırmızı-Siyah" 29 px  (+56)
+   kariyer/haberler: ALÇAK DÜĞME p.>button.ad-b "Tunus Kırmızı-Siyah" 29 px  (+337)
+   kariyer/kadro: ÇOK KISALAN tr.click>td.adk "🇹🇷 Abdülkerem Bordokcı" %58 görünüyor  (+22)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Savunma" 35 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-saha>button.tk-yer "KL Çakel" 42 px  (+340)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "KL Güvamç" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Otomatik" 35 px  (+33)
+   kariyer/lig: ÜST ÜSTE tr.click.z-champ>td.c "0" <> "Alanya Turuncu-Yeşil" 13x18  (+2)
+   kariyer/lig: ÜST ÜSTE tr.click.me>td.c "0" <> "İstanbul Sarı-Kırmızı" 13x18  (+1)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Otomatik: Mevkisine göre ⚖️ " 40 px  (+83)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Otomatik" 40 px  (+257)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+85)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "Ben katılırım" 35 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Yatırım iste · €6,3 M" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Takımı öv" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "en az 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Başvur" 34 px  (+69)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Ada Ligi 🏆 Ada Şampiyonası 🏆 " 19 px  (+23)
+   kariyer/millitakim: ÜST ÜSTE td.dg>button.btn.pri "✍️ Kabul et" <> "· ligimizin ülkesi" 4x16  (+2)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Kabul et" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Buraya kaydet" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Yükle" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Otomatik" 35 px  (+14)
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 99 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 111 px  (+5)
+   taktik oyuncu seçme: ÜST ÜSTE button.tk-aday>b. "İlkey Gümdoğon" <> "MOS" 13x16  (+2)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "En uygun" 35 px  (+5)
+   oyuncu kartı: ÜST ÜSTE div.oz>b.rt.r4 "16" <> "Pozisyon alma" 15x16  (+35)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.gezin>button.tb "◀︎" 37 px  (+31)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Otomatik: Dayanıklılık ⚖️ Me" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Orta saha" 34 px  (+29)
+   oyuncu kartı: EKRAN DIŞI div.gezin>button.tb "☆ Takibe al" 69 px  (+6)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 35 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Peşin" 35 px  (+42)
+   maç önü: ÇOK KISALAN tr.click>td.ad "Chodoille Betsheabu 🩹 ~2 ay" %51 görünüyor  (+51)
+   maç önü: ÜST ÜSTE div.side>span.tchip "İstanbul Sarı-Kırmızı" <> "Diyarbakır Yeşil" 13x18  (+24)
+   maç önü: ÜST ÜSTE span.yildiz>span.bos "★" <> "🩹 ~2 ay" 8x16  (+51)
+   maç önü: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🩹 ~2 ay" 11x16  (+25)
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Migual Tarcaros" 11x20  (+124)
+   maç önü: ALÇAK DÜĞME div.devam-k>button.devam "➜ Devam 📨 14" 42 px  (+63)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Hız x1" 37 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Değişiklik" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 37 px  (+21)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 37 px  (+7)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "KL Goll 6.4 98%" 37 px  (+79)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Değişikliği yap" 37 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Maça dön" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Savunma" 37 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Harika gidiyorsunuz" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Maç istatistikleri" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 37 px  (+3)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Maç raporu" 33 px  (+7)
+   maç raporu: ÇOK KISALAN tr.>td.ad "Geargias Vagoannodos" %57 görünüyor
+== 375x667 en orta: 811 ekran, maçta 22 durum (karşılaştırma tabanı, 12 tür)
+== 375x667 en kucuk: 811 ekran, maçta 22 durum, 0 bulgu
+== 375x667 en buyuk: 811 ekran, maçta 22 durum, 15 bulgu
+   menü/editor: KESİK div.bd.ed-form>label. "Short name" yanda 3 px  (+7)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Gaziantep Red-Black" %56 görünüyor  (+7)
+   kariyer/lig: ÜST ÜSTE tr.click.z-champ>td.c "0" <> "Alanya Orange-Green" 12x16  (+1)
+   kariyer/lig: ÜST ÜSTE tr.click.me>td.c "0" <> "Istanbul Yellow-Red" 8x16
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer archive: seasons, reco" 29 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer archive: seasons, reco" 41 px  (+5)
+   taktik oyuncu seçme: ÜST ÜSTE button.tk-aday>b. "Devinson Sánkhaz" <> "CB" 4x14
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Halol Dervesoğlu" 6x17  (+49)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-orta "6.2" <> "Kirim Çelhenoğlu" 4x16  (+4)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-iyi "7.5" <> "Devinson Sánkhaz" 9x16
+   maç sonrası/kadro: ÇOK KISALAN tr.click>td.adk "🇹🇷 Günoy Güvamç 🩹 ~8 weeks" %53 görünüyor  (+7)
+   maç sonrası/kadro: ÜST ÜSTE td.adk>span.sakat-r "🩹 ~8 weeks" <> "Very good" 15x14  (+1)
+   sezon sonrası/kadro: ÜST ÜSTE td.adk>span.kd-r "🚫 Out of the squad" <> "Very good" 8x14  (+1)
+   sezon sonrası/taktik: ÇOK KISALAN tr.click>td.ad "İlkey Gümdoğon 🟨1🚫 Out of the s" %43 görünüyor  (+2)
+   sezon sonrası/taktik: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🚫 Out of the squad" 14x14  (+1)
+== 375x667 en cokbuyuk: 815 ekran, maçta 22 durum, 82 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 30 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Main menu" 39 px  (+1349)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ How to Play" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anatolian League" 35 px  (+2308)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 35 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Delete" 35 px  (+5)
+   menü/editor: KESİK div.bd.ed-form>label. "Short name" yanda 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+229)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Past seasons" 35 px  (+209)
+   menü/tarihce: EKRAN DIŞI span.r>button.sp.kucuk "📚 Archive: tables, transfers, com" 11 px  (+3)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Archive: tables, transfers, com" 35 px  (+3)
+   menü/tarihce: EKRAN DIŞI düğme span.r>button.sp.kucuk "📚 Archive: tables, transfers, com" 23 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Red · Island League (156" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 Top division" 35 px  (+23)
+   kariyer/genel: EKRAN DIŞI div.cell.now>span.stat.ok "TRAINING · MATCH IN 55 DAYS" 37 px  (+146)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Istanbul Black-White" %44 görünüyor  (+8)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Open" 34 px  (+35)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Meet the chairman" 34 px  (+202)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Mark all as read" 34 px  (+12)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "All leagues" 35 px  (+173)
+   kariyer/kadro: ÇOK KISALAN tr.click>td.adk "🇹🇷 Abdülkerem Bordokcı" %58 görünüyor  (+27)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Defensive" 35 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-saha>button.tk-yer "GK Çakel" 42 px  (+340)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "GK Güvamç" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Automatic" 35 px  (+33)
+   kariyer/lig: ÇOK KISALAN td.>span.tchip "Golden Horn Purple-Yellow" %56 görünüyor  (+2)
+   kariyer/lig: ÜST ÜSTE tr.click.z-champ>td.c "0" <> "Alanya Orange-Green" 13x18  (+4)
+   kariyer/lig: ÜST ÜSTE tr.click.me>td.c "0" <> "Istanbul Yellow-Red" 13x18  (+3)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Automatic: Shot stopping ⚖️ " 40 px  (+82)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Auto" 40 px  (+254)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+84)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "I'll attend" 35 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Request investment · €6.3m" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Praise the team" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "min 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: KESİK span.kat-sec>button.sp "⬇️ Anatolian League 2" yanda 29 px  (+2)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Apply" 34 px  (+67)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Island League 🏆 Island Champio" 19 px  (+23)
+   kariyer/millitakim: ÇOK KISALAN tr.>td.ad "🇹🇷 Türkiye · our league's countr" %56 görünüyor  (+2)
+   kariyer/millitakim: ÜST ÜSTE td.dg>button.btn.pri "✍️ Accept" <> "· our league's country" 41x16  (+2)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Accept" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Save here" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Load" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Automatic" 35 px  (+14)
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer archive: seasons, reco" 87 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer archive: seasons, reco" 99 px  (+5)
+   taktik oyuncu seçme: ÜST ÜSTE button.tk-aday>b. "Voctor Ozimhan" <> "ST" 8x16  (+1)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "Best fit" 35 px  (+5)
+   oyuncu kartı: ÜST ÜSTE div.oz>b.rt.r3 "14" <> "Anticipation" 5x16  (+8)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.gezin>button.tb "◀︎" 37 px  (+31)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Automatic: Stamina ⚖️ By pos" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Midfield" 34 px  (+29)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 35 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Up front" 35 px  (+42)
+   ilerleme posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "Voctor Ozimhan" 32 px  (+12)
+   basın toplantısı: ALÇAK DÜĞME div.devam-k>button.devam "➜ Continue 📨 14" 42 px  (+65)
+   maç önü: ÇOK KISALAN tr.click>td.ad "Yonos Akgum 🩹 ~3 weeks" %58 görünüyor  (+30)
+   maç önü: ÜST ÜSTE div.side>span.tchip "Istanbul Black-White" <> "Istanbul Yellow-Red" 29x18  (+24)
+   maç önü: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🩹 ~6 weeks" 16x16  (+54)
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Došan Vrohović" 7x20  (+99)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Speed x1" 37 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Substitution" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 37 px  (+21)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "📐 May also change formation: off" 37 px  (+4)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "GK Sinan 6.5 99%" 37 px  (+78)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Make the change" 37 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Back to the match" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Defensive" 37 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Great work, keep going" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Match stats" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "📐 May also change formation: off" 37 px  (+1)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Match report" 33 px  (+3)
+   maç raporu: ÜST ÜSTE a.gc-link>b. "Emmanual Agbetou" <> "6.4" 22x18  (+9)
+== 440x956 tr orta: 406 ekran, maçta 22 durum (karşılaştırma tabanı, 8 tür)
+== 440x956 tr kucuk: 406 ekran, maçta 22 durum, 1 bulgu
+   maç sonrası/kadro: ÜST ÜSTE td.adk>span.sakat-r "🩹 4 gün" <> "İyi" 4x11
+== 440x956 tr buyuk: 406 ekran, maçta 22 durum, 6 bulgu
+   kariyer/taktik: ÜST ÜSTE td.ad>b. "Abdülkerem Bordokcı" <> "★★★★★" 26x16  (+88)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-orta "6.2" <> "Lumbordh Dellobe" 14x16  (+2)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-iyi "7.3" <> "Royon Roveroson" 4x16  (+2)
+   maç sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Voctor Ozimhan 4" %60 görünüyor  (+3)
+   sezon sonrası/lig: ÜST ÜSTE tr.click.z-eu>td.c "34" <> "İstanbul Sarı-Lacivert" 20x16  (+1)
+   sezon sonrası/lig: ÜST ÜSTE tr.click.z-rel>td.c "34" <> "Samsun Kırmızı-Beyaz" 24x16
+== 440x956 tr cokbuyuk: 406 ekran, maçta 22 durum, 76 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 30 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Ana Menü" 39 px  (+1325)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ Nasıl Oynanır" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anadolu Ligi" 35 px  (+2292)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 35 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Sil" 35 px  (+5)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+235)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Geçmiş sezonlar" 35 px  (+209)
+   menü/milliler: ÜST ÜSTE td.ad>b. "Kongo - Kinşasa" <> "119" 4x22  (+222)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Arşiv: tablolar, transferler, k" 35 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Kırmızı · Ada Ligi (156)" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 1. lig" 35 px  (+23)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Aç" 34 px  (+38)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Başkanla görüş" 34 px  (+208)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Hepsini okundu say" 34 px  (+11)
+   kariyer/posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "İstanbul Sarı-Kırmızı" 32 px  (+54)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "Bütün ligler" 35 px  (+173)
+   kariyer/haberler: ALÇAK DÜĞME h3.>button.ad-b "Tunus Kırmızı-Siyah" 29 px  (+56)
+   kariyer/haberler: ALÇAK DÜĞME p.>button.ad-b "Tunus Kırmızı-Siyah" 29 px  (+397)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Savunma" 35 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-saha>button.tk-yer "KL Çakel" 42 px  (+340)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "KL Güvamç" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Otomatik" 35 px  (+33)
+   kariyer/lig: ÜST ÜSTE tr.click.z-eu>td.c "0" <> "İstanbul Sarı-Lacivert" 5x18  (+5)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Otomatik: Mevkisine göre ⚖️ " 40 px  (+85)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Otomatik" 40 px  (+263)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+87)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "Ben katılırım" 35 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.row>button.btn.pri "📈 Hedef 1. sıra · bütçe +22,5 mil" 34 px
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Yatırım iste · €6,3 M" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Takımı öv" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "en az 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Başvur" 34 px  (+60)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Ada Ligi 🏆 Ada Şampiyonası 🏆 " 19 px  (+23)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Kabul et" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Buraya kaydet" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Yükle" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Otomatik" 35 px  (+14)
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 34 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer arşivi: sezonlar, en p" 46 px  (+5)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "En uygun" 35 px  (+5)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.gezin>button.tb "◀︎" 37 px  (+31)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Otomatik: Dayanıklılık ⚖️ Me" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Orta saha" 34 px  (+29)
+   oyuncu kartı: EKRAN DIŞI div.gezin>button.tb "☆ Takibe al" 4 px  (+6)
+   oyuncu kartı: EKRAN DIŞI düğme div.gezin>button.tb "☆ Takibe al" 14 px  (+6)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 35 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Peşin" 35 px  (+42)
+   maç önü: ALÇAK DÜĞME div.devam-k>button.devam "➜ Devam 📨 11" 42 px  (+63)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Hız x1" 37 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Değişiklik" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 37 px  (+21)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 37 px  (+7)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "KL Çakel 6.4 99%" 37 px  (+79)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Değişikliği yap" 37 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Maça dön" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Savunma" 37 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Harika gidiyorsunuz" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Maç istatistikleri" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 37 px  (+3)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Maç raporu" 33 px  (+7)
+   maç raporu: ÇOK KISALAN tr.>td.ad "Noeh Sanka Sumdbirg" %59 görünüyor
+   maç sonrası/kadro: ÜST ÜSTE td.c>span.mrl.iyi "Çok iyi" <> "🟨1" 9x14  (+1)
+   maç sonrası/kadro: ÜST ÜSTE td.adk>span.sakat-r "🩹 ~5 hafta" <> "Çok iyi" 40x16  (+1)
+   maç sonrası/lig: ÜST ÜSTE tr.click.z-champ>td.c "1" <> "İstanbul Sarı-Lacivert" 6x18  (+1)
+   maç sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Petrik Schecc 2" %51 görünüyor  (+3)
+   sezon sonrası/lig: ÜST ÜSTE tr.click.z-rel>td.c "34" <> "İzmir Sarı-Kırmızı" 9x18
+== 440x956 en orta: 811 ekran, maçta 22 durum (karşılaştırma tabanı, 13 tür)
+== 440x956 en kucuk: 811 ekran, maçta 22 durum, 2 bulgu
+   maç/tekrar: ÇOK KISALAN div.tekrar>b. "23. dk Deneme" %58 görünüyor
+   sezon sonrası/taktik: ÇOK KISALAN tr.click>td.ad "Reccardo Orsolono 🟨2🚫 Out of the" %57 görünüyor
+== 440x956 en buyuk: 815 ekran, maçta 22 durum, 8 bulgu
+   menü/milliler: ÜST ÜSTE td.ad>b. "Bosnia & Herzegovina" <> "120" 21x20  (+38)
+   kariyer/lig: ÜST ÜSTE tr.click.z-eu>td.c "0" <> "Golden Horn Purple-Yello" 12x16  (+2)
+   kariyer/millitakim: ÜST ÜSTE tr.>td.sayi "23." <> "· our league's country" 13x15  (+2)
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-iyi "7.7" <> "Kuju Paprah Obbung" 20x16
+   maç raporu: ÜST ÜSTE td.nt>span.mnot.n-orta "6.0" <> "Jeyden Oostirwoldi" 18x16  (+4)
+   maç sonrası/kadro: ÜST ÜSTE td.adk>span.sakat-r "🩹 ~6 weeks" <> "Average" 24x14  (+1)
+   sezon sonrası/lig: ÜST ÜSTE tr.click.z-champ>td.c "34" <> "Istanbul Yellow-Red" 10x16
+   sezon sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Voctor Ozimhan 19" %54 görünüyor  (+1)
+== 440x956 en cokbuyuk: 811 ekran, maçta 22 durum, 76 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 30 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Main menu" 39 px  (+1325)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ How to Play" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anatolian League" 35 px  (+2292)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 35 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Delete" 35 px  (+5)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+217)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Past seasons" 35 px  (+209)
+   menü/milliler: ÜST ÜSTE td.ad>b. "Bosnia & Herzegovina" <> "120" 39x22  (+372)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Archive: tables, transfers, com" 35 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Red · Island League (156" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 Top division" 35 px  (+23)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Alanya Orange-Green" %60 görünüyor  (+1)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Open" 34 px  (+38)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Meet the chairman" 34 px  (+210)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Mark all as read" 34 px  (+12)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "All leagues" 35 px  (+173)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Defensive" 35 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-saha>button.tk-yer "GK Çakel" 42 px  (+340)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "GK Güvamç" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Automatic" 35 px  (+33)
+   kariyer/lig: ÇOK KISALAN td.>span.tchip "Golden Horn Purple-Yellow" %56 görünüyor  (+2)
+   kariyer/lig: ÜST ÜSTE tr.click.z-champ>td.c "0" <> "Alanya Orange-Green" 11x18  (+2)
+   kariyer/lig: ÜST ÜSTE tr.click.z-eu>td.c "0" <> "Istanbul Black-White" 8x18  (+8)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Automatic: By position ⚖️ By" 40 px  (+76)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Auto" 40 px  (+236)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+78)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "I'll attend" 35 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.row>button.btn.pri "📈 Target: 1st place · budget +€22" 34 px
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Request investment · €6.3m" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Praise the team" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "min 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Apply" 34 px  (+62)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Island League 🏆 Island Champio" 19 px  (+23)
+   kariyer/millitakim: ÜST ÜSTE tr.>td.sayi "23." <> "· our league's country" 31x17  (+2)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Accept" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Save here" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Load" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Automatic" 35 px  (+14)
+   transferler/kulubum: EKRAN DIŞI div.row>button.sp "📚 Transfer archive: seasons, reco" 22 px  (+5)
+   transferler/kulubum: EKRAN DIŞI düğme div.row>button.sp "📚 Transfer archive: seasons, reco" 34 px  (+5)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "Best fit" 35 px  (+5)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.gezin>button.tb "◀︎" 37 px  (+31)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Automatic: Stamina ⚖️ By pos" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Midfield" 34 px  (+29)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 35 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Up front" 35 px  (+42)
+   ilerleme posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "İlkey Gümdoğon" 32 px  (+73)
+   maç önü: ÇOK KISALAN button.tk-yer>b. "Chokwoemeka" %57 görünüyor  (+26)
+   maç önü: ALÇAK DÜĞME div.devam-k>button.devam "➜ Continue 📨 9" 42 px  (+63)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Speed x1" 37 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Substitution" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 37 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 37 px  (+21)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "🤖 Substitutions: your assistant m" 37 px  (+7)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "GK Çakel 6.4 99%" 37 px  (+79)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Make the change" 37 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Back to the match" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Defensive" 37 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Great work, keep going" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Match stats" 37 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "🤖 Substitutions: your assistant m" 37 px  (+3)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Match report" 33 px  (+7)
+   maç raporu: ÇOK KISALAN tr.>td.ad "Cerney Chokwoemeka" %59 görünüyor
+   maç sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Devinson Sánkhaz 2" %49 görünüyor  (+1)
+   sezon sonrası/kadro: ÜST ÜSTE td.c>span.mrl.iyi "Good" <> "🟨2" 27x14
+   sezon sonrası/taktik: ÇOK KISALAN tr.click.yed>td.ad "Leonerdo Spinozzolo 🟨2" %58 görünüyor  (+1)
+   sezon sonrası/taktik: ÇOK KISALAN tr.click>td.ad "Kezımcen Kereteş 🚫 Out of the squ" %42 görünüyor  (+1)
+== 834x1194 tr orta: 406 ekran, maçta 22 durum (karşılaştırma tabanı, 0 tür)
+== 834x1194 tr kucuk: 408 ekran, maçta 22 durum, 0 bulgu
+== 834x1194 tr buyuk: 406 ekran, maçta 22 durum, 6 bulgu
+   kariyer/genel: ÜST ÜSTE td.ad>b. "Abdülkerem Bordokcı" <> "31" 15x17  (+2)
+   oyuncu kartı: ÜST ÜSTE div.gezin>button.tb "☆ Takibe al" <> "Karadeniz Bordo-Mavi" 12x12
+   ilerleme posta: EKRAN DIŞI düğme div.devam-k>button.macakadar "⏩ Maça kadar" 6 px  (+1)
+   ilerleme posta: EKRAN DIŞI button.macakadar>small. "Maça kadar" 3 px
+   maçtan sonra: ÇOK KISALAN div.side>span.tchip "Gaziantep Kırmızı-Siyah" %54 görünüyor
+   maç sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Voctor Ozimhan 2" %44 görünüyor  (+3)
+== 834x1194 tr cokbuyuk: 406 ekran, maçta 22 durum, 71 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 32 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Ana Menü" 43 px  (+1307)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ Nasıl Oynanır" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anadolu Ligi" 43 px  (+2280)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 43 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Sil" 43 px  (+5)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+217)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Geçmiş sezonlar" 43 px  (+209)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Arşiv: tablolar, transferler, k" 43 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Kırmızı · Ada Ligi (156)" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 1. lig" 43 px  (+23)
+   kariyer/genel: EKRAN DIŞI div.devam-k>button.macakadar "⏩ Maça kadar" 56 px  (+77)
+   kariyer/genel: EKRAN DIŞI button.macakadar>small. "Maça kadar" 78 px  (+143)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "İstanbul Sarı-Kırmızı" %53 görünüyor  (+1)
+   kariyer/genel: ÜST ÜSTE td.ad>b. "Chodoille Betsheabu" <> "21" 24x20  (+9)
+   kariyer/genel: EKRAN DIŞI düğme div.devam-k>button.macakadar "⏩ Maça kadar" 84 px  (+143)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Aç" 34 px  (+23)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Başkanla görüş" 34 px  (+201)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Hepsini okundu say" 34 px  (+11)
+   kariyer/posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "İstanbul Sarı-Kırmızı" 32 px  (+47)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "Bütün ligler" 43 px  (+173)
+   kariyer/haberler: ALÇAK DÜĞME h3.>button.ad-b "Sefakus Yıldızları" 29 px  (+56)
+   kariyer/haberler: ALÇAK DÜĞME p.>button.ad-b "Sefakus Yıldızları" 29 px  (+337)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Savunma" 43 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.>button.sp "3-5-2" 43 px  (+1053)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "KL Güvamç" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Otomatik" 43 px  (+33)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Otomatik: Mevkisine göre ⚖️ " 40 px  (+76)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Otomatik" 40 px  (+236)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+78)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "Ben katılırım" 43 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.row>button.btn.pri "📈 Hedef 1. sıra · bütçe +22,5 mil" 34 px
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Yatırım iste · €6,3 M" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Takımı öv" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "en az 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Başvur" 34 px  (+67)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Ada Ligi 🏆 Ada Şampiyonası 🏆 " 19 px  (+23)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Kabul et" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Buraya kaydet" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Yükle" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Otomatik" 43 px  (+14)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "En uygun" 43 px  (+5)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Otomatik: Dayanıklılık ⚖️ Me" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Orta saha" 34 px  (+29)
+   oyuncu kartı: ÇOK KISALAN div.>span.tchip "Karadeniz Bordo-Mavi" %55 görünüyor  (+6)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 43 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Peşin" 43 px  (+42)
+   maç önü: ÜST ÜSTE td.>span.yildiz "★★★★★" <> "Allon Soint-Maxemen" 7x20  (+24)
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Allon Soint-Maxemen" 26x20  (+49)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Hız x1" 43 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Değişiklik" 43 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 43 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 43 px  (+21)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 43 px  (+7)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "KL Çakel 6.4 99%" 37 px  (+79)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Değişikliği yap" 43 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Maça dön" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Savunma" 43 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Harika gidiyorsunuz" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Maç istatistikleri" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "🤖 Oyuncu değişikliği: yardımcı ya" 43 px  (+3)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Maç raporu" 33 px  (+3)
+   sezon sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Voctor Ozimhan 27" %41 görünüyor  (+1)
+== 834x1194 en orta: 811 ekran, maçta 22 durum (karşılaştırma tabanı, 1 tür)
+== 834x1194 en kucuk: 811 ekran, maçta 22 durum, 0 bulgu
+== 834x1194 en buyuk: 815 ekran, maçta 22 durum, 8 bulgu
+   kariyer/genel: EKRAN DIŞI div.devam-k>button.macakadar "⏩ To match day" 31 px  (+117)
+   kariyer/genel: EKRAN DIŞI button.macakadar>small. "To match day" 56 px  (+117)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Istanbul Black-White" %57 görünüyor  (+2)
+   kariyer/genel: ÜST ÜSTE td.ad>b. "Chodoille Betsheabu" <> "21" 8x17  (+1)
+   kariyer/genel: EKRAN DIŞI düğme div.devam-k>button.macakadar "⏩ To match day" 62 px  (+117)
+   oyuncu kartı: ÇOK KISALAN div.>span.tchip "Karadeniz Claret-Blue" %29 görünüyor  (+6)
+   maç sonrası/arsiv: ÇOK KISALAN tr.me>td.ad.kucuk-yazi "Abdülkerem Bordokcı 1" %41 görünüyor  (+3)
+   sezon sonrası/taktik: ÜST ÜSTE tr.click>td.c.gizle-tel "21" <> "🚫 Out of the squad" 20x14
+== 834x1194 en cokbuyuk: 811 ekran, maçta 22 durum, 70 bulgu
+   dil: ALÇAK DÜĞME div.dil-y>button.sp "Aa" 32 px  (+2)
+   karşılama: ALÇAK DÜĞME nav.tabs>button. "🏁 Main menu" 43 px  (+1307)
+   karşılama: ALÇAK DÜĞME div.menu-alt>button.btn.kucuk "❓ How to Play" 43 px  (+11)
+   menü/gercek: ALÇAK DÜĞME div.subbar>button.sp "Anatolian League" 43 px  (+2280)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp "🇬🇧 English" 43 px  (+203)
+   menü/ayarlar: ALÇAK DÜĞME div.ay-d>button.sp.kirmizi "Delete" 43 px  (+5)
+   menü/editor: ALÇAK DÜĞME label.gen>input. "" 43 px  (+7)
+   menü/editor: ALÇAK DÜĞME label.>input. "" 43 px  (+15)
+   menü/editor: ALÇAK DÜĞME td.>input.ed-i "" 38 px  (+217)
+   menü/arsiv: ALÇAK DÜĞME div.row.pills>button.sp "🏆 Past seasons" 43 px  (+209)
+   menü/tarihce: ALÇAK DÜĞME span.r>button.sp.kucuk "📚 Archive: tables, transfers, com" 43 px  (+3)
+   menü/yol: ALÇAK DÜĞME label.>select. "Liverpool Red · Island League (156" 19 px  (+47)
+   rozet aileleri: ALÇAK DÜĞME p.>span.btn.kucuk "Ab1" 33 px
+   Oyunlarımız: ALÇAK DÜĞME div.vtBas>button.vtKapat "×" 36 px
+   yeni kariyer serbest: ALÇAK DÜĞME span.kat-sec>button.sp "🏆 Top division" 43 px  (+23)
+   kariyer/genel: EKRAN DIŞI button.devam>small.dv-n "📨 5" 21 px  (+74)
+   kariyer/genel: EKRAN DIŞI div.devam-k>button.macakadar "⏩ To match day" 113 px  (+143)
+   kariyer/genel: EKRAN DIŞI button.macakadar>small. "To match day" 141 px  (+143)
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Alanya Orange-Green" %46 görünüyor  (+3)
+   kariyer/genel: ÜST ÜSTE td.ad>b. "Chodoille Betsheabu" <> "21" 24x20  (+5)
+   kariyer/genel: EKRAN DIŞI düğme div.devam-k>button.devam "➜ Continue 📨 5" 42 px  (+77)
+   kariyer/genel: EKRAN DIŞI düğme div.devam-k>button.macakadar "⏩ To match day" 147 px  (+143)
+   kariyer/genel: ALÇAK DÜĞME span.>button.btn.kucuk "Open" 34 px  (+23)
+   kariyer/genel: ALÇAK DÜĞME div.row>button.btn.kucuk "🤝 Meet the chairman" 34 px  (+169)
+   kariyer/posta: ALÇAK DÜĞME span.r>button.btn.kucuk "Mark all as read" 34 px  (+11)
+   kariyer/haberler: ALÇAK DÜĞME div.hb-lig>button.sp "All leagues" 43 px  (+173)
+   kariyer/taktik: ALÇAK DÜĞME div.row.tk-z>button.sp "🛡️ Defensive" 43 px  (+363)
+   kariyer/taktik: ALÇAK DÜĞME div.>button.sp "3-5-2" 43 px  (+1053)
+   kariyer/taktik: ALÇAK DÜĞME div.tk-yedek>button.tk-yd "GK Yermaz" 39 px  (+278)
+   kariyer/taktik: ALÇAK DÜĞME label.tk-g>select. "Uğurcon Çakel Rolend Sarrae Devins" 40 px  (+123)
+   kariyer/taktik: ALÇAK DÜĞME span.>button.sp "🧑‍🏫 Automatic" 43 px  (+33)
+   kariyer/antrenman: ALÇAK DÜĞME td.ka-p>select.ka-sec "🧑‍🏫 Automatic: Game reading ⚖️ B" 40 px  (+76)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp "Auto" 40 px  (+236)
+   kariyer/antrenman: ALÇAK DÜĞME span.ka-yog>button.sp.sc "Normal" 40 px  (+78)
+   kariyer/antrenman: ALÇAK DÜĞME div.row>button.sp "I'll attend" 43 px  (+221)
+   kariyer/finans: ALÇAK DÜĞME div.row>button.btn.pri "📈 Target: 1st place · budget +€22" 34 px
+   kariyer/finans: ALÇAK DÜĞME div.ts-s>button.btn.kucuk "🏗️ Request investment · €6.3m" 34 px  (+5)
+   kariyer/dinamik: ALÇAK DÜĞME div.row.pills>button.btn.kucuk "👏 Praise the team" 34 px  (+11)
+   kariyer/transferler: ALÇAK DÜĞME span.row>select. "min 16 18 20 21 23 25 28 30" 42 px  (+13)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-y "☆" 33 px  (+49)
+   kariyer/transferler: ALÇAK DÜĞME td.pz-d>button.pz-k "⚖️" 26 px  (+49)
+   kariyer/isler: ALÇAK DÜĞME td.r>button.btn.kucuk "📝 Apply" 34 px  (+73)
+   kariyer/teknikEkip: ALÇAK DÜĞME div.>select. "🏆 Island League 🏆 Island Champio" 19 px  (+23)
+   kariyer/millitakim: ALÇAK DÜĞME td.dg>button.btn.pri "✍️ Accept" 37 px  (+23)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn "💾 Save here" 43 px  (+43)
+   kariyer/kayitlar: ALÇAK DÜĞME td.r.kyt-is>button.btn.pri "Load" 43 px  (+6)
+   kariyer/kayitlar: ALÇAK DÜĞME div.bd.kyt-ayar>button.sp "🔁 Automatic" 43 px  (+14)
+   taktik oyuncu seçme: ALÇAK DÜĞME div.tk-sec-s>button.sp "Best fit" 43 px  (+5)
+   oyuncu kartı: ALÇAK DÜĞME h2.>button.btn.kucuk "✏️" 29 px  (+8)
+   oyuncu kartı: ALÇAK DÜĞME div.row>select.ka-sec "🧑‍🏫 Automatic: Stamina ⚖️ By pos" 40 px  (+1)
+   oyuncu kartı: ALÇAK DÜĞME div.tl-b>button.sp "Midfield" 34 px  (+29)
+   oyuncu kartı: ÇOK KISALAN div.>span.tchip "Karadeniz Claret-Blue" %8 görünüyor  (+6)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-adim>button.sp "−10%" 43 px  (+31)
+   transfer görüşmesi: ALÇAK DÜĞME div.mzk-rol>button.sp "Up front" 43 px  (+42)
+   ilerleme posta: ALÇAK DÜĞME div.pst-metin>button.ad-b "Voctor Ozimhan" 32 px  (+49)
+   maç önü: ÜST ÜSTE div.tl-b>button.sp "👤" <> "Flarent Hedergjonej" 26x20  (+24)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn "Speed x1" 43 px  (+153)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.deg "🔁 Substitution" 43 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.as-d "🤖" 43 px  (+21)
+   maç/başlangıç: ALÇAK DÜĞME div.ctrls>button.mbtn.ses-d "🔊" 43 px  (+21)
+   maç/tekrar: ALÇAK DÜĞME div.tekrar>button.mbtn "Skip ▶︎" 43 px
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-as>button.mbtn.as-ov "🤖 Substitutions: your assistant m" 43 px  (+7)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.>button.dg-s "GK Kavvi 6.6 98%" 37 px  (+79)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn.big "Make the change" 43 px  (+3)
+   maç/oyuncu değişikliği: ALÇAK DÜĞME div.dg-alt>button.mbtn "Back to the match" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih>button.mbtn "🛡️ Defensive" 43 px  (+5)
+   maç/devre arası: ALÇAK DÜĞME div.dv-zih.dv-konus>button.mbtn "👏 Great work, keep going" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn "📈 Match stats" 43 px  (+3)
+   maç/devre arası: ALÇAK DÜĞME div.row>button.mbtn.as-ov "🤖 Substitutions: your assistant m" 43 px  (+3)
+   maçtan sonra: ALÇAK DÜĞME div.sonmac>button.btn.kucuk "📋 Match report" 33 px  (+3)
+== 1366x768 tr orta: 406 ekran, maçta 22 durum (karşılaştırma tabanı, 2 tür)
+== 1366x768 tr kucuk: 406 ekran, maçta 22 durum, 1 bulgu
+   sezon sonrası/taktik: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🚫 Kadro dışı" 6x11
+== 1366x768 tr buyuk: 406 ekran, maçta 22 durum, 3 bulgu
+   maç sonrası/taktik: ÜST ÜSTE span.yildiz>span.bos "★" <> "🩹 9 gün" 4x14
+   sezon sonrası/kadro: ÇOK KISALAN td.>span.faint.ikinci "MOS SF SLK" %46 görünüyor
+   sezon sonrası/kadro: ÜST ÜSTE td.adk>b. "Kutay Ekin" <> "MOS SF SLK" 23x13
+== 1366x768 tr cokbuyuk: 408 ekran, maçta 22 durum, 57 bulgu
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "İstanbul Sarı-Kırmızı" %45 görünüyor  (+2)
+   kariyer/genel: ÜST ÜSTE div.bd>div.dim.kucuk-yazi "Yönergeler: öncelik otomatik · den" <> "İstanbul Siyah-Beyaz" 64x7
+   kariyer/kadro: ÇOK KISALAN td.>span.faint.ikinci "SLK OOS" %57 görünüyor  (+4)
+   kariyer/kadro: ÜST ÜSTE td.adk>b. "Laroy Sana" <> "SLK OOS" 15x15  (+4)
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: STP/SĞO 7x3 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SLO/OOS 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/SF 21x5 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: OOS/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3: STP/DOS 7x3 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SĞK/SLK 21x3 px üst üste  (+2)
+   taktik etiketi: 4-3-3: SĞK/SF 21x5 px üst üste  (+2)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 21x3 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 21x5 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 21x3 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 21x5 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 7x3 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: OOS/SLK 21x3 px üst üste
+   taktik etiketi: 4-2-3-1: OOS/SF 21x5 px üst üste  (+11)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 21x3 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 21x5 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 21x3 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SF 21x5 px üst üste  (+1)
+   taktik etiketi: 4-5-1: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SLO 21x3 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SF 21x5 px üst üste  (+3)
+   taktik etiketi: 4-3-2-1: OOS/OOS 21x3 px üst üste  (+2)
+   taktik etiketi: 4-2-4: STP/MOS 7x3 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-2-4: SF/SLK 21x5 px üst üste  (+1)
+   taktik etiketi: 3-5-2: SLO/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 21x3 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 21x5 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 7x3 px üst üste  (+3)
+   taktik etiketi: 3-6-1: OOS/OOS 21x3 px üst üste
+   taktik etiketi: 3-6-1: OOS/SF 21x5 px üst üste
+   taktik etiketi: 5-3-2: STP/SLB 7x3 px üst üste  (+5)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 7x3 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 21x3 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 21x5 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 7x3 px üst üste  (+5)
+   taktik etiketi: 5-3-1-1: MOS/OOS 21x3 px üst üste
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 7x3 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 21x3 px üst üste  (+1)
+   maç önü: ÜST ÜSTE span.yildiz>span.bos "★" <> "🩹 ~5 hafta" 15x16  (+86)
+   maç sonrası/taktik: ÇOK KISALAN tr.click>td.ad "Devinson Sánkhaz 🩹 6 gün" %56 görünüyor  (+7)
+   maç sonrası/taktik: ÜST ÜSTE td.c.gizle-tel>span.faint "—" <> "🟥 2 maç ceza" 18x16  (+2)
+   maç sonrası/taktik: ÜST ÜSTE tr.click>td.c "90%" <> "🟥 2 maç ceza" 20x16  (+1)
+   sezon sonrası/taktik: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🚫 Kadro dışı" 5x16
+== 1366x768 en orta: 811 ekran, maçta 22 durum (karşılaştırma tabanı, 2 tür)
+== 1366x768 en kucuk: 811 ekran, maçta 22 durum, 1 bulgu
+   maç sonrası/antrenman: KESİK td.ka-s>span.ka-d.art "▲ Pace" yanda 36 px  (+1)
+== 1366x768 en buyuk: 811 ekran, maçta 22 durum, 2 bulgu
+   kariyer/genel: ÜST ÜSTE div.ln>b.p "7." <> "Istanbul Yellow-Red" 10x16  (+76)
+   maç önü: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🩹 ~3 weeks" 5x14  (+25)
+== 1366x768 en cokbuyuk: 811 ekran, maçta 22 durum, 51 bulgu
+   kariyer/genel: ÇOK KISALAN div.side>span.tchip "Alanya Orange-Green" %39 görünüyor  (+3)
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: STP/SĞO 7x3 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SLO/OOS 21x3 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/SF 21x5 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: OOS/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3: STP/DOS 7x3 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SĞK/SLK 21x3 px üst üste  (+2)
+   taktik etiketi: 4-3-3: SĞK/SF 21x5 px üst üste  (+2)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 21x3 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 21x5 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 21x3 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 21x5 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 7x3 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: OOS/SLK 21x3 px üst üste
+   taktik etiketi: 4-2-3-1: OOS/SF 21x5 px üst üste  (+11)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 7x3 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 21x3 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 21x5 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 21x3 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SF 21x5 px üst üste  (+1)
+   taktik etiketi: 4-5-1: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SLO 21x3 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SF 21x5 px üst üste  (+3)
+   taktik etiketi: 4-3-2-1: OOS/OOS 21x3 px üst üste  (+2)
+   taktik etiketi: 4-2-4: STP/MOS 7x3 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 4-2-4: SF/SLK 21x5 px üst üste  (+1)
+   taktik etiketi: 3-5-2: SLO/SF 21x3 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 7x3 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 21x3 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 21x5 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 7x3 px üst üste  (+3)
+   taktik etiketi: 3-6-1: OOS/OOS 21x3 px üst üste
+   taktik etiketi: 3-6-1: OOS/SF 21x5 px üst üste
+   taktik etiketi: 5-3-2: STP/SLB 7x3 px üst üste  (+5)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 7x3 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 21x3 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 21x5 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 7x3 px üst üste  (+5)
+   taktik etiketi: 5-3-1-1: MOS/OOS 21x3 px üst üste
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 7x3 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 21x3 px üst üste  (+1)
+   maç sonrası/taktik: ÜST ÜSTE span.yildiz>span.yarim "★" <> "🩹 10 days" 15x16
+   maç sonrası/taktik: ÜST ÜSTE span.yildiz>span.bos "★" <> "🩹 10 days" 6x16
+== 1024x600 tr orta: 406 ekran, maçta 22 durum (karşılaştırma tabanı, 8 tür)
+== 1024x600 tr kucuk: 406 ekran, maçta 22 durum, 0 bulgu
+== 1024x600 tr buyuk: 406 ekran, maçta 22 durum, 73 bulgu
+   kariyer/genel: ÜST ÜSTE div.cell.info>small. "👔 Serbest Sezon" <> "➜" 18x8  (+78)
+   kariyer/genel: ÜST ÜSTE div.devam-k>button.devam "➜ Devam 📨 5" <> "Anadolu Ligi · 1. hafta" 50x11  (+136)
+   kariyer/fikstur: ÜST ÜSTE span.hz-d>button.sp "Kolay rakip" <> "Leverkusen Kırmızı-Siyah" 7x16
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SĞO/SLO 78x6 px üst üste
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: STP/SĞO 24x10 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SĞO/SLO 78x6 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/OOS 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/SF 38x14 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: MOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-4-2 Dar: OOS/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-3-3: STP/DOS 24x10 px üst üste  (+5)
+   taktik etiketi: 4-3-3: DOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3: SĞK/SLK 38x11 px üst üste  (+2)
+   taktik etiketi: 4-3-3: SĞK/SF 38x14 px üst üste  (+2)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: MOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 38x11 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 38x14 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: DOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 38x11 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 38x14 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 24x10 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: DOS/OOS 78x6 px üst üste  (+3)
+   taktik etiketi: 4-2-3-1: OOS/SLK 38x11 px üst üste
+   taktik etiketi: 4-2-3-1: OOS/SF 38x14 px üst üste  (+11)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 38x11 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 38x14 px üst üste
+   taktik etiketi: 4-1-4-1: DOS/MOS 78x6 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 38x11 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SF 38x14 px üst üste  (+1)
+   taktik etiketi: 4-5-1: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 4-5-1: SĞO/MOS 78x6 px üst üste
+   taktik etiketi: 4-5-1: MOS/SLO 38x11 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SF 38x14 px üst üste  (+5)
+   taktik etiketi: 4-3-2-1: OOS/OOS 38x11 px üst üste  (+2)
+   taktik etiketi: 4-1-3-2: DOS/SLO 78x6 px üst üste  (+1)
+   taktik etiketi: 4-2-4: STP/MOS 24x10 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-2-4: SF/SLK 38x14 px üst üste  (+1)
+   taktik etiketi: 3-5-2: DOS/SLO 78x6 px üst üste
+   taktik etiketi: 3-5-2: SLO/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 3-4-3: MOS/SĞK 78x6 px üst üste
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞO/SĞK 78x6 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 38x11 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 38x14 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 24x10 px üst üste  (+3)
+   taktik etiketi: 3-4-1-2: MOS/OOS 78x6 px üst üste  (+2)
+   taktik etiketi: 3-6-1: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 3-6-1: OOS/OOS 38x11 px üst üste
+   taktik etiketi: 3-6-1: OOS/SF 38x14 px üst üste
+   taktik etiketi: 5-3-2: STP/SLB 24x10 px üst üste  (+5)
+   taktik etiketi: 5-3-2: SLB/MOS 78x6 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 24x10 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLB/SLO 78x6 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 38x11 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 38x14 px üst üste
+   taktik etiketi: 5-2-3: SLB/SĞK 78x6 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 24x10 px üst üste  (+5)
+   taktik etiketi: 5-2-1-2: SLB/OOS 78x6 px üst üste  (+1)
+   taktik etiketi: 5-3-1-1: SLB/MOS 78x6 px üst üste
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 24x10 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: SLB/MOS 78x6 px üst üste
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 38x11 px üst üste  (+1)
+== 1024x600 tr cokbuyuk: 406 ekran, maçta 22 durum, 97 bulgu
+   kariyer/genel: ÇOK KISALAN tr.click>td.ad "🇫🇷 Chodoille Betsheabu" %52 görünüyor  (+2)
+   kariyer/genel: ÜST ÜSTE div.cell.info>small. "👔 Serbest Sezon" <> "➜" 25x8  (+273)
+   kariyer/genel: ÜST ÜSTE div.bd>div.dim.kucuk-yazi "Yönergeler: öncelik otomatik · den" <> "Samsun Kırmızı-Beyaz" 92x7
+   taktik etiketi: 4-4-2: KL/STP 29x19 px üst üste  (+21)
+   taktik etiketi: 4-4-2: MOS/MOS 2x19 px üst üste
+   taktik etiketi: 4-4-2: SF/SF 2x12 px üst üste  (+6)
+   taktik etiketi: 4-4-2 Elmas: KL/STP 29x19 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 41x12 px üst üste  (+4)
+   taktik etiketi: 4-4-2 Elmas: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-4-2 Savunma: KL/STP 29x19 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SĞO/SLO 83x16 px üst üste
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Savunma: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-4-1-1: KL/STP 29x19 px üst üste  (+27)
+   taktik etiketi: 4-4-1-1: STP/SĞO 29x19 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SĞO/SLO 83x16 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/OOS 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SLO/SF 41x15 px üst üste  (+12)
+   taktik etiketi: 4-4-1-1: OOS/SF 2x16 px üst üste  (+29)
+   taktik etiketi: 4-4-2 Dar: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: MOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-4-2 Dar: OOS/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Dar: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3: STP/DOS 29x19 px üst üste  (+5)
+   taktik etiketi: 4-3-3: DOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3: SĞK/SLK 41x12 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SĞK/SF 41x15 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3 Hücum: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: MOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: DOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 29x19 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: DOS/OOS 83x16 px üst üste  (+3)
+   taktik etiketi: 4-2-3-1: OOS/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 41x12 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: SLO/SF 2x16 px üst üste
+   taktik etiketi: 4-1-4-1: DOS/MOS 83x16 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 41x12 px üst üste  (+1)
+   taktik etiketi: 4-1-4-1: MOS/SF 41x15 px üst üste  (+3)
+   taktik etiketi: 4-5-1: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 4-5-1: SĞO/MOS 83x16 px üst üste
+   taktik etiketi: 4-5-1: MOS/SLO 41x12 px üst üste  (+3)
+   taktik etiketi: 4-5-1: MOS/SF 41x15 px üst üste  (+9)
+   taktik etiketi: 4-5-1: SLO/SF 2x16 px üst üste  (+5)
+   taktik etiketi: 4-3-2-1: OOS/OOS 41x12 px üst üste  (+5)
+   taktik etiketi: 4-3-1-2: SF/SF 2x16 px üst üste  (+5)
+   taktik etiketi: 4-1-3-2: DOS/SLO 83x16 px üst üste  (+1)
+   taktik etiketi: 4-2-4: STP/MOS 29x19 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SLK 41x15 px üst üste  (+7)
+   taktik etiketi: 3-5-2: DOS/SLO 83x16 px üst üste
+   taktik etiketi: 3-4-3: MOS/SĞK 83x16 px üst üste
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞO/SĞK 83x16 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 41x12 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 41x15 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SF/SLK 2x16 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 29x19 px üst üste  (+3)
+   taktik etiketi: 3-4-1-2: MOS/OOS 83x16 px üst üste  (+3)
+   taktik etiketi: 3-6-1: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 3-6-1: OOS/OOS 41x12 px üst üste  (+1)
+   taktik etiketi: 3-6-1: OOS/SF 41x15 px üst üste  (+2)
+   taktik etiketi: 5-3-2: STP/SLB 29x19 px üst üste  (+5)
+   taktik etiketi: 5-3-2: SLB/MOS 83x16 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 29x19 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLB/SLO 83x16 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 41x12 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 5-2-3: SLB/SĞK 83x16 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 29x19 px üst üste  (+5)
+   taktik etiketi: 5-2-1-2: SLB/OOS 83x16 px üst üste  (+1)
+   taktik etiketi: 5-3-1-1: SLB/MOS 83x16 px üst üste
+   taktik etiketi: 5-3-2 Kanat: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 29x19 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: SLB/MOS 83x16 px üst üste
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 5-3-2 Kanat: SF/SF 2x16 px üst üste
+   taktik oyuncu seçme: ÜST ÜSTE span.yildiz>span.yarim "★" <> "OOS 🧩" 10x5
+   taktik oyuncu seçme: ÜST ÜSTE span.yildiz>span.bos "★" <> "OOS 🧩" 12x5  (+27)
+   ilerleme posta: ÜST ÜSTE button.devam>small.dv-n "📨 2" <> "Anadolu Ligi · 1. hafta" 6x8
+   maç önü: ÜST ÜSTE div.devam-k>button.devam "➜ Devam 📨 11" <> "Anadolu Ligi · 1. hafta" 4x11  (+38)
+== 1024x600 en orta: 811 ekran, maçta 22 durum (karşılaştırma tabanı, 10 tür)
+== 1024x600 en kucuk: 811 ekran, maçta 22 durum, 2 bulgu
+   kariyer/genel: ÜST ÜSTE div.bd>div.dim.kucuk-yazi "Directives: automatic priority · b" <> "Istanbul Yellow-Red" 8x9
+   sezon sonrası/taktik: ÜST ÜSTE tr.click>td.c.gizle-tel "21" <> "🚫 Out of the squad" 16x11
+== 1024x600 en buyuk: 811 ekran, maçta 22 durum, 77 bulgu
+   kariyer/genel: ÇOK KISALAN tr.click>td.ad "🇫🇷 Chodoille Betsheabu" %58 görünüyor  (+2)
+   kariyer/genel: ÜST ÜSTE div.cell.info>small. "👔 Free Season" <> "➜" 23x8  (+172)
+   kariyer/genel: ÜST ÜSTE button.devam>small.dv-n "📨 5" <> "Anatolian League · Match" 35x7  (+77)
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SĞO/SLO 78x6 px üst üste
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: STP/SĞO 24x10 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SĞO/SLO 78x6 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/OOS 38x11 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/SF 38x14 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: MOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-4-2 Dar: OOS/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-3-3: STP/DOS 24x10 px üst üste  (+5)
+   taktik etiketi: 4-3-3: DOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3: SĞK/SLK 38x11 px üst üste  (+2)
+   taktik etiketi: 4-3-3: SĞK/SF 38x14 px üst üste  (+2)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: MOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 38x11 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 38x14 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: DOS/SĞK 78x6 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 38x11 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 38x14 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 24x10 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: DOS/OOS 78x6 px üst üste  (+3)
+   taktik etiketi: 4-2-3-1: OOS/SLK 38x11 px üst üste
+   taktik etiketi: 4-2-3-1: OOS/SF 38x14 px üst üste  (+11)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 24x10 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 38x11 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 38x14 px üst üste
+   taktik etiketi: 4-1-4-1: DOS/MOS 78x6 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 38x11 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SF 38x14 px üst üste  (+1)
+   taktik etiketi: 4-5-1: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 4-5-1: SĞO/MOS 78x6 px üst üste
+   taktik etiketi: 4-5-1: MOS/SLO 38x11 px üst üste  (+1)
+   taktik etiketi: 4-5-1: MOS/SF 38x14 px üst üste  (+5)
+   taktik etiketi: 4-3-2-1: OOS/OOS 38x11 px üst üste  (+2)
+   taktik etiketi: 4-1-3-2: DOS/SLO 78x6 px üst üste  (+1)
+   taktik etiketi: 4-2-4: STP/MOS 24x10 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 4-2-4: SF/SLK 38x14 px üst üste  (+1)
+   taktik etiketi: 3-5-2: DOS/SLO 78x6 px üst üste
+   taktik etiketi: 3-5-2: SLO/SF 38x11 px üst üste  (+1)
+   taktik etiketi: 3-4-3: MOS/SĞK 78x6 px üst üste
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 24x10 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞO/SĞK 78x6 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 38x11 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 38x14 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 24x10 px üst üste  (+3)
+   taktik etiketi: 3-4-1-2: MOS/OOS 78x6 px üst üste  (+2)
+   taktik etiketi: 3-6-1: DOS/OOS 78x6 px üst üste
+   taktik etiketi: 3-6-1: OOS/OOS 38x11 px üst üste
+   taktik etiketi: 3-6-1: OOS/SF 38x14 px üst üste
+   taktik etiketi: 5-3-2: STP/SLB 24x10 px üst üste  (+5)
+   taktik etiketi: 5-3-2: SLB/MOS 78x6 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 24x10 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLB/SLO 78x6 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 38x11 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 38x14 px üst üste
+   taktik etiketi: 5-2-3: SLB/SĞK 78x6 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 24x10 px üst üste  (+5)
+   taktik etiketi: 5-2-1-2: SLB/OOS 78x6 px üst üste  (+1)
+   taktik etiketi: 5-3-1-1: SLB/MOS 78x6 px üst üste
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 24x10 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: SLB/MOS 78x6 px üst üste
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 38x11 px üst üste  (+1)
+   sezon sonrası/taktik: ÇOK KISALAN button.tk-yd>b. "Melenkoveć-Sebić" %53 görünüyor
+   sezon sonrası/taktik: ÜST ÜSTE td.c>span.tk-d.yed "Y" <> "Melenkoveć-Sebić" 7x8
+   sezon sonrası/taktik: ÜST ÜSTE td.>span.yildiz "★★★★★" <> "🚫 Out of the squad" 26x14
+   sezon sonrası/taktik: ÜST ÜSTE tr.click>td.c.gizle-tel "21" <> "🚫 Out of the squad" 20x14
+== 1024x600 en cokbuyuk: 811 ekran, maçta 22 durum, 102 bulgu
+   kariyer/genel: EKRAN DIŞI button.macakadar>small. "To match day" 17 px  (+75)
+   kariyer/genel: ÇOK KISALAN tr.click>td.ad "🇹🇷 Abdülkerem Bordokcı" %50 görünüyor  (+14)
+   kariyer/genel: ÜST ÜSTE div.cell.info>small. "👔 Free Season" <> "➜" 25x8  (+273)
+   kariyer/genel: ÜST ÜSTE button.devam>small.dv-n "📨 5" <> "Anatolian League · Match" 41x8  (+116)
+   kariyer/genel: EKRAN DIŞI düğme div.devam-k>button.macakadar "⏩ To match day" 23 px  (+75)
+   kariyer/taktik: ÜST ÜSTE button.tk-yer>b. "Gümdoğon" <> "Ugochokwo" 9x17  (+2)
+   kariyer/sd: KESİK div.row>button.sp "Director of football renews" yanda 4 px  (+2)
+   taktik etiketi: 4-4-2: KL/STP 29x19 px üst üste  (+21)
+   taktik etiketi: 4-4-2: MOS/MOS 2x19 px üst üste
+   taktik etiketi: 4-4-2: SF/SF 2x12 px üst üste  (+6)
+   taktik etiketi: 4-4-2 Elmas: KL/STP 29x19 px üst üste  (+5)
+   taktik etiketi: 4-4-2 Elmas: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Elmas: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-4-2 Elmas: OOS/SF 41x12 px üst üste  (+4)
+   taktik etiketi: 4-4-2 Elmas: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-4-2 Savunma: KL/STP 29x19 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Savunma: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Savunma: SĞO/SLO 83x16 px üst üste
+   taktik etiketi: 4-4-2 Savunma: SLO/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Savunma: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-4-1-1: KL/STP 29x19 px üst üste  (+27)
+   taktik etiketi: 4-4-1-1: STP/SĞO 29x19 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SĞO/SLO 83x16 px üst üste  (+1)
+   taktik etiketi: 4-4-1-1: SLO/OOS 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-1-1: SLO/SF 41x15 px üst üste  (+12)
+   taktik etiketi: 4-4-1-1: OOS/SF 2x16 px üst üste  (+29)
+   taktik etiketi: 4-4-2 Dar: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: STP/MOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-4-2 Dar: MOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-4-2 Dar: OOS/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 4-4-2 Dar: SF/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3: STP/DOS 29x19 px üst üste  (+5)
+   taktik etiketi: 4-3-3: DOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3: SĞK/SLK 41x12 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SĞK/SF 41x15 px üst üste  (+5)
+   taktik etiketi: 4-3-3: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3 Hücum: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: STP/MOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: MOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3 Hücum: SĞK/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SĞK/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Hücum: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-3-3 Savunma: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: DOS/SĞK 83x16 px üst üste
+   taktik etiketi: 4-3-3 Savunma: SĞK/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SĞK/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-3-3 Savunma: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-2-3-1: STP/DOS 29x19 px üst üste  (+13)
+   taktik etiketi: 4-2-3-1: DOS/OOS 83x16 px üst üste  (+3)
+   taktik etiketi: 4-2-3-1: OOS/SLK 41x12 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1: SLK/SF 2x16 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: STP/DOS 29x19 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SLO 41x12 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: OOS/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 4-2-3-1 Geniş: SLO/SF 2x16 px üst üste
+   taktik etiketi: 4-1-4-1: DOS/MOS 83x16 px üst üste
+   taktik etiketi: 4-1-4-1: MOS/SLO 41x12 px üst üste  (+1)
+   taktik etiketi: 4-1-4-1: MOS/SF 41x15 px üst üste  (+3)
+   taktik etiketi: 4-5-1: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 4-5-1: SĞO/MOS 83x16 px üst üste
+   taktik etiketi: 4-5-1: MOS/SLO 41x12 px üst üste  (+3)
+   taktik etiketi: 4-5-1: MOS/SF 41x15 px üst üste  (+9)
+   taktik etiketi: 4-5-1: SLO/SF 2x16 px üst üste  (+5)
+   taktik etiketi: 4-3-2-1: OOS/OOS 41x12 px üst üste  (+5)
+   taktik etiketi: 4-3-1-2: SF/SF 2x16 px üst üste  (+5)
+   taktik etiketi: 4-1-3-2: DOS/SLO 83x16 px üst üste  (+1)
+   taktik etiketi: 4-2-4: STP/MOS 29x19 px üst üste  (+5)
+   taktik etiketi: 4-2-4: SF/SLK 41x15 px üst üste  (+7)
+   taktik etiketi: 3-5-2: DOS/SLO 83x16 px üst üste
+   taktik etiketi: 3-4-3: MOS/SĞK 83x16 px üst üste
+   taktik etiketi: 3-4-3 Elmas: STP/SĞO 29x19 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞO/SĞK 83x16 px üst üste
+   taktik etiketi: 3-4-3 Elmas: SĞK/SF 41x12 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SĞK/SLK 41x15 px üst üste  (+1)
+   taktik etiketi: 3-4-3 Elmas: SF/SLK 2x16 px üst üste
+   taktik etiketi: 3-4-1-2: STP/MOS 29x19 px üst üste  (+3)
+   taktik etiketi: 3-4-1-2: MOS/OOS 83x16 px üst üste  (+3)
+   taktik etiketi: 3-6-1: DOS/OOS 83x16 px üst üste
+   taktik etiketi: 3-6-1: OOS/OOS 41x12 px üst üste  (+1)
+   taktik etiketi: 3-6-1: OOS/SF 41x15 px üst üste  (+2)
+   taktik etiketi: 5-3-2: STP/SLB 29x19 px üst üste  (+5)
+   taktik etiketi: 5-3-2: SLB/MOS 83x16 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: STP/SLB 29x19 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLB/SLO 83x16 px üst üste
+   taktik etiketi: 5-4-1 Elmas: SLO/OOS 41x12 px üst üste  (+1)
+   taktik etiketi: 5-4-1 Elmas: SLO/SF 41x15 px üst üste  (+1)
+   taktik etiketi: 5-2-3: SLB/SĞK 83x16 px üst üste
+   taktik etiketi: 5-2-1-2: STP/SLB 29x19 px üst üste  (+5)
+   taktik etiketi: 5-2-1-2: SLB/OOS 83x16 px üst üste  (+1)
+   taktik etiketi: 5-3-1-1: SLB/MOS 83x16 px üst üste
+   taktik etiketi: 5-3-2 Kanat: KL/STP 29x19 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: STP/SLB 29x19 px üst üste  (+1)
+   taktik etiketi: 5-3-2 Kanat: SLB/MOS 83x16 px üst üste
+   taktik etiketi: 5-3-2 Kanat: MOS/SF 41x12 px üst üste  (+3)
+   taktik etiketi: 5-3-2 Kanat: SF/SF 2x16 px üst üste
+   taktik oyuncu seçme: ÜST ÜSTE span.yildiz>span.bos "★" <> "AM" 6x5  (+27)
+   maç önü: ÇOK KISALAN button.tk-yer>b. "Melenkoveć-Sebić" %54 görünüyor  (+26)
+   maç önü: ÜST ÜSTE td.>span.yildiz "★★★★★" <> "Aleksondor Javanavić ©" 21x20  (+26)
+   maç sonrası/taktik: ÜST ÜSTE tr.click>td.c.gizle-tel "31" <> "🩹 4 days" 23x16
+   sezon sonrası/taktik: ÜST ÜSTE tr.click.yed>td.c.gizle-tel "31" <> "🟨1" 21x14
+hata = 988
+
+real	22m58,188s
+user	14m39,538s
+sys	2m56,420s
