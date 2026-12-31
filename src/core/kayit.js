@@ -7,28 +7,40 @@ const gecerli = k => k && k.surum === 1 && Number.isFinite(k.tohum) && k.kulup ?
 let kariyerBellek;   // undefined: henüz yüklenmedi
 const yerelOku = () => { try { return gecerli(JSON.parse(localStorage.getItem(ANAHTAR) || 'null')); } catch (e) { return null; } };
 export async function kariyerYukle() {
-  let d = null; try { d = gecerli(await depoOku(ANAHTAR)); } catch (e) { /* depo yok */ }
+  const d = gecerli(await depoOkuKesin(ANAHTAR));   // okunamazsa hata: eski localStorage kopyası yeni dünyayla açılmasın
   const y = yerelOku();
   kariyerBellek = d && y ? ((d._t || 0) >= (y._t || 0) ? d : y) : (d || y);
   return kariyerBellek;
 }
 export function kariyerOku() { return kariyerBellek !== undefined ? kariyerBellek : yerelOku(); }
+/* Yaşayan dünya ile kariyer tek işlemde yazılır (4.36): ayrı yazılınca dünya takılıp kariyer ilerliyor, açılışta takvim 2030, dünya 2028 kalıyordu.
+   Dünya sıradayken ya da son yazma olmadıysa tek başına kariyer yazılmaz; ikisi sonraki dünya kaydında birlikte gider. */
+let bekleyen = 0, yazilamadi = false;
+export const dunyaBekler = () => bekleyen > 0 || yazilamadi;
+export function dunyaSiraya(sira, k, D, sure) {
+  bekleyen++;
+  return sira.then(async () => { k._t = Date.now(); const ok = await depoYazCok([['dunya', D], [ANAHTAR, k]], sure); yazilamadi = !ok; if (ok) kariyerBellek = k; return ok; }).finally(() => { bekleyen--; });
+}
+export const kayitDinle = { f: null };   // tek başına kariyer yazımının sonucu (uyarı için)
 export function kariyerYaz(k) {
   if (!k) return false;
   k._t = Date.now(); kariyerBellek = k;
+  if (k.sezon?.tur === 'serbest' && dunyaBekler()) return false;
   let yerel = false;
   /* büyük kariyer (sezon içinde 1 MB'ı geçer) localStorage'ı doldurup küçük ayarları yazılamaz bırakıyordu: o zaman yalnız IndexedDB */
-  try { const j = JSON.stringify(k); if (j.length > 1e6) throw new Error('büyük'); localStorage.setItem(ANAHTAR, j); yerel = true; } catch (e) { try { localStorage.removeItem(ANAHTAR); } catch (e2) { /* */ } }
+  try { const j = JSON.stringify(k); if (j.length > 1e6) throw new Error('büyük'); localStorage.setItem(ANAHTAR, j); yerel = true; } catch (e) { /* yalnız depoda durur */ }
   let depo = false;
-  try { depoYaz(ANAHTAR, k).catch(() => {}); depo = true; } catch (e) { /* depo yok */ }
+  const t = k._t;
+  /* yereldeki eski kopya ancak yenisi depoya inince silinir: iki yerde birden kopya kalmadığı an olmasın */
+  try { depoYaz(ANAHTAR, k).then(ok => { if (ok && !yerel && kariyerBellek === k && k._t === t) try { localStorage.removeItem(ANAHTAR); } catch (e) { /* */ } if (ok || !yerel) kayitDinle.f?.(ok); }).catch(() => {}); depo = true; } catch (e) { /* depo yok */ }
   return yerel || depo;
 }
-export function kariyerSil() { kariyerBellek = null; try { localStorage.removeItem(ANAHTAR); } catch (e) { /* depolama yok */ } depoSil(ANAHTAR).catch(() => {}); }
+export function kariyerSil() { kariyerBellek = null; yazilamadi = false; try { localStorage.removeItem(ANAHTAR); } catch (e) { /* depolama yok */ } depoSil(ANAHTAR).catch(() => {}); }
 
 /* Kariyerin başladığı türetilmiş veri anlık görüntüsü: oyun güncellense de kayıtlı dünya değişmesin.
    İki kıtanın verisi localStorage için büyük (1,5 MB üstü): IndexedDB'de durur, açılışta belleğe alınır (kaynakYukle).
    Eski sürümlerin localStorage'daki kopyası ilk açılışta taşınır. */
-import { depoOku, depoYaz, depoSil } from './depo.js';
+import { depoOku, depoOkuKesin, depoYaz, depoYazCok, depoSil } from './depo.js';
 const KAYNAK = 'cbm4.kaynak';
 let bellek;   // undefined: henüz yüklenmedi
 const eski = () => { try { return JSON.parse(localStorage.getItem(KAYNAK) || 'null'); } catch (e) { return null; } };
