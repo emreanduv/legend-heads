@@ -71,7 +71,7 @@ export function ayarlar(S, UI, dil) {
     ${window.YaziBoyutu ? (() => { const Y = window.YaziBoyutu, en = dil === 'en';
       return sat('yazi', '🔠 Yazı boyutu', `Yalnız yazıları büyütür ya da küçültür. Orta, oyunun kendi görünümü.</small><small class="yz-ornek" data-ceviri="yok" style="${Y.stil(val('yazi'))}">${en ? '<b>Kick-off 20:45</b> The board expects a top-four finish.' : '<b>Başlama 20.45</b> Yönetim ilk dört bekliyor.'}`, Y.KADEME.map(k => b('yazi', k, Y.etiket(k, en), true)).join('')); })() : ''}
     ${olcekGoster() ? sat('olcek', '🖥 Ekran ölçeği', 'Bütün ekranı büyütür (yazı boyutundan ayrı): seçtiğin çözünürlükteymiş gibi gösterir. 800×600 en büyük, Otomatik ekranının kendi boyu.', OLCEK_SECENEK.map(([v, et]) => b('olcek', v, et, true)).join('')) : ''}
-    ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
+    ${sat('oto', '⏱ Otomatik devam', 'Açıkken Devam, seçtiğin aralıkla kendiliğinden basılır. Oyuncu kartı, taktik, transfer gibi kendi açtığın ekranlarda bekler; Devam\'a basınca ya da genel bakışa dönünce sürer. Maç gününde ve pencere açıkken de durur.', OTO_SECENEK.map(([v, et]) => b('oto', String(v), et)).join(''))}
     ${sat('sesm', '🎵 Müzik', 'Açılış müziği ve Mr. Anduv! FM. Spotify ya da başka bir uygulamada müzik dinlerken kapat; efektler çalmaya devam eder.', b('sesm', '1', 'Açık') + b('sesm', '0', 'Kapalı'))
       + sat('sese', '🔊 Ses efektleri', 'Tribün, düdük, gol sevinci ve maç sesleri.', b('sese', '1', 'Açık') + b('sese', '0', 'Kapalı'))}
     ${window.GrafikAyar ? (() => { const G = window.GrafikAyar;

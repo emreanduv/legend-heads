@@ -373,7 +373,7 @@ export const EN = {
   "Tribün, düdük, gol sevinci ve maç sesleri.": "Crowd, whistle, goal celebrations and match sounds.",
   "🖼 Grafik": "🖼 Graphics",
   "Otomatik cihaza göre seçer, takılırsa bir kademe iner. Düşük pil ve ısı için hafif çizer; Yüksek en keskin görüntü.": "Auto picks for your device and steps down if it stutters. Low draws lighter for battery and heat; High is the sharpest picture.",
-  "Açıkken Devam seçtiğin aralıkla kendiliğinden basılır; maç gününde ve pencere açıkken durur. Devam düğmesinin yanındaki ⏱ ile duraklatabilirsin.": "When on, Continue is pressed automatically at the interval you choose; it stops on match day and while a window is open. Pause it with ⏱ next to the Continue button.",
+  "Açıkken Devam, seçtiğin aralıkla kendiliğinden basılır. Oyuncu kartı, taktik, transfer gibi kendi açtığın ekranlarda bekler; Devam'a basınca ya da genel bakışa dönünce sürer. Maç gününde ve pencere açıkken de durur.": "When on, Continue is pressed for you at the interval you choose. It waits on screens you open yourself, such as a player card, tactics or transfers, and carries on when you press Continue or go back to the overview. It also stops on match day and while a window is open.",
   "Otomatik kayıt": "Autosave",
   "Sırayla dönen otomatik kayıt dosyalarının sıklığı.": "How often the rotating autosave files are written.",
   "Asistan kadroyu kursun": "Assistant picks the team",

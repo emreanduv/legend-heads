@@ -618,13 +618,16 @@ function ayarKaydet(ciz = true) {
     UI.ayarTaslak = null; if (ciz) render(); tost(TT('✔ Ayarlar kaydedildi', '✔ Settings saved'));
 }
 function ayarDegisen() { const T = UI.ayarTaslak || {}, cur = ayarDegerleri(S, DIL.kod); return Object.keys(T).filter(k => T[k] != null && T[k] !== cur[k]); }
-function git(ekran, p = null, kayitla = true) {
+const OTO = { son: Date.now(), dur: false, hazir: false, elle: false, akis: 0 };   // otomatik devam. hazir: oyuncu Devam'a bir kez kendisi basana kadar beklemede · elle: açık ekranı oyuncu açtı
+function otoAkis(is) { OTO.akis++; try { return is(); } finally { OTO.akis--; } }   // içinde açılan ekranlar oyunun akışına aittir
+function git(ekran, p = null, kayitla = true, elle = null) {
   /* G162 (Emre, 25 Ara 2026): kaydedilmemiş ayar değişikliği varken Ayarlar'dan çıkılırsa sorulur (Kaydet öne seçili) */
   if (UI.ekran === 'ayarlar' && ekran !== 'ayarlar' && ayarDegisen().length) {
     UI.modal = { tip: 'ayarSor', hedef: [ekran, p, kayitla], n: ayarDegisen().length }; render(); return;
   }
   if (ekran !== 'ayarlar') UI.ayarTaslak = null;
-  if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
+  if (kayitla && (UI.ekran !== ekran || UI.p !== p)) { UI.gecmis.push([UI.ekran, UI.p, OTO.elle]); if (UI.gecmis.length > 50) UI.gecmis.shift(); UI.ileri = []; }
+  OTO.elle = ekran !== 'genel' && (elle ?? !OTO.akis); OTO.son = Date.now();   // ekranı kim açtı: oyunun akışı mı, oyuncunun kendisi mi
   UI.ekran = ekran; UI.p = p; UI.menu = null; UI.slot = null; UI.tut = null;
   sonEkranYaz();
   if (ekran === 'yeni') yeniDunya();
@@ -644,7 +647,7 @@ function serit() {
   const ilerleme = sz ? SZ.benimMaclar(sz).filter(m => m.s).length / Math.max(1, SZ.benimMaclar(sz).length) * 96 : 0;
   const tarih = S.kariyer?.gun ? gunYazi(S.kariyer.gun) : bugun();
   return `<div class="stripe"><div class="cell now"><span class="d">📅 ${tarih}</span><span class="stat ${durum[0]}">${durum[1]}</span><b class="clk">${saat()}</b></div>${bilgi}
-    ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : sz && S.kariyer.issiz && S.kariyer.milli && MT.siradaki(S.kariyer) && !MT.bekleyen(S, sezonBittiMi()) ? `<button class="macakadar" data-act="macaKadar" title="Milli maç gününe kadar devam">⏩<small>${TT('Milli maça', 'To match')}</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur ? '▶︎' : '⏸︎'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
+    ${k ? `<div class="devam-k"><button class="devam${zorunluBekleyen(S.kariyer).length ? ' bekliyor' : ''}" data-act="devam" ${sz ? '' : 'disabled'}${zorunluBekleyen(S.kariyer).length ? ` title="${TT('Yanıt bekleyen mesaj var', 'A message needs your reply')}"` : ''}><span class="ar">${zorunluBekleyen(S.kariyer).length ? '❗' : '➜'}</span>Devam${okunmamisSira(S.kariyer).length ? `<small class="dv-n" title="Devam'a her basışta sıradaki okunmamış mesaj açılır">📨 ${okunmamisSira(S.kariyer).length}</small>` : ''}<i class="pr" style="width:${ilerleme}%"></i>${sz && otoDevamOku() && !OTO.dur ? '<i class="oto-pr"></i><em class="oto-sn" data-ceviri="yok"></em>' : ''}</button>${sz && gd && gd.tip !== 'mac' && sm ? `<button class="macakadar" data-act="macaKadar" title="Maç gününe kadar devam (yalnız önemli olaylarda durur)">⏩<small>Maça kadar</small></button>` : sz && S.kariyer.issiz && S.kariyer.milli && MT.siradaki(S.kariyer) && !MT.bekleyen(S, sezonBittiMi()) ? `<button class="macakadar" data-act="macaKadar" title="Milli maç gününe kadar devam">⏩<small>${TT('Milli maça', 'To match')}</small></button>` : ''}${sz && otoDevamOku() ? `<button class="otodur ${OTO.dur || OTO.elle ? '' : 'on'}" data-act="otoDevamDur" title="Otomatik devam · ${otoDevamOku()} sn">${OTO.dur || OTO.elle ? '▶︎' : '⏸︎'}<small>⏱ ${otoDevamOku()} sn</small></button>` : ''}</div>` : ''}</div>`;
 }
 const MENULER = {
   kulup: ['Kulüp', [['nav', 'genel', '🏠 Genel bakış'], ['nav', 'posta', '📨 Gelen kutusu'], ['nav', 'kadro', '👕 Kadro'], ['nav', 'taktik', '📋 Taktik'], ['nav', 'antrenman', '🏋️ Antrenman'], ['nav', 'camia', '🏛️ Camia'], ['nav', 'scout', '🔭 Scout merkezi'], ['nav', 'kadroBildir', '📋 Kadro bildirimi'], ['nav', 'teknikEkip', '👥 Teknik ekip'], ['nav', 'sd', '🧑‍💼 Sportif Direktör'], ['nav', 'analist', '🔎 Veri analisti'], ['nav', 'dinamik', '🤝 Soyunma odası'], ['nav', 'yedek', '🌱 Yedek takım'], ['nav', 'millitakim', '🌍 Milli takım']]],
@@ -955,8 +958,8 @@ const EYLEM = {
     const R = rakipRapor(S.D, kar, T, hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), f), f); if (!R) return;
     kar.taktik = karsilikUygula(kar, T, sm.id, R.oneri); kar.degisti = true; kariyerYaz(kar); render(); tost(TT('Karşılık bu maç için uygulandı', 'Response applied for this match')); },
   karsilikGeri: () => { const kar = S.kariyer; if (!kar?.karsilik) return; kar.taktik = karsilikGeri(kar, taktikAl()); kar.degisti = true; kariyerYaz(kar); render(); tost(TT('Kendi talimatların geri geldi', 'Your own orders are back')); },
-  geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
-  ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p]); git(g[0], g[1], false); } },
+  geri: () => { const g = UI.gecmis.pop(); if (g) { UI.ileri.push([UI.ekran, UI.p, OTO.elle]); git(g[0], g[1], false, !!g[2]); } },
+  ileri: () => { const g = UI.ileri.pop(); if (g) { UI.gecmis.push([UI.ekran, UI.p, OTO.elle]); git(g[0], g[1], false, !!g[2]); } },
   menu: v => { UI.menu = UI.menu === v ? null : v; render(); },
   devamKariyer: () => { adSor(); git('genel'); },
   yeniLig: v => { UI.yeniLig = v; UI.yeniKulup = null; render(); },
@@ -1348,7 +1351,7 @@ const EYLEM = {
   aySorAt: () => { const h = UI.modal?.hedef || ['menu']; UI.modal = null; UI.ayarTaslak = null; git(...h); },
   otoDevamAyar: v => { otoDevamYaz(+v); OTO.son = Date.now(); OTO.dur = false; render(); },
   temaSec: v => { temaYaz(v === 'koyu' ? 'koyu' : 'acik'); render(); },
-  otoDevamDur: () => { OTO.dur = !OTO.dur; OTO.son = Date.now(); render(); },
+  otoDevamDur: () => { if (OTO.dur || !OTO.elle) OTO.dur = !OTO.dur; if (!OTO.dur) OTO.elle = false; OTO.son = Date.now(); render(); },
   otoKadroAyar: v => { S.kariyer.otoKadro = v === '1'; kariyerYaz(S.kariyer); render(); },
   kisayollar: () => { UI.modal = { tip: 'kisayol', liste: MS.KISAYOLLAR }; render(); },
   /* Menajer Rehberi, puan, paylaş, görüş, verileri sil (test kullanıcılarının önerileri) */
@@ -1362,8 +1365,8 @@ const EYLEM = {
   puanSonra: () => { UI.modal = null; RH.puanErtele(); render(); },
   puanOneri: () => { UI.modal = null; RH.puanErtele(); RH.bizeYaz(); render(); },
   verilerimiSil: () => { UI.modal = { tip: 'onay', baslik: TT('Bütün veriler silinsin mi?', 'Delete all data?'), metin: TT('Bu cihazdaki bütün kariyerler, kayıt dosyaları, ayarlar ve rehber ilerlemesi silinir; oyun ilk açılış haline döner. Tam Sürüm satın alımın korunur. Bu işlem geri alınamaz.', 'Every career, save file, setting and tip progress on this device will be deleted and the game returns to its first-launch state. Your Full Version purchase is kept. This cannot be undone.'), tamam: TT('Hepsini sil', 'Delete everything'), tehlike: true, is: 'verisil' }; render(); },
-  devam: () => {
-    OTO.son = Date.now(); OTO.hazir = true;
+  devam: () => otoAkis(() => {
+    OTO.son = Date.now(); OTO.hazir = true; OTO.elle = false;
     const z = zorunluBekleyen(S.kariyer)[0];
     if (z) {                                                     // yanıt bekleyen mesaj: seçim yapılmadan ilerlenmez
       if (UI.ekran === 'posta' && UI.postaSec === z.id) { tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
@@ -1377,14 +1380,14 @@ const EYLEM = {
       UI.modal = { tip: 'macsec', sm: d.sm.id, metin: `${TT('Rakip', 'Opponent')}: ${AD(rak?.ad || '')}`, konusmalar: KONUSMA.map(([k, a]) => [k, TT(a, a)]), secili: ks?.tur || null, tepki: ks?.tepki || '' }; render(); return;
     }
     ilerleGun(kar?.ayar?.hepsi && !kar.issiz ? 'mac' : 'gun');
-  },  // FM'deki "Devam": önce okunmamış mesajlar sırayla, bitince bir sonraki olaya kadar gün gün
+  }),  // FM'deki "Devam": önce okunmamış mesajlar sırayla, bitince bir sonraki olaya kadar gün gün
   konusma: v => {                                             // maç önü takım konuşması (bir kez)
     const m = UI.modal, kar = S.kariyer; if (!m || m.tip !== 'macsec' || m.secili) return;
     const sm = kar.sezon.maclar.find(x => x.id === m.sm); if (!sm) return;
     const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki };
     m.secili = v; m.tepki = k.tepki; render();
   },
-  macaKadar: () => ilerleGun('mac'),
+  macaKadar: () => otoAkis(() => { OTO.elle = false; ilerleGun('mac'); }),
   /* 🧑‍🏫 hepsini yardımcıya bırak: basın, kadro, kişisel antrenman, sözleşmeler ve hazırlık maçları onda; kapatınca eski seçimler döner */
   hepsiAc: v => {
     const kar = S.kariyer; if (!kar || kar.issiz || kar.emekli) return;
@@ -1466,7 +1469,7 @@ const EYLEM = {
     const bitince = (sonuc, benIdx) => {
       const uy = kar.milli.uy, not = MT.sonucIsle(S, x, sonuc, benIdx, m => postaEkle(kar, { ...m, gun: kar.gun }));
       UI.bildirim = `${MT.ulkeAd(uy)} ${x.s[0]}-${x.s[1]} ${MT.ulkeAd(x.rak)}${x.uz?.pen ? ` (${TT('pen', 'pens')} ${x.uz.pen[0]}-${x.uz.pen[1]})` : ''}${not ? ' · ' + not : ''}`;
-      kariyerYaz(kar); dunyaKaydet(); git('millitakim', null, false);
+      kariyerYaz(kar); dunyaKaydet(); git('millitakim', null, false, false);
     };
     if (v === 'hizli') { const { sonuc, benIdx } = MT.hizliOyna(S, x); bitince(sonuc, benIdx); return; }
     const H = MT.macHazirla(S, x);
@@ -1718,23 +1721,30 @@ window.GeriTusu?.kur({
   },
   kaydet: () => { try { sonEkranYaz(); bulutaYaz(true); } catch (e) { /* çıkışı engellemesin */ } },
 });
-/* otomatik devam: ayarlardaki aralıkla Devam'a basar; maç günü, pencere, maç ve basın ekranlarında durur */
-const OTO = { son: Date.now(), dur: false, hazir: false };   // hazir: oyun açılınca otomatik devam, oyuncu Devam'a bir kez kendisi basana kadar beklemede
+/* otomatik devam: ayarlardaki aralıkla Devam'a basar. Yalnız genel bakışta ve Devam'ın kendi açtığı ekranlarda işler: oyuncunun eliyle açtığı
+   her ekranda (yeni eklenenler dahil; liste yok, git() ekranı kimin açtığını yazar) durur, Devam'a basınca ya da genel bakışa dönünce baştan başlar.
+   Maç günü, pencere, maç ve basın toplantısında da durur. */
 function otoGoster(kalan) {                                 // Devam düğmesinde geri sayım: dolan çubuk + kalan saniye
   const pr = app.querySelector('.devam .oto-pr'), t = app.querySelector('.devam .oto-sn'); if (!pr || !t) return;
   const n = otoDevamOku();
-  if (kalan == null) { pr.style.width = '0'; t.textContent = OTO.hazir ? '' : TT('⏱ Otomatik: bir kez bas', '⏱ Auto: press once'); return; }
+  if (kalan == null) {
+    pr.style.width = '0';
+    const [uzun, kisa] = !OTO.hazir ? [TT('⏱ Otomatik: bir kez bas', '⏱ Auto: press once'), TT('⏱ Bir kez bas', '⏱ Press once')] : OTO.elle ? [TT('⏸ Otomatik beklemede · Devam\'a bas', '⏸ Auto paused · press Continue'), TT('⏸ Beklemede', '⏸ Paused')] : ['', ''];
+    const iz = uzun + t.clientWidth; if (t.dataset.iz === iz && t.textContent) return;   // düğmeye sığan hâli yazılır
+    t.textContent = uzun; t.title = uzun; if (t.scrollWidth > t.clientWidth) t.textContent = kisa; t.dataset.iz = iz; return;
+  }
   pr.style.width = Math.min(100, 100 - kalan / (n * 1000) * 100).toFixed(1) + '%';
   t.textContent = TT(`⏱ ${Math.ceil(kalan / 1000)} sn`, `⏱ ${Math.ceil(kalan / 1000)} s`);
 }
+for (const o of ['pointerdown', 'click', 'touchmove', 'wheel', 'keydown', 'input']) addEventListener(o, () => { OTO.son = Date.now(); }, { capture: true, passive: true });   // oyuncu ekrana dokunuyorsa sayaç baştan
 setInterval(() => {
   const n = otoDevamOku(); const bekle = () => { OTO.son = Date.now(); otoGoster(null); };
   if (document.hidden || !OTO.hazir || ['menu', 'yeni', 'hakkinda'].includes(UI.ekran)) return bekle();   // G128: gizliyken otomatik devam sayacı işlemez
-  if (!n || OTO.dur || !S.kariyer?.sezon || UI.modal || UI.menu || macKok.childElementCount || ilerliyor) return bekle();
-  if (['basin', 'sezonsonu', 'maconu', 'kayitlar', 'ayarlar', 'editor'].includes(UI.ekran) || document.visibilityState === 'hidden') return bekle();
+  if (!n || OTO.dur || OTO.elle || !S.kariyer?.sezon || UI.modal || UI.menu || macKok.childElementCount || ilerliyor) return bekle();
+  if (['basin', 'sezonsonu', 'maconu', 'kayitlar', 'ayarlar', 'editor'].includes(UI.ekran) || document.visibilityState === 'hidden') return bekle();   // akış açsa da oyuncunun kararını bekleyen ekranlar
   if (document.activeElement?.closest?.('input, textarea, select')) return bekle();
   if (zorunluBekleyen(S.kariyer).length) return bekle();
-  const d = gunDurumu(S); if (!d || d.tip === 'sezonsonu' || (d.tip === 'mac' && !okunmamisSira(S.kariyer).length && UI.ekran === 'maconu')) return bekle();
+  const d = gunDurumu(S); if (!d || d.tip === 'sezonsonu') return bekle();
   const gecen = Date.now() - OTO.son;
   if (gecen >= n * 1000) { OTO.son = Date.now(); EYLEM.devam(); } else otoGoster(n * 1000 - gecen);
 }, 250);
