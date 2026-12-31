@@ -197,6 +197,16 @@ export function gorevSec(ilk11Oyuncular) {
   };
 }
 
+/* menajerin verdiği rol yerle birlikte de hatırlanır (yerRol): aynı dizilişte kadro değişince yeni gelen, kendi rolü yoksa ve o rolü
+   oynayabiliyorsa yerin rolünü alır. Araya o rolü oynayamayan biri girse de yerin rolü kaybolmaz; eskiler kendi rolünü saklar */
+const yerRolAl = T => T.yerRol?.dz === T.dizilis ? T.yerRol.r : [];
+export function rolDevret(D, T, sonra) {
+  const rol = { ...(T.rol || {}) }, y = yerRolAl(T), r = T.ilk11.map((id, i) => y[i] || rol[id] || null);
+  sonra.forEach((id, i) => { if (id && !rol[id] && r[i] && rolBul(D.oyuncular[id]?.mevki, r[i])) rol[id] = r[i]; });
+  return { rol, yerRol: { dz: T.dizilis, r } };
+}
+/* menajer taktiğe dokundu: yerlerin rolü artık orada duran oyuncularınki */
+export const yerRolYenile = T => { const y = yerRolAl(T); return { ...T, yerRol: { dz: T.dizilis, r: T.ilk11.map((id, i) => T.rol?.[id] || y[i] || null) } }; };
 /* kayıtlı taktiği kadroya göre doğrula: ayrılan/sakat oyuncu varsa asistan boşluğu doldurur */
 export function taktikHazirla(D, kid, eski) {
   const O = D.kulupler[kid].oyuncular.map(id => D.oyuncular[id]);
@@ -221,7 +231,7 @@ export function taktikHazirla(D, kid, eski) {
   for (const k of ['kaptan', 'penalti', 'korner', 'serbest']) if (!ilk11.includes(t[k])) t[k] = g[k];
   if (t.duran) for (const k of ['korner', 'serbest']) if (t.duran[k]?.hedef && !ilk11.includes(t.duran[k].hedef)) t.duran = { ...t.duran, [k]: { ...t.duran[k], hedef: null } };   // G130: hedef oyuncu ilk 11'de değilse otomatik
   t.zihniyet ??= 'dengeli'; t.pres ??= 'orta';
-  t.rol ??= rolleriSec(ilk11.map(id => D.oyuncular[id]));            // eski kayıtlar: asistanın önerdiği roller
+  if (t.rol) Object.assign(t, rolDevret(D, { ...eski, dizilis: dz }, ilk11)); else t.rol = rolleriSec(ilk11.map(id => D.oyuncular[id]));   // eski kayıtlar: asistanın önerdiği roller
   return t;
 }
 
