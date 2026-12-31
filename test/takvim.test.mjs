@@ -1,11 +1,11 @@
 // Gün gün sezon: takvim, gelen kutusu, haberler, ilişkiler, basın. node test/takvim.test.mjs [sezon]
-import { dunyaUret } from '../src/core/dunya.js';
+import { dunyaUret, kulupGucu } from '../src/core/dunya.js';
 import T from '../src/data/turetilmis.js';
 import * as SZ from '../src/core/sezon.js';
 import { altLigKur } from '../src/core/altlig.js';
 import { sezonSonu, yeniSezon, kisDonemi } from '../src/core/kariyer.js';
 import { rng, hash } from '../src/core/rng.js';
-import { kupalariKur } from '../src/core/kupa.js';
+import { kupalariKur, eksikKulupler } from '../src/core/kupa.js';
 import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim, gunDurumu } from '../src/core/gunluk.js';
 import { basinKur, basinUygula } from '../src/core/basin.js';
 import { gunAl } from '../src/core/takvim.js';
@@ -65,6 +65,10 @@ for (let s = 0; s < SEZON; s++) {
   kontrol(!!D.pencere && S.kariyer.gun === D.pencere.bas, `yaz dönemi canlı açılmadı (gün ${S.kariyer.gun})`);
   console.log(`  sezon sonu: ${oz.benim.sira}. · ${oz.karar}`);
 }
+// kopuk kariyer: sezonda geçen dış kulüpler eski dünyada yoksa gün ilerlerken hata veriyordu; eklenince 40 gün ilerler
+{ const S2 = structuredClone(S), D2 = S2.D, sz = S2.kariyer.sezon, dis = [...new Set(sz.maclar.flatMap(m => [m.ev, m.dep]).filter(id => String(id).startsWith('yd-')))].slice(0, 6), dene = d => { try { for (const id of dis) kulupGucu(d, id, true); return true; } catch (e) { return false; } };
+  kontrol(dis.length === 6, 'dış kulüp bulunamadı, deneme anlamsız'); for (const id of dis) delete D2.kulupler[id]; kontrol(!dene(D2), 'eksik kulüp hata vermeliydi');
+  kontrol(eksikKulupler(D2, sz) === 6 && eksikKulupler(D2, sz) === 0 && dene(D2), 'eksik kulüpler eklenmedi'); for (let i = 0; i < 40; i++) gunGec(S2, { kis: () => kisDonemi(S2, [], { canli: true }) }); }
 console.log('toplam', ((Date.now() - t0) / 1000).toFixed(1), 's');
 if (hata.length) { console.log('HATALAR', hata.length); for (const h of [...new Set(hata)].slice(0, 15)) console.log(' ✗', h); process.exit(1); }
 console.log('takvim testi tamam');

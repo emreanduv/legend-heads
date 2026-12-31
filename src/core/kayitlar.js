@@ -4,7 +4,7 @@
    - Dışa/içe aktarma: tek dosya (.cbm, gzip'li JSON); başka cihaza taşımak ya da yedek almak için.
    Her yuva tam anlık görüntüdür: kariyer + (Serbest'te) yaşayan dünya + (Challenge'da) kariyerin başladığı veri.
    Etkin oyun ayrıca her adımda kendiliğinden saklanır (sekme kapanırsa kaybolmasın); yuvalar bunun üstündeki kalıcı kayıtlardır. */
-import { depoOku, depoOkuKesin, depoYaz, depoSil, depoAnahtarlar } from './depo.js';
+import { depoOku, depoOkuKesin, depoYaz, depoYazCok, depoSil, depoAnahtarlar } from './depo.js';
 
 export const OTO_SAYI = 3;
 export const YUVA_SAYI = 10;   // elle kayıt yuvası (FM gibi sınırlı; sınırsız kayıt cihazı doldurmasın, Emre 23 Ara 2026)
@@ -65,12 +65,10 @@ export async function yuvaYaz({ id, ad, tur, yuva, tasabilir }, paket, meta) {
   }
   id ||= yeniId();
   const m = { ...meta, id, ad, tur, ...(tur !== 'oto' ? { yuva: yuva ?? null, fazla: yuva == null } : {}), zaman: new Date().toISOString() };
-  const ok = await depoYaz('yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket });
-  if (!ok) return null;
-  if (sahibi) { await depoSil('yuva:' + sahibi.id); l.splice(l.indexOf(sahibi), 1); }   // seçilen yuvanın üstüne yazılır: eskisi ancak yenisi yazılınca silinir
-  const i = l.findIndex(x => x.id === id);
-  if (i >= 0) l[i] = m; else l.push(m);
-  await listeYaz(l);
+  const l2 = l.filter(x => x !== sahibi), i = l2.findIndex(x => x.id === id);
+  if (i >= 0) l2[i] = m; else l2.push(m);
+  if (!await depoYazCok([['yuva:' + id, { format: FORMAT, surum: 1, meta: m, ...paket }], [LISTE, l2]])) return null;   // dosya ile liste tek işlemde
+  if (sahibi) await depoSil('yuva:' + sahibi.id);              // seçilen yuvanın üstüne yazılır: eskisi ancak yenisi yazılınca silinir
   return m;
 }
 export async function yuvaOku(id) { const y = await depoOku('yuva:' + id); return y?.format === FORMAT ? y : null; }

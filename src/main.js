@@ -30,7 +30,7 @@ import { dunyaUret as dunyaUretHam, kulupEsle, mevkiDuzelt, veriSetiAyarla, ekon
    editördeki veri paketleri bunların üstüne uygulanır. */
 const VARSAYILAN_VERI = () => 'turetilmis';
 function dunyaUret(tohum, kaynak, kip = VARSAYILAN_VERI()) { veriSetiAyarla(kip); const D = dunyaUretHam(tohum, kaynak); PK.uygula(D); return D; }
-import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle, dunyaSiraya, dunyaBekler, siradaMi, kayitDinle, kopukMu } from './core/kayit.js';
+import { kariyerOku, kariyerYaz, kariyerSil, kaynakOku, kaynakYaz, kaynakSil, kaynakYukle, kariyerYukle, dunyaSiraya, dunyaBekler, kariyerKirli, siradaMi, kayitDinle, kopukMu } from './core/kayit.js';
 import TURETILMIS from './data/turetilmis.js';
 import { goc as sesGocu } from './mac/tribunSes.js';
 sesGocu();   // G150: eski tribün sesi tercihi Ayarlar çizilmeden SesAyar'a taşınır (ChatGPT incelemesi, KM PR #90)
@@ -77,7 +77,7 @@ import { macSay, sure } from './core/sure.js';
 import { alisOgret } from './core/aliskanlik.js';
 import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
-import { kupalariKur, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
+import { kupalariKur, eksikKulupler, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoTaktikTercihi } from './mac/tercih.js';
 import * as SZ from './core/sezon.js';
 import { motorKur } from './mac/motor.js';
@@ -135,6 +135,7 @@ const UI = {
 
 /* ---------- Başlangıç ---------- */
 /* Serbest kariyerde dünya yaşar (transfer, yaşlanma, düşme): IndexedDB'de saklanır. Challenge dünyası tohumdan + gerçek transferlerden kurulur. */
+let kopukSuruyor = false;
 let kopukKopya = null;   // eski hatada kopmuş kariyer ile dünyası: üstüne yazılmadan önce ayrı bir kayda kopyalanır
 const acikDendi = (k, D) => !!k?.kopukAcik && !!D && k.kopukAcik === k.sezon?.yil - D.sezon;
 async function kariyerAc(yine = false) {
@@ -146,6 +147,7 @@ async function kariyerAc(yine = false) {
   if (!D) { const k = kayit.kaynak ? (kaynakOku() || TURETILMIS) : null; D = dunyaUret(kayit.tohum, k, kayit.veriSeti || 'turetilmis'); }
   const kopuk = acikDendi(kayit, D) ? '' : kopukMu(kayit, D);   // "Yine de aç" denmişse her açılışta sorulmaz
   if (yine) kayit.kopukAcik = kayit.sezon.yil - D.sezon; else if (kopuk) kopukKopya = { k: kayit, D };
+  if (kopuk || acikDendi(kayit, D)) eksikKulupler(D, kayit.sezon);
   if (kopuk === 'gun') UI.geride = { menajer: kayit.menajer, k: kayit.gun, d: D.bugun };
   if (kopuk === 'sezon' && !yine) { UI.kopuk = { menajer: kayit.menajer }; throw new Error(`kariyer ${kayit.sezon.yil}, dünya ${D.sezon}`); }
   if (!D.kulupler[kayit.kulup]) return;
@@ -279,7 +281,7 @@ function kayitUyar(tur, ok) {
 }
 kayitDinle.f = ok => kayitUyar('kariyer', ok);
 const KOPUK_AC = () => TT('▶\uFE0E Yine de aç', '▶\uFE0E Open it anyway');
-const KOPUK_UYAR = () => TT('Yine de açarsan takvim ile kadrolar birbirini tutmaz; sezon sonunda sorun çıkabilir.', 'If you open it anyway, the calendar and squads will not match and the season end may go wrong.');
+const KOPUK_UYAR = () => TT('Yine de açarsan takvim ile kadrolar birbirini tutmaz; oyun ilerlemeyebilir.', 'If you open it anyway, the calendar and squads will not match and the game may not move on.');
 const KOPUK_YAZI = () => TT('Bu kayıt yarım kalmış: takvim ile dünya aynı sezonda değil.', 'This save is incomplete: the calendar and the world are in different seasons.');
 /* kariyeri ile dünyası birbirini tutan en yeni kayıt (yuvalar, otomatik kayıtlar, iPhone'da iCloud). Her aday önce okunup denetlenir: eski hatada otomatik kayıtlar da kopmuş olabilir. Hiçbir kayıt silinmez */
 async function saglamKayit(menajer) {
@@ -303,6 +305,7 @@ async function kopukSor() {
     const baslik = TT('Kaydının bir bölümü eski kalmış', 'Part of your save is out of date');
     UI.modal = x ? { tip: 'onay', boyle: true, is: x.is, id: x.id, baslik, metin: metin + ' ' + TT(`Tam olan en yeni kaydın: ${x.ne}. Ona dönersen şimdiki hâli de Kayıtlar'da ayrı bir kayıt olarak saklanır; istersen böyle devam et.`, `Your newest complete save: ${x.ne}. If you go back, the current state is also kept as a separate save; or carry on as things are.`), tamam: don, vazgec: TT('Böyle devam et', 'Carry on') }
       : { tip: 'bilgi', baslik, metin: metin + ' ' + TT('Dönülecek tam bir kayıt bulunamadı; bu hâliyle devam edebilirsin.', 'No complete save was found to go back to; you can carry on as things are.') };
+    if (x && Math.abs(Date.parse(G.k) - Date.parse(G.d)) / 864e5 <= 7) UI.modal = { ...UI.modal, is: 'boyle', tamam: UI.modal.vazgec, diger: x.is, digerYazi: don, vazgec: '' };   // birkaç günlük farkta önerilen yol devam etmek
     return;
   }
   const baslik = TT('Kariyerin açılamadı', 'Your career could not be opened');
@@ -312,8 +315,20 @@ async function kopukSor() {
   UI.modal = x ? { tip: 'onay', is: x.is, id: x.id, baslik, metin: neden + TT(`Tam olan en yeni kaydın: ${x.ne}. Ona dönersen yarım kalan kariyerin de Kayıtlar'da ayrı bir kayıt olarak saklanır.`, `Your newest complete save: ${x.ne}. If you go back, the incomplete career is also kept as a separate save.`) + uyar, tamam: don, diger: 'kopukAc', digerYazi: ac, vazgec: sonra }
     : { tip: 'onay', is: 'kopukAc', baslik, tamam: ac, vazgec: sonra, metin: neden + TT('Kayıtlarının hepsine bakıldı, tam olan bir kayıt bulunamadı. Hiçbiri silinmedi. Daha önce dosya olarak indirdiğin bir kayıt varsa Kayıtlar ekranından ekleyebilirsin.', 'All your saves were checked and none is complete. None was deleted. If you downloaded a save as a file before, you can add it on the Saves screen.') + uyar };
 }
+const kopyaOlmadi = () => ({ tip: 'bilgi', baslik: TT('Kopya yazılamadı', 'Copy not saved'), metin: TT('Kayıtların korunması için önce bir kopya alınması gerekiyor, ama yazılamadı. Hiçbir kaydın değişmedi. Cihazda yer açıp yeniden dene.', 'To protect your saves a copy has to be made first, but it could not be written. None of your saves has changed. Free up some space and try again.') });
+/* kopuk kariyer açılınca otomatik kayıtlar ve iCloud onunla dolar: tam olan en yeni kayıt önce "Son tam kayıt" olarak kopyalanır */
+async function tamKopyala(menajer) {
+  await kayitSirasi; const x = await saglamKayit(menajer); if (!x) return true;
+  const y = x.is === 'bulutYukle' ? await BL.bulutOku() : await KY.yuvaOku(x.id); if (!y?.kariyer) return false;
+  const asil = `${x.is === 'bulutYukle' ? 'bulut' : x.id}/${y.kariyer._t || ''}`;
+  if (y.meta?.kopya || (UI.kayitlar || []).some(m => m.kopya === asil)) return true;   // zaten kopya
+  const m = await KY.yuvaYaz({ ad: TT('Son tam kayıt', 'Last complete save'), tur: 'el', tasabilir: true }, { kariyer: y.kariyer, dunya: y.dunya, kaynak: y.kaynak ?? null }, { ...(y.meta || y.bilgi?.meta || {}), kopya: asil }).catch(() => null);
+  await listeTazele(); return !!m;
+}
 /* "Yine de aç": kopmuş kariyer olduğu gibi açılır */
 async function kopukAc() {
+  app.innerHTML = '<div class="yukleniyor">' + TT('Kayıt yükleniyor…', 'Loading save…') + '</div>';
+  if (!await tamKopyala(UI.kopuk?.menajer)) { UI.modal = kopyaOlmadi(); render(); return; }
   await kariyerAc(true).catch(e => { console.error(e); S.kariyer = null; });
   if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());
   if (!S.kariyer) { UI.modal = { tip: 'bilgi', baslik: TT('Kariyerin açılamadı', 'Your career could not be opened'), metin: TT('Kayıttaki kulüp bu sürümde bulunamadı.', 'The club in this save is not in this version.') }; render(); return; }
@@ -327,7 +342,7 @@ function dunyaKaydet(oto = true) {                           // dünya önce, ka
     const D = S.D, k = S.kariyer;
     if (!siradaMi(k, D)) {                                     // başlamamış kayıt zaten sıradaysa yenisi eklenmez: başlayınca bu hâli yazar
     UI.kkKayit = (UI.kkKayit || 0) + 1;
-    kayitSirasi = dunyaSiraya(kayitSirasi, k, D).then(ok => { kayitUyar('dunya', ok); if (ok && S.kariyer === k && !dunyaBekler()) kariyerYaz(k); bulutaYaz(); }).catch(e => console.error('kayıt', e)).finally(() => { UI.kkKayit = Math.max(0, (UI.kkKayit || 1) - 1); });
+    kayitSirasi = dunyaSiraya(kayitSirasi, k, D).then(ok => { kayitUyar('dunya', ok); if (ok && S.kariyer === k && !dunyaBekler() && kariyerKirli()) kariyerYaz(k); bulutaYaz(); }).catch(e => console.error('kayıt', e)).finally(() => { UI.kkKayit = Math.max(0, (UI.kkKayit || 1) - 1); });
     }
   } else {                                                    // Challenge dünyası tohumdan kurulur: sakatlıklar kariyerde saklanır
     S.kariyer.sakat = Object.fromEntries((S.D.sakatlar || []).map(id => [id, S.D.oyuncular[id]?.sakat]).filter(x => x[1]));
@@ -365,11 +380,13 @@ function sonMacTarihi() {
   return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => (m.zaman || '') > a ? m.zaman : a, '');
 }
 function sonMacim() { const sz = S.kariyer?.sezon; if (!sz) return null; return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => !a || (m.zaman || '') > (a.zaman || '') ? m : a, null); }
+let otoSirada = false;
 function otoKontrol() {
   const k = S.kariyer, sec = k.ayar?.oto || 'oto', sik = sec === 'oto' ? (buyukMac(sonMacim()) && sonMacTarihi() !== k.sonOto ? 'mac' : 'hafta') : sec, t = sik === 'mac' ? sonMacTarihi() : oyunTarihi();   // G163 Otomatik: haftada bir, büyük maçtan sonra hemen
   if (sik === 'mac' ? (!t || t === k.sonOto) : !KY.otoGerekli(sik, k.sonOto, t)) return;
-  const onceki = k.sonOto; k.sonOto = t;
-  kayitSirasi = kayitSirasi.then(async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()).catch(() => null); kayitUyar('oto', !!m); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); else k.sonOto = onceki; }).catch(e => console.error('otomatik kayıt', e));
+  if (otoSirada) return;                                       // başlamamış otomatik kayıt zaten sırada: başlayınca o anki hâli yazar
+  const onceki = k.sonOto; k.sonOto = t; otoSirada = true;
+  kayitSirasi = kayitSirasi.then(async () => { otoSirada = false; const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()).catch(() => null); kayitUyar('oto', !!m); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); else k.sonOto = onceki; }).catch(e => console.error('otomatik kayıt', e));
 }
 async function yuvayaKaydet(id, ad, yuva) {
   const k = S.kariyer; if (!k) return null;
@@ -389,7 +406,7 @@ async function yuvaYukle(id, yine = false) {
   const y = await KY.yuvaOku(id);
   if (!y) { UI.modal = { tip: 'bilgi', baslik: 'Kayıt açılamadı', metin: 'Bu kayıt okunamadı ya da bozulmuş. Kayıtlar ekranında otomatik kayıtlardan ya da başka bir yuvadan yükle.' }; render(); return; }
   if (kopukMu(y.kariyer, y.dunya) === 'sezon') {                 // eldeki kariyere dokunulmadan sorulur
-    if (yine) y.kariyer.kopukAcik = y.kariyer.sezon.yil - y.dunya.sezon;
+    if (yine) { if (!await tamKopyala(y.kariyer.menajer)) { UI.modal = kopyaOlmadi(); render(); return; } y.kariyer.kopukAcik = y.kariyer.sezon.yil - y.dunya.sezon; }
     else if (!acikDendi(y.kariyer, y.dunya)) { UI.modal = { tip: 'onay', is: 'kopukYukle', id, baslik: TT('Bu kayıt yarım kalmış', 'This save is incomplete'), metin: KOPUK_YAZI() + ' ' + KOPUK_UYAR(), tamam: KOPUK_AC(), vazgec: TT('Vazgeç', 'Cancel') }; render(); return; }
   }
   await kayitSirasi;
@@ -945,6 +962,10 @@ const EYLEM = {
   yeniLig: v => { UI.yeniLig = v; UI.yeniKulup = null; render(); },
   yeniKulup: v => { UI.yeniKulup = v; render(); },
   baslat: () => {
+    if (kopukKopya) {                                         // yeni kariyer kopuk kariyerin üstüne yazmadan önce kopyası alınır; alınamazsa başlamaz
+      if (kopukSuruyor) return; kopukSuruyor = true;
+      kayitSirasi = kayitSirasi.then(kopukSakla).then(ok => { kopukSuruyor = false; if (ok) EYLEM.baslat(); else { UI.modal = kopyaOlmadi(); render(); } }); return;
+    }
     if (UI.yeniMod === 'milli') {                             // kulüpsüz milli takım kariyeri: dünya bir kulübün ligiyle kurulur, menajer o kulübü yönetmez
       if (!UI.yeniMilli || !UI.yeniD) return;
       const yer = Object.values(UI.yeniD.ligler).find(l => (LIG_UYRUK[l.kod] || LIG_UYRUK[String(l.kod || '').slice(0, 2)])?.yerli === UI.yeniMilli);
@@ -958,7 +979,6 @@ const EYLEM = {
     UI.menajerAd = ad; UI.adUyari = false; try { localStorage.setItem('cbm.menajerAd', ad); } catch { /* */ }
     UI.adUyari = false;
     S.D = UI.yeniD; UI.yeniD = null; if (!S.D) return;
-    if (kopukKopya) kayitSirasi = kayitSirasi.then(kopukSakla);
     const KY_ = UI.yeniKaynak || GV.enGuncel(); UI.yeniKaynak = null; kaynakYaz(KY_);
     const lig = S.D.kulupler[UI.yeniKulup].lig;
     let sezon = null;
@@ -1013,7 +1033,7 @@ const EYLEM = {
   anaMenu: () => kaydetSorVe(() => { UI.modal = null; SONRA.menu(); }),
   cikis: () => kaydetSorVe(() => { UI.modal = null; SONRA.cikis(); }),
   mdKapat: () => { if (UI.modal?.boyle) kopukKopya = null; UI.modal = null; render(); },
-  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'kopukAc') await kopukAc(); else render(); },
+  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else render(); },
   bulutElle: () => bulutKontrol(true).catch(() => {}),
   mdPerde: () => {},
   mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); },
@@ -1041,6 +1061,7 @@ const EYLEM = {
     else if (m.is === 'kayitDon') await yuvaYukle(m.id);
     else if (m.is === 'kopukYukle') await yuvaYukle(m.id, true);
     else if (m.is === 'kopukAc') await kopukAc();
+    else if (m.is === 'boyle') { kopukKopya = null; render(); }
     else if (m.is === 'emekli') { if (emekliOl(S)) { S.kariyer.degisti = true; dunyaKaydet(); git('genel'); } }
   },
   istifa: () => { const kar = S.kariyer; if (!kar || kar.issiz || kar.emekli) return; if (!isAktif(kar)) { UI.modal = { tip: 'bilgi', baslik: 'İstifa', metin: 'İstifa ve iş değiştirme Serbest Sezon kariyerinde açıktır.' }; render(); return; } UI.modal = { tip: 'onay', baslik: 'İstifa edilsin mi?', metin: `${S.D.kulupler[kar.kulup].ad} teknik direktörlüğünden istifa edeceksin. Kalan maçları yeni teknik direktör oynar, itibarın biraz düşer. İş merkezinden yeni kulüplere başvurabilirsin.`, tamam: 'İstifa et', tehlike: true, is: 'istifa' }; render(); },

@@ -17,7 +17,9 @@ export function kariyerOku() { return kariyerBellek !== undefined ? kariyerBelle
    yazması yolluyordu; yavaş diskte 90'dan çoğu üst üste bekliyor, dünya onların arkasında kalıyordu: oyun kapanınca diskte dünya aylarca,
    uzun kariyerde yıllarca geride kalıyordu. Artık aynı anda en çok bir yazma sürer, bir tanesi bekler; bekleyen, sırası gelince son hâli yazar.
    Dünya sıradayken ya da son yazma olmadıysa tek başına kariyer yazılmaz; ikisi sonraki dünya kaydında birlikte gider. */
-let bekleyen = 0, yazilamadi = false, siradaki = null;
+let bekleyen = 0, yazilamadi = false, siradaki = null, kirli = false;
+/* dünya yazılırken kariyer ayrıca değişti mi: yalnız o zaman ardından bir kez daha yazılır (yavaş diskte boşuna yazma sırayı uzatıyordu) */
+export const kariyerKirli = () => kirli;
 const silinen = new WeakSet();
 export const dunyaBekler = () => bekleyen > 0 || yazilamadi;
 /* bu dünyanın henüz başlamamış kaydı zaten sırada mı: yenisi eklenmez, o başlayınca o anki hâl yazılır */
@@ -27,7 +29,7 @@ export function dunyaSiraya(sira, k, D, sure) {
   return sira.then(async () => {
     if (siradaki === is) siradaki = null;
     if (silinen.has(k)) return true;                          // sıradayken silinen kariyer geri gelmesin
-    k._t = Date.now(); k._kn = D._kn = Math.max(k._kn || 0, D._kn || 0) + 1;
+    k._t = Date.now(); k._kn = D._kn = Math.max(k._kn || 0, D._kn || 0) + 1; k._kg = k.gun || ''; kirli = false;
     const ok = await depoYazCok([['dunya', D], [ANAHTAR, k]], sure); yazilamadi = !ok; if (ok) kariyerBellek = k; return ok;
   }).finally(() => { bekleyen--; });
 }
@@ -37,10 +39,12 @@ export const kayitDinle = { f: null };   // tek başına kariyer yazımının so
 export function kopukMu(k, D) {
   if (k?.sezon?.tur !== 'serbest' || !D) return '';
   if (k.sezon.yil && k.sezon.yil !== D.sezon) return 'sezon';
-  if (k._kn && D._kn) return k._kn === D._kn ? '' : 'gun';
+  if (k._kn && D._kn) { if (k._kn !== D._kn) return 'gun'; if (k._kg === (k.gun || '')) return ''; }   // numara aynı ama gün ilerlemiş: araya numarayı bilmeyen eski sürüm girmiş, güne bakılır
   if (!k.gun || !D.bugun) return '';
   const fark = Math.round((Date.parse(k.gun) - Date.parse(D.bugun)) / 864e5), oynandi = (k.sezon.maclar || []).some(m => m.benim && m.s);
-  return (oynandi ? fark !== 1 : Math.abs(fark) > 45 || (fark > 1 && D.bugun >= `${D.sezon}-07-01`)) ? 'gun' : '';   // dünya her gün ilerler: tutan kayıtta tam bir gün geridedir
+  if (oynandi) return fark !== 1 ? 'gun' : '';                 // dünya her gün ilerler: tutan kayıtta tam bir gün geridedir
+  /* yeni sezonda ilk gün geçene kadar D.bugun geçen sezonun son gününde kalır (takvim yılı liglerinde iki ay önce): o ara kopukluk değildir */
+  return fark < 0 || (fark > 1 && (D.bugun >= `${D.sezon}-06-10` || k.gun > (D.pencere?.bas || `${D.sezon}-08-01`))) ? 'gun' : '';
 }
 let planli = false;
 export function kariyerYaz(k) {
@@ -49,7 +53,8 @@ export function kariyerYaz(k) {
   if (k.sezon?.tur !== 'serbest') return tekYaz(k);
   /* "kariyerYaz(…); dunyaKaydet();" sırası çok yerde var: hemen yazılırsa kariyer dünyadan önce diske iner, dünya yazılamazsa ileri geçer.
      Aynı adımda dünya da sıraya girdiyse kariyer onunla birlikte gider */
-  if (!planli && !dunyaBekler()) { planli = true; queueMicrotask(() => { planli = false; if (kariyerBellek && !dunyaBekler()) tekYaz(kariyerBellek); }); }
+  if (dunyaBekler()) kirli = true;
+  else if (!planli) { planli = true; queueMicrotask(() => { planli = false; if (kariyerBellek && !dunyaBekler()) tekYaz(kariyerBellek); }); }
   return true;
 }
 let ucan = false, tekrar = false;

@@ -23,7 +23,7 @@ async function sik(metin) {
 }
 async function ac(z, b) {
   const ham = Uint8Array.from(atob(b), c => c.charCodeAt(0));
-  if (!z) return new TextDecoder().decode(ham);   // fromCharCode.apply büyük kayıtta (16 MB) yığını taşırıyordu: eski iPhone'da iCloud kaydı okunamıyordu
+  if (!z) return new TextDecoder('utf-8', { fatal: true }).decode(ham);   // fromCharCode.apply büyük kayıtta (16 MB) yığını taşırıyordu: eski iPhone'da iCloud kaydı okunamıyordu
   const akis = new Blob([ham]).stream().pipeThrough(new DecompressionStream('gzip'));
   return await new Response(akis).text();
 }
@@ -48,8 +48,8 @@ export async function bulutYaz(paket, meta, zorla = false) {
 export async function bulutBilgi() {
   const P = eklenti(); if (!P || !bulutAcik()) return null;
   try {
-    const d = await P.durum(); if (!d?.var) return null;
-    const r = await P.oku({ ad: BILGI }); if (!r?.veri) return null;
+    const d = await sureli(P.durum()); if (!d?.var) return null;
+    const r = await sureli(P.oku({ ad: BILGI })); if (!r?.veri) return null;
     return JSON.parse(decodeURIComponent(escape(atob(r.veri))));
   } catch { return null; }
 }
@@ -58,7 +58,7 @@ export async function bulutOku() {
   const P = eklenti(); if (!P) return null;
   try {
     const b = await bulutBilgi(); if (!b) return null;
-    const r = await P.oku({ ad: DOSYA }); if (!r?.veri) return null;
+    const r = await sureli(P.oku({ ad: DOSYA })); if (!r?.veri) return null;
     const paket = JSON.parse(await ac(b.z, r.veri));
     return paket?.kariyer ? { ...paket, bilgi: b } : null;
   } catch (e) { console.warn('iCloud okunamadı', e); return null; }

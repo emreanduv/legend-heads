@@ -31,6 +31,11 @@ assert.equal(K.kopukMu(kar, { sezon: 1 }), 'sezon'); assert.equal(K.kopukMu(kar,
 { const a = MEM.get('dunya')._kn; assert.ok(a > 0); assert.equal(MEM.get('cbm4.kariyer')._kn, a); await kaydet(); assert.equal(MEM.get('dunya')._kn, MEM.get('cbm4.kariyer')._kn); assert.ok(MEM.get('dunya')._kn > a);
   const e = (gun, bugun, oynandi, no = []) => K.kopukMu({ _kn: no[0], gun, sezon: { tur: 'serbest', yil: 2028, maclar: oynandi ? [{ benim: true, s: [1, 0] }] : [] } }, { sezon: 2028, bugun, _kn: no[1] });
   assert.deepEqual([e('2028-08-23', '2028-08-22', 1), e('2028-08-23', '2028-06-22', 1), e('2028-06-22', '2028-05-24', 0), e('2028-08-23', '2028-08-22', 1, [5, 4]), e('2028-08-16', '2028-07-05', 0), e('2028-08-23', undefined, 1), e('2028-06-22', '2028-05-01', 0, [7, 7])], ['', 'gun', '', 'gun', 'gun', '', '']); }
+// yeni sezonun ilk günü: D.bugun geçen sezonun son gününde kalır; takvim yılı liglerinde (br, sa, mx, de2) ara 45 günü geçer, yanlış alarm olmasın. Dünya gerçekten gerideyse yakalanır
+{ const y = (gun, bugun, bas) => K.kopukMu({ gun, sezon: { tur: 'serbest', yil: 2028, maclar: [] } }, { sezon: 2028, bugun, pencere: bas ? { bas } : null });
+  assert.deepEqual([y('2028-07-20', '2028-05-24', '2028-07-20'), y('2028-07-22', '2028-05-25', '2028-07-22'), y('2028-07-20', '2028-05-24'), y('2028-07-24', '2028-05-24', '2028-07-20'), y('2028-08-10', '2028-07-05', '2028-06-22'), y('2028-06-22', '2028-07-05', '2028-06-22')], ['', '', '', 'gun', 'gun', 'gun']); }
+// eski sürüme dönülüp gelinmiş: numaralar aynı kalır ama gün ilerler; tutuyorsa sorulmaz, dünya geride kaldıysa yakalanır
+{ const g = (gun, bugun, kg) => K.kopukMu({ gun, _kn: 9, _kg: kg, sezon: { tur: 'serbest', yil: 2028, maclar: [{ benim: true, s: [1, 0] }] } }, { sezon: 2028, bugun, _kn: 9 }); assert.deepEqual([g('2028-09-10', '2028-09-09', '2028-09-01'), g('2028-09-10', '2028-08-31', '2028-09-01'), g('2028-09-01', '2028-08-31', '2028-09-01')], ['', 'gun', '']); }
 // arka arkaya kayıt birikmez: aynı anda en çok bir yazma sürer, bir tanesi bekler; diske son hâl iner
 { let n = 0; const o = MEM.set; MEM.set = function (k, v) { if (k === 'dunya' || k === 'cbm4.kariyer') n++; return o.call(this, k, v); };
   for (let i = 0; i < 60; i++) { kar.not = 'k' + i; K.kariyerYaz(kar); await null; } await new Promise(r => setTimeout(r, 40)); assert.ok(n <= 3, `60 küçük değişiklik ${n} yazma`); assert.equal(MEM.get('cbm4.kariyer').not, 'k59');
@@ -63,6 +68,8 @@ MEM.set('yuva:saglam', { format: 'cbm4-kayit', meta: { id: 'saglam', tur: 'el', 
 secili = (is, k) => is === 'oku' && k === 'yuva:saglam'; await KY.artikTopla(await KY.kayitListesi()); assert.ok(MEM.has('yuva:saglam'), 'okunamayan dosya silinmemeli'); secili = null;
 // kopuk kariyerin kopyası 10 yuva doluyken de yazılır, hiçbir kaydın üstüne binmez
 { for (let i = 0; i < 12; i++) await KY.yuvaYaz({ ad: 'Y' + i, tur: 'el' }, P, {}); const n = (await KY.kayitListesi()).length; assert.ok((await KY.yuvaYaz({ ad: 'dolu', tur: 'el' }, P, {})).dolu); const m = await KY.yuvaYaz({ ad: 'Kopya', tur: 'el', tasabilir: true }, P, {}); assert.ok(m.fazla && MEM.has('yuva:' + m.id)); assert.equal((await KY.kayitListesi()).length, n + 1); }
+// dosya ile liste tek işlemde: liste yazılamazsa dosya da inmez
+{ const once = MEM.size; secili = (is, k) => is === 'yaz' && k === 'kayitlar'; assert.equal(await KY.yuvaYaz({ ad: 'L', tur: 'el', tasabilir: true }, P, {}), null); secili = null; assert.equal(MEM.size, once); }
 // iCloud cevap vermezse yazma bırakılır, sonraki yazma denenir
 { let cagri = 0; globalThis.window = { Capacitor: { getPlatform: () => 'ios', Plugins: { Bulut: { yaz: () => { cagri++; return cagri === 1 ? new Promise(() => {}) : Promise.resolve(); } } } } };
   const st = globalThis.setTimeout; const BL = await import('../src/core/bulut.js'); globalThis.setTimeout = (f, ms) => st(f, ms === 30000 ? 20 : ms);
