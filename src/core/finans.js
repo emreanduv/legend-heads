@@ -4,7 +4,7 @@
    - Bütçe aktarımı: transfer bütçesinden maaş bütçesine (ya da tersi), yıllık karşılık 52 hafta.
    - Sezon öncesi yönetimle görüşme: hedefi yükselt (daha çok bütçe) ya da düşür (daha az bütçe); sezon başına bir kez, ilk lig maçına kadar. */
 import { kanun } from './duzen.js';
-import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar, EKO, GELIR_ORAN, ekEsas } from './dunya.js';
+import { LIG_ITIBAR, LIG_DEGER, yuvarla, ligItibar, EKO, GELIR_ORAN, ekEsas, ekYer } from './dunya.js';
 import { clamp } from './rng.js';
 import { T, paraYazi } from './metin.js';
 
@@ -110,7 +110,7 @@ export function butceAktar(S, miktar) {
 
 /* yönetimle görüşme: 'yukari' (hedef 2 sıra yukarı, bütçe +%30) · 'asagi' (hedef 2 sıra aşağı, bütçe −%25).
    Yüzde, kasadaki paranın en çok bir buçuk yazlık bütçelik bölümünden hesaplanır; düğmede tutar yazar */
-export const gorusmeTutar = (K, yon) => yuvarla((K.butce > 0 ? ekEsas(K) : -K.butce) * (yon === 'yukari' ? 0.3 : 0.25));
+export const gorusmeTutar = (K, yon) => { const t = (K.butce > 0 ? ekEsas(K) : -K.butce) * (yon === 'yukari' ? 0.3 : 0.25); return yuvarla(yon === 'yukari' ? Math.min(t, ekYer(K)) : t); };
 export function gorusmeDurumu(S) {
   const kar = S.kariyer, sz = kar.sezon, K = S.D.kulupler[kar.kulup];
   if (!sz || sz.tur !== 'serbest' || kar.issiz) return { acik: false };
@@ -124,6 +124,7 @@ export function yonetimleGorus(S, yon) {
   const h = g.hedef ?? Math.ceil(g.n / 2), tutar = gorusmeTutar(K, yon);
   if (yon === 'yukari') {
     if (h <= 1) return { hata: T('Hedef zaten şampiyonluk.', 'The target is already the title.') };
+    if (tutar < 1e5 && K.butce > 0) return { hata: T('Kasada bu yaz için yeterince para var; yönetim ek bütçe vermiyor.', 'There is already enough money for this summer; the board will not add to the budget.') };
     sz.beklenti[K.id] = Math.max(1, h - 2); K.butce += tutar; K.maasButcesi = yuvarla(K.maasButcesi * 1.05);
   } else if (yon === 'asagi') {
     sz.beklenti[K.id] = Math.min(g.n - 3, h + 2); K.butce -= tutar;

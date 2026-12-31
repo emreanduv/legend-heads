@@ -110,8 +110,8 @@ export function altyapi(D, K, r, kullanilan) {
 }
 
 /* kulübün güç sırası (1–9), itibar ve sezon bütçesi */
-/* menajerin yazın devreden parası: bir yazlık bütçeye kadar olanın %35'i, üstünün %10'u. Hedef: Türkiye'de on sezon hep kazanan menajer lig ortancasının en çok 5-8 katında kalsın */
-export const menajerDevri = (butce, taban) => Math.min(butce, taban) * 0.35 + Math.max(0, butce - taban) * 0.1;
+/* menajerin yazın devreden parası: bir yazlık bütçeye kadar olanın %35'i, üstünün %10'u, toplam en çok yarım yazlık bütçe. Hedef: Türkiye'de on sezon hep kazanan menajer lig ortancasının en çok 5-8 katında kalsın */
+export const menajerDevri = (butce, taban) => Math.min(taban * 0.5, Math.min(butce, taban) * 0.35 + Math.max(0, butce - taban) * 0.1);
 export function kulupleriGuncelle(D, siralar, r, menajerKulup = null) {
   for (const lk of Object.keys(D.ligler)) {
     const L = D.ligler[lk], it = ligItibar(lk);

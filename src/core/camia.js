@@ -7,7 +7,7 @@
    - Kongre: üç sezonda bir seçim; karşı aday vaatleriyle çıkar, kazanırsa yeni başkan yeni tarzla gelir.
    Kalıcı durum: kulübün kimliği K.camia (dünyada), menajerin ilişkisi kar.camia (kariyerde). Güven ve taraftar nabzı mevcut kar.iliski ile birlikte işler. */
 import { rng, hash, clamp } from './rng.js';
-import { isimUret, ekEsas } from './dunya.js';
+import { isimUret, ekEsas, ekYer } from './dunya.js';
 import { T, A, paraYazi } from './metin.js';
 import * as SZ from './sezon.js';
 import { gencMac } from './sure.js';
@@ -93,6 +93,7 @@ export const gorusmeBekle = (S) => { const c = camiaKar(S); return c?.gorusme ? 
 export function gorus(S, tur) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], c = camiaKar(S), B = camiaHazirla(D, K).baskan, Z = TARZ[B.tarz];
   if (!c || gorusmeBekle(S)) return null;
+  if ((tur === 'butce' || tur === 'yildiz') && ekYer(K) < 1e6) { const B = camiaHazirla(D, K).baskan; return { ok: false, metin: T(`${B.ad}: "Kasada ${paraYazi(K.butce)} var hocam. Önce onu kullanalım, yetmezse yine konuşuruz."`, `${B.ad}: "We have ${paraYazi(K.butce)} in the coffers, boss. Let us use that first; if it is not enough, we will talk again."`) }; }   // görüşme hakkı harcanmaz
   c.gorusme = bugunK(S);
   const g = guven(S), r = rng(hash(K.id + bugunK(S) + tur) >>> 0), sz = kar.sezon;
   const bek = (sz?.beklenti || {})[K.id] ?? 6, sira = sz ? (SZ.tablo(sz, false, K.lig).findIndex(x => x.id === K.id) + 1 || bek) : bek;
@@ -104,7 +105,7 @@ export function gorus(S, tur) {
     const buyuk = tur === 'yildiz', p = clamp(0.15 + (g - 50) / 60 + Z.comert / 40 + (K.butce > 0 ? 0.1 : -0.15) - (buyuk ? 0.2 : 0), 0.03, 0.9);
     ok = r() < p;
     if (ok) {
-      const ek = Math.round(Math.max(1e6, ekEsas(K) * (buyuk ? 0.35 : 0.15), (K.itibar ?? 50) * (buyuk ? 0.3e6 : 0.1e6) * (D.ligler[K.lig]?.itibar ?? 70) / 100) / 1e5) * 1e5;
+      const ek = Math.round(Math.min(ekYer(K), Math.max(1e6, ekEsas(K) * (buyuk ? 0.35 : 0.15), (K.itibar ?? 50) * (buyuk ? 0.3e6 : 0.1e6) * (D.ligler[K.lig]?.itibar ?? 70) / 100)) / 1e5) * 1e5;
       K.butce += ek;
       soz = buyuk ? { tur: 'sira', hedef: Math.max(1, Math.min(bek, sira) - 1), sezon: D.sezon, metin: T(`Ligi ${Math.max(1, Math.min(bek, sira) - 1)}. sıra ya da üstünde bitireceğim`, `I will finish ${Math.max(1, Math.min(bek, sira) - 1)}${['st', 'nd', 'rd'][Math.max(1, Math.min(bek, sira) - 1) - 1] || 'th'} or higher`) }
         : { tur: 'sira', hedef: Math.max(1, bek), sezon: D.sezon, metin: T(`Ligi ${Math.max(1, bek)}. sıra ya da üstünde bitireceğim`, `I will finish ${Math.max(1, bek)}${['st', 'nd', 'rd'][Math.max(1, bek) - 1] || 'th'} or higher`) };
