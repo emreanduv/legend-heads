@@ -186,7 +186,7 @@ def kos(ayar):
             yap("yeniMod", m, 250); pg.evaluate("() => { CBM.UI.ekran = 'yeni'; CBM.render() }"); pg.wait_for_timeout(250); olc("yeni kariyer " + m, m == "serbest", az={"serbest": 55, "milli": 180, "challenge": 3}[m])
         yap("yeniMod", "serbest", 300); pg.evaluate("() => { CBM.UI.ekran = 'yeni'; CBM.render() }")
         yap("yeniKulup", pg.evaluate("document.querySelector('[data-act=yeniKulup]').dataset.v"), 200); olc("yeni kariyer seçili", True, az=70)
-        yap("baslat", None, 1500); pg.wait_for_function("!!CBM.S.kariyer"); yap("mdKapat")
+        yap("baslat", None, 1500); pg.wait_for_function("!!CBM.S.kariyer"); pencere("ilk kayıt", ".kyt-kutu", 12, True); yap("mdKapat")
         def gez(on):
             for e in KARIYER:
                 yap("nav", e, 90); ekran(on + e, e, on == "kariyer/" and e in ("genel", "taktik", "kadro", "lig", "posta", "ayarlar", "transferler"))

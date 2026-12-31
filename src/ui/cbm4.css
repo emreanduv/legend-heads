@@ -655,6 +655,9 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .kyt-yuvalar{display:grid;gap:6px;margin:10px 0;max-height:60vh;overflow-y:auto}
 .kyt-y{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;cursor:pointer;color:var(--ink)}
 .kyt-y.dolu{background:#f6efe1}.kyt-y-ad{display:flex;flex-direction:column;min-width:0}.kyt-y-ad b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kyt-y-ad small{color:var(--ink-dim)}
+/* yeni kariyerin ilk kaydı: liste kendi içinde değil pencereyle kayar, düğmeler altta sabit */
+.kyt-yuvalar.ilk{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(200px*var(--yazi))),1fr))}
+.kyt-y.y-on{outline:3px solid var(--teal,#1f4d45);outline-offset:-1px}.ilk-h{color:#8f1f17;font-weight:800}html[data-tema="koyu"] .ilk-h{color:#ffb4a8}html[data-tema="koyu"] .kyt-y.y-on{outline-color:#7fd6c4}
 html[data-tema="koyu"] .kyt-y{background:#1e2a33;color:#e8eef0}html[data-tema="koyu"] .kyt-y.dolu{background:#253540}
 
 /* Genel bakış telefonda FM2010 gibi tek bakış: sıradaki maç, puan, gelen kutusu, camia, sağlık; ayrıntılar düğmeyle */

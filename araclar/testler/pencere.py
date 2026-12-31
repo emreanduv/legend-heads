@@ -51,7 +51,7 @@ def calis(a):
         yap("nav", "ayarlar"); pg.evaluate("document.querySelector('.ay-d [data-act=ayT]:not(.on)').click()"); yap("nav", "menu"); bak("ayardan çıkış", en_az=2); yap("aySorAt")
         yap("verilerimiSil"); bak("bütün verileri sil", en_az=2); kapat()
         yap("yeniMod", "serbest", 200); pg.evaluate("() => { CBM.UI.ekran = 'yeni'; CBM.render() }"); yap("yeniKulup", pg.evaluate("document.querySelector('[data-act=yeniKulup]').dataset.v"), 150)
-        yap("baslat", None, 1200); pg.wait_for_function("!!CBM.S.kariyer"); kapat(); pg.evaluate("() => { CBM.S.kariyer.menajer = 'Menajer'; CBM.UI.adSoruldu = false }"); yap("devamKariyer", None, 150); bak("menajer adı", en_az=2); kapat()
+        yap("baslat", None, 1200); pg.wait_for_function("!!CBM.S.kariyer"); bak("ilk kayıt", en_az=13); kapat(); pg.evaluate("() => { CBM.S.kariyer.menajer = 'Menajer'; CBM.UI.adSoruldu = false }"); yap("devamKariyer", None, 150); bak("menajer adı", en_az=2); kapat()
         for ad, act, n in (("kısayollar", "kisayollar", 1), ("istifa", "istifa", 2), ("emekli", "emekli", 2), ("yeniden başlat", "yenidenBaslat", 2), ("menajer adını değiştir", "menajerAdi", 2), ("yuva seçimi", "farkli", 11)):
             yap(act, None, 200); bak(ad, en_az=n); kapat()
         yap("farkli", None, 200); yap("yuvaSec", "1", 100); bak("yuvaya ad ver", en_az=2); pg.evaluate("document.querySelector('[data-act=mdAdTamam]').click()"); pg.wait_for_timeout(500)

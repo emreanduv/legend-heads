@@ -56,6 +56,8 @@ export async function depoYazCok(L, sure) {
   for (const [k, v] of L) if (ok) bellek.delete(k); else bellek.set(k, v);
   return ok;
 }
+/* yazılamayan kayıt yuvası bellekte de kalmasın: diske inmeyen kayıt listede "kaydedildi" gibi görünürdü */
+export function bellekUnut(L) { for (const k of L) bellek.delete(k); }
 export async function depoSil(k) { bellek.delete(k); await islem('readwrite', s => s.delete(k)); }
 export async function depoTemizle() { bellek.clear(); await islem('readwrite', s => s.clear()); }
 /* bütün anahtarlar (artık kayıt taraması ve hata raporu için; değerler okunmaz) */

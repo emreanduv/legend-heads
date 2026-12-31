@@ -48,4 +48,15 @@ ok(!MEM.has('yuva:bozuk'), 'bozuk artık dosya silinmeli');
 ok(!l.find(x => x.id === 'hayalet'), 'dosyası olmayan satır düşmeli');
 ok(l.filter(x => x.tur === 'el' && x.yuva).length === 10, 'yuvalar değişmez');
 ok(!(await KY.artikTopla(l)), 'ikinci tarama değişiklik bulmaz');
+/* 4.37 ilk kayıt: on yuvası dolu 4.36.1 listesi aynı numara, sıra ve içerikle açılır; ilk kayıt da bu on yuvadan birine gider */
+MEM.clear();
+const dolu = Array.from({ length: 10 }, (_, i) => ({ kulupAd: 'K' + i, id: 'd' + i, ad: 'Kayıt ' + i, tur: 'el', yuva: ((i * 3) % 10) + 1, fazla: false, zaman: new Date(2026, 5, 20 - i).toISOString() })), oto = [1, 2, 3].map(i => ({ id: 'oto' + i, ad: 'Otomatik kayıt ' + i, tur: 'oto', zaman: '2026-06-0' + i }));
+await depoYaz('kayitlar', structuredClone([...dolu, ...oto])); for (const x of [...dolu, ...oto]) await depoYaz('yuva:' + x.id, { format: 'cbm4-kayit', surum: 1, meta: x, kariyer: { ad: x.ad } });
+const once = JSON.stringify([...MEM]); l = await KY.kayitListesi(); ok(JSON.stringify(l) === JSON.stringify([...dolu, ...oto]) && JSON.stringify([...MEM]) === once, 'dolu 4.36.1 listesi değişmeden açılır'); ok(KY.YUVA_SAYI === 10 && KY.OTO_SAYI === 3, '10 yuva + 3 otomatik');
+// onay verilmeden ya da başka kayıt için verilen onayla dolu yuva ezilmez
+for (const ustune of [null, 'd1']) { const c = await KY.yuvaYaz({ ad: 'İlk', tur: 'el', yuva: 1, ustune }, P, meta); ok(c.cakisma?.id === 'd0' && JSON.stringify([...MEM]) === once, 'onaysız ezilmez'); }
+// disk dolu: hiçbir şey değişmez, yazılamayan kayıt listede görünmez
+const put0 = MEM.set; MEM.set = () => { throw Object.assign(new Error('dolu'), { name: 'QuotaExceededError' }); };
+ok(await KY.yuvaYaz({ ad: 'İlk', tur: 'el', yuva: 1, ustune: 'd0' }, P, meta) === null, 'yazılamayınca null'); MEM.set = put0; ok(JSON.stringify([...MEM]) === once && !(await KY.kayitListesi()).some(x => x.ad === 'İlk'), 'dolu diskte eski kayıt durur');
+const n1 = await KY.yuvaYaz({ ad: 'İlk', tur: 'el', yuva: 1, ustune: 'd0' }, P, meta); l = await KY.kayitListesi(); ok(n1.yuva === 1 && l.length === 13 && !l.some(x => x.id === 'd0') && dolu.slice(1).every(d => l.find(x => x.id === d.id)?.yuva === d.yuva), 'onayla yalnız o yuva değişir, 11. yuva açılmaz');
 console.log('kayıt yuvaları: tamam');
