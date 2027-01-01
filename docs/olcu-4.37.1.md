@@ -29,10 +29,12 @@ Bozulmayacak:
 ## Menajerin kendi takımı
 Kusur, maç motoruyla oynanan menajer maçlarında görünüyor: bir kariyerde 9. haftanın sonunda gol kralı 13 golle kendi stoperi (ikinci 9), asist kralı 23 asistle sağ beki (ikinci 6). Öteki kulüplerde dağılım olağan.
 
-Koşu: menajer takımı, bütün lig maçları motorla, en az 3 tam sezon. Çalışılmış korner planı açık ve kapalı ayrı ayrı.
-- Tek oyuncunun sezonluk golü ve asisti gerçek lig tavanını aşmaz (sayısı ve kaynağı bekliyor, koşudan önce yazılır).
+Koşu: menajer takımı, bütün lig maçları motorla, en az 10 tam sezon (tek sezonda 60 gol civarı var, payın belirsizliği yaklaşık ±12 puan; mevki payı 10 sezonun toplamından okunur). Çalışılmış korner planı açık ve kapalı ayrı ayrı.
+- Stoper golü: hiçbir sezonda 11'i geçmez (gerçek rekor 11, 2019-20 La Liga, penaltılar dahil; StatMuse, beş büyük lig). Takımın en golcü stoperinin sezon ortalaması en çok 6 (tahmin).
+- Savunmacı asisti: hiçbir sezonda 13'ü geçmez (gerçek rekor 13, Premier League 2019/20, Guinness; öteki ligler için kaynak bulunamadı). Ortalaması en çok 9 (tahmin).
+- Genel tavan, yalnız bilgi: gol 50, asist 21. Kaynağı okunmadı, geçti ya da kaldı saydırmaz.
 - Stoperlerin gol payı ile korner kullananın asist payı ayrı ayrı yazılır.
-- Gol ve asistin mevkilere dağılımı, hızlı hesapla oynanan takımların dağılımına benzer (izin verilen fark bekliyor, koşudan önce yazılır).
+- Gol ve asistin mevkilere dağılımı, hızlı hesapla oynanan takımların dağılımına benzer: savunma, orta saha ve hücum paylarının her biri en çok 7 puan ayrılır, gol ve asist ayrı. Önce hızlı hesabın kendi dağılımı gerçekle karşılaştırılır; kaynak bulunamazsa bu açıkça yazılır.
 - Hep aynı hedefe atılan kornere rakip zamanla önlem alır: hedefin payı düşer ama sıfıra inmez.
 - Eski kayıttaki gol ve asist sayıları silinmez, düzeltilmez.
 
