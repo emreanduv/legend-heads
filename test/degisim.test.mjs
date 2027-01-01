@@ -54,7 +54,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
   console.log(`orta saha hücumda ${n[0].toFixed(1)} → ${r[0].toFixed(1)} m · kanat topsuzken ${n[1].toFixed(1)} → ${r[1].toFixed(1)} m`); }
 // top rakipteyken yerinin önünde kalan iki yönlü orta saha hep deparla döner (4.35'te on üç anın dördünde koşarak dönüyordu: 4,6-4,8 m/sn)
 { const E = []; for (let s = 3; s < 9; s++) { const M = kur(null, s); let i = 0, son = 0; while (i++ < 80000 && M.clock < 2600) { M.adim(1 / 30); if (M.duran || M.poss?.team !== 1 || M.poss.gk || i < son) continue;   // top rakip kalecideyken geri dönülecek atak yoktur
-      const yon = M.players.find(p => p.team === 0 && p.gk).x < 52 ? 1 : -1, uzak = q => Math.hypot(q.x - M.poss.x, q.y - M.poss.y), p = M.players.filter(p => p.team === 0 && !p.gk).sort((a, b) => uzak(a) - uzak(b)).slice(3).find(p => p.hat === 'O'); if (!p) continue;
+      const yon = M.players.find(p => p.team === 0 && p.gk).x < 52 ? 1 : -1, uzak = q => Math.hypot(q.x - M.poss.x, q.y - M.poss.y), p = M.players.filter(p => p.team === 0 && !p.gk).sort((a, b) => uzak(a) - uzak(b)).slice(3).find(p => p.hat === 'O'); if (!p || (yon > 0 ? p.x : 105 - p.x) < 24) continue;   // zaten kendi ceza sahası önünde olan dönmüş sayılır
       M.T[0].rol = { [p.o.id]: 'b2b' }; p.x += yon * 9; p.vx = p.vy = 0; let en = 0, ok = true; for (let k = 0; k < 30; k++) { M.adim(1 / 30); if (M.poss?.team !== 1) ok = false; en = Math.max(en, -yon * p.vx); } if (ok) E.push(en); son = i + 45; } }
   console.log(`geri dönüş hızı en az ${Math.min(...E).toFixed(1)} m/sn (${E.length} an)`); assert.ok(E.length >= 8 && E.every(v => v > 5.4), `deparla dönmeli: ${E.map(v => v.toFixed(1))}`); }
 // yazıdaki adlar bağlantı olur, yazı bozulmaz
