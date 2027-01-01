@@ -119,7 +119,7 @@ import * as TE from './core/teknikEkip.js';
 import { turkFutboluEkran } from './ui/turkFutbolu.js';
 import * as PP from './core/personelPazari.js';
 import * as SC from './core/scout.js';
-import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
+import { motorBonus, rakipEk, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
@@ -1453,7 +1453,7 @@ const EYLEM = {
   konusma: v => {                                             // maç önü takım konuşması (bir kez)
     const m = UI.modal, kar = S.kariyer; if (!m || m.tip !== 'macsec' || m.secili) return;
     const sm = kar.sezon.maclar.find(x => x.id === m.sm); if (!sm) return;
-    const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki };
+    const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki }; if (k.n) kar.konusmaSon = { tur: v, n: k.n, sm: sm.id }; else delete kar.konusmaSon;
     m.secili = v; m.tepki = k.tepki; render();
   },
   macaKadar: () => otoAkis(() => { OTO.elle = false; ilerleGun('mac'); }),
@@ -1600,7 +1600,7 @@ const EYLEM = {
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
-    const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
+    const rakP = { ...paket(rakT), ...(S.kariyer.gun ? rakipEk(D, S.kariyer, rakip.id, [...rakT.ilk11, ...rakT.yedek], fikstur || null) : {}), yardimci: rakip.ekip?.yardimci ?? 10 };
     { const k = SZ.rakipIlk11(S.kariyer, rakip.id, rakT.ilk11, fikstur?.zaman); if (k) rakP.kond = k; }   // Zorluk Rahat: eski hesap
     if (S.kariyer.gun) {                                       // taktik alışkanlığı (iki takım için) ve menajerin maç planı
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
