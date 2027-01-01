@@ -4,9 +4,10 @@ import { menajerKarnesi } from './oduller.js';
 import { rng, hash, clamp } from './rng.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import * as SZ from './sezon.js';
-import { krediVar, uyarili } from './kariyer.js';
+import { krediVar } from './kariyer.js';
+import { sonUyari, uyariGecerli, uyariKoy, uyariSil, uyariMektubu, kalktiMektubu, ligMac, DUSEN } from './sonUyari.js';
 import { gunEkle } from './takvim.js';
-import { T, A as AD, gunAy, paraYazi } from './metin.js';
+import { T, A as AD, sira as SR, gunAy, paraYazi } from './metin.js';
 import { taksitBorcu, taksitMiras, taksitBenim } from './sd.js';
 
 const ad = (D, id) => D.kulupler[id]?.ad || '—';
@@ -19,7 +20,7 @@ function anlikDurum(D, kar) {
   return { sira: i + 1, n: t.length, puan: t[i]?.p ?? 0, o: t[i]?.o ?? 0, lig };
 }
 function gecmiseYaz(D, kar, ayrilis) {
-  const d = anlikDurum(D, kar);
+  const d = anlikDurum(D, kar); uyariSil(kar);                  // uyarı kulübe bağlıdır: istifa, kovulma, kulüp değişikliği siler
   (kar.gecmis ||= []).unshift({ karne: menajerKarnesi(kar.sezon, kar.kulup), yil: kar.sezon.yil, kulup: ad(D, kar.kulup), kid: kar.kulup, lig: d.lig, sira: d.sira, n: d.n, puan: d.puan, mac: d.o, ayrilis, gun: kar.gun, kupalar: [] });
 }
 /* kulübün kalan maçları yapay zekâya (ya da yeni menajere) geçer */
@@ -44,14 +45,22 @@ export function gorevdenAl(S, gerekce) {
   bosIsleriTazele(S, true);
   return true;
 }
-/* yönetim sabrı: ay başında güven çok düşük ve tablo beklentinin çok gerisindeyse sezon ortasında görevden alır */
-export function gorevdenAlinmaKontrol(S) {
+/* haftalık: sezon ortasında verilen uyarı, sıra istenen yere gelince kalkar (sezon uyarısı sezon sonunda kalkar) */
+export function uyariTazele(S, posta) {
+  const kar = S.kariyer, w = sonUyari(kar); if (!w || w.tur !== 'ara' || !isAktif(kar)) return false;
+  const d = anlikDurum(S.D, kar); if (!d.sira || d.sira > w.hedef) return false;
+  uyariSil(kar); posta?.(kalktiMektubu(kar)); return true;
+}
+/* yönetim sabrı: ay başında güven çok düşük ve tablo beklentinin çok gerisindeyse önce son uyarı verilir; en az SURE lig maçından sonra düzelmemişse sezon ortasında görevden alır */
+export function gorevdenAlinmaKontrol(S, posta) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon; if (!isAktif(kar) || kar.issiz || !kar.iliski) return null;
   const d = anlikDurum(D, kar), bek = sz.beklenti?.[kar.kulup]; if (!bek || d.o < 10) return null;
-  const ilkSezon = !(kar.gecmis || []).some(g => g.kid === kar.kulup);
-  if (kar.iliski.guven < (ilkSezon ? 8 : 12) && d.sira > bek + (ilkSezon ? 5 : uyarili(kar, sz.yil) ? 4 : 3)) {
+  const ilkSezon = !(kar.gecmis || []).some(g => g.kid === kar.kulup), w = sonUyari(kar);
+  if (kar.iliski.guven < (ilkSezon ? 8 : 12) && d.sira > bek + (ilkSezon ? 5 : w?.tur === 'sezon' ? 4 : 3)) {
     if (krediVar(kar, sz.yil)) return null;                      // son yılların başarısı: sezon ortasında kovmaz, kararı sezon sonuna bırakır
-    const g = `Ligde ${d.sira}. sıradayız; sezon öncesi beklenti ${bek}. sıraydı. Yönetimin güveni tükendi.`;
+    if (!w) { uyariKoy(kar, { tur: 'ara', neden: 'sira', sira: d.sira, bek, hedef: Math.max(bek, Math.min(d.n - DUSEN, bek + (ilkSezon ? 5 : 3))), mac: ligMac(sz, kar.kulup) }); posta?.(uyariMektubu(kar)); return null; }
+    if (!uyariGecerli(kar) || (w.tur === 'ara' && d.sira <= w.hedef)) return null;
+    const g = T(`Ligde ${d.sira}. sıradayız; sezon öncesi beklenti ${bek}. sıraydı. Son uyarıdan sonra da tablo düzelmedi.`, `We are ${SR(d.sira)} in the league; the pre-season target was ${SR(bek)}. Things have not improved since the final warning.`);
     gorevdenAl(S, g); return g;
   }
   return null;

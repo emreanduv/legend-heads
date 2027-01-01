@@ -2,6 +2,7 @@
    ve yeni sezona geçiş (dünya evrimi + yaz transfer dönemi + yeni fikstür ve kupalar). Sonsuza kadar döner. */
 import { sezonArsivle } from './arsiv.js';
 import { T, A, sira as SR, paraYazi } from './metin.js';
+import { sonUyari, uyariGecerli, uyariKoy, uyariSil } from './sonUyari.js';
 import { ligOdulleri, menajerKarnesi } from './oduller.js';
 import { ulkePuaniYaz } from './ulkePuani.js';
 import { rng, hash, clamp } from './rng.js';
@@ -76,20 +77,24 @@ export function sezonSonu(S) {
   const kupalar = Object.fromEntries(Object.values(sz.kupalar || {}).map(k => [k.kod, k.sampiyon || null]));
   const benimKupa = Object.entries(kupalar).filter(([, id]) => id === kar.kulup).map(([k]) => k);
   const kotuLig = fark <= (ilkSezon ? -7 : -5);
-  const guven = kar.iliski?.guven;                                                // gün gün kariyerde yönetim güveni de söz sahibi
-  const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2 && !uyarili(kar, sz.yil);   // uyarı mektubundaki söz: beklentinin 4 sıra gerisi koltuğa yeter
+  const w = sonUyari(kar), guven = kar.iliski?.guven;                                                // gün gün kariyerde yönetim güveni de söz sahibi
+  const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2 && (!w || (w.tur === 'ara' && sira > w.hedef));   // uyarı mektubundaki söz: orada yazan en az sıra koltuğa yeter
   const dusus = dustu && (bek <= n - 6 || (guven ?? 50) < 30);                     // küme düşen menajer: beklenti zaten alttaysa yönetim devam eder
   /* son üç sezonun başarısı kredi: tek kötü sezon önce uyarı ve yeni hedef getirir. Uyarılı sezonun ardından yine kötü geçerse ya da takım düşerse kredi sayılmaz */
-  const kotu = (kotuLig && !benimKupa.length) || guvenBitti, uyari = kotu && !dustu && !kar.issiz && krediVar(kar, sz.yil);
-  const kovuldu = !!kar.issiz || dusus || (kotu && !uyari);
+  /* 4.37: önceden son uyarı almamış menajer hiçbir yoldan (sıra, güven, küme düşme) kovulmaz; uyarı gelir. Sezon ortasında verilen süre dolmadıysa da böyledir */
+  const kotu = (kotuLig && !benimKupa.length) || guvenBitti, kredi = kotu && !dustu && krediVar(kar, sz.yil);
+  const kov = uyariGecerli(kar) && (dusus || (kotu && !kredi)), uyari = !kar.issiz && (dusus || kotu) && !kov;
+  const kovuldu = !!kar.issiz || kov;
   const mi = menajerItibari(kar, D);
   const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);
   const yeniItibar = clamp(Math.round(mi + fark * 1.6 + (sira === 1 ? (altta ? 4 : 8) : 0) + (sira <= 4 ? 2 : 0) + (cikti ? 3 : 0) - (dustu ? 4 : 0) - (kovuldu ? 6 : 0) + kupaItibar), 5, 100);
   const kupaYazi = T(benimKupa.map(k => kupaBilgi(k).ad).join(' ve '), benimKupa.map(k => A(kupaBilgi(k).ad)).join(T(' ve ', ' and ')));
   let karar = kar.issiz?.neden === 'milli' ? T('Sezonu kulüpsüz, milli takımla geçirdin. İstersen gelen kulüp tekliflerinden birini kabul et ya da yalnız milli takımla devam et.', 'You spent the season without a club, in charge of your national team. Accept one of the club offers or carry on with the national team only.')
     : kar.issiz ? T(`Sezonu işsiz tamamladın (${D.kulupler[kar.issiz.eski]?.ad || ''} ile yollar ${kar.issiz.neden === 'istifa' ? 'istifanla' : 'görevden alınmanla'} ayrılmıştı). Yeni sezon için gelen teklifleri değerlendir.`, `You finished the season out of work (you left ${D.kulupler[kar.issiz.eski]?.ad || ''} after ${kar.issiz.neden === 'istifa' ? 'resigning' : 'being sacked'}). Consider the offers for the new season.`)
-    : dusus ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
-    : uyari ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim son yıllardaki başarını unutmadı: bu bir uyarı. Gelecek sezon hedefin gerisinde kalırsak yollar ayrılır.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has not forgotten your recent success, so this is a warning. Fall well short again next season and you will be out.`)
+    : dusus && kov ? T('Takım küme düştü. Yönetim yollarımızı ayırdı.', 'The team was relegated. The board has parted ways with you.')
+    : uyari && dustu ? T(`Takım küme düştü. Yönetim seninle devam ediyor ama bu son uyarı: yeni sezonda ${D.ligler[altKod(sz.lig)].ad} sahnesindeyiz, hedefin gerisinde kalırsak yollar ayrılır.`, `The team was relegated. The board is keeping you on, but this is a final warning: next season we play in the ${A(D.ligler[altKod(sz.lig)].ad)}, and if we fall short of the target you will be out.`)
+    : uyari && !kredi ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik${kotuLig ? '' : ' ve yönetimin güveni tükendi'}. Bu son uyarı: gelecek sezon hedefin gerisinde kalırsak yollar ayrılır.`, `The target was ${SR(bek)}; we finished ${SR(sira)}${kotuLig ? '' : ' and the board has lost faith'}. This is a final warning: fall well short again next season and you will be out.`)
+    : uyari ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim son yıllardaki başarını unutmadı: bu son uyarı. Gelecek sezon hedefin gerisinde kalırsak yollar ayrılır.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has not forgotten your recent success, so this is a final warning. Fall well short again next season and you will be out.`)
     : guvenBitti && !kotuLig ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik ama yönetimin güveni tükendi. Yollarımızı ayırdık.`, `The target was ${SR(bek)}; we finished ${SR(sira)}, but the board has lost faith. We have parted ways.`)
     : kovuldu ? T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim yollarımızı ayırdı.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board has parted ways with you.`)
     : dustu ? T(`Takım küme düştü ama yönetim sana güveniyor: hedef hemen geri dönmek. Yeni sezonda yerimiz: ${D.ligler[altKod(sz.lig)].ad}.`, `The team was relegated, but the board still trusts you: the aim is an immediate return. Next season we play in the ${D.ligler[altKod(sz.lig)].ad}.`)
@@ -101,7 +106,7 @@ export function sezonSonu(S) {
     : T(`Beklenti ${bek}. sıraydı, ${sira}. bitirdik. Yönetim gelecek sezon daha fazlasını bekliyor.`, `The target was ${SR(bek)}; we finished ${SR(sira)}. The board expects more next season.`);
   if (benimKupa.length && !kotuLig) karar += T(` Üstelik ${kupaYazi} kazandık! 🏆`, ` And we won the ${kupaYazi}! 🏆`);
   const teklifler = teklifUret(D, kar, yeniItibar, kovuldu, r, ligler);
-  return { issiz: !!kar.issiz, milliYalniz: kar.issiz?.neden === 'milli' && !!kar.milli, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, uyari, karar, itibar: yeniItibar, teklifler };
+  return { issiz: !!kar.issiz, milliYalniz: kar.issiz?.neden === 'milli' && !!kar.milli, yil: sz.yil, sezon: sz.sezon, ligler, kupalar, benimKupa, benim: { kulup: kar.kulup, lig: sz.lig, sira, n, beklenti: bek, puan: L.puan[sira - 1] }, kovuldu, uyari, ...(uyari ? { uyariNeden: { neden: dusus ? 'dusme' : kotuLig ? 'sira' : 'guven', sira, bek, ...(kredi ? { kredi: 1 } : {}) } } : {}), su: 1, karar, itibar: yeniItibar, teklifler };
 }
 
 /* menajerin bu kulüpteki son üç sezonundan kalan kredi: lig şampiyonluğu 2 (2. ligde 1), kıta kupası 2, öteki kupa 1, beklentinin 4+ sıra üstü 1.
@@ -178,6 +183,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
   if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
   if (altMi(D.kulupler[kar.kulup].lig)) altKadroHazirla(D, D.kulupler[kar.kulup].lig, r, kullanilan);   // menajer 2. ligde: rakiplere kadro
+  if (ozet.uyari && kar.kulup === oncekiKulup && !donus) uyariKoy(kar, { tur: 'sezon', ...(ozet.uyariNeden || { neden: 'sira', sira: ozet.benim.sira, bek: ozet.benim.beklenti }) }); else uyariSil(kar);   // yeni sezona son uyarıyla ya da temiz girilir; kulüp değişince uyarı kalmaz
   // evrim
   D.sezon += 1;
   try {

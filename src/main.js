@@ -95,6 +95,7 @@ import { uefaBildir, uefaAsama, bildirimPostasi } from './core/uefa.js';
 import { rng, hash } from './core/rng.js';
 import * as KY from './core/kayitlar.js';
 import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim, gunDurumu } from './core/gunluk.js';
+import { sonUyari, uyariOkundu } from './core/sonUyari.js';
 import { okunmamis, okundu, hepsiOkundu, postaEkle, zorunluBekleyen, cevapla } from './core/posta.js';
 import { ekipDegerlendir, ekipGmAyarla, personelHazirla } from './core/ekip.js';
 import { istifaEt, basvur, isKabul, emekliOl, isAktif, maclariBirak } from './core/is.js';
@@ -767,6 +768,7 @@ function govde() {
     case 'ayarlar': UI.bulutVar = BL.bulutVar(); return ayarlarEkran(S, UI, DIL.kod);
     case 'sezonsonu': {
       if (!kar?.sezon || SZ.siradaki(kar.sezon) || kar.sezon.tur !== 'serbest') return kar ? E.genel(S, UI, null) : E.menu(S, UI);
+      if (kar.sezonSonu?.kovuldu && !kar.sezonSonu.issiz && !kar.sezonSonu.su) kar.sezonSonu = null;   // 4.37 öncesi kayıt sezon sonu ekranında: uyarısız kovulma kararı yeniden verilir
       if (!kar.sezonSonu) { kar.sezonSonu = sezonSonu(S); sezonSonuHaberleri(S, kar.sezonSonu); kariyerYaz(kar); if (RH.puanSorulsunMu({ sezonSonu: true })) { RH.puanSoruldu(-1); puanSor(); } }
       return E.sezonSonuEkran(S, kar.sezonSonu);
     }
@@ -1441,6 +1443,7 @@ const EYLEM = {
   },
   postaAc: v => { if (!v) return; const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; UI.pstKaydir = true; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
   postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
+  uyariOkudum: () => { uyariOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },   // son uyarı okundu: gün yeniden ilerler
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
   istSek: v => { UI.istSek = v; render(); },
@@ -1536,6 +1539,7 @@ const EYLEM = {
   dtSifirla: v => taktikDegis(T => { const d = { ...(T.duran || {}) }; delete d[v]; return { ...T, duran: Object.keys(d).length ? d : null }; }),
   mac: v => {
     const D = S.D; if (!S.kariyer) return; if (zorlukBekler()) { render(); return; }
+    if (v.includes('@') && sonUyari(S.kariyer) && zorunluBekleyen(S.kariyer).some(p => p.eylem?.act === 'uyariOkudum')) { EYLEM.devam(); return; }   // son uyarı okunmadan maça da çıkılmaz
     let [mod, hedef] = v.split(':'); const sz = S.kariyer.sezon;
     if (mod === 'oyna') mod = 'izle';                          // Kaptan Mecit modu ayrı oyun oldu: eski kısayol/kayıtlar izlemeye gider
     let fikstur = null, evId, depId, haz = null;

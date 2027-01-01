@@ -850,3 +850,7 @@ html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .gezin{flex-wrap:
   html[data-yazi="cokbuyuk"] :is(.sp,.gezin .tb,.pz-y,.pz-k,.vtKapat,.mbtn){min-width:44px}
 }
 .zr-l{display:grid;gap:8px;margin:4px 0 12px}.zr{display:grid;gap:4px;width:100%;min-height:44px;padding:10px 12px;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:normal}.zr b{font-size:calc(16px*var(--yazi))}.zr small{font-size:calc(13.5px*var(--yazi));line-height:1.4}.zr.on{outline:3px solid var(--teal,#1f4d45);outline-offset:-1px}.zr:focus-visible{outline:3px solid var(--teal,#1f4d45)}html[data-tema="koyu"] .zr.on,html[data-tema="koyu"] .zr:focus-visible{outline-color:#7fd0bd}
+
+/* 4.37: kulüp yönetiminin son uyarısı. Zemin ve yazı iki temada da sabit çift */
+.son-uyari{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid #b3261e;border-left-width:6px;background:#fdecea;color:#5c120d;line-height:1.45;overflow-wrap:anywhere}
+.son-uyari b{color:#5c120d}
