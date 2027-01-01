@@ -615,15 +615,16 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .cap-k{font-weight:700;font-size:calc(13px*var(--yazi));opacity:.8;margin-top:4px}
 .cap-k span{opacity:.6;font-weight:400}
 .ara-tb{width:100%;table-layout:auto}
-.ara-tb td.ad{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ara-tb td.ad{max-width:260px;white-space:normal;overflow-wrap:anywhere}:is(.ara-tb td,.ara-kl) .tchip{white-space:normal}
 .ara-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;margin-bottom:8px;min-width:0}
-.ara-f>label{min-width:0}
+.ara-f>label{min-width:0}.ara-f>.ara-gn{grid-column:span 2}
 .ara-f select{width:100%;box-sizing:border-box}
-.ara-f .row{display:flex;gap:6px;flex-wrap:nowrap;min-width:0}
-.ara-f .row select{width:auto;flex:1 1 0;min-width:0}
+.ara-f .row{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.ara-f .row select{width:auto;flex:1 1 auto;min-width:4.6em}   /* kutu en uzun seçeneği kadar geniş başlar; yan yana sığmazsa alt alta iner */
 .ara-f label{display:flex;flex-direction:column;gap:3px;font-size:max(11px,calc(12px*var(--yazi)));font-weight:600}
-.ara-f select{padding:7px;border-radius:8px;border:1px solid var(--line,#d8cdb4);background:var(--card,#fff);font-size:calc(14px*var(--yazi));min-width:0}
-.ara-f .row select{flex:1}
+.ara-f select{padding:7px;border-radius:8px;border:1px solid var(--line,#d8cdb4);background:var(--card,#fff);font-size:calc(14px*var(--yazi))}
+.ara-kl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%}
+.ara-ks{display:flex;flex-direction:column}.ara-ki{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px solid var(--line)}.ara-ki>div:first-child{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}.ara-ki .row{flex-wrap:wrap}
 .ara-c{font-size:calc(13px*var(--yazi));display:flex;gap:6px;align-items:center}
 @media (max-width:520px){.ara-tb td:nth-child(5){display:none}.ara-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .mg-tb{width:100%}
@@ -739,8 +740,8 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 @media (max-width:900px){.pst-t .pst-b{white-space:normal;line-height:1.3}}   /* telefonda başlık kırılsın, tarih ekranda kalsın */
 
 /* ---------- transfer masası: oyuncu bul, takip listesi, karşılaştırma ---------- */
-.pz-f .row{gap:8px 16px;flex-wrap:wrap;align-items:center;margin:0}.pz-f .ara-f{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.pz-f .ara-f .row{gap:6px;flex-wrap:nowrap}
-.pz-f select{font:inherit;font-size:calc(14px*var(--yazi));background:var(--paper);color:var(--ink)}.pz-f .ara-f label{font-size:calc(13px*var(--yazi));color:var(--ink-dim)}.pz-f .ara-f .row select:last-child:not(:first-child){flex:0 0 74px}
+.pz-f .row{gap:8px 16px;flex-wrap:wrap;align-items:center;margin:0}.pz-f .ara-f{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.pz-f .ara-f .row{gap:6px}
+.pz-f select{font:inherit;font-size:calc(14px*var(--yazi));background:var(--paper);color:var(--ink)}.pz-f .ara-f label{font-size:calc(13px*var(--yazi));color:var(--ink-dim)}
 .pz-d{white-space:nowrap}.pz-y,.pz-k{border:0;background:none;cursor:pointer;font-size:calc(19px*var(--yazi));line-height:1;padding:4px 5px;border-radius:6px;color:var(--ink-dim)}.pz-k{font-size:calc(14px*var(--yazi));opacity:.75}.pz-y.on{color:var(--orange)}.pz-k.on{opacity:1;background:var(--mint);box-shadow:inset 0 0 0 2px var(--green)}
 .pz-y:hover,.pz-k:hover{background:#00000012}.pz-t th{white-space:nowrap}.pz-t .rt{font-size:calc(16px*var(--yazi))}.kd-ok2{font-style:normal;font-size:max(11px,calc(11px*var(--yazi)))}.kd-ok2.u{color:var(--green)}.kd-ok2.d{color:var(--red-bg)}
 .pz-kc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;padding:8px 14px;border:1px solid var(--line);border-left:5px solid var(--green);border-radius:10px;background:var(--paper);font-size:calc(15px*var(--yazi))}.pz-kc .row{gap:8px;margin:0}
@@ -752,7 +753,7 @@ html[data-tema="koyu"] .ka-d.art,html[data-tema="koyu"] .gel-ok.art{color:#8fdc9
 .kz-s{display:grid;grid-template-columns:40px minmax(0,1fr) 104px minmax(0,1fr) 40px;gap:6px;align-items:center;padding:2px 0}.kz-s .rt{font-size:calc(16px*var(--yazi));white-space:nowrap}.kz-ad{text-align:center;font-size:calc(13px*var(--yazi));font-weight:700}
 .kz-c{height:7px;border-radius:4px;background:rgba(120,120,110,.22);overflow:hidden;display:flex}.kz-c.a{justify-content:flex-end}.kz-c i{display:block;height:100%;background:var(--teal)}.kz-c.b i{background:var(--orange)}
 .kz-s .iyi{text-decoration:underline;text-underline-offset:3px}[data-tema="koyu"] .kz-c.a i{background:var(--green)}
-@media (max-width:520px){.pz-f .ara-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pz-f .ara-f .row select:last-child:not(:first-child){flex:1 1 0}.kz-skor{grid-template-columns:auto auto;gap:8px}.kz-skor b{font-size:calc(26px*var(--yazi-b))}.kz-bil .kz-b{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);padding-inline:8px}}
+@media (max-width:520px){.pz-f .ara-f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kz-skor{grid-template-columns:auto auto;gap:8px}.kz-skor b{font-size:calc(26px*var(--yazi-b))}.kz-bil .kz-b{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);padding-inline:8px}}
 /* maç raporu: oyuncu istatistikleri */
 .lt.oi th,.lt.oi td{text-align:right;white-space:nowrap;padding:5px 7px;font-variant-numeric:tabular-nums}.lt.oi .ad,.lt.oi .gv{text-align:left}
 @media(max-width:560px){.kucuk-yazi>.k-calim,.kucuk-yazi>.k-faul{display:none}.lt.oi .k-yuzde,.lt.oi .k-calim,.lt.oi .k-faul{display:none}.lt.oi th,.lt.oi td{padding:5px 4px;font-size:calc(14px*var(--yazi))}.lt.oi td.ad{max-width:112px;overflow:hidden;text-overflow:ellipsis}}

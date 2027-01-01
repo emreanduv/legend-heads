@@ -38,6 +38,11 @@ export function personelHazirla(D, K) {
   }
   return P;
 }
+/* görevdeki kişinin adı, kulübün kaydına dokunmadan: personelHazirla henüz çalışmamışsa onun vereceği ad (arama ekranı) */
+export function personelAdi(D, K, rol) {
+  const x = K.personel?.[rol]; if (x?.ad) return x.ad;
+  return (!K.gercekAtandi?.[rol] && (rol === 'sd' ? K.yonetim?.sd : K.yonetim?.ekip?.[rol]?.[0])) || kisiUret(D, K, rol, 10, hash(K.id + rol)).ad;
+}
 function kisiUret(D, K, rol, puan, tohum) {
   const r = rng(tohum >>> 0), uy = ISIM_UYRUK[(K.lig || 'tr').slice(0, 2)] || 'TR';
   let ad = 'Ekip üyesi';

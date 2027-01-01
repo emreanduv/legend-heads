@@ -24,8 +24,8 @@ const OT = o => `${o.ad} ${o.soyad}`.trim();
 
 /* ---------- ülke adı ve forma ---------- */
 const EN_AD = { EN: 'England', SC: 'Scotland', WL: 'Wales', NI: 'Northern Ireland' };
-export function ulkeAd(uy) {
-  if (!DILK.en) return uyrukBilgi(uy).ad;
+export function ulkeAd(uy, en = DILK.en) {
+  if (!en) return uyrukBilgi(uy).ad;
   if (EN_AD[uy]) return EN_AD[uy];
   try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(uy) || uy; } catch { return uy; }
 }

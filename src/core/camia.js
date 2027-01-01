@@ -35,6 +35,8 @@ function baskanUret(D, K, tohum, tarz = null) {
   const r = rng(hash(K.id + 'baskan' + tohum) >>> 0);
   return { ad: isim(K, r), yas: r.int(44, 72), tarz: tarz || TARZ_SIRA[r.int(0, TARZ_SIRA.length - 1)], bas: D.sezon, secim: D.sezon + r.int(1, 3) };
 }
+/* başkanın adı, kulübün kaydına dokunmadan (arama ekranı) */
+export const baskanAdi = (D, K) => K.camia?.baskan?.ad || K.yonetim?.bas || baskanUret(D, K, 0).ad;
 /* kulübün camiası (dünyada kalıcı) */
 export function camiaHazirla(D, K) {
   if (K.camia) return K.camia;
