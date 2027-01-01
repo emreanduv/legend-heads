@@ -14,7 +14,7 @@
 - Süren kariyerinde seçimi oyun bir kez sorar; cevap verene kadar zorluk değişmez. Sonra Ayarlar'dan değiştirebilirsin.
 
 Bilinenler:
-- Gerçekçi'de oyun eskisinden belirgin biçimde zor: rakipler sahaya dinlenmiş çıkıyor, aynı kadroyla daha az puan toplarsın. Kadronu dinlendirerek kullanmak artık daha önemli. Eskisi gibi oynamak istersen Rahat'ı seç.
+- Gerçekçi'de oyun eskisinden belirgin biçimde zor: rakipler sahaya dinlenmiş çıkıyor, aynı kadroyla daha az puan toplarsın. Kadronu dinlendirerek kullanmak artık daha önemli. Rahat'ı seçersen rakiplerin dinlenmesi bugünkü oyundaki gibi sürer.
 - Oyuncuların yetenek puanı ve değeri değişmedi; aynı kadroyla sezon sonucun eskisinden farklı olabilir.
 
 ## English
@@ -31,5 +31,5 @@ Bilinenler:
 - In a career already under way the game asks you once; the difficulty does not change until you answer. You can switch later in Settings.
 
 Known issues:
-- On Realistic the game is clearly harder than before: opponents arrive rested, so the same squad will collect fewer points. Rotating your players matters more now. If you prefer the old feel, choose Relaxed.
+- On Realistic the game is clearly harder than before: opponents arrive rested, so the same squad will collect fewer points. Rotating your players matters more now. If you choose Relaxed, opponents keep resting the way they do in the current game.
 - Player ability and value have not changed; with the same squad your season may turn out differently than before.
