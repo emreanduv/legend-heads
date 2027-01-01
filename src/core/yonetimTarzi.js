@@ -6,7 +6,7 @@ import { YONERGE_VARSAYILAN } from './sd.js';
 import { progAl, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './gelisim.js';
 import { hazOto } from './hazirlik.js';
 import { diriYaz } from './diriKadro.js';
-import { otoDegTercihi, otoDegTercihiYaz } from '../mac/tercih.js';
+import { otoDegTercihi, otoDegTercihiYaz, otoTaktikTercihi, otoTaktikTercihiYaz } from '../mac/tercih.js';
 
 
 const ayar = (kar, x) => { kar.ayar = { ...(kar.ayar || {}), ...x }; for (const k in x) if (x[k] === undefined) delete kar.ayar[k]; };
@@ -25,6 +25,9 @@ export const ISLER = {
     al: S => S.kariyer.ayar?.kadroSor ? 'sor' : !S.kariyer.otoKadro ? 'ben' : S.kariyer.diri?.kim === 'kond' ? 'kond' : 'yrd', yaz: (S, v) => { S.kariyer.otoKadro = v === 'yrd' || v === 'kond'; if (v === 'kond' || S.kariyer.diri) diriYaz(S.kariyer, 'kim', v); ayar(S.kariyer, { kadroSor: v === 'sor' ? 1 : undefined }); } },
   mac: { ikon: '🔄', ad: ['Maç içi değişiklikler', 'Substitutions'], sec: { yrd: ['Yorgun, sakat ve etkisiz oyuncuyu kendisi değiştirir.', 'Replaces tired, injured and ineffective players himself.'], ben: ['Değişiklikler sende; yardımcın yalnız öneri verir.', 'You make the changes; your assistant only makes suggestions.'] },
     al: S => S.kariyer.ayar?.mac || (cihazMac() ? 'yrd' : 'ben'), yaz: (S, v) => ayar(S.kariyer, { mac: v }) },
+  /* maç ekranındaki "Dizilişi de değiştirebilir" düğmesiyle aynı izin (cihazda durur). ayri: hazır tarzlar buna dokunmaz, geri dönüşe de girmez */
+  dizilis: { ayri: 1, ikon: '📐', ad: ['Maç içinde diziliş değişikliği', 'In-match formation changes'], sec: { ben: ['Dizilişine ve zihniyetine dokunulmaz; yardımcın yalnız öneri verir.', 'Your formation and mentality are left alone; your assistant only makes suggestions.'], yrd: ['Yardımcın maçın gidişine göre dizilişi ve zihniyeti değiştirebilir.', 'Your assistant may change the formation and mentality as the match goes.'] }, et: { ben: ['Dizilişime dokunma', 'Leave it alone'], yrd: ['Yardımcım değiştirebilir', 'Assistant may change it'] },
+    al: () => otoTaktikTercihi() ? 'yrd' : 'ben', yaz: (S, v) => otoTaktikTercihiYaz(v === 'yrd') },
   basin: { ikon: '🎙️', ad: ['Basın toplantıları', 'Press conferences'], sec: { yrd: ['Hepsine yardımcın katılır.', 'Your assistant attends them all.'], sor: ['Derbi, büyük rakip ve kupa maçlarında sen, öbürlerinde yardımcın.', 'You take derbies, big opponents and cup ties; your assistant does the rest.'], ben: ['Hepsine sen katılırsın.', 'You attend them all.'] }, et: { sor: ['Büyük maçlar bende', 'Big matches are mine'] },
     al: S => ({ ben: 'ben', oto: 'sor' })[S.kariyer.ayar?.basin || 'oto'] || 'yrd', yaz: (S, v) => ayar(S.kariyer, { basin: { yrd: 'yardimci', sor: 'oto', ben: 'ben' }[v] }) },
   antrenman: { ikon: '🏋️', ad: ['Kişisel antrenman', 'Individual training'], sec: { yrd: ['Her oyuncunun programını yardımcın seçer.', 'Your assistant picks every programme.'], ben: ['Seçtiğin programlar geçerli, seçmediğin oyuncu boş kalmaz.', 'Your programmes apply; players you leave alone still train.'] },
@@ -57,10 +60,10 @@ export const TARZLAR = {
   yari: { ikon: '🤝', ad: ['Yarı yarıya', 'Half and half'], alt: ['Günlük işler ekibinde. İlk 11 ve maç sende, transfer ve sözleşme sana sorulur.', 'Staff handle the day-to-day. The team and the match are yours; transfers and contracts need your approval.'], is: { akis: 'yrd', kadro: 'ben', mac: 'ben', basin: 'sor', antrenman: 'yrd', sozlesme: 'sor', alim: 'sor', satis: 'sor', kiralik: 'sor', oy: 'yrd', ekip: 'yrd', hazirlik: 'yrd' } },
   elle: { ikon: '✋', ad: ['Tam manuel', 'Fully manual'], alt: ['Her kararı sen verirsin. Unuttuğun iş oyunu kilitlemez.', 'Every decision is yours. Forgotten jobs never block the game.'], is: { akis: 'ben', kadro: 'ben', mac: 'ben', basin: 'ben', antrenman: 'ben', sozlesme: 'ben', alim: 'ben', satis: 'sor', kiralik: 'sor', oy: 'sor', ekip: 'ben', hazirlik: 'ben' } },
 };
-export const tarzAdi = k => k === 'ozel' ? T('Özel', 'Custom') : T(...TARZLAR[k].ad);
+export const tarzAdi = k => k === 'ozel' ? T('Karma', 'Mixed') : T(...TARZLAR[k].ad);
 export const tarzAcik = kar => !!kar && !kar.issiz && !kar.emekli;
 export const isAl = (S, k) => { const v = ISLER[k].al(S); return ISLER[k].sec[v] ? v : Object.keys(ISLER[k].sec)[0]; };
-export const hepsi = S => Object.fromEntries(Object.keys(ISLER).map(k => [k, isAl(S, k)]));
+export const hepsi = S => Object.fromEntries(Object.keys(ISLER).filter(k => !ISLER[k].ayri).map(k => [k, isAl(S, k)]));
 export const tarzBul = S => { const h = hepsi(S); return Object.keys(TARZLAR).find(t => Object.entries(TARZLAR[t].is).every(([k, v]) => h[k] === v)) || 'ozel'; };
 export function isYaz(S, k, v) { if (!ISLER[k]?.sec[v] || !S.kariyer) return false; ISLER[k].yaz(S, v); return true; }
 /* hazır tarz seçilince kendi seçimlerin saklanır, geri dönülebilir */

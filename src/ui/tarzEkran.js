@@ -10,20 +10,20 @@ const secim = (S, k) => { const v = isAl(S, k); return `<div class="row yt-s" ro
 /* bir işin satırı; kendi ekranında da (basın, sportif direktör) aynı satır görünür */
 export const tarzSatir = (S, k) => `<div class="yt-i" data-ceviri="yok"><div><b>${ISLER[k].ikon} ${esc(T(...ISLER[k].ad))}</b><small class="dim">${esc(T(...ISLER[k].sec[isAl(S, k)]))}</small></div>${secim(S, k)}</div>`;
 const kartlar = (secili, act) => `<div class="yt-k">${Object.entries(TARZLAR).map(([k, t]) => `<button class="yt-kart ${k === secili ? 'on' : ''}" aria-pressed="${k === secili}" data-act="${act}" data-v="${k}"><b>${t.ikon} ${esc(T(...t.ad))}</b><small>${esc(T(...t.alt))}</small></button>`).join('')}</div>`;
-const GRUP = [[['Gün akışı', 'Day to day'], ['akis', 'basin', 'antrenman', 'hazirlik']], [['Takım ve maç', 'Team and match'], ['kadro', 'mac']], [['Transfer ve sözleşme', 'Transfers and contracts'], ['alim', 'satis', 'kiralik', 'sozlesme']], [['Kulüp', 'Club'], ['ekip', 'oy']]];
+const GRUP = [[['Gün akışı', 'Day to day'], ['akis', 'basin', 'antrenman', 'hazirlik']], [['Takım ve maç', 'Team and match'], ['kadro', 'mac', 'dizilis']], [['Transfer ve sözleşme', 'Transfers and contracts'], ['alim', 'satis', 'kiralik', 'sozlesme']], [['Kulüp', 'Club'], ['ekip', 'oy']]];
 export function tarzEkran(S) {
   const t = tarzBul(S), kar = S.kariyer, oto = kar.ayar?.oto || 'oto', ch = kar.sezon?.tur === 'challenge';
   const gizli = k => ch && ['alim', 'satis', 'kiralik', 'sozlesme', 'hazirlik', 'oy'].includes(k);   // Challenge: kadro gerçek dünyayı izler
   return `<div class="ph" data-ceviri="yok"><h2>🎛️ ${T('Yönetim tarzı', 'Management style')} · <g>${esc(tarzAdi(t))}</g></h2></div>
   <div class="pnl yt-p" data-ceviri="yok"><div class="bd"><p class="dim">${T('Hangi işi sen yapacaksın, hangisini ekibin? Hazır bir tarz seç ya da işleri aşağıdan tek tek ayarla. İstediğin zaman değiştirebilirsin.', 'Which jobs are yours and which belong to your staff? Pick a style or set each job below. You can change this at any time.')}</p>
     ${kartlar(t, 'tarzSec')}
-    ${t === 'ozel' ? `<p class="yt-o">🔧 ${T('Şu an: Özel. Seçimlerin hazır tarzlardan farklı.', 'Now: Custom. Your choices differ from the ready-made styles.')}</p>` : ''}
+    ${t === 'ozel' ? `<p class="yt-o">🔧 ${T('Şu an: Karma. Seçimlerin hazır tarzlardan farklı.', 'Now: Mixed. Your choices differ from the ready-made styles.')}</p>` : ''}
     ${geriVar(S) ? `<div class="row"><button class="btn" data-act="tarzGeri">↩ ${T('Önceki seçimlerime dön', 'Restore my previous choices')}</button></div>` : ''}</div></div>
   <div class="yt-g">${GRUP.map(([ad, L]) => { const X = L.filter(k => !gizli(k)); return X.length ? `<div class="pnl" data-ceviri="yok"><div class="cap">${T(...ad)}</div><div class="bd">${X.map(k => tarzSatir(S, k)).join('')}</div></div>` : ''; }).join('')}
     ${kulvarPaneli(S)}
     <div class="pnl" data-ceviri="yok"><div class="cap">${T('Otomatik kayıt', 'Autosave')}</div><div class="bd"><div class="yt-i"><div><b>💾 ${T('Kayıt sıklığı', 'How often')}</b><small class="dim">${T('Otomatik kayıtlar kendi 10 yuvana dokunmaz.', 'Autosaves never touch your own 10 slots.')}</small></div><div class="row yt-s">${OTO_SIKLIK.map(([v, tr]) => [v, T(tr, { oto: '🔁 Automatic', mac: 'After every match', hafta: 'Weekly', ay: 'Monthly', kapali: 'Off' }[v])]).map(([v, a]) => `<button class="sp ${v === oto ? 'on' : ''}" aria-pressed="${v === oto}" data-act="otoSiklik" data-v="${v}">${a}</button>`).join('')}</div></div></div></div>
   </div>
-  <div class="pnl" data-ceviri="yok"><div class="bd"><p class="dim">${T('Her tarzda sana sorulur: kulüp değişikliği, milli takım görevi, sezon sonu kararları ve gerçek parayla satın alma. Dizilişini ve oyuncu rollerini kimse değiştirmez; maçta diziliş izni ayrıdır ve kapalı başlar.', 'Always your decision, whatever the style: changing clubs, national team jobs, end-of-season decisions and real-money purchases. Nobody changes your formation or player roles; the in-match formation permission is separate and starts switched off.')}</p></div></div>`;
+  <div class="pnl" data-ceviri="yok"><div class="bd"><p class="dim">${T('Her tarzda sana sorulur: kulüp değişikliği, milli takım görevi, sezon sonu kararları ve gerçek parayla satın alma. Dizilişini ve oyuncu rollerini kimse değiştirmez; maç içindeki izin yukarıdadır ve hazır tarzlar ona dokunmaz.', 'Always your decision, whatever the style: changing clubs, national team jobs, end-of-season decisions and real-money purchases. Nobody changes your formation or player roles; the in-match setting is above, and the ready-made styles leave it alone.')}</p></div></div>`;
 }
 /* Genel bakıştaki kısa kart */
 export function tarzPaneli(S) {

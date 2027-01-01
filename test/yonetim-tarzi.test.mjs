@@ -19,7 +19,7 @@ function kur(tarz, sira = 3) {
   kar.ayar = { basin: 'yardimci', oto: 'mac', hepsi: { basin: 'ben', kadro: false, soz: 'menajer', prog: {} } }; kar.sd.sozlesme = 'sd'; depo.set('cbm4.otoDeg', '0');
   assert.equal(YT.isAl(S, 'akis'), 'yrd'); assert.equal(YT.isAl(S, 'mac'), 'ben', 'cihazdaki eski seçim'); assert.ok(YT.geriVar(S));
   assert.ok(YT.tarzGeri(S)); const g = YT.hepsi(S); assert.deepEqual([g.akis, g.basin, g.kadro, g.sozlesme, kar.ayar.oto], ['ben', 'ben', 'ben', 'ben', 'mac'], 'eski "hepsini bırak" geri alınır'); depo.clear(); }
-/* 2) hazır tarzlar birebir tanınır, tek satır değişince Özel olur, geri dönüş bütün satırları getirir */
+/* 2) hazır tarzlar birebir tanınır, tek satır değişince Karma olur, geri dönüş bütün satırları getirir */
 { const S = kur(null), kar = S.kariyer, o = S.D.oyuncular[S.D.kulupler[kar.kulup].oyuncular[2]]; kar.taktik = { dizilis: '4-3-3' }; progYaz(o, 'pas', 'agir'); YT.isYaz(S, 'satis', 'sor'); YT.isYaz(S, 'mac', 'ben');
   const once = YT.hepsi(S), prog = JSON.stringify([progAl(o).o, progAl(o).y]); assert.equal(once.antrenman, 'ben', 'elle program varsa iş menajerdedir');
   for (const t of ['tam', 'yari', 'elle', 'tam']) { YT.tarzYaz(S, t); assert.equal(YT.tarzBul(S), t, t); }
@@ -29,6 +29,9 @@ function kur(tarz, sira = 3) {
 /* 3) maç seçimi kariyere aittir: bir kariyerin maçı ötekinin seçimini değiştirmez; maçta değişen kariyerde kalır */
 { depo.set('cbm4.otoDeg', '0'); const A = kur(null), B = kur('tam'); YT.macBasiEsle(B); assert.equal(depo.get('cbm4.otoDeg'), '1'); assert.equal(YT.isAl(A, 'mac'), 'ben', 'eski kariyerin seçimi durur');
   depo.set('cbm4.otoDeg', '0'); YT.macSonuEsle(B); assert.equal(YT.isAl(B, 'mac'), 'ben'); YT.macBasiEsle(A); assert.equal(depo.get('cbm4.otoDeg'), '0'); depo.clear(); }
+/* 3b) maç içi diziliş izni: maç ekranıyla aynı anahtar; baştan kapalı, hazır tarz ve geri dönüş dokunmaz */
+{ const S = kur('tam'); assert.equal(YT.isAl(S, 'dizilis'), 'ben'); YT.isYaz(S, 'dizilis', 'yrd'); assert.equal(depo.get('cbm4.otoTaktik'), '1'); assert.equal(YT.tarzBul(S), 'tam', 'izin tarzın adını değiştirmez');
+  for (const t of ['elle', 'tam']) { YT.tarzYaz(S, t); assert.equal(YT.isAl(S, 'dizilis'), 'yrd'); } YT.isYaz(S, 'dizilis', 'ben'); YT.isYaz(S, 'basin', 'ben'); YT.tarzYaz(S, 'tam'); YT.tarzGeri(S); assert.equal(depo.get('cbm4.otoTaktik'), '0'); depo.clear(); }
 /* 4) hazırlık: Ben seçiliyse program boş başlar */
 { const S = kur('elle'), H = hazirlikAl(S); assert.ok(H && !H.L.length, 'boş program'); YT.isYaz(S, 'hazirlik', 'yrd'); assert.ok(hazirlikAl(S).L.length > 0, 'yardımcı kurar'); assert.ok(hazirlikAl(kur('tam')).L.length > 0); }
 /* 4b) yeni kariyerin ilk günü: tarz ne olursa olsun aynı kadroyla başlanır (menajerin yenileme fırsatı olmadı) */

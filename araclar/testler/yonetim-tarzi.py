@@ -35,7 +35,7 @@ def calis(a):
         x = k(); ok(x["basin"] == "yardimci" and x["hepsi"] and x["kadro"] and x["sd"]["satis"] == "yrd", f"Tam otomatik işlenmedi {x}")
         bas = lambda: pg.inner_text(".ph h2"); yap("nav", "tarz"); ok(pg.locator("[data-act=tarzGeri]").count() == 0, "yeni kariyerde dönülecek eski seçim olmaz"); ok(("Fully automatic" if dil == "en" else "Tam otomatik") in bas(), "başlık " + bas()); bak("tarz")
         for e in ("genel", "sd", "antrenman", "ayarlar"): yap("nav", e); bak(e)
-        yap("nav", "tarz"); pg.click('[data-act=tarzIs][data-v="basin:ben"]'); ok(("Custom" if dil == "en" else "Özel") in bas() and k()["basin"] == "ben", "satır değişince Özel olmadı"); bak("ozel")
+        yap("nav", "tarz"); pg.click('[data-act=tarzIs][data-v="basin:ben"]'); ok(("Mixed" if dil == "en" else "Karma") in bas() and k()["basin"] == "ben", "satır değişince Karma olmadı"); bak("ozel")
         pg.click("[data-act=tarzSec][data-v=elle]"); x = k(); ok(not x.get("hepsi") and not x["kadro"] and x["sd"]["alim"] == "ben" and x["sd"]["sozlesme"] == "menajer", "Tam manuel işlenmedi"); pg.wait_for_selector("[data-act=tarzGeri]"); pg.click("[data-act=tarzGeri]"); ok(k()["basin"] == "ben" and k()["hepsi"], "geri dönüş olmadı")
         if kad == "orta":                 # davranış: dil ve ekran boyu başına bir kez
             pg.click("[data-act=tarzSec][data-v=tam]"); diz = ev("() => { __yap('dizilis', '4-3-3'); return CBM.S.kariyer.taktik.dizilis }")
