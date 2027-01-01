@@ -1,6 +1,7 @@
 /* Sezon: 🏆 Challenge Modu (gerçek sezonun ortasından devral) ve 👔 Serbest Sezon (baştan, kendi hızında).
    Challenge: fikstür ve senin dışındaki bütün sonuçlar gerçek; senin maçlarını sen oynarsın.
    Serbest: çift devreli fikstür üretilir; senin dışındaki maçlar güç farkına göre simüle edilir. */
+import { gercekci } from './zorluk.js';
 import { oynayamaz, yarismaAyarla, yarismaGeri, UEFA_KUPA } from './kural.js';
 import { uefaBildir, uefaAsama } from './uefa.js';
 const gunOf = z => (z || '').slice(0, 10);
@@ -203,6 +204,13 @@ export function rakipKondYaz(D, kar, kid, zaman) {
     o.kondisyon = k;
   }
 }
+/* Zorluk "Rahat": 4.37 öncesinin hesabı, olduğu gibi (54 + günde 9, en az 60; yalnız ilk 11). Yedekler o.kondisyon'daki değerle girer */
+export function rakipKondEski(sz, kid, zaman) { const m = sonMac(sz, kid, zaman); return m ? Math.max(60, Math.min(100, 54 + 9 * gunKala(m.zaman, zaman))) : 100; }
+/* maç ve maç önü buradan okur; seçim iki yerde de aynı işler. rakipHazirla kadro seçilmeden önce, rakipIlk11 ve rakipOrt seçildikten sonra çağrılır */
+export const rakipHazirla = (D, kar, kid, zaman) => { if (gercekci(kar)) rakipKondYaz(D, kar, kid, zaman); };
+const eskiHesap = (kar, zaman) => !gercekci(kar) && zaman && kar?.gun && kar.sezon?.tur === 'serbest';
+export function rakipIlk11(kar, kid, ilk11, zaman) { if (!eskiHesap(kar, zaman)) return null; const k = rakipKondEski(kar.sezon, kid, zaman); return k < 100 ? Object.fromEntries(ilk11.map(id => [id, k])) : null; }
+export const rakipOrt = (D, kar, kid, ilk11, zaman) => gercekci(kar) ? Math.round(ilk11.reduce((t, id) => t + (D.oyuncular[id]?.kondisyon ?? 100), 0) / Math.max(1, ilk11.length)) : eskiHesap(kar, zaman) ? rakipKondEski(kar.sezon, kid, zaman) : 100;
 export function istatIsle(sz, goller) {
   for (const g of goller || []) { if (g.id) sz.gol[g.id] = (sz.gol[g.id] || 0) + 1; if (g.aid) sz.asist[g.aid] = (sz.asist[g.aid] || 0) + 1; }
 }

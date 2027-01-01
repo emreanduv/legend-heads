@@ -1,5 +1,6 @@
 /* Milli takım ekranı: teklifler (görev yoksa) ya da takım: sıradaki maç, federasyon güveni, eleme/turnuva tablosu, kadro ve taktik. */
 import { esc } from './parca.js';
+import { zorlukSecimi } from './zorlukSecim.js';
 import { MEVKI, MEVKI_SIRA } from '../data/ozellikler.js';
 import { DIZILIS, ZIHNIYET, PRES } from '../core/taktik.js';
 import { T, A, gunAy, DILK } from '../core/metin.js';
@@ -80,6 +81,7 @@ export function milliYeniEkran(D, UI) {
     <div class="pnl"><div class="cap">✍️ ${T('Göreve başla', 'Take the job')}</div><div class="bd">
       ${sec ? `<p style="font-size:calc(20px*var(--yazi))">${U(sec)}</p>` : `<p class="dim">${T('Soldan bir ülke seç.', 'Pick a nation from the list.')}</p>`}
       <label class="alan${UI.adUyari ? ' hata' : ''}"><span>${T('Menajer adı', 'Manager name')}</span><input id="menajerAd" type="text" maxlength="28" value="${esc(UI.menajerAd || '')}" placeholder="${T('Adınız ve soyadınız', 'Your full name')}" autocomplete="name"></label>
+      ${zorlukSecimi(UI)}
       <button class="btn pri buyuk" data-act="baslat" ${sec ? '' : 'disabled'}>✔ ${sec ? esc(T(`${MT.ulkeAd(sec)} ile göreve başla`, `Start with ${MT.ulkeAd(sec)}`)) : T('Göreve başla', 'Start')}</button>
     </div></div>
   </div>`;

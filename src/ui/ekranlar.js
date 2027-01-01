@@ -60,6 +60,7 @@ export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 import { macHavasi, havaTahmin } from '../core/hava.js';
 import * as RR from '../core/rakipRapor.js';
+import { zorlukSecimi } from './zorlukSecim.js';
 import * as OT_ from '../core/oturma.js';
 import * as MP from '../core/macPlani.js';
 import { MEVKI_EN } from './sozluk-en.js';
@@ -178,6 +179,7 @@ export function yeni(S, UI, ch = null) {
         if (UI.yeniMilli && !L.some(x => x.uy === UI.yeniMilli)) UI.yeniMilli = '';
         const en = DILK.en;
         return `<label class="alan"><span>${en ? '🌍 Also manage a national team' : '🌍 Milli takım da yönet'} <small class="dim">(${en ? `optional · your reputation ${it}` : `isteğe bağlı · itibarın ${it}`})</small></span><select id="yeniMilli"><option value="">${en ? 'No, club only' : 'Yok, yalnız kulüp'}</option>${L.map(x => `<option value="${x.uy}" ${UI.yeniMilli === x.uy ? 'selected' : ''}>${MT.ulkeBayrak(x.uy)} ${esc(MT.ulkeAd(x.uy))} (${en ? 'rank' : 'güç sırası'} ${x.sira}.)</option>`).join('')}</select><small class="dim">${en ? 'Stronger nations make offers as your reputation grows. You can also pick one later under Club → 🌍 National team.' : 'Daha güçlü ülkeler itibarın yükseldikçe teklif eder. Sonradan Kulüp → 🌍 Milli takım ekranından da seçebilirsin.'}</small></label>`; })()}
+      ${zorlukSecimi(UI)}
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
   }
   return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
@@ -874,7 +876,7 @@ function hocaPanel(S, sm, rakip) {
 /* ---------- Rakip raporu (yardımcı antrenör) ---------- */
 const mvEt = m => `<span class="mv g-${MEVKI[m].grup}">${DILK.en ? MEVKI_EN[m] : m}</span>`;   // çeviri dışı panelde mevki kodu burada çevrilir
 function raporPaneli(S, sm, benT, rakT, rakip) {
-  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, Math.round(rakT.ilk11.reduce((t, id) => t + (D.oyuncular[id]?.kondisyon ?? 100), 0) / Math.max(1, rakT.ilk11.length))); if (!R) return '';
+  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, SZ.rakipOrt(D, kar, rakip.id, rakT.ilk11, sm.zaman)); if (!R) return '';
   const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
   const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
   const T0 = RR.macTaktigi(kar, benT, null), al = kar.gun && !OT_.oturmaAl(kar, T0).kapali ? [OT_.oturmaPuan(kar, T0).top, OT_.toplamPuan(OT_.rakipOturma(D, rakip.id, rakT, { hocaGun: HC.hocaAl(D, kar, rakip.id)?.gun, gun: kar.gun }), rakT)] : null;

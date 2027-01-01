@@ -3,6 +3,8 @@ import { esc, MASCOT } from './parca.js';
 import { OTO_SIKLIK } from '../core/kayitlar.js';
 import { mobil } from './rehber.js';
 import { bulutAcik } from '../core/bulut.js';
+import { T as Y_ } from '../core/metin.js';
+import { ZORLUK, zorlukAd, zorlukAciklama } from '../core/zorluk.js';
 
 const OTO = 'cbm.otoDevam';
 export const OTO_SECENEK = [[0, 'Kapalı'], [3, '3 saniye'], [5, '5 saniye'], [10, '10 saniye']];
@@ -56,7 +58,7 @@ export function ayarDegerleri(S, dil) {
   const fmKademe = v => String([0.3, 0.55, 0.85].reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, 0.55));
   return { dil, tema: temaOku(), oto: String(otoDevamOku()), gorunum: modernDustu() ? 'klasik' : gorunumSecim(), olcek: olcekOku(), bulut: bulutAcik() ? '1' : '0', ...(W.YaziBoyutu ? { yazi: W.YaziBoyutu.secim() } : {}),
     sesm: SA && !SA.muzik() ? '0' : '1', sese: SA && !SA.efekt() ? '0' : '1',   // ses, grafik ve FM sesi de taslağa girer: "Değişiklikleri kaydet" her satırda aynı çalışır
-    ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'oto', kayit: kar.ayar?.oto || 'oto', kadro: kar.otoKadro ? '1' : '0' } : {}) };
+    ...(G ? { grafik: G.secim() } : {}), ...(F ? { fmses: fmKademe(F.ses()) } : {}), ...(kar ? { basin: kar.ayar?.basin || 'oto', kayit: kar.ayar?.oto || 'oto', kadro: kar.otoKadro ? '1' : '0', zorluk: kar.zorluk || '' } : {}) };
 }
 export function ayarlar(S, UI, dil) {
   const kar = S.kariyer, cur = ayarDegerleri(S, dil), T = UI.ayarTaslak || {};
@@ -82,6 +84,7 @@ export function ayarlar(S, UI, dil) {
     ${UI.tamYok ? sat('tam', '★ Tam Sürüm', 'Kariyerin ilk 38 lig haftası ücretsiz; Tam Sürüm kariyerin devamını, sonraki sezonları ve Challenge Modu\'nu açar.', '<button class="sp" data-act="tamAc">Satın al</button><button class="sp" data-act="tamGeri">Geri yükle</button>') : ''}
   </div></div>
   ${kar ? `<div class="pnl"><div class="cap">👔 Kariyer</div><div class="bd ay">
+    ${sat('zorluk', `🎚️ ${Y_('Zorluk', 'Difficulty')}`, Object.keys(ZORLUK).map(v => `<b>${zorlukAd(v)}:</b> ${zorlukAciklama(v)}`).join('<br>'), Object.keys(ZORLUK).map(v => b('zorluk', v, `${ZORLUK[v][0]} ${zorlukAd(v)}`, true)).join('')).replace('<div class="ay-sat', '<div data-ceviri="yok" class="ay-sat')}
     ${sat('basin', '🎙️ Basın toplantıları', 'Maç önü ve sonu toplantılarına kim katılsın? Otomatik: derbi, büyük rakip ve kupa maçlarında sen, öbürlerinde yardımcın.', b('basin', 'oto', '🔁 Otomatik') + b('basin', 'ben', 'Ben katılırım') + b('basin', 'yardimci', 'Yardımcım katılsın'))}
     ${sat('kayit', '💾 Otomatik kayıt', 'Sırayla dönen otomatik kayıt dosyalarının sıklığı. Otomatik: haftada bir, büyük maçtan hemen sonra.', OTO_SIKLIK.map(([v, et]) => b('kayit', v, et)).join(''))}
     ${sat('kadro', '🤖 Asistan kadroyu kursun', 'Açıkken yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kurar.', b('kadro', '1', 'Açık') + b('kadro', '0', 'Kapalı'))}
