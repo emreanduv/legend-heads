@@ -91,14 +91,14 @@ Menajer takımı (Rize kariyeri; yeni Türkiye liginin en güçlü, orta ve en z
 | İzlenen maç, değişikliği yardımcı yapar | −0,6 (fark yok) |
 | 60. dakikaya kadar izle, sonra "Sonuca git" | −0,6 (izlenenle birebir aynı skorlar) |
 | İzlenen maç, yardımcı kapalı ve menajer hiç değişiklik yapmıyor | **−4,8** |
-| "Dizilişi de değiştirebilir" açık: "Sonuca git" / izlenen | −1,8 / −3,4 |
+| "Dizilişi de değiştirebilir" açık: "Sonuca git" / izlenen | −1,8 / −3,4 (geçersiz, yerine şu ölçüm: 7936 eşli maç, +0,023 ± 0,012 puan/maç) |
 | Devre arası konuşması (öndeyse övgü, değilse eleştiri) | −1,3 (ölçülemedi) |
 | İlk 11 maça %85 kondisyonla çıkıyor, rakip %100 | **−9,5** |
 | Taktik alışkanlığı 50 / 0 puan | **−5,9 / −10,4** |
 | Tam ekol (+0,03) | −1,1 (ölçülemedi) |
 
 - "Sonuca git" ile yardımcılı izleme eşdeğer: aynı tohumla 24 öbeğin 13'ünde toplam skorlar birebir aynı.
-- Yardımcıya diziliş izni vermek kazandırmıyor, büyük olasılıkla biraz kaybettiriyor.
+- Yardımcıya diziliş izni vermek kazandırmıyor, büyük olasılıkla biraz kaybettiriyor. (Geçersiz, yerine şu ölçüm: 7936 eşli maç, +0,023 ± 0,012 puan/maç.)
 - Kart kapatılınca b = 0,0080 / 0,0069, maç içi yorgunluk kapatılınca 0,0072 / 0,0084 (taban 0,0069 / 0,0085; 6'şar sezon). İkisi de güç farkının kaybolma nedeni değil.
 - Hızlı formül kondisyonu ve alışkanlığı görmez, menajerin maçı görür. İki yolu eşitlerken bu da sayılmalı: yorgun kadroyla çıkılan maçlar iki hesabı ayrıca ayırır.
 
