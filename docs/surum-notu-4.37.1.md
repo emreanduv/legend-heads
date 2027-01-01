@@ -13,3 +13,12 @@ Durum: **taslak**. Motor değişikliği henüz yapılmadı; cümleler ölçüm b
 - Headed goals are now closer to how often they happen in real football, and centre-backs score less often than before. Good headers of the ball and set-piece training still pay off.
 - Save files now really leave the app on iPhone, iPad, Mac and Android: you choose where to keep them, and on iPhone, iPad and Mac you can also send them with AirDrop. The game says “saved” only once the file is saved.
 - iCloud sync (iPhone, iPad) is optional and off by default; you can turn it on in Settings. If iCloud holds a save from another device, the game shows both careers and asks which one to continue, keeping the other as a separate save.
+
+## TestFlight notu (iç deneme) / TestFlight note
+
+- Mac uygulamasında kayıt dosyası henüz denenmedi. Deneme: Kayıtlar → ⤓ → kaydet → dosyadan geri yükle.
+- iCloud eşitleme gerçek hesapla henüz denenmedi.
+- Save files have not been tested in the Mac app yet. To try: Saves → ⤓ → save → load it back from the file.
+- iCloud sync has not been tested with a real account yet.
+
+Mac'te denenip tamam denmeden hiçbir mağazaya gitmez.

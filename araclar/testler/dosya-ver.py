@@ -32,12 +32,14 @@ def kos(adres, dil):
         pg.evaluate("""() => { window.__cevap = 'kaydedildi'; window.__istek = []; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => window.__cevap !== 'eski', Plugins: { Dosya: { ver: async x => { __istek.push([x.ad, x.veri.length, x.yol]); if (__cevap === 'olmadi') throw new Error('x'); if (__cevap === 'mesgul') throw Object.assign(new Error('x'), { code: 'MESGUL' }); return { durum: __cevap } } } } }; document.addEventListener('click', e => { if (e.target.download) window.__blob = 1 }, true) }""")
         yap("nav", "kayitlar", 500)
         soz = {"kaydedildi": ("kaydedildi", " saved"), "belirsiz": ("iOS bildirmedi", "did not say"), "paylasildi": ("gönderildi", " sent"), "vazgecildi": ("vazgeçtin", "cancelled"), "mesgul": ("Önce onu kapat", "Close it first"), "olmadi": ("Yeniden dene", "Try again"), "eski": ("Uygulamayı güncelle", "Update the app")}
+        kay = lambda: pg.evaluate("JSON.stringify([(CBM.UI.kayitlar||[]).map(x => [x.id, x.tur, x.ad, x.slot, x.zaman ?? x.t]), CBM.S.kariyer.kulup, CBM.S.D.gun])"); once = kay()
         bitti = lambda: (pg.wait_for_function("CBM.UI.modal || [...document.querySelectorAll('.kyt-tost')].some(e => !/hazırlanıyor|Preparing/.test(e.textContent))"), pg.wait_for_timeout(50))   # dosyanın hazırlanması makineye göre değişir: süre değil sonuç beklenir
         for c, (tr, e) in soz.items():
             sil_tost(); pg.evaluate("c => { __cevap = c; CBM.UI.modal = null; CBM.render() }", c); yap("kytDisa", y, 0); bitti()
             if c != "eski": ok(pg.evaluate("CBM.UI.modal?.is") == "dosyaKaydet" and not pg.evaluate("__istek.length"), f"{dil}: dosya hazır, pencere dokunuşu bekliyor") if c == "kaydedildi" else None; yap("mdDiger" if c in ("paylasildi", "belirsiz") else "mdOnay", None, 0) if c != "eski" else None; bitti(); pg.evaluate("__istek = []")
             m = pg.evaluate("CBM.UI.modal?.metin || ''"); t = m or tost()
             ok((e if en else tr) in t and (bool(m) == (c in ("olmadi", "eski", "belirsiz"))) and (c == "kaydedildi" or not t.endswith(" saved" if en else " kaydedildi")), f"{dil}: {c} → {t}")
+        ok(kay() == once, f"{dil}: hiçbir cevap (başarısızlık da) kayıt listesini ve açık kariyeri değiştirmez")
         ok(not pg.evaluate("window.__blob"), f"{dil}: uygulamada blob bağlantısına hiç düşülmez")
         # paketler aynı yoldan
         pg.evaluate("() => { __cevap = 'kaydedildi'; CBM.UI.modal = null; localStorage.setItem('__x', '1') }")
