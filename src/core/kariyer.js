@@ -47,6 +47,18 @@ function odulKisa(D, O, kar) {
     menajer: O.menajer && { kulup: D.kulupler[O.menajer.kulup]?.ad || '', sira: O.menajer.sira, ben: O.menajer.kulup === kar?.kulup && !kar?.issiz, ad: O.menajer.kulup === kar?.kulup && !kar?.issiz ? kar.menajer : null } };
 }
 
+/* sezon sonunda koltuk kararı. 4.37: önceden son uyarı almamış menajer hiçbir yoldan (sıra, güven, küme düşme) kovulmaz; uyarı gelir.
+   Sezon ortasında verilen süre dolmadıysa da böyledir. Mektupta yazan en az sırayı tutan ve beklentinin en çok 3 altında bitiren kovulmaz */
+export function kovulmaKarari(kar, { sira, n, bek, dustu, ilkSezon, kupa, yil }) {
+  const w = sonUyari(kar), guven = kar.iliski?.guven, geri = sira - bek;          // gün gün kariyerde yönetim güveni de söz sahibi
+  const kotuLig = geri >= (ilkSezon ? 7 : 5);
+  const guvenBitti = guven != null && guven < 12 && !kupa && geri > -2 && (!w || (w.tur === 'ara' && sira > w.hedef && geri > 3));
+  const dusus = dustu && geri > 3 && (bek <= n - 6 || (guven ?? 50) < 30);        // beklenti zaten alttaysa düşen menajerle devam edilir
+  const kotu = (kotuLig && !kupa) || guvenBitti, kredi = kotu && !dustu && krediVar(kar, yil);   // son üç sezonun başarısı
+  const kov = !kar.issiz && uyariGecerli(kar) && (dusus || (kotu && !kredi));
+  return { kotuLig, guvenBitti, dusus, kredi, kov, uyari: !kar.issiz && (dusus || kotu) && !kov };
+}
+
 export function sezonSonu(S) {
   const D = S.D, kar = S.kariyer, sz = kar.sezon;
   SZ.ilerle(sz, D);
@@ -76,14 +88,7 @@ export function sezonSonu(S) {
   const ilkSezon = !(kar.gecmis || []).some(g => g.kid === kar.kulup);           // yönetim ilk sezonda daha sabırlı
   const kupalar = Object.fromEntries(Object.values(sz.kupalar || {}).map(k => [k.kod, k.sampiyon || null]));
   const benimKupa = Object.entries(kupalar).filter(([, id]) => id === kar.kulup).map(([k]) => k);
-  const kotuLig = fark <= (ilkSezon ? -7 : -5);
-  const w = sonUyari(kar), guven = kar.iliski?.guven;                                                // gün gün kariyerde yönetim güveni de söz sahibi
-  const guvenBitti = guven != null && guven < 12 && !benimKupa.length && fark < 2 && (!w || (w.tur === 'ara' && sira > w.hedef));   // uyarı mektubundaki söz: orada yazan en az sıra koltuğa yeter
-  const dusus = dustu && (bek <= n - 6 || (guven ?? 50) < 30);                     // küme düşen menajer: beklenti zaten alttaysa yönetim devam eder
-  /* son üç sezonun başarısı kredi: tek kötü sezon önce uyarı ve yeni hedef getirir. Uyarılı sezonun ardından yine kötü geçerse ya da takım düşerse kredi sayılmaz */
-  /* 4.37: önceden son uyarı almamış menajer hiçbir yoldan (sıra, güven, küme düşme) kovulmaz; uyarı gelir. Sezon ortasında verilen süre dolmadıysa da böyledir */
-  const kotu = (kotuLig && !benimKupa.length) || guvenBitti, kredi = kotu && !dustu && krediVar(kar, sz.yil);
-  const kov = uyariGecerli(kar) && (dusus || (kotu && !kredi)), uyari = !kar.issiz && (dusus || kotu) && !kov;
+  const { kotuLig, guvenBitti, dusus, kredi, kov, uyari } = kovulmaKarari(kar, { sira, n, bek, dustu, ilkSezon, kupa: !!benimKupa.length, yil: sz.yil });
   const kovuldu = !!kar.issiz || kov;
   const mi = menajerItibari(kar, D);
   const kupaItibar = benimKupa.reduce((s, k) => s + (k === 'ucl' ? 14 : k === 'lib' ? 10 : k === 'uel' ? 8 : k === 'kik' ? 8 : k === 'cnc' || k === 'ipek' ? 6 : k === 'savana' ? 5 : k === 'uecl' ? 5 : 4), 0);

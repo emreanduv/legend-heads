@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { dunyaUret, kulupGucu } from '../src/core/dunya.js';
 import * as SZ from '../src/core/sezon.js';
-import { sezonSonu, yeniSezon, basariKredisi, krediVar, uyarili } from '../src/core/kariyer.js';
+import { sezonSonu, kovulmaKarari, yeniSezon, basariKredisi, krediVar, uyarili } from '../src/core/kariyer.js';
 import { gorevdenAlinmaKontrol, uyariTazele, istifaEt } from '../src/core/is.js';
 import { sonUyari, uyariKoy, uyariMektubu, enAzSira, kalanMac, uyariSatiri, SURE } from '../src/core/sonUyari.js';
 import { postaEkle, zorunluBekleyen, hepsiOkundu, cevapla } from '../src/core/posta.js';
@@ -46,6 +46,15 @@ const orta = (x, h) => { const D = structuredClone(D0), sz = structuredClone(sz0
   yeniSezon(y.S, y.o, { yeniKulup: D0.ligler.tr.kulupler.find(k => k !== id && y.o.ligler.tr.sira.indexOf(k) < 10) }); assert.ok(!y.S.kariyer.sonUyari, 'kulüp değişince uyarı yok'); }
 { const { S, o } = kos([g(1, { uyari: 1 })], 1, 60, W, true); yeniSezon(S, o, {}); assert.ok(!S.kariyer.sonUyari, 'iyi sezon uyarıyı kaldırır'); }
 { const { S, o } = kos([], n, 20, null, true); const r = yeniSezon(S, o, { canli: true }); yeniSezonTakvim(S, o, r.tr); assert.equal(S.kariyer.sezon.lig, 'tr2'); const z = zorunluBekleyen(S.kariyer); assert.equal(z.length, 1, 'küme düşen menajer 2. ligde uyarılı başlar'); assert.match(z[0].metin, /küme düştük/); assert.equal(enAzSira(S.kariyer), Math.min(S.kariyer.sezon.kulupler.length, S.kariyer.sezon.beklenti[id] + 4)); }
+// 6b) bütün durumlar: lig boyu × beklenti × bitiş × güven × uyarı türü. Mektupta yazan sırayı ya da beklentiyi tutan hiç kovulmaz; beklentinin en çok 3 altında kovulma 0
+{ let den = 0, kovulan = 0, dus = 0; for (const lig of ['tr', 'tr2']) for (const N of [16, 18, 20, 24]) for (let bek = 1; bek <= N; bek++) for (let s = 1; s <= N; s++) for (const gu of [3, 25, 60]) for (const ilk of [false, true]) for (const tur of [null, 'sezon', 'ara']) {
+    const sezon = { lig, kulupler: Array(N).fill('x'), beklenti: { [id]: bek }, maclar: Array(SURE).fill({ s: [0, 1], ev: id, dep: 'x' }) }, k = { kulup: id, gecmis: ilk ? [] : [g(1)], iliski: { guven: gu }, sezon };
+    if (tur) k.sonUyari = { kulup: id, tur, neden: 'sira', sira: N, bek, ...(tur === 'ara' ? { mac: 0, hedef: Math.max(bek, Math.min(N - 3, bek + (ilk ? 5 : 3))) } : {}) };
+    const dustu = lig === 'tr' && s > N - 3, o = kovulmaKarari(k, { sira: s, n: N, bek, dustu, ilkSezon: ilk, kupa: false, yil }), ne = `${lig} ${N}'lik lig, beklenti ${bek}, bitiş ${s}, güven ${gu}, uyarı ${tur}`; den++;
+    if (!tur) assert.ok(!o.kov, 'uyarısız: ' + ne);
+    if (o.kov) { kovulan++; if (dustu) dus++; assert.ok(s > bek + 3, '±3 içinde: ' + ne); assert.ok(s > enAzSira(k), 'yazılan sırayı tuttu: ' + ne); }
+    if (tur && !dustu && s >= bek + 7) assert.ok(o.kov, 'kötü bitiren kovulmadı: ' + ne); }
+  assert.ok(kovulan > 1000 && dus > 100); console.log(`bütün durumlar: ${den} hesap, kovulan ${kovulan} (küme düşen ${dus}); sözünü tutan ve ±3 içinde kovulan 0`); }
 // 7) zincir: her yıl kötü bitiren ikinci yılın sonunda gider, şampiyonlukları olsa da
 for (const bas of [[], samps, [samp(1), samp(2), samp(3)]]) { let h = bas, w = null, son = 0; for (let y = 1; y <= 3 && !son; y++) { const o = kos(h, kotu, 40, w); if (o.kovuldu) son = y; else { w = o.uyari ? W : null; h = [g(1, { sira: kotu, bek: b0, ...(o.uyari ? { uyari: 1 } : {}) }), ...h.map(k => ({ ...k, yil: k.yil - 1 }))]; } } assert.equal(son, 2); }
 const kar = x => ({ kulup: id, gecmis: x }); assert.equal(basariKredisi(kar([samp(1), g(2, { kupalar: ['ucl'] })]), yil), 4); assert.ok(uyarili(kar([g(1, { uyari: 1 })]), yil) && !krediVar(kar([g(1, { uyari: 1 }), samp(2), samp(3)]), yil));

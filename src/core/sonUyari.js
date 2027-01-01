@@ -15,7 +15,7 @@ export const uyariGecerli = kar => { const w = sonUyari(kar); return !!w && kala
 /* koltuk için en az sıra, bugünkü beklentiyle: yönetimle hedef değişirse bu da değişir. Sezon sonu ölçütü beklentinin 5 sıra gerisidir */
 export function enAzSira(kar, w = sonUyari(kar)) {
   if (!w) return null; if (w.tur === 'ara') return w.hedef;
-  const sz = kar.sezon, n = sz.kulupler?.length || 18; return Math.min(altMi(sz.lig) ? n : n - DUSEN, (sz.beklenti?.[kar.kulup] || 1) + 4);
+  const sz = kar.sezon, b = sz.beklenti?.[kar.kulup] || 1, n = sz.kulupler?.length || 18; return Math.max(b, Math.min(altMi(sz.lig) ? n : n - DUSEN, b + 4));   // beklenti düşme hattındaysa beklentinin kendisi yeter
 }
 export function uyariOkundu(kar) { for (const p of kar?.posta || []) if (p.eylem?.act === 'uyariOkudum') { p.cevaplandi = true; p.okundu = true; p.eylem = null; } }   // mektup yanıtlandı, düğmesi kalkar
 export function uyariSil(kar) { if (!kar) return; delete kar.sonUyari; uyariOkundu(kar); }
