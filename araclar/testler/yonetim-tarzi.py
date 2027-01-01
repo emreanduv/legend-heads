@@ -8,7 +8,7 @@ import kontrast as K
 from playwright.sync_api import sync_playwright
 KADEME = ("kucuk", "orta", "buyuk", "cokbuyuk")
 TASMA = """() => { const S = [], g = document.documentElement; if (g.scrollWidth > innerWidth + 1) S.push('sayfa yana taşıyor ' + g.scrollWidth + '/' + innerWidth);
-  for (const e of document.querySelectorAll('.yt-i,.yt-kart,.yt-i .sp,.hp-p .btn,.hp-p')) { const r = e.getBoundingClientRect(); if (!r.width) continue;
+  for (const e of document.querySelectorAll('.yt-i,.yt-kart,.yt-i .sp,.hp-p .btn,.hp-p,.dk-p,.dk-p .sp,.dk-p .btn,.dk-n li')) { const r = e.getBoundingClientRect(); if (!r.width) continue;
     if (r.right > innerWidth + 1 || r.left < -1) S.push('ekran dışı: ' + e.textContent.trim().slice(0, 40)); if (e.scrollWidth > e.clientWidth + 2) S.push('yazı taşıyor: ' + e.textContent.trim().slice(0, 40)); }
   return S }"""
 def calis(a):
@@ -45,9 +45,13 @@ def calis(a):
             # Bana sor: öneri çıkar, onaysız kadro değişmez
             ev("() => { const S = CBM.S; S.kariyer.taktik.ilk11.slice(3, 6).forEach(i => { S.D.oyuncular[i].kondisyon = 45; (S.kariyer.kond ||= {})[i] = 45 }) }"); yap("tarzIs", "kadro:sor"); once = ev("CBM.S.kariyer.taktik.ilk11.join()"); yap("nav", "maconu", 300)
             ok(pg.locator("[data-act=oneriGec]").count() == 1, "kadro önerisi çıkmadı"); ok(ev("CBM.S.kariyer.taktik.ilk11.join()") == once, "onaysız kadro değişti"); bak("oneri")
-            if pg.locator("[data-act=oneriGec]").count(): pg.click(".hp-p [data-act=asistan]"); pg.wait_for_timeout(200); ok(ev("CBM.S.kariyer.taktik.ilk11.join()") != once and pg.locator("[data-act=oneriGec]").count() == 0, "Uygula kadroyu kurmadı")
+            if pg.locator("[data-act=oneriGec]").count(): pg.click(".dk-o [data-act=asistan]"); pg.wait_for_timeout(200); ok(ev("CBM.S.kariyer.taktik.ilk11.join()") != once and pg.locator("[data-act=oneriGec]").count() == 0, "Uygula kadroyu kurmadı")
+            # Diri Kadro: kulvar seçimi, tek maçlık yedek ağırlıklı kadro, gerekçeler; kendin kuruyorsan maçtan sonra eski on birin döner
+            yap("nav", "tarz"); pg.click('[data-act=diri][data-v="milli:yedek"]'); pg.click('[data-act=diri][data-v="guclu:0"]'); d = ev("CBM.S.kariyer.diri"); ok(d["kulvar"]["milli"] == "yedek" and d["guclu"] == 0, f"kulvar seçimi yazılmadı {d}"); bak("kulvar")
+            ev("() => { const S = CBM.S; for (const i of S.D.kulupler[S.kariyer.kulup].oyuncular) { S.D.oyuncular[i].kondisyon = 100; (S.kariyer.kond ||= {})[i] = 100 } }"); yap("tarzIs", "kadro:ben"); yap("nav", "maconu", 300); yap("asistan", None, 200); onbir = ev("CBM.S.kariyer.taktik.ilk11.slice()"); pg.click('[data-act=diriMac][data-v=yedek]'); pg.wait_for_timeout(300); y = ev("CBM.S.kariyer.taktik.ilk11.slice()"); n = len(set(y) - set(onbir)); ok(7 <= n <= 9 and ev("CBM.S.kariyer.taktik.dizilis") == "4-3-3", f"yedek ağırlıklı {n} değişiklik")
+            ok(pg.locator(".dk-n li").count() >= 1 and pg.locator("[data-act=diriMac][data-v=yedek].on").count() == 1, "gerekçeler ya da seçili düğme yok"); bak("yedek"); pg.click("[data-act=diriMac][data-v=dengeli]"); pg.click("[data-act=diriMac][data-v=yedek]"); ok(ev("CBM.S.kariyer.diri.mac.once.ilk11.slice()") == onbir, "eski on bir saklanmadı")
             # tam manuel: kadroya dokunmadan maç oynanır
-            yap("tarzSec", "elle"); sm = ev("document.querySelector('[data-act=mac][data-v^=\"hizli:\"]')?.dataset.v"); yap("mac", sm, 6000); ok(ev("CBM.S.kariyer.sezon.maclar.some(m => m.s && (m.ev === CBM.S.kariyer.kulup || m.dep === CBM.S.kariyer.kulup))"), "tam manuelde maç oynanmadı")
+            yap("tarzSec", "elle"); sm = ev("document.querySelector('[data-act=mac][data-v^=\"hizli:\"]')?.dataset.v"); yap("mac", sm, 6000); ok(ev("CBM.S.kariyer.sezon.maclar.some(m => m.s && (m.ev === CBM.S.kariyer.kulup || m.dep === CBM.S.kariyer.kulup))"), "tam manuelde maç oynanmadı"); kapat(); yap("macaKadar", None, 1500); kapat(); z = ev("[CBM.S.kariyer.diri.mac, CBM.S.kariyer.taktik.ilk11.slice()]"); ok(z[0] is None and len(set(z[1]) & set(onbir)) >= 8, f"maçtan sonra eski on bir dönmedi {z[0]} {len(set(z[1]) & set(onbir))}")
             # eski kariyer: alanlar silinir, yüklenir; seçim değişmez, bir haber gelir
             ev("() => { const a = CBM.S.kariyer; a.ayar = { basin: 'ben', oto: 'mac' }; a.otoKadro = false; a.sd = { oncelik: 'oto', politika: 'dengeli', onay: false, sozlesme: 'menajer' }; a.posta = a.posta.filter(p => p.anahtar !== 'yonetim-tarzi') }")
             yap("kaydet", None, 300); ev("() => { CBM.UI.modal = null; CBM.render() }"); yap("farkli", None, 300); yap("yuvaSec", "1", 200); ev("document.querySelector('[data-act=mdAdTamam]').click()"); pg.wait_for_timeout(2500); pg.reload(); pg.wait_for_function("window.CBM && window.CBM.S.D && CBM.S.kariyer"); pg.wait_for_timeout(1500); kapat(); x = k()

@@ -5,6 +5,7 @@ import { T } from './metin.js';
 import { YONERGE_VARSAYILAN } from './sd.js';
 import { progAl, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './gelisim.js';
 import { hazOto } from './hazirlik.js';
+import { diriYaz } from './diriKadro.js';
 import { otoDegTercihi, otoDegTercihiYaz } from '../mac/tercih.js';
 
 
@@ -20,8 +21,8 @@ const elleProg = (D, kar) => kadro(D, kar).some(o => { if (!o.oz) return false; 
 export const ISLER = {
   akis: { ikon: '⏩', ad: ['Devam düğmesi', 'Continue button'], sec: { yrd: ['Sıradaki resmî maça kadar gider, yalnız senden karar isteyen mesajda durur.', 'Goes to your next competitive match and stops only when a decision is yours.'], ben: ['Gün gün ilerler.', 'Moves one day at a time.'] }, et: { yrd: ['Maça kadar', 'To the match'], ben: ['Gün gün', 'Day by day'] },
     al: S => S.kariyer.ayar?.hepsi ? 'yrd' : 'ben', yaz: (S, v) => ayar(S.kariyer, { hepsi: v === 'yrd' ? S.kariyer.ayar?.hepsi || { v: 2 } : undefined }) },
-  kadro: { ikon: '📋', ad: ['İlk 11', 'Starting XI'], sec: { yrd: ['Her maçtan önce form, kondisyon ve morale göre kurar. Dizilişin ve rollerin aynı kalır.', 'Picked before every match on form, condition and morale. Your formation and roles stay the same.'], sor: ['Maç önünde değişiklik önerir, tek dokunuşla onaylarsın.', 'Suggests changes before the match; you approve with one tap.'], ben: ['Kadro senin bıraktığın gibi çıkar. Oynayamayanın yerini yardımcın doldurur.', 'The team plays as you left it. Your assistant fills in only for players who are unavailable.'] },
-    al: S => S.kariyer.ayar?.kadroSor ? 'sor' : S.kariyer.otoKadro ? 'yrd' : 'ben', yaz: (S, v) => { S.kariyer.otoKadro = v === 'yrd'; ayar(S.kariyer, { kadroSor: v === 'sor' ? 1 : undefined }); } },
+  kadro: { ikon: '📋', ad: ['İlk 11', 'Starting XI'], sec: { yrd: ['Her maçtan önce form, kondisyon ve morale göre kurar. Dizilişin ve rollerin aynı kalır.', 'Picked before every match on form, condition and morale. Your formation and roles stay the same.'], kond: ['Kondisyon, maç yükü ve sakatlık riskine daha çok bakar. Hocan ne kadar iyiyse o kadar isabetli.', 'Puts more weight on condition, workload and injury risk. The better your fitness coach, the better the calls.'], sor: ['Maç önünde değişiklik önerir, tek dokunuşla onaylarsın.', 'Suggests changes before the match; you approve with one tap.'], ben: ['Kadro senin bıraktığın gibi çıkar. Oynayamayanın yerini yardımcın doldurur.', 'The team plays as you left it. Your assistant fills in only for players who are unavailable.'] },
+    al: S => S.kariyer.ayar?.kadroSor ? 'sor' : !S.kariyer.otoKadro ? 'ben' : S.kariyer.diri?.kim === 'kond' ? 'kond' : 'yrd', yaz: (S, v) => { S.kariyer.otoKadro = v === 'yrd' || v === 'kond'; if (v === 'kond' || S.kariyer.diri) diriYaz(S.kariyer, 'kim', v); ayar(S.kariyer, { kadroSor: v === 'sor' ? 1 : undefined }); } },
   mac: { ikon: '🔄', ad: ['Maç içi değişiklikler', 'Substitutions'], sec: { yrd: ['Yorgun, sakat ve etkisiz oyuncuyu kendisi değiştirir.', 'Replaces tired, injured and ineffective players himself.'], ben: ['Değişiklikler sende; yardımcın yalnız öneri verir.', 'You make the changes; your assistant only makes suggestions.'] },
     al: S => S.kariyer.ayar?.mac || (cihazMac() ? 'yrd' : 'ben'), yaz: (S, v) => ayar(S.kariyer, { mac: v }) },
   basin: { ikon: '🎙️', ad: ['Basın toplantıları', 'Press conferences'], sec: { yrd: ['Hepsine yardımcın katılır.', 'Your assistant attends them all.'], sor: ['Derbi, büyük rakip ve kupa maçlarında sen, öbürlerinde yardımcın.', 'You take derbies, big opponents and cup ties; your assistant does the rest.'], ben: ['Hepsine sen katılırsın.', 'You attend them all.'] }, et: { sor: ['Büyük maçlar bende', 'Big matches are mine'] },
@@ -47,7 +48,7 @@ export const ISLER = {
   hazirlik: { ikon: '🏕️', ad: ['Hazırlık maçları', 'Friendlies'], sec: { yrd: ['Programı yardımcın kurar, istersen değiştirirsin.', 'Your assistant sets the programme; you can still change it.'], ben: ['Program boş başlar, maçları sen eklersin.', 'The programme starts empty and you add the matches.'] },
     al: S => S.kariyer.ayar?.haz || 'yrd', yaz: (S, v) => { const H = S.kariyer.hazirlik; ayar(S.kariyer, { haz: v }); if (v === 'yrd' && H && !H.oto) hazOto(S); } },
 };
-const ET = { yrd: ['Yardımcım', 'My assistant'], sor: ['Bana sor', 'Ask me'], ben: ['Ben', 'Me'] };
+const ET = { kond: ['Kondisyonerim', 'My fitness coach'], yrd: ['Yardımcım', 'My assistant'], sor: ['Bana sor', 'Ask me'], ben: ['Ben', 'Me'] };
 export const etiket = (k, v) => T(...(ISLER[k].et?.[v] || ET[v]));
 
 /* hazır tarzlar */

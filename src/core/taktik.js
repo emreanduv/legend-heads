@@ -144,16 +144,19 @@ export const etkinlik = (o, yer) => Math.round(o.ca * uyum(o, yer) * (0.7 + 0.3 
 const clamp01 = x => Math.max(0.35, Math.min(1.2, x));
 export const formOrt = o => { const f = (o.form || []).slice(-4); return f.length ? f.reduce((a, b) => a + b, 0) / f.length : null; };
 export function gunlukCarpan(o) {
-  const k = o.kondisyon ?? 100, f = formOrt(o);
+  const k = o.kondisyon ?? 100;
   const kc = k >= 92 ? 1 : k >= 86 ? 0.95 : k >= 80 ? 0.86 : k >= 72 ? 0.74 : 0.55;        // yorgun oyuncu dinlendirilir (sakatlık riski)
-  const fc = f == null ? 1 : 1 + Math.max(-0.14, Math.min(0.1, (f - 6.8) * 0.1));
+  return kc * formMoral(o);
+}
+export function formMoral(o) {
+  const f = formOrt(o), fc = f == null ? 1 : 1 + Math.max(-0.14, Math.min(0.1, (f - 6.8) * 0.1));
   const mc = 1 + Math.max(-0.03, Math.min(0.03, ((o.moral ?? 13) - 13) * 0.006));
-  return kc * fc * mc;
+  return fc * mc;
 }
 export function asistanKur(oyuncular, dizilis = '4-4-2', musait = o => !o.sakat && !oynayamaz(o) && !(o.ceza > 0) && !o.milliTurnuva, sec = {}) {
   const D = DIZILIS[dizilis], havuz = oyuncular.filter(musait), secilen = new Set(), ilk11 = Array(11).fill(null);
   const yw = clamp01((sec.yardimci ?? 12) / 14);           // yardımcı antrenörün kalitesi: zayıf yardımcı form ve yorgunluğu yarım tartar
-  const gc = sec.gunluk ? o => 1 + (gunlukCarpan(o) - 1) * yw : () => 1;
+  const gc = sec.carpan || (sec.gunluk ? o => 1 + (gunlukCarpan(o) - 1) * yw : () => 1);   // carpan: Diri Kadro'nun tartısı
   const sira = D.map((d, i) => [i, havuz.filter(o => uyum(o, d[0]) >= 0.82).length]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   for (const i of sira) {
     let en = null, es = -1;

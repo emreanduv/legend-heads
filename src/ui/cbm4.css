@@ -856,3 +856,4 @@ html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .gezin{flex-wrap:
 .yt-i{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;border-top:1px solid var(--line)}.yt-i:first-child{border-top:0;padding-top:0}
 .yt-i>div:first-child{flex:1 1 14em;min-width:0}.yt-i small{display:block;margin-top:2px;line-height:1.4}.yt-s{flex-wrap:wrap}.yt-s .sp{white-space:normal}
 .yt-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26em),1fr));gap:14px;margin:14px 0;align-items:start}.yt-o{margin:10px 0 0}.yt-p .bd>.row{margin-top:10px}.yt-yeni{display:grid;gap:6px;margin:6px 0 12px}
+.dk-p .bd>small{display:block;margin-top:6px}.dk-o{margin-top:12px;display:grid;gap:6px}.dk-o .row{flex-wrap:wrap}.dk-n{margin:10px 0 0;padding-left:1.2em;line-height:1.5}

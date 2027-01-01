@@ -95,6 +95,7 @@ import { rng, hash } from './core/rng.js';
 import * as KY from './core/kayitlar.js';
 import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim, gunDurumu } from './core/gunluk.js';
 import * as YT from './core/yonetimTarzi.js';
+import * as DK from './core/diriKadro.js';
 import { tarzEkran } from './ui/tarzEkran.js';
 import { okunmamis, okundu, hepsiOkundu, postaEkle, zorunluBekleyen, cevapla } from './core/posta.js';
 import { ekipDegerlendir, ekipGmAyarla, personelHazirla } from './core/ekip.js';
@@ -179,11 +180,21 @@ function tarzHaberi(kar) {
 /* seçim değişti: kadro yardımcıya geçtiyse menajerin eski dokunuşu onu engellemez */
 function tarzUygulandi() { if (S.kariyer.otoKadro && S.kariyer.sezon) { S.kariyer.taktikElle = false; if (S.D && S.kariyer.kulup) EYLEM.asistanSessiz(); } dunyaKaydet(); }
 /* maç önünde "Bana sor": yardımcının seçeceği 11 ile şimdiki kadronun farkı */
-function kadroOnerisi() {
-  const kar = S.kariyer; if (!kar?.ayar?.kadroSor || kar.issiz) return null;
-  const T = taktikAl(), O = S.D.kulupler[kar.kulup].oyuncular.map(i => S.D.oyuncular[i]);
-  const y = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[kar.kulup].ekip?.yardimci }).ilk11;
-  return { gir: y.filter(id => id && !T.ilk11.includes(id)), cik: T.ilk11.filter(id => id && !y.includes(id)) };
+function kadroOnerisi(sm) {
+  const kar = S.kariyer; if (!kar || kar.issiz) return null;
+  const T = taktikAl(), y = DK.kadroKur(S.D, kar, T.dizilis, sm);
+  return { sor: !!kar.ayar?.kadroSor, tur: y.tur, neden: DK.kararYazi(y.kararNeden, sm), ayni: y.ilk11.every(id => T.ilk11.includes(id)), notlar: DK.notSatirlari(S.D, y.notlar), gir: y.ilk11.filter(id => id && !T.ilk11.includes(id)), cik: T.ilk11.filter(id => id && !y.ilk11.includes(id)) };
+}
+/* kadroyu kendin kuruyorsan tek maçlık seçim o maçtan sonra geri alınır: eski on birin döner */
+function macKadrosuGeri() {
+  const kar = S.kariyer, x = kar.diri?.mac; if (!x || !kar.sezon?.maclar.some(m => m.id === x.id && m.s)) return;
+  if (x.once && !kar.otoKadro && kar.taktik) { const T = { ...kar.taktik, ...x.once }; kar.taktik = taktikHazirla(S.D, kar.kulup, { ...T, ...gorevSec(T.ilk11.map(i => S.D.oyuncular[i])) }); }
+  kar.diri = { ...kar.diri, mac: null };
+}
+/* yardımcının (ya da kondisyonerin) kadrosu: diziliş ve roller menajerindir, yalnız oyuncular seçilir */
+function yardimciKadro(T, mac) {
+  const kar = S.kariyer, { dizilis, ilk11, yedek } = DK.kadroKur(S.D, kar, T.dizilis, mac === undefined ? kar.sezon ? SZ.siradaki(kar.sezon) : null : mac);
+  return { ...T, dizilis, ilk11, yedek, ...rolDevret(S.D, T, ilk11), ...gorevSec(ilk11.map(i => S.D.oyuncular[i])) };
 }
 /* eski sürüm hatası: bir sonraki maçın skoru önceki maçların üzerine yazılıyordu. İlk yazılan maç raporundan (gelen kutusu) asıl skor geri alınır. */
 function skorOnar(kar, D) {
@@ -808,7 +819,7 @@ function govde() {
     case 'arsiv': return S.D ? arsivEkran(S, UI) : E.menu(S, UI);
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
     case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
-    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); SZ.rakipKondYaz(S.D, kar, rak, sm.zaman); UI.kadroOneri = kadroOnerisi(); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
+    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); SZ.rakipKondYaz(S.D, kar, rak, sm.zaman); UI.kadroOneri = kadroOnerisi(sm); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
     case 'tarz': return YT.tarzAcik(kar) ? tarzEkran(S) : E.menu(S, UI);
     case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !YOL.esle(UI.yol, S.D)) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
     default: return E.menu(S, UI);
@@ -923,6 +934,7 @@ function ilerleGun(hedef) {
     }
     if (hedef === 'gun' && !dur) { const d2 = gunDurumu(S); if (d2.tip === 'mac') dur = SZ.oynanabilir(sz, d2.sm) ? 'mac' : 'bekle'; }
     if (n) dunyaKaydet();
+    if (n) macKadrosuGeri();
     if (n && kar.otoKadro) { EYLEM.asistanSessiz(); kar.taktikElle = false; }   // gün geçti: yardımcı kadroyu güncel form, sakatlık ve yeni gelenlere göre yeniden kurar (maç önünde gördüğün onun kadrosu)
     if (dur === 'milli') { const x = MT.bekleyen(S, sezonBittiMi()); UI.bildirim = TT(`🌍 Milli maç günü: ${MT.ulkeAd(kar.milli.uy)} – ${MT.ulkeAd(x.rak)}. Takımın başına geç!`, `🌍 International match day: ${MT.ulkeAd(kar.milli.uy)} v ${MT.ulkeAd(x.rak)}. Take charge!`); git('millitakim'); return; }
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
@@ -1161,8 +1173,10 @@ const EYLEM = {
   },
   dzGrup: v => { UI.dzGrup = v; render(); },
   dizilis: v => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, v, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, dizilis: v, ilk11: yeni.ilk11, yedek: yeni.yedek }; }); },
-  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
-  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
+  asistan: () => { taktikDegis(T => yardimciKadro(T)); },
+  asistanSessiz: mac => { S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, yardimciKadro(structuredClone(taktikAl()), mac)); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
+  diri: v => { const [k, x] = v.split(':'); if (!DK.diriYaz(S.kariyer, k, k === 'cf' || k === 'guclu' ? x === '1' : x)) return; tarzUygulandi(); render(); app.querySelector(`[data-act=diri][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  diriMac: v => { const sm = yeniMacGunu(); if (!sm || !DK.TUR[v]) return; const d = S.kariyer.diri || {}, T = taktikAl(), once = S.kariyer.otoKadro ? null : d.mac?.id === sm.id && d.mac.once || { ilk11: T.ilk11.slice(), yedek: T.yedek.slice() }; S.kariyer.diri = { ...d, mac: { id: sm.id, v, ...(once ? { once } : {}) } }; EYLEM.asistan(); },   // yalnız bu maç: kadro hemen kurulur
   otoKadro: () => { YT.isYaz(S, 'kadro', S.kariyer.otoKadro ? 'ben' : 'yrd'); kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
   teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); dunyaKaydet(); render(); },   // satış kadroyu ve kasayı da değiştirir
@@ -1571,7 +1585,7 @@ const EYLEM = {
       yarismaAyarla(D, fikstur.kupa);
       const t0 = taktikAl(); if ([...t0.ilk11, ...(t0.yedek || [])].some(id => id && oynayamaz(D.oyuncular[id]))) { EYLEM.asistanSessiz(); UI.bildirim = '📋 Avrupa kupası listesinde olmayan oyuncular kadrodan çıkarıldı; yardımcı antrenör kadroyu yeniden kurdu.'; }
     }
-    if (S.kariyer.otoKadro && fikstur && !S.kariyer.taktikElle) EYLEM.asistanSessiz();   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
+    if (S.kariyer.otoKadro && !S.kariyer.taktikElle && (fikstur || haz && S.kariyer.diri?.kulvar?.hazirlik)) EYLEM.asistanSessiz(fikstur);   // yardımcı antrenör maç günü kadroyu kurar (form, kondisyon, moral)
     const benT = macTaktigi(S.kariyer, taktikAl(), fikstur?.id), rakT = hocaTaktik(D, S.kariyer, rakip.id, rakipTaktik(D, rakip.id), kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true));
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır

@@ -1,6 +1,7 @@
 /* Sezon öncesi hazırlık kampı (Serbest Sezon): ilk resmî maça kadar cumartesileri hazırlık maçı. Rakipleri yardımcı seçer (Otomatik) ya da menajer.
    Oynayan oyuncu maç temposu kazanır; tempo ilk resmî maçtan sonraki beş haftada küçük bir artıdır, hiç oynamayan ağır başlar.
    Sonuçlar puan durumuna, istatistiğe ve para işlerine karışmaz. Kayıt: kar.hazirlik = { sezon, ilk, oto, L: [{ id, gun, tur, rak, ev, s, gol }], n: { oyuncu: puan } } */
+import { hazSira } from './diriKadro.js';
 import { rng, hash, clamp } from './rng.js';
 import { T, A } from './metin.js';
 import { gunAl, gunEkle, gunFark, haftaGunu, gunYazi } from './takvim.js';
@@ -63,7 +64,7 @@ export const hazKadro = (D, kar) => D.kulupler[kar.kulup].oyuncular.map(id => D.
 /* menajer maça çıkmadıysa takımı yardımcı yönetir: en az oynayanlara öncelik vererek 18 oyuncu kullanır */
 export function hazYardimci(S, m) {
   const D = S.D, kar = S.kariyer, H = kar.hazirlik, r = rng((hash(m.id + kar.kulup) ^ (D.tohum || 0)) >>> 0), K = D.kulupler[kar.kulup];
-  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !oynayamaz(o)).sort((a, b) => b.ca - a.ca).slice(0, 26).sort((a, b) => (H.n[a.id] || 0) - (H.n[b.id] || 0) || b.ca - a.ca);
+  const O = K.oyuncular.map(id => D.oyuncular[id]).filter(o => o && !o.sakat && !oynayamaz(o)).sort((a, b) => b.ca - a.ca).slice(0, 26).sort(hazSira(kar, H));
   const kl = O.filter(o => o.mevki === 'KL').slice(0, 2), oyn = [...kl.slice(0, 1), ...O.filter(o => o.mevki !== 'KL').slice(0, 16), ...kl.slice(1)];
   const s = m.ev ? SZ.hizliSkor(D, kar.kulup, m.rak, r) : SZ.hizliSkor(D, m.rak, kar.kulup, r).reverse();
   const gol = SZ.golleriDagit(D, kar.kulup, s[0], r, 0, oyn).filter(g => !g.kk).map(g => g.id).filter(id => D.oyuncular[id]?.kulup === kar.kulup), sakat = [];
