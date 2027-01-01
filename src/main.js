@@ -790,7 +790,7 @@ function govde() {
     case 'arsiv': return S.D ? arsivEkran(S, UI) : E.menu(S, UI);
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
     case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
-    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
+    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); SZ.rakipKondYaz(S.D, kar, rak, sm.zaman); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
     case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !YOL.esle(UI.yol, S.D)) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
     default: return E.menu(S, UI);
   }
@@ -1547,6 +1547,7 @@ const EYLEM = {
     kkIsaret({ adim: 'hazirlik' });                          // kara kutu: maç hazırlanıyor, maç ekranı açılana kadar (iOS bu arada kapatırsa görülsün)
     const benEv = evId === S.kariyer.kulup, ben = D.kulupler[S.kariyer.kulup], rakip = D.kulupler[benEv ? depId : evId];
     kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
+    SZ.rakipKondYaz(D, S.kariyer, rakip.id, fikstur?.zaman);      // ilk 11 ve yedekler; motor kondisyonu oyuncudan okur
     yarismaGeri(null);
     if (fikstur && UEFA_KUPA.has(fikstur.kupa)) {                // UEFA maçı: A/B listesi geçerli (yabancı sınırı yok); listede olmayan oynayamaz
       const asama = uefaAsama(D, (fikstur.zaman || '').slice(0, 10));
@@ -1560,7 +1561,6 @@ const EYLEM = {
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
-    if (fikstur && S.kariyer.gun && sz.tur === 'serbest') { const kd = SZ.rakipKond(sz, rakip.id, fikstur.zaman); if (kd < 100) rakP.kond = Object.fromEntries(rakT.ilk11.map(id => [id, kd])); }
     if (S.kariyer.gun) {                                       // taktik alışkanlığı (iki takım için) ve menajerin maç planı
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
       benP.otur = oturmaMotor(o, T0); if (benP.otur) rakP.otur = oturmaMotor(rakipOturma(D, rakip.id, rakT, { hocaGun: hocaAl(D, S.kariyer, rakip.id)?.gun, gun: S.kariyer.gun }), rakT);

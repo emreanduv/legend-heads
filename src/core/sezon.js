@@ -183,11 +183,25 @@ export function golleriDagit(D, kid, n, r, t, oynayan = null) {
   }
   return out;
 }
-/* rakibin maç başı kondisyonu: son maçından bu yana geçen güne göre (bizim oyuncularla aynı hızda toparlanır). Eskiden rakip hep %100 başlıyordu */
-export function rakipKond(sz, kid, zaman) {
-  const g = Date.parse(String(zaman).slice(0, 10)); let son = 0;
-  for (const m of sz?.maclar || []) if (m.s && (m.ev === kid || m.dep === kid)) { const t = Date.parse(String(m.zaman).slice(0, 10)); if (t < g && t > son) son = t; }
-  return son ? Math.max(60, Math.min(100, 54 + 9 * Math.round((g - son) / 864e5))) : 100;
+/* Rakibin maç başı kondisyonu, bizim kadroyla aynı kuralla: son maçtaki yorgunluk + günde 9 toparlanma ± kulübün kondisyoneri.
+   Maç sonu değerleri motorda ölçüldü (40 maç): 90 dakika oynayan 67, sonradan giren 83; oyundan çıkana bizde de 72 yazılır (main.js kondIsle). */
+const MAC_SONU = { tam: 67, giren: 83, cikan: 72 }, GUNLUK = 9;
+const gunKala = (a, b) => Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5);
+const toparla = (k, g, hiz) => Math.max(0, Math.min(100, Math.round(k + Math.max(0, g) * hiz)));
+function sonMac(sz, kid, zaman) { let s = null; for (const m of sz?.maclar || []) if (m.s && (m.ev === kid || m.dep === kid) && gunKala(m.zaman, zaman) > 0 && (!s || m.zaman > s.zaman)) s = m; return s; }
+export function rakipKond(sz, kid, zaman, hiz = GUNLUK) { const m = sonMac(sz, kid, zaman); return m ? toparla(MAC_SONU.tam, gunKala(m.zaman, zaman), hiz) : 100; }
+/* Maç ve maç önü kurulurken, kadrosu seçilmeden önce çağrılır: rakibin her oyuncusu (yedekler dahil) son oynadığı kulüp maçına ve varsa milli
+   maçına göre tek tek hesaplanır. Günlük toparlanma yalnız bizim kadroya işlediği için rakip aylar öncesinin milli maç yorgunluğuyla çıkıyordu. */
+export function rakipKondYaz(D, kar, kid, zaman) {
+  const K = D.kulupler[kid], sz = kar?.sezon, var_ = zaman && kar?.gun && sz?.tur === 'serbest', hiz = GUNLUK + ((K?.ekip?.kondisyoner ?? 10) - 10) * 0.12;
+  const m = var_ ? sonMac(sz, kid, zaman) : null, g = m ? gunKala(m.zaman, zaman) : 0, t = m && m.dep === kid ? 1 : 0, R = m && raporAc(D, m);
+  const oyn = {}; if (R) { for (const [x, id] of R.n || []) if (x === t) oyn[id] = MAC_SONU.tam; for (const [x, c, gir] of R.d || []) if (x === t) { oyn[c] = MAC_SONU.cikan; oyn[gir] = MAC_SONU.giren; } }
+  for (const id of K?.oyuncular || []) {
+    const o = D.oyuncular[id]; if (!o) continue;
+    let k = m && (!R || oyn[id]) ? toparla(oyn[id] || MAC_SONU.tam, g, hiz) : 100;
+    if (var_ && o.milliKond) k = Math.min(k, toparla(o.milliKond[1], gunKala(o.milliKond[0], zaman), hiz));   // [dönüş günü, o günkü kondisyon]
+    o.kondisyon = k;
+  }
 }
 export function istatIsle(sz, goller) {
   for (const g of goller || []) { if (g.id) sz.gol[g.id] = (sz.gol[g.id] || 0) + 1; if (g.aid) sz.asist[g.aid] = (sz.asist[g.aid] || 0) + 1; }

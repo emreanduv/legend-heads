@@ -321,7 +321,7 @@ export function sonucIsle(S, x, sonuc, benIdx, posta = () => {}) {
     (m.oyn ||= {})[id] = (m.oyn[id] || 0) + 1;
     const kd = (sonuc.kond || []).find(k => k[1] === id && k[0] === benIdx)?.[2];
     o.kondisyon = Math.max(55, Math.min(o.kondisyon ?? 100, kd ?? 100) - 4);
-    if (kar.kond && D.kulupler[kar.kulup]?.oyuncular.includes(id)) kar.kond[id] = o.kondisyon;
+    if (kar.kond && D.kulupler[kar.kulup]?.oyuncular.includes(id)) kar.kond[id] = o.kondisyon; else if (kar.gun) o.milliKond = [kar.gun, o.kondisyon];
   }
   for (const g of x.goller) { const o = D.oyuncular[g.id]; if (o) o.milliGol = (o.milliGol || 0) + 1; }
   for (const [t, id] of sonuc.sakatlar || []) if (t === benIdx) { const o = D.oyuncular[id]; if (o) sakatla(D, o, sakatlikUret(o, r, D.kulupler[o.kulup], x.gun)); }
