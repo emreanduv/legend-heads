@@ -258,10 +258,13 @@ details.havuz>summary{cursor:pointer;font-weight:800;padding:10px 12px;border-to
 .kyt-kutu h3{margin:0 0 10px;font-size:calc(22px*var(--yazi))}
 .kyt-kutu p{margin:0 0 14px;line-height:1.45}
 .kyt-kutu .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* uzun pencere kaydırılırken onay ve Vazgeç altta sabit durur */
+.kyt-kutu>.bd>.row:last-child{position:sticky;bottom:0;z-index:2;margin:0 -14px -12px;padding:10px 14px 12px;background:var(--paper);border-top:1px solid var(--line)}
 .btn.kirmizi{background:linear-gradient(180deg,#c43d30,#a32f24);border-color:#9c2f23;color:#fff;box-shadow:0 2px 0 #82271d}
 .kyt-cikis{max-width:520px;margin:40px auto;text-align:center}
 .kyt-uyari{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);min-height:44px;background:#8c1d1d;color:#fff;border:1px solid #fff8;font-family:inherit;font-weight:800;font-size:calc(14px*var(--yazi));line-height:1.35;padding:10px 16px;border-radius:10px;box-shadow:0 8px 24px #0009;z-index:211;cursor:pointer;text-align:left}
 .kyt-tost{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--teal);color:#fff;font-weight:800;padding:9px 16px;border-radius:10px;box-shadow:0 8px 24px #0007;z-index:210;animation:kytTost 2.6s ease forwards;pointer-events:none}
+body:has(.kyt-perde) .kyt-tost{bottom:auto;top:calc(env(safe-area-inset-top) + 10px)}   /* açık pencerenin düğmelerini örtmesin */
 @keyframes kytTost{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .pnl .bd.kyt-ust,.pnl .bd.kyt-ayar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left}
 .pnl .bd.kyt-ust .btn{width:auto;margin:0}
@@ -652,6 +655,9 @@ body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area
 .kyt-yuvalar{display:grid;gap:6px;margin:10px 0;max-height:60vh;overflow-y:auto}
 .kyt-y{display:flex;align-items:center;gap:6px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;cursor:pointer;color:var(--ink)}
 .kyt-y.dolu{background:#f6efe1}.kyt-y-ad{display:flex;flex-direction:column;min-width:0}.kyt-y-ad b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kyt-y-ad small{color:var(--ink-dim)}
+/* yeni kariyerin ilk kaydı: liste kendi içinde değil pencereyle kayar, düğmeler altta sabit */
+.kyt-yuvalar.ilk{max-height:none;overflow:visible;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(200px*var(--yazi))),1fr))}
+.kyt-y.y-on{outline:3px solid var(--teal,#1f4d45);outline-offset:-1px}.ilk-h{color:#8f1f17;font-weight:800}html[data-tema="koyu"] .ilk-h{color:#ffb4a8}html[data-tema="koyu"] .kyt-y.y-on{outline-color:#7fd6c4}
 html[data-tema="koyu"] .kyt-y{background:#1e2a33;color:#e8eef0}html[data-tema="koyu"] .kyt-y.dolu{background:#253540}
 
 /* Genel bakış telefonda FM2010 gibi tek bakış: sıradaki maç, puan, gelen kutusu, camia, sağlık; ayrıntılar düğmeyle */
@@ -803,7 +809,7 @@ label>select{max-width:100%}
 /* uzun adlar kesilmez, alt satıra iner */
 .ka-t td.ka-s{white-space:normal}
 html:is([data-yazi="kucuk"],[data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(td.ad,td.adk,.oz-s b,.kadro .ikinci){white-space:normal!important;overflow-wrap:break-word}
-html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .fixcard .tchip{white-space:normal;text-align:center}
+html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(.fixcard,.hz-r) .tchip{white-space:normal;text-align:center}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust{flex-wrap:wrap}html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .ad{flex:1 1 260px;min-width:0}
 @media (max-width:600px){html[data-yazi="cokbuyuk"] .ed-form{grid-template-columns:minmax(0,1fr)}html[data-yazi="cokbuyuk"] .ed-form :is(label.gen,.ed-on){grid-column:auto}}
 /* alçak ekranda başlık bloğu küçülür: yer içeriğe kalır */
@@ -812,7 +818,7 @@ html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .tchip{overflow:v
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) :is(.ka-yog,.kat-sec){flex-wrap:wrap}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ka-yog .sp{flex:1 0 auto}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-sec-s .sp{flex:0 0 auto}
-html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form label{overflow-wrap:anywhere}
+html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form label{overflow-wrap:anywhere;min-width:0}html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .ed-form input{width:100%;box-sizing:border-box}
 /* taktik tahtası yazıyla birlikte uzar: etiketler birbirinin üstüne binmez */
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-saha{aspect-ratio:68/calc(62*var(--yazi)*var(--yazi))}
 html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .tk-yer{line-height:1.2}
@@ -843,3 +849,8 @@ html:is([data-yazi="buyuk"],[data-yazi="cokbuyuk"]) .okart-ust .gezin{flex-wrap:
   html[data-yazi="cokbuyuk"] :is(button,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden])):not(.ad-b){min-height:44px}
   html[data-yazi="cokbuyuk"] :is(.sp,.gezin .tb,.pz-y,.pz-k,.vtKapat,.mbtn){min-width:44px}
 }
+.zr-l{display:grid;gap:8px;margin:4px 0 12px}.zr{display:grid;gap:4px;width:100%;min-height:44px;padding:10px 12px;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:normal}.zr b{font-size:calc(16px*var(--yazi))}.zr small{font-size:calc(13.5px*var(--yazi));line-height:1.4}.zr.on{outline:3px solid var(--teal,#1f4d45);outline-offset:-1px}.zr:focus-visible{outline:3px solid var(--teal,#1f4d45)}html[data-tema="koyu"] .zr.on,html[data-tema="koyu"] .zr:focus-visible{outline-color:#7fd0bd}
+
+/* 4.37: kulüp yönetiminin son uyarısı. Zemin ve yazı iki temada da sabit çift */
+.son-uyari{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:1px solid #b3261e;border-left-width:6px;background:#fdecea;color:#5c120d;line-height:1.45;overflow-wrap:anywhere}
+.son-uyari b{color:#5c120d}

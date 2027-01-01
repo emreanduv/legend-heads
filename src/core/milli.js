@@ -4,6 +4,7 @@
    - Yaz turnuvaları (Dünya Milletler Kupası, Avrupa Milletler Kupası, Afrika Milletler Kupası, Amerika Milletler Kupası, Gold Cup) ve kışın Asya Milletler Kupası gerçek tarihleriyle
      haber olarak akar; turnuvaya giden oyuncu kulübünden ayrılır (Asya Milletler Kupası sezon ortasındadır), yazın gidenler yorgun başlar.
    Milli maç skorları uydurulmaz: yalnız kendi oyuncularımızın forma giydiği ve döndüğü bilgisi işlenir. */
+import { gercekci } from './zorluk.js';
 import { rng, hash, clamp } from './rng.js';
 import { sakatla, sakatlikUret } from './saglik.js';
 import { T, C, gunAy, DILK } from './metin.js';
@@ -136,7 +137,7 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
         if (o.milliAra?.bas !== p.bas) continue;
         if (bizimMilli(o)) { if (benim(o.id)) donen.push([o, sec.oyn?.[o.id] || 0]); delete o.milliAra; continue; }   // maçlarını sahada oynadık: yorgunluk ve sakatlık orada işlendi
         const oyn = o.milliAra.sira < 11 ? p.mac : o.milliAra.sira < 18 ? Math.round(p.mac * 0.5 + r()) : (r() < 0.3 ? 1 : 0);
-        if (oyn) { o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(60, (o.kondisyon ?? 100) - 4 * oyn - Math.round(r() * 4)); if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon; }
+        if (oyn) { o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(60, (benim(o.id) || !gercekci(kar) ? o.kondisyon ?? 100 : 100) - 4 * oyn - Math.round(r() * 4)); if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon; else o.milliKond = [gun, o.kondisyon]; }
         if (oyn && r() < 0.012 * oyn) { sakatla(D, o, sakatlikUret(o, r, D.kulupler[o.kulup], p.son)); if (benim(o.id)) sakat.push(o); }
         if (benim(o.id)) donen.push([o, oyn]);
         delete o.milliAra;
@@ -168,8 +169,8 @@ export function milliIlerle(S, gun, posta = () => {}, haber = () => {}, UY = nul
         if (o.milliTurnuva?.ad !== t.ad) continue;
         if (bizimMilli(o)) { if (benim(o.id)) donen.push([o, sec.oyn?.[o.id] || 0]); delete o.milliTurnuva; continue; }
         const oyn = o.milliTurnuva.sira < 11 ? 3 + Math.floor(r() * 4) : o.milliTurnuva.sira < 18 ? 1 + Math.floor(r() * 3) : Math.floor(r() * 2);
-        o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(55, (o.kondisyon ?? 100) - 3 * oyn);
-        if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon;
+        o.milliMac = (o.milliMac || 0) + oyn; o.kondisyon = Math.max(55, (benim(o.id) || !gercekci(kar) ? o.kondisyon ?? 100 : 100) - 3 * oyn);   // öbür kulüplerin eski değeri birikip düşmez
+        if (kar.kond && benim(o.id)) kar.kond[o.id] = o.kondisyon; else o.milliKond = [gun, o.kondisyon];
         if (benim(o.id)) donen.push([o, oyn]);
         delete o.milliTurnuva;
       }

@@ -1,13 +1,14 @@
 /* Sezon: 🏆 Challenge Modu (gerçek sezonun ortasından devral) ve 👔 Serbest Sezon (baştan, kendi hızında).
    Challenge: fikstür ve senin dışındaki bütün sonuçlar gerçek; senin maçlarını sen oynarsın.
    Serbest: çift devreli fikstür üretilir; senin dışındaki maçlar güç farkına göre simüle edilir. */
+import { gercekci } from './zorluk.js';
 import { oynayamaz, yarismaAyarla, yarismaGeri, UEFA_KUPA } from './kural.js';
 import { uefaBildir, uefaAsama } from './uefa.js';
 const gunOf = z => (z || '').slice(0, 10);
 import { aradaMi } from './milli.js';
 import { hash, rng, clamp } from './rng.js';
 import { istSikistir } from '../mac/macIstat.js';
-import { kulupGucu, SEZON } from './dunya.js';
+import { kulupGucu, golBeklenti, SEZON } from './dunya.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { MEVKI } from '../data/ozellikler.js';
 import { iyilestir, simMac } from './saglik.js';
@@ -38,7 +39,7 @@ export function oynanabilir(sz, m) { return !!m; }        // gerçeğin önüne 
 /* simüle maçın gol beklentisi: skorun çekildiği Poisson ortalaması ile atılan gollerin karışımı (gerçek maçlarda xG ile skor böyle ilişkilidir) */
 export function hizliBeklenti(D, evId, depId) {
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
-  return [clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6)];
+  return golBeklenti(ge - gd);
 }
 function simXg(D, m) {
   const l = hizliBeklenti(D, m.ev, m.dep), r = rapRng('x' + m.id);
@@ -46,7 +47,7 @@ function simXg(D, m) {
 }
 export function hizliSkor(D, evId, depId, r) {               // güç farkından Poisson skor
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
-  const lh = clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), la = clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6);
+  const [lh, la] = golBeklenti(ge - gd);
   const p = l => { let k = 0, t = Math.exp(-l), s = t, u = r(); while (u > s && k < 9) { k++; t *= l / k; s += t; } return k; };
   return [p(lh), p(la)];
 }
@@ -183,12 +184,33 @@ export function golleriDagit(D, kid, n, r, t, oynayan = null) {
   }
   return out;
 }
-/* rakibin maç başı kondisyonu: son maçından bu yana geçen güne göre (bizim oyuncularla aynı hızda toparlanır). Eskiden rakip hep %100 başlıyordu */
-export function rakipKond(sz, kid, zaman) {
-  const g = Date.parse(String(zaman).slice(0, 10)); let son = 0;
-  for (const m of sz?.maclar || []) if (m.s && (m.ev === kid || m.dep === kid)) { const t = Date.parse(String(m.zaman).slice(0, 10)); if (t < g && t > son) son = t; }
-  return son ? Math.max(60, Math.min(100, 54 + 9 * Math.round((g - son) / 864e5))) : 100;
+/* Rakibin maç başı kondisyonu, bizim kadroyla aynı kuralla: son maçtaki yorgunluk + günde 9 toparlanma ± kulübün kondisyoneri.
+   Maç sonu değerleri motorda ölçüldü (40 maç): 90 dakika oynayan 67, sonradan giren 83; oyundan çıkana bizde de 72 yazılır (main.js kondIsle). */
+const MAC_SONU = { tam: 67, giren: 83, cikan: 72 }, GUNLUK = 9;
+const gunKala = (a, b) => Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5);
+const toparla = (k, g, hiz) => Math.max(0, Math.min(100, Math.round(k + Math.max(0, g) * hiz)));
+function sonMac(sz, kid, zaman) { let s = null; for (const m of sz?.maclar || []) if (m.s && (m.ev === kid || m.dep === kid) && gunKala(m.zaman, zaman) > 0 && (!s || m.zaman > s.zaman)) s = m; return s; }
+export function rakipKond(sz, kid, zaman, hiz = GUNLUK) { const m = sonMac(sz, kid, zaman); return m ? toparla(MAC_SONU.tam, gunKala(m.zaman, zaman), hiz) : 100; }
+/* Maç ve maç önü kurulurken, kadrosu seçilmeden önce çağrılır: rakibin her oyuncusu (yedekler dahil) son oynadığı kulüp maçına ve varsa milli
+   maçına göre tek tek hesaplanır. Günlük toparlanma yalnız bizim kadroya işlediği için rakip aylar öncesinin milli maç yorgunluğuyla çıkıyordu. */
+export function rakipKondYaz(D, kar, kid, zaman) {
+  const K = D.kulupler[kid], sz = kar?.sezon, var_ = zaman && kar?.gun && sz?.tur === 'serbest', hiz = GUNLUK + ((K?.ekip?.kondisyoner ?? 10) - 10) * 0.12;
+  const m = var_ ? sonMac(sz, kid, zaman) : null, g = m ? gunKala(m.zaman, zaman) : 0, t = m && m.dep === kid ? 1 : 0, R = m && raporAc(D, m);
+  const oyn = {}; if (R) { for (const [x, id] of R.n || []) if (x === t) oyn[id] = MAC_SONU.tam; for (const [x, c, gir] of R.d || []) if (x === t) { oyn[c] = MAC_SONU.cikan; oyn[gir] = MAC_SONU.giren; } }
+  for (const id of K?.oyuncular || []) {
+    const o = D.oyuncular[id]; if (!o) continue;
+    let k = m && (!R || oyn[id]) ? toparla(oyn[id] || MAC_SONU.tam, g, hiz) : 100;
+    if (var_ && o.milliKond) k = Math.min(k, toparla(o.milliKond[1], gunKala(o.milliKond[0], zaman), hiz));   // [dönüş günü, o günkü kondisyon]
+    o.kondisyon = k;
+  }
 }
+/* Zorluk "Rahat": 4.37 öncesinin hesabı, olduğu gibi (54 + günde 9, en az 60; yalnız ilk 11). Yedekler o.kondisyon'daki değerle girer */
+export function rakipKondEski(sz, kid, zaman) { const m = sonMac(sz, kid, zaman); return m ? Math.max(60, Math.min(100, 54 + 9 * gunKala(m.zaman, zaman))) : 100; }
+/* maç ve maç önü buradan okur; seçim iki yerde de aynı işler. rakipHazirla kadro seçilmeden önce, rakipIlk11 ve rakipOrt seçildikten sonra çağrılır */
+export const rakipHazirla = (D, kar, kid, zaman) => { if (gercekci(kar)) rakipKondYaz(D, kar, kid, zaman); };
+const eskiHesap = (kar, zaman) => !gercekci(kar) && zaman && kar?.gun && kar.sezon?.tur === 'serbest';
+export function rakipIlk11(kar, kid, ilk11, zaman) { if (!eskiHesap(kar, zaman)) return null; const k = rakipKondEski(kar.sezon, kid, zaman); return k < 100 ? Object.fromEntries(ilk11.map(id => [id, k])) : null; }
+export const rakipOrt = (D, kar, kid, ilk11, zaman) => gercekci(kar) ? Math.round(ilk11.reduce((t, id) => t + (D.oyuncular[id]?.kondisyon ?? 100), 0) / Math.max(1, ilk11.length)) : eskiHesap(kar, zaman) ? rakipKondEski(kar.sezon, kid, zaman) : 100;
 export function istatIsle(sz, goller) {
   for (const g of goller || []) { if (g.id) sz.gol[g.id] = (sz.gol[g.id] || 0) + 1; if (g.aid) sz.asist[g.aid] = (sz.asist[g.aid] || 0) + 1; }
 }

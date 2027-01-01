@@ -5,7 +5,7 @@ import { hazBonus } from './hazirlik.js';
 import { uyumBonus } from './dinamik.js';
 import { derbiMi } from './derbi.js';
 import { T, DILK } from './metin.js';
-import { kulupGucu } from './dunya.js';
+import { kulupGucu, golBeklenti } from './dunya.js';
 import { clamp, hash } from './rng.js';
 import { gunFark } from './takvim.js';
 
@@ -69,7 +69,7 @@ export function konusmaEtkisi(kar, D, sm, tur) {
 /* beklenen puan: güç farkından (hızlı simülasyonla aynı formül) */
 export function beklenen(D, evId, depId) {
   const ge = kulupGucu(D, evId, true), gd = kulupGucu(D, depId, true);
-  const lh = clamp(1.45 * Math.exp((ge - gd) / 42), 0.25, 4), la = clamp(1.1 * Math.exp((gd - ge) / 42), 0.2, 3.6);
+  const [lh, la] = golBeklenti(ge - gd);
   const pois = l => { const p = []; let t = Math.exp(-l); for (let k = 0; k <= 9; k++) { p.push(t); t *= l / (k + 1); } return p; };
   const a = pois(lh), b = pois(la); let ev = 0, ber = 0;
   for (let i = 0; i <= 9; i++) for (let j = 0; j <= 9; j++) { const q = a[i] * b[j]; if (i > j) ev += q; else if (i === j) ber += q; }

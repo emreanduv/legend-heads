@@ -114,7 +114,8 @@ ETIKET = r"""async () => { const { DIZILIS } = await import('/src/core/taktik.js
 
 # İngilizce arayüzde Türkçe kalan yazı: adlarda geçmeyen günlük sözlerden biri görünürse hata (iki dilli dil seçimi ve ortak vitrin penceresi dışında).
 # sözlükten çıkarılan Türkçe kelimeler: Türkçe kaynakta geçip İngilizcede geçmeyen, oyuncu ve kulüp adı da olmayanlar (yeni yazılan her metin kendiliğinden denetlenir)
-SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef', 'keskin', 'metin' /* soyadı */, 'ateş' /* soyadı; sonradan üretilen kişide çıkar */, 'edin' /* oyuncu adı; dünya kurulduktan sonra üretilen gençte de çıkar */, 'net' /* İngilizcesi de net */, 'arar' /* Suudi Arabistan'da şehir */]), tr = new Set(), en = new Set(), D = CBM.S.D;
+SOZLUK = r"""async () => { const Z = await import('/src/ui/sozluk-en.js'), H = await import('/src/data/names/havuz.js'), tok = s => String(s).toLocaleLowerCase('tr').match(/\p{L}+/gu) || [], ad = new Set(['mecit', 'var', 'boy', 'beni', 'suef', 'keskin', 'metin' /* soyadı */, 'edin' /* oyuncu adı; dünya kurulduktan sonra üretilen gençte de çıkar */, 'net' /* İngilizcesi de net */, 'arar' /* Suudi Arabistan'da şehir */]), tr = new Set(), en = new Set(), D = CBM.S.D;
+  for (const d of Object.values(H.DIL)) for (const L of Object.values(d)) if (Array.isArray(L)) L.forEach(x => tok(x).forEach(w => ad.add(w)));   /* ad havuzu: sonradan üretilen gençte ve hocada da çıkar */
   for (const o of Object.values(D.oyuncular)) tok(o.ad + ' ' + o.soyad).forEach(w => ad.add(w));
   for (const k of Object.values(D.kulupler)) tok(Z.tam(k.ad) + ' ' + Z.sehirEn(k.sehir)).forEach(w => ad.add(w));
   for (const [k, v] of Object.entries(Z.EN)) { if (k === v) continue; tok(k).forEach(w => tr.add(w)); (String(v).toLowerCase().match(/\p{L}+/gu) || []).forEach(w => en.add(w)); }
@@ -185,7 +186,7 @@ def kos(ayar):
             yap("yeniMod", m, 250); pg.evaluate("() => { CBM.UI.ekran = 'yeni'; CBM.render() }"); pg.wait_for_timeout(250); olc("yeni kariyer " + m, m == "serbest", az={"serbest": 55, "milli": 180, "challenge": 3}[m])
         yap("yeniMod", "serbest", 300); pg.evaluate("() => { CBM.UI.ekran = 'yeni'; CBM.render() }")
         yap("yeniKulup", pg.evaluate("document.querySelector('[data-act=yeniKulup]').dataset.v"), 200); olc("yeni kariyer seçili", True, az=70)
-        yap("baslat", None, 1500); pg.wait_for_function("!!CBM.S.kariyer"); yap("mdKapat")
+        yap("baslat", None, 1500); pg.wait_for_function("!!CBM.S.kariyer"); pencere("ilk kayıt", ".kyt-kutu", 12, True); yap("mdKapat")
         def gez(on):
             for e in KARIYER:
                 yap("nav", e, 90); ekran(on + e, e, on == "kariyer/" and e in ("genel", "taktik", "kadro", "lig", "posta", "ayarlar", "transferler"))

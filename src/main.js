@@ -66,6 +66,7 @@ import { evAvantaj, evUygula } from './core/evsahibi.js';
 import { onlemAl, onlemMotor, izYaz } from './core/okuma.js';
 import { oturmaAl, oturmaMotor, sahayaCik, rakipOturma } from './core/oturma.js';
 import { planAl, planYaz, planMotor, degMotor, taktikOzu } from './core/macPlani.js';
+import * as ZR from './core/zorluk.js';
 import { rakipRapor, karsilikUygula, karsilikGeri, macTaktigi } from './core/rakipRapor.js';
 import { toplanti } from './core/dinamik.js';
 import * as AG from './core/agabey.js';
@@ -94,6 +95,7 @@ import { uefaBildir, uefaAsama, bildirimPostasi } from './core/uefa.js';
 import { rng, hash } from './core/rng.js';
 import * as KY from './core/kayitlar.js';
 import { takvimHazirla, gunGec, macSonrasi, sezonSonuHaberleri, yeniSezonTakvim, gunDurumu } from './core/gunluk.js';
+import { sonUyari, uyariOkundu } from './core/sonUyari.js';
 import { okunmamis, okundu, hepsiOkundu, postaEkle, zorunluBekleyen, cevapla } from './core/posta.js';
 import { ekipDegerlendir, ekipGmAyarla, personelHazirla } from './core/ekip.js';
 import { istifaEt, basvur, isKabul, emekliOl, isAktif, maclariBirak } from './core/is.js';
@@ -387,18 +389,41 @@ function otoKontrol() {
   const onceki = k.sonOto; k.sonOto = t;
   kayitSirasi = otoSiraya(kayitSirasi, async () => { const m = await KY.otoKaydet(kayitPaketi(), kayitMeta()).catch(() => null); kayitUyar('oto', !!m); await listeTazele(); if (m) tost('💾 Otomatik kaydedildi · ' + m.ad); else k.sonOto = onceki; }).catch(e => console.error('otomatik kayıt', e));
 }
-async function yuvayaKaydet(id, ad, yuva) {
+async function yuvayaKaydet(id, ad, yuva, ilk = null) {   // ilk: yeni kariyerin ilk kaydı, { ustune, hata(yazı) }
   const k = S.kariyer; if (!k) return null;
   await kayitSirasi;
   const once = { slot: k.slot, degisti: k.degisti };
   k.slot = { id: id || null, ad }; k.degisti = false;
-  const m = await KY.yuvaYaz({ id, ad, tur: 'el', yuva }, kayitPaketi(), kayitMeta()).catch(() => null);
+  const m = await KY.yuvaYaz({ id, ad, tur: 'el', yuva, ...(ilk ? { ustune: ilk.ustune } : {}) }, kayitPaketi(), kayitMeta()).catch(() => null);
+  if (ilk && (!m || m.cakisma || m.dolu)) { Object.assign(k, once); await listeTazele(); ilk.hata(m ? TT('Bu yuvada artık başka bir kayıt var. Yuvayı yeniden seç.', 'Another save is in this slot now. Pick a slot again.') : TT('Kayıt yazılamadı; cihazda yer kalmamış olabilir. Yeniden dene ya da kaydetmeden başla: kariyerin açık.', 'Your save could not be written; the device may be out of space. Try again or start without saving: your career is open.')); return null; }
   if (m?.dolu) { Object.assign(k, once); await listeTazele(); UI.modal = { tip: 'yuvaSec', liste: UI.kayitlar, metin: TT(`${KY.YUVA_SAYI} kayıt yuvasının hepsi dolu. Üstüne yazmak için birini seç.`, `All ${KY.YUVA_SAYI} save slots are full. Pick one to overwrite.`) }; render(); return null; }
   if (!m) { Object.assign(k, once); UI.modal = { tip: 'bilgi', baslik: 'Kaydedilemedi', metin: 'Cihazda yer kalmamış olabilir. Eski kayıtlardan birini silip yeniden dene.' }; render(); return null; }
   k.slot = { id: m.id, ad: m.ad };
   dunyaKaydet(false); k.degisti = false; kariyerYaz(k);
+  if (ilk) UI.modal = null;
   await listeTazele(); tost('💾 Kaydedildi · ' + m.ad); render();
   return m;
+}
+/* yeni kariyerin ilk kaydı: ad hazır, ilk boş yuva seçili; aynı on yuvadan birine yazılır */
+function ilkAd() { const k = S.kariyer, yil = kayitMeta().sezon.slice(2).replace('-', '/'), ad = k.issiz?.neden === 'milli' && k.milli ? MT.ulkeAd(k.milli.uy) : AD(S.D.kulupler[k.kulup].ad); return [ad, yil, k.mod === 'challenge' ? 'Challenge' : ''].filter(Boolean).join(' ').slice(0, 48); }
+function ilkKayitAc() {
+  const m = UI.modal = { tip: 'ilkKayit', liste: UI.kayitlar || [], deger: ilkAd(), sec: KY.bosYuva(UI.kayitlar || []) };
+  listeTazele().then(() => { if (UI.modal !== m) return; ilkAdAl(); m.liste = UI.kayitlar || []; if (!m.elle) m.sec = KY.bosYuva(m.liste); render(); });
+}
+/* Esc ve Android geri tuşu: pencere kapanır (varsa bir öncekine döner); yarım kalan kariyerin kopyasından vazgeçilmiş sayılmaz */
+const tusKapat = () => { if (UI.modal?.tip === 'zorlukSor') return; if (UI.modal?.boyle) { UI.modal = null; render(); } else EYLEM.mdKapat(); };
+const ilkAdAl = () => { const e = app.querySelector('#ilkAd'); if (e && UI.modal?.tip === 'ilkKayit') UI.modal.deger = e.value; };
+async function ilkYaz(m) {
+  const x = m.liste.find(y => y.tur !== 'oto' && y.yuva === m.sec); UI.modal = { ...m, bekle: true, hata: '' }; render();
+  await yuvayaKaydet(null, m.deger.trim() || ilkAd(), m.sec, { ustune: x?.id ?? null, hata: h => { UI.modal = { ...m, bekle: false, liste: UI.kayitlar || [], hata: h }; render(); } });
+}
+/* yeni kariyer açık olanın yerine geçer: eskisinde kaydedilmemiş ilerleme varsa önce sorulur. Az önce cevaplandıysa ve o günden beri bir şey değişmediyse yeniden sorulmaz */
+const eskiIz = () => S.kariyer && `${S.kariyer.baslangic}|${S.kariyer._t || 0}`;
+function eskiSorVe(sonra) {
+  const k = S.kariyer; if (!k?.degisti || UI.eskiSoruldu === eskiIz()) return sonra();
+  const ne = k.issiz && k.milli ? MT.ulkeAd(k.milli.uy) : AD(S.D?.kulupler[k.kulup]?.ad || '');
+  UI.modal = { tip: 'kaydetSor', atla: true, sonra, metin: TT(`Açık kariyerinde (${ne}) kaydedilmemiş ilerleme var. Yeni kariyer onun yerine geçer; kaydetmezsen son kayıttan sonrası kaybolur.`, `Your current career (${ne}) has unsaved progress. The new career will replace it; if you do not save, everything since the last save is lost.`),
+    kaydetYazi: TT('💾 Kaydet', '💾 Save'), kaydetmedenYazi: TT('Kaydetmeden devam', 'Continue without saving') }; render();
 }
 function varsayilanAd() { const m = kayitMeta(); return `${S.D.kulupler[S.kariyer.kulup].kisa} ${m.sezon}${m.hafta ? ' · ' + m.hafta + '. hafta' : ''}`; }
 async function yuvaYukle(id, yine = false) {
@@ -454,7 +479,7 @@ const SONRA = {
     }
     if (!kid) { UI.yeniD = null; tost(TT('Bu kulüple yeniden başlanamıyor. Yeni oyundan başka kulüp seçebilirsin.', 'This club cannot be restarted. Pick another club from New game.')); return; }
     UI.yeniKulup = kid; UI.yeniLig = UI.yeniD.kulupler[kid].lig.slice(0, 2);
-    EYLEM.baslat(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
+    UI.yeniZorluk = k.zorluk || null; EYLEM.baslatSimdi(); if (S.kariyer && ayar) S.kariyer.ayar = ayar;
     tost('🔄 Kariyer baştan başladı');
   },
 };
@@ -612,7 +637,8 @@ function ayarKaydet(ciz = true) {
       if (deg('basin')) S.kariyer.ayar = { ...S.kariyer.ayar, basin: T.basin };
       if (deg('kayit')) S.kariyer.ayar = { ...S.kariyer.ayar, oto: T.kayit };
       if (deg('kadro')) S.kariyer.otoKadro = T.kadro === '1';
-      if (deg('basin') || deg('kayit') || deg('kadro')) kariyerYaz(S.kariyer);
+      if (deg('zorluk') && ZR.zorlukYaz(S.D, S.kariyer, T.zorluk)) { S.kariyer.degisti = true; dunyaKaydet(); }
+      if (deg('basin') || deg('kayit') || deg('kadro') || deg('zorluk')) kariyerYaz(S.kariyer);
     }
     if (deg('dil')) dilAyarla(T.dil);
     UI.ayarTaslak = null; if (ciz) render(); tost(TT('✔ Ayarlar kaydedildi', '✔ Settings saved'));
@@ -742,6 +768,7 @@ function govde() {
     case 'ayarlar': UI.bulutVar = BL.bulutVar(); return ayarlarEkran(S, UI, DIL.kod);
     case 'sezonsonu': {
       if (!kar?.sezon || SZ.siradaki(kar.sezon) || kar.sezon.tur !== 'serbest') return kar ? E.genel(S, UI, null) : E.menu(S, UI);
+      if (kar.sezonSonu?.kovuldu && !kar.sezonSonu.issiz && !kar.sezonSonu.su) kar.sezonSonu = null;   // 4.37 öncesi kayıt sezon sonu ekranında: uyarısız kovulma kararı yeniden verilir
       if (!kar.sezonSonu) { kar.sezonSonu = sezonSonu(S); sezonSonuHaberleri(S, kar.sezonSonu); kariyerYaz(kar); if (RH.puanSorulsunMu({ sezonSonu: true })) { RH.puanSoruldu(-1); puanSor(); } }
       return E.sezonSonuEkran(S, kar.sezonSonu);
     }
@@ -767,7 +794,7 @@ function govde() {
     case 'arsiv': return S.D ? arsivEkran(S, UI) : E.menu(S, UI);
     case 'millitakim': { if (!kar) return E.menu(S, UI); const h = milliTakimEkran(S, UI, { evUlke: evUlke(), sezonBitti: sezonBittiMi(), bildirim: UI.bildirim }); UI.bildirim = null; return h; }
     case 'kupalar': return kar ? E.kupalar(S, UI) : E.menu(S, UI);
-    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
+    case 'maconu': { const sm = kar && yeniMacGunu(); if (!sm) return E.menu(S, UI); const rak = sm.ev === kar.kulup ? sm.dep : sm.ev; kadroHazirla(S.D, S.D.kulupler[rak]); SZ.rakipHazirla(S.D, kar, rak, sm.zaman); return E.macOnu(S, UI, sm, taktikAl(), hocaTaktik(S.D, kar, rak, rakipTaktik(S.D, rak), kulupGucu(S.D, rak, true) - kulupGucu(S.D, kar.kulup, true)), macGunuMu(sm)); }
     case 'yol': { if (UI.yol === undefined) UI.yol = YOL.oku(); if (UI.yol && !YOL.esle(UI.yol, S.D)) UI.yol = null; return yolEkran(S, UI, { tam: TAM.tamMi() }); }   // 1923 Yolu (G151)
     default: return E.menu(S, UI);
   }
@@ -795,6 +822,8 @@ export function render() {
     }
     UI.gorunumSoruldu = true; setTimeout(() => { hosgeldin(); kesintiSor(); }, 0);
   }
+  /* 4.37 öncesinden gelen kariyer: cevap verilene kadar her çizimde yeniden açılır; uygulama kapanıp açılınca da sorulur */
+  if (UI.modal?.tip === 'zorlukSor' && !zorlukBekler()) UI.modal = null; else if (zorlukBekler() && !UI.modal) UI.modal = { tip: 'zorlukSor' };
   const menu = UI.ekran === 'menu';
   UI.tamYok = TAM.mobil() && !TAM.tamMi();
   if (S.kariyer?.gun) iyilestir(S.D, S.kariyer.gun);                          // iyileşenler kadroya döner (oyun gününe göre)
@@ -817,7 +846,7 @@ export function render() {
   const ai = app.querySelector('#kytAd'); if (ai && document.activeElement !== ai) { ai.focus(); ai.select(); }
   if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
     const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
-    if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start', inline: 'nearest' }); }
+    if (ok && innerWidth < 900) { const git_ = () => ok.isConnected && ok.scrollIntoView({ block: 'start', inline: 'nearest' }); git_(); requestAnimationFrame(git_); } }   // İngilizcede yazılar çizimden sonra çevrilir, boy değişir: bir kare sonra yeniden
 }
 let tlSol = 0;
 function cubukOk(tl = app.querySelector('.cb-sol')) {            // üst çubukta kayacak yer kaldıysa o yanda ‹ › işareti çıkar
@@ -855,10 +884,12 @@ function kisPenceresi(kaydet = true) {                       // 2 Ocak: kış tr
 }
 /* gün gün ilerleme: hedef 'olay' (gelen kutusuna mesaj düşünce durur) ya da 'mac' (maç gününe kadar; yalnız önemli mesajda durur) */
 let ilerliyor = false;
+const zorlukBekler = () => ZR.zorlukSorulur(S.kariyer) && !['menu', 'yeni', 'hakkinda', 'cikis', 'ayarlar', 'yol'].includes(UI.ekran) && !macKok.childElementCount;
 function ilerleGun(hedef) {
   const kar = S.kariyer, sz = kar?.sezon; if (!sz || kar.emekli) { git('genel'); return; }
   if (TAM.ucretsizBitti(kar)) { tamAc(sz.tur === 'challenge' ? 'challenge' : 'sezon'); return; }   // ücretsiz bölüm bitti: Tam Sürüm
   if (zorunluBekleyen(kar).length) { EYLEM.devam(); return; }   // yanıt bekleyen karar varken ne Devam ne Maça kadar günü ilerletir (FM gibi)
+  if (zorlukBekler()) { render(); return; }
   if (ilerliyor) return; ilerliyor = true;
   try {
     takvimHazirla(S);
@@ -886,7 +917,7 @@ function ilerleGun(hedef) {
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
     if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
     if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = hepsi && n ? TT(`🧑‍🏫 Yardımcın ${n} günü yönetti${okunmamis(kar) ? ` · ${okunmamis(kar)} okunmamış mesaj gelen kutusunda` : ''}`, `🧑‍🏫 Your assistant ran things for ${n} ${n === 1 ? 'day' : 'days'}${okunmamis(kar) ? ` · ${okunmamis(kar)} unread in your inbox` : ''}`) : null; if (basinBen(sm) && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
-    if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
+    if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.pstKaydir = true; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
     render();
   } finally { ilerliyor = false; }
 }
@@ -966,10 +997,13 @@ const EYLEM = {
   devamKariyer: () => { adSor(); git('genel'); },
   yeniLig: v => { UI.yeniLig = v; UI.yeniKulup = null; render(); },
   yeniKulup: v => { UI.yeniKulup = v; render(); },
-  baslat: () => {
+  yeniZorluk: v => { if (!ZR.ZORLUK[v]) return; UI.yeniZorluk = v; render(); app.querySelector(`[data-act=yeniZorluk][data-v="${v}"]`)?.focus({ preventScroll: true }); },
+  zorlukSec: v => { if (UI.modal?.tip !== 'zorlukSor' || !ZR.zorlukYaz(S.D, S.kariyer, v)) return; UI.modal = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); OTO.son = Date.now(); render(); tost(`🎚️ ${TT('Zorluk', 'Difficulty')}: ${ZR.zorlukAd(v)}`); },
+  baslat: () => eskiSorVe(() => EYLEM.baslatSimdi()),
+  baslatSimdi: () => {
     if (kopukKopya) {                                         // yeni kariyer kopuk kariyerin üstüne yazmadan önce kopyası alınır; alınamazsa başlamaz
       if (kopukSuruyor) return; kopukSuruyor = true;
-      kayitSirasi = kayitSirasi.then(kopukSakla).then(ok => { kopukSuruyor = false; if (ok) EYLEM.baslat(); else { UI.modal = kopyaOlmadi(); render(); } }).catch(e => { kopukSuruyor = false; console.error('yeni kariyer', e); }); return;
+      kayitSirasi = kayitSirasi.then(kopukSakla).then(ok => { kopukSuruyor = false; if (ok) EYLEM.baslatSimdi(); else { UI.modal = kopyaOlmadi(); render(); } }).catch(e => { kopukSuruyor = false; console.error('yeni kariyer', e); }); return;
     }
     if (UI.yeniMod === 'milli') {                             // kulüpsüz milli takım kariyeri: dünya bir kulübün ligiyle kurulur, menajer o kulübü yönetmez
       if (!UI.yeniMilli || !UI.yeniD) return;
@@ -1000,9 +1034,9 @@ const EYLEM = {
       const t = SZ.tablo(sezon, false, lig).find(r => r.id === UI.yeniKulup);
       challenge = { devralma: ilk?.hafta ?? 1, baslangic: { sira: t?.sira ?? 0, puan: t?.p ?? 0, o: t?.o ?? 0 }, lig };
     }
-    S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'oto', oto: 'oto' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
+    S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, zorluk: ZR.ZORLUK[UI.yeniZorluk] ? UI.yeniZorluk : 'gercekci', tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'oto', oto: 'oto' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
       oturma: { taze: 1 }, sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
-    menajerItibari(S.kariyer, S.D);
+    UI.yeniZorluk = null; menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
     if (UI.yeniMod !== 'milli' && UI.yeniMod !== 'challenge' && KR.yazKampi(S)) try { CA.tanisma(S, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('camia', e); }   // yaz kampı: 1 Temmuz
     if (UI.yeniMod !== 'milli' && S.kariyer && !S.kariyer.issiz) try { const y = TE.ekipKur(S); S.kariyer.ekipSezon = S.D.sezon; if (y.length) postaEkle(S.kariyer, { ...TE.ekipKurPostasi(S, y), gun: S.kariyer.gun }); } catch (e) { console.warn('ekip', e); }   // asgari teknik ekip baştan kurulu
@@ -1019,7 +1053,7 @@ const EYLEM = {
       }
     }
     dunyaKaydet(); UI.kLig = lig; UI.gecmis = []; UI.ileri = [];
-    git('genel', null, false);
+    ilkKayitAc(); git('genel', null, false);
   },
   kaydet: () => { if (!S.kariyer) return; if (S.kariyer.slot?.id) yuvayaKaydet(S.kariyer.slot.id, S.kariyer.slot.ad); else EYLEM.farkli(); },
   farkli: async () => { if (!S.kariyer) return; await listeTazele(); UI.modal = { tip: 'yuvaSec', liste: UI.kayitlar }; render(); },   // 10 yuvadan birini seç (FM gibi)
@@ -1037,22 +1071,27 @@ const EYLEM = {
   yeniOyun: () => kaydetSorVe(() => { UI.modal = null; SONRA.yeniOyun(); }),
   anaMenu: () => kaydetSorVe(() => { UI.modal = null; SONRA.menu(); }),
   cikis: () => kaydetSorVe(() => { UI.modal = null; SONRA.cikis(); }),
-  mdKapat: () => { if (UI.modal?.boyle) kopukKopya = null; UI.modal = null; render(); },
+  ilkSec: v => { const m = UI.modal; if (m?.tip !== 'ilkKayit' || m.bekle) return; ilkAdAl(); m.sec = +v; m.elle = true; m.hata = ''; render(); },
+  ilkKaydet: () => { const m = UI.modal; if (m?.tip !== 'ilkKayit' || m.bekle || !m.sec) return; ilkAdAl();
+    const x = m.liste.find(y => y.tur !== 'oto' && y.yuva === m.sec); if (!x) { ilkYaz(m); return; }
+    UI.modal = { tip: 'onay', is: 'ilkUstune', geri: m, baslik: TT(`${m.sec}. yuvanın üstüne yazılsın mı?`, `Overwrite slot ${m.sec}?`), metin: TT(`“${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('tr-TR')}) kaydının yerine yeni kariyerin yazılacak. Eski kayıt geri gelmez.`, `Your new career will replace “${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('en-GB')}). The old save cannot be recovered.`), tamam: TT('Üstüne yaz', 'Overwrite'), tehlike: true }; render(); },
+  mdKapat: () => { const m = UI.modal; if (m?.tip === 'zorlukSor') return; if (m?.bekle && m.tip === 'ilkKayit') return; if (m?.boyle) kopukKopya = null; UI.sonraKayit = null; UI.modal = m?.geri || null; render(); },
   mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else render(); },
   bulutElle: () => bulutKontrol(true).catch(() => {}),
   mdPerde: () => {},
-  mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); },
-  mdKaydetmeden: async () => { const m = UI.modal; UI.modal = null; await sonKayitaDon(); m.sonra(); },
+  mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); else if (UI.modal?.tip === 'yuvaSec') UI.sonraKayit = m.sonra; },   // on yuva dolu: yuva seçilip kaydedilince kaldığı yerden sürer
+  mdKaydetmeden: async () => { const m = UI.modal; UI.modal = null; if (!m.atla) await sonKayitaDon(); UI.eskiSoruldu = eskiIz(); m.sonra(); },
   menajerAdi: () => { if (!S.kariyer) return; UI.modal = adModal(); render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); },
   mdAdTamam: async () => {
     const m = UI.modal, ad = (app.querySelector('#kytAd')?.value || '').trim(); if (!ad) return;
     UI.modal = null;
     if (m.is === 'menajer') { S.kariyer.menajer = ad; S.kariyer.degisti = true; kariyerYaz(S.kariyer); tost('👔 Menajer: ' + ad); render(); return; }
-    if (m.is === 'farkli') await yuvayaKaydet(null, ad, m.yuva);
+    if (m.is === 'farkli') { const r = await yuvayaKaydet(null, ad, m.yuva), s = UI.sonraKayit; UI.sonraKayit = null; if (r && s) s(); }
     else if (m.is === 'adlandir') { await KY.yuvaAdlandir(m.id, ad); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot.ad = ad; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
   },
   mdOnay: async () => {
     const m = UI.modal; UI.modal = null;
+    if (m.is === 'ilkUstune') { await ilkYaz(m.geri); return; }
     if (m.is === 'ustune') { UI.modal = { tip: 'ad', baslik: TT(`${m.yuva}. yuvaya kaydet`, `Save to slot ${m.yuva}`), deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli', yuva: m.yuva }; render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); return; }
     if (m.is === 'fazlaSil') { const sl = S.kariyer?.slot?.id; for (const x of (UI.kayitlar || []).filter(x => x.tur !== 'oto' && x.fazla)) { await KY.yuvaSil(x.id); if (sl === x.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } } await listeTazele(); tost(TT('🗑 Fazla kayıtlar silindi', '🗑 Extra saves deleted')); render(); return; }
     if (m.is === 'sil') { await KY.yuvaSil(m.id); if (S.kariyer?.slot?.id === m.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } await listeTazele(); render(); }
@@ -1368,11 +1407,12 @@ const EYLEM = {
   puanOneri: () => { UI.modal = null; RH.puanErtele(); RH.bizeYaz(); render(); },
   verilerimiSil: () => { UI.modal = { tip: 'onay', baslik: TT('Bütün veriler silinsin mi?', 'Delete all data?'), metin: TT('Bu cihazdaki bütün kariyerler, kayıt dosyaları, ayarlar ve rehber ilerlemesi silinir; oyun ilk açılış haline döner. Tam Sürüm satın alımın korunur. Bu işlem geri alınamaz.', 'Every career, save file, setting and tip progress on this device will be deleted and the game returns to its first-launch state. Your Full Version purchase is kept. This cannot be undone.'), tamam: TT('Hepsini sil', 'Delete everything'), tehlike: true, is: 'verisil' }; render(); },
   devam: () => otoAkis(() => {
+    if (zorlukBekler()) { render(); return; }
     OTO.son = Date.now(); OTO.hazir = true; OTO.elle = false;
     const z = zorunluBekleyen(S.kariyer)[0];
     if (z) {                                                     // yanıt bekleyen mesaj: seçim yapılmadan ilerlenmez
-      if (UI.ekran === 'posta' && UI.postaSec === z.id) { tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
-      UI.postaSec = z.id; UI.postaFiltre = ''; okundu(S.kariyer, z.id); kariyerYaz(S.kariyer); git('posta', null, UI.ekran !== 'posta'); tost(TT('❗ Bu mesaj yanıt bekliyor', '❗ This message needs a reply')); return;
+      if (UI.ekran === 'posta' && UI.postaSec === z.id) { UI.pstKaydir = true; render(); tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
+      UI.postaSec = z.id; UI.pstKaydir = true; UI.postaFiltre = ''; okundu(S.kariyer, z.id); kariyerYaz(S.kariyer); git('posta', null, UI.ekran !== 'posta'); tost(TT('❗ Bu mesaj yanıt bekliyor', '❗ This message needs a reply')); return;
     }
     if (!S.kariyer?.ayar?.hepsi && siradakiMesaj()) return;   // iş yardımcıdaysa mesajlar gelen kutusunda bekler, yalnız karar isteyen durdurur
     const kar = S.kariyer, d = kar?.sezon && !kar.issiz && !kar.emekli ? gunDurumu(S) : null;
@@ -1403,6 +1443,7 @@ const EYLEM = {
   },
   postaAc: v => { if (!v) return; const x = okundu(S.kariyer, v); if (!x) return; UI.postaSec = v; UI.pstKaydir = true; kariyerYaz(S.kariyer); if (UI.ekran !== 'posta') git('posta'); else render(); },
   postaFiltre: v => { UI.postaFiltre = v; UI.postaSec = null; render(); },
+  uyariOkudum: () => { uyariOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },   // son uyarı okundu: gün yeniden ilerler
   postaHepsi: () => { hepsiOkundu(S.kariyer); kariyerYaz(S.kariyer); render(); },
   haberFiltre: v => { UI.haberFiltre = v; render(); },
   istSek: v => { UI.istSek = v; render(); },
@@ -1497,7 +1538,8 @@ const EYLEM = {
   dtKosu: v => dtAyarla(P => ({ ...P, kosu: v })),
   dtSifirla: v => taktikDegis(T => { const d = { ...(T.duran || {}) }; delete d[v]; return { ...T, duran: Object.keys(d).length ? d : null }; }),
   mac: v => {
-    const D = S.D; if (!S.kariyer) return;
+    const D = S.D; if (!S.kariyer) return; if (zorlukBekler()) { render(); return; }
+    if (v.includes('@') && sonUyari(S.kariyer) && zorunluBekleyen(S.kariyer).some(p => p.eylem?.act === 'uyariOkudum')) { EYLEM.devam(); return; }   // son uyarı okunmadan maça da çıkılmaz
     let [mod, hedef] = v.split(':'); const sz = S.kariyer.sezon;
     if (mod === 'oyna') mod = 'izle';                          // Kaptan Mecit modu ayrı oyun oldu: eski kısayol/kayıtlar izlemeye gider
     let fikstur = null, evId, depId, haz = null;
@@ -1518,6 +1560,7 @@ const EYLEM = {
     kkIsaret({ adim: 'hazirlik' });                          // kara kutu: maç hazırlanıyor, maç ekranı açılana kadar (iOS bu arada kapatırsa görülsün)
     const benEv = evId === S.kariyer.kulup, ben = D.kulupler[S.kariyer.kulup], rakip = D.kulupler[benEv ? depId : evId];
     kadroHazirla(D, rakip);                                   // 2. lig ya da yabancı rakip: kadrosu ilk karşılaşmada oluşur
+    SZ.rakipHazirla(D, S.kariyer, rakip.id, fikstur?.zaman);      // Gerçekçi: ilk 11 ve yedekler; motor kondisyonu oyuncudan okur
     yarismaGeri(null);
     if (fikstur && UEFA_KUPA.has(fikstur.kupa)) {                // UEFA maçı: A/B listesi geçerli (yabancı sınırı yok); listede olmayan oynayamaz
       const asama = uefaAsama(D, (fikstur.zaman || '').slice(0, 10));
@@ -1531,7 +1574,7 @@ const EYLEM = {
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
     const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
-    if (fikstur && S.kariyer.gun && sz.tur === 'serbest') { const kd = SZ.rakipKond(sz, rakip.id, fikstur.zaman); if (kd < 100) rakP.kond = Object.fromEntries(rakT.ilk11.map(id => [id, kd])); }
+    { const k = SZ.rakipIlk11(S.kariyer, rakip.id, rakT.ilk11, fikstur?.zaman); if (k) rakP.kond = k; }   // Zorluk Rahat: eski hesap
     if (S.kariyer.gun) {                                       // taktik alışkanlığı (iki takım için) ve menajerin maç planı
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
       benP.otur = oturmaMotor(o, T0); if (benP.otur) rakP.otur = oturmaMotor(rakipOturma(D, rakip.id, rakT, { hocaGun: hocaAl(D, S.kariyer, rakip.id)?.gun, gun: S.kariyer.gun }), rakT);
@@ -1682,7 +1725,7 @@ app.addEventListener('change', async e => {
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
 app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
-app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
+app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'ilkAd' && e.key === 'Enter') { e.preventDefault(); EYLEM.ilkKaydet(); } if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
 document.addEventListener('keydown', e => {
@@ -1697,7 +1740,7 @@ document.addEventListener('keydown', e => {
     EYLEM[k.act]?.(); return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.kariyer && !macKok.childElementCount) EYLEM.kaydet(); return; }
-  if (e.key !== 'Escape') return; if (UI.modal) { UI.modal = null; render(); return; } if (UI.menu) UI.menu = null; else if (UI.slot != null || UI.tut) { UI.slot = null; UI.tut = null; } else return; render(); });
+  if (e.key !== 'Escape') return; if (UI.modal) { tusKapat(); return; } if (UI.menu) UI.menu = null; else if (UI.slot != null || UI.tut) { UI.slot = null; UI.tut = null; } else return; render(); });
 /* Oyun kolu (ortak çekirdek public/oyun-kolu.js): bütün ekranlar düğmelerden oluşur, kol onların arasında gezer. A basar, B geri, Start maçı duraklatır.
    Ekran yeniden çizilince odak aynı işin düğmesinde kalır; seçim kutusunda A sıradaki seçeneğe geçer. */
 let kolSon = null;
@@ -1711,7 +1754,7 @@ window.OyunKolu?.kur({ menu: () => true, dil: () => DIL.kod,
 window.GeriTusu?.kur({
   geri: () => {
     if (macKok.childElementCount) { window.cbmMacGeri?.(); return true; }            // maçta: duraklat (maçtan geri tuşuyla çıkılmaz)
-    if (UI.modal) { UI.modal = null; render(); return true; }                         // açık pencere (çıkış sorusu dahil) kapanır
+    if (UI.modal) { tusKapat(); return true; }                         // açık pencere (çıkış sorusu dahil) kapanır
     if (UI.menu || UI.slot != null || UI.tut) { UI.menu = null; UI.slot = null; UI.tut = null; render(); return true; }
     if (UI.gecmis.length) { EYLEM.geri(); return true; }
     if (S.kariyer?.degisti) {                                                          // kök ekran, kaydedilmemiş ilerleme: kaydet ya da kaydetmeden çık

@@ -59,7 +59,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
   console.log(`geri dönüş hızı en az ${Math.min(...E).toFixed(1)} m/sn (${E.length} an)`); assert.ok(E.length >= 8 && E.every(v => v > 5.4), `deparla dönmeli: ${E.map(v => v.toFixed(1))}`); }
 // yazıdaki adlar bağlantı olur, yazı bozulmaz
 { const o = D.oyuncular[A.ilk11[3]], k = D.kulupler[L[2]], m = `Dün ${o.ad} ${o.soyad}'nın <golü> ${k.ad}. Bitti`, h = adBagla(D, m); assert.ok(h.includes(`data-act="oyuncu" data-v="${o.id}"`)); assert.ok(h.includes(`data-act="kulup" data-v="${k.id}"`)); assert.ok(h.includes('&lt;golü&gt;')); }
-// isabet: ıska payı 2,1 ile şutların yüzde 40-46'sı kaleyi bulur; pay 1 olursa oran 52'ye çıkar, 3,2 olursa 34'e iner (24 maçta ölçüldü), ikisi de burada takılır
+// isabet: şutların yüzde 35 kadarı kaleyi bulur (4.37: ıska payı 2,1'den 2,85'e; gol ortalaması gerçek liglerle eşit kalsın diye)
 { let sut = 0, isb = 0; for (let k = 0; k < 24; k++) { const M = motorKur({ takimlar: [P(rakipTaktik(D, L[k % 18])), P(rakipTaktik(D, L[(k * 5 + 7) % 18]))], rnd: rng(500 + k) }); M.adlar('A', 'B'); M.baslat(0); M.sonucaGit(); for (const t of [0, 1]) { sut += M.istat.sut[t]; isb += M.istat.isabet[t]; } }
-  const o = isb / sut; console.log(`isabet %${Math.round(o * 100)} (${sut} şut)`); assert.ok(o > 0.36 && o < 0.5, `isabet oranı ${o.toFixed(3)}`); }
+  const o = isb / sut; console.log(`isabet %${Math.round(o * 100)} (${sut} şut)`); assert.ok(o > 0.31 && o < 0.43, `isabet oranı ${o.toFixed(3)}`); }
 DILK.en = false; console.log('değişiklik kuralları testi tamam');

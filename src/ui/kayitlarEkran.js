@@ -1,5 +1,7 @@
 /* Oyun kayıtları ekranı ve onay pencereleri (FM2010 menajer çizgisi) */
 import { esc, tchip } from './parca.js';
+import { T, DILK } from '../core/metin.js';
+import { ZORLUK, zorlukAd, zorlukAciklama } from '../core/zorluk.js';
 import { OTO_SIKLIK, OTO_SAYI, YUVA_SAYI } from '../core/kayitlar.js';
 
 const tarih = iso => iso ? new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -53,6 +55,14 @@ export function pencere(UI) {
     ic = `<h3>💾 Hangi yuvaya kaydedilsin?</h3>${m.metin ? `<p>${esc(m.metin)}</p>` : ''}<div class="kyt-yuvalar">${Array.from({ length: YUVA_SAYI }, (_, i) => { const x = L.find(y => y.tur !== 'oto' && y.yuva === i + 1);
       return `<button class="kyt-y ${x ? 'dolu' : ''}" data-act="yuvaSec" data-v="${i + 1}"><span class="kyt-no">${i + 1}</span><span class="kyt-y-ad">${x ? `<b>${esc(x.ad)}</b><small>${esc(x.kulupAd || '')} · ${zaman(x.zaman)}</small>` : '<span class="dim">Boş yuva</span>'}</span></button>`; }).join('')}</div>
     <div class="row"><button class="btn" data-act="mdKapat">Vazgeç</button></div>`; }
+  else if (m.tip === 'ilkKayit') { const L = (m.liste || []).filter(x => x.tur !== 'oto' && x.yuva), sec = L.find(x => x.yuva === m.sec), dolu = L.length >= YUVA_SAYI;   // yeni kariyerin ilk kaydı: aynı on yuva, ayrı liste yok
+    const ne = x => new Date(x.zaman).toLocaleDateString(DILK.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+    ic = `<div class="ilk-k" data-ceviri="yok"><h3>${T('💾 Kariyerini kaydet', '💾 Save your career')}</h3><p>${dolu && !m.sec ? T(`${YUVA_SAYI} yuvanın hepsi dolu. Üstüne yazılacak kaydı seç ya da şimdilik kaydetme; hiçbir kayıt kendiliğinden silinmez.`, `All ${YUVA_SAYI} slots are full. Pick the save to overwrite, or skip for now; nothing is deleted on its own.`) : T('Kariyerine bir ad ver. Kaydet dediğinde hep bu yuva güncellenir.', 'Name your career. Save will always update this slot.')}</p>
+    ${m.hata ? `<p class="ilk-h" role="alert">⚠️ ${esc(m.hata)}</p>` : ''}
+    <label class="alan"><span>${T('Kayıt adı', 'Save name')}</span><input id="ilkAd" maxlength="48" value="${esc(m.deger || '')}" autocomplete="off" ${m.bekle ? 'disabled' : ''}></label>
+    <div class="kyt-yuvalar ilk" role="group" aria-label="${T('Kayıt yuvaları', 'Save slots')}">${Array.from({ length: YUVA_SAYI }, (_, i) => { const x = L.find(y => y.yuva === i + 1), on = m.sec === i + 1;
+      return `<button class="kyt-y ${x ? 'dolu' : ''} ${on ? 'y-on' : ''}" data-act="ilkSec" data-v="${i + 1}" aria-pressed="${on}" ${m.bekle ? 'disabled' : ''}><span class="kyt-no">${i + 1}</span><span class="kyt-y-ad">${x ? `<b>${esc(x.ad)}</b><small>${esc(x.kulupAd || '')} · ${ne(x)}</small>` : `<span class="dim">${T('Boş yuva', 'Empty slot')}</span>`}</span></button>`; }).join('')}</div></div>
+    <div class="row" data-ceviri="yok"><button class="btn pri" data-act="ilkKaydet" ${m.bekle || !m.sec ? 'disabled' : ''}>${m.bekle ? T('Kaydediliyor…', 'Saving…') : sec ? T('Üstüne yaz ve başla', 'Overwrite and start') : T('💾 Kaydet ve başla', '💾 Save and start')}</button><button class="btn" data-act="mdKapat" ${m.bekle ? 'disabled' : ''}>${T('Şimdilik kaydetme', 'Not now')}</button></div>`; }
   else if (m.tip === 'kaydetSor') ic = `<h3>Kaydedilmemiş ilerleme</h3><p>${esc(m.metin || 'Son kayıttan bu yana oynadıkların kaydedilmedi. Devam etmeden önce kaydetmek ister misin?')}</p>
     <div class="row"><button class="btn pri" data-act="mdKaydetDevam">${esc(m.kaydetYazi || '💾 Kaydet ve devam et')}</button><button class="btn" data-act="mdKaydetmeden">${esc(m.kaydetmedenYazi || 'Kaydetmeden devam et')}</button><button class="btn" data-act="mdKapat">Vazgeç</button></div>`;
   else if (m.tip === 'ayarSor') ic = `<h3>Değişiklikler kaydedilmedi</h3><p>Ayarlarda ${m.n} değişiklik yaptın. Kaydedelim mi?</p><div class="row"><button class="btn pri" data-act="aySorKaydet">✔ Kaydet</button><button class="btn" data-act="aySorAt">Kaydetmeden çık</button></div>`;
@@ -67,6 +77,9 @@ export function pencere(UI) {
     <div class="row merkez"><button class="btn" data-act="tamGeri" ${m.bekle ? 'disabled' : ''}>Satın alımı geri yükle</button><button class="btn" data-act="mdKapat">Daha sonra</button></div></div>`;
   else if (m.tip === 'puan') ic = `<h3>${esc(m.baslik)}</h3><p>${esc(m.metin)}</p><div class="row merkez"><button class="btn gold" data-act="puanVer">★ ${esc(m.evet)}</button><button class="btn" data-act="puanOneri">✉️ ${esc(m.oneri)}</button><button class="btn" data-act="puanSonra">${esc(m.sonra)}</button></div>`;
   else if (m.tip === 'muzakere') ic = m.html || '';
+  else if (m.tip === 'zorlukSor') ic = `<div data-ceviri="yok"><h3>🎚️ ${T('Zorluk', 'Difficulty')}</h3><p>${T('Rakipler de artık senin takımın gibi dinleniyor; maçlar öncekinden zor gelebilir. Gerçekçi mi, Rahat mı?', 'Opponents now rest just like your team, so matches may feel harder than before. Realistic or Relaxed?')}</p>
+    <div class="zr-l">${Object.keys(ZORLUK).map(v => `<button class="zr" data-act="zorlukSec" data-v="${v}"><b>${ZORLUK[v][0]} ${zorlukAd(v)}</b><small>${zorlukAciklama(v)}</small></button>`).join('')}</div>
+    <p class="dim">${T('Bu kariyer için geçerli. İstediğin zaman Ayarlar\'dan değiştirebilirsin.', 'This applies to this career. You can change it in Settings at any time.')}</p></div>`;
   else if (m.tip === 'bilgi') ic = `<h3>${esc(m.baslik)}</h3><p>${esc(m.metin)}</p><div class="row"><button class="btn pri" data-act="mdKapat">Tamam</button></div>`;
   return `<div class="kyt-perde" data-act="mdPerde"><div class="kyt-kutu pnl" role="dialog" aria-modal="true"><div class="bd">${ic}</div></div></div>`;
 }

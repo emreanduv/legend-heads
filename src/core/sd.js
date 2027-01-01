@@ -219,7 +219,9 @@ export function transferEt(D, o, alici, ucret, maas, bilgi = {}) {
   o.onceki = { kulup: satan?.id || null, durum: satan ? null : (o.durum || 'serbest'), sezon: D.sezon };   // nereden geldi (posta ve kariyer geçmişi için)
   o.kulup = alici.id; delete o.durum; o.altyapi = false;
   o.sozlesme = { bitis: D.sezon + sozlesmeYil(o.yas), maas };
-  defterYaz(o, ucret, D.sezon, o.sozlesme.bitis); o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
+  if (bilgi.hediye) { alici.butce += pesin; alici.alimSezon -= pesin; delete o.defter; }   // başkanın hediyesi: bonservis kulübün kasasına, giderine ve defterine yazılmaz
+  else defterYaz(o, ucret, D.sezon, o.sozlesme.bitis);
+  o.geldi = D.sezon;   // bonservis sözleşme süresine bölünerek amortize edilir
   o.deger = degerHesapla(o, alici.lig);
   numaraVer(D, alici, o);
   kurallariUygula(D, alici); if (satan) kurallariUygula(D, satan);

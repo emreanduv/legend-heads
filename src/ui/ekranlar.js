@@ -56,10 +56,12 @@ const mevkiEt = m => `<span class="mv g-${MEVKI[m].grup}">${m}</span>`;
 const yasYazi = o => `${o.yas}`;
 
 /* ---------- Beklenti: kulübün ligdeki güç sırasına göre ---------- */
+import { uyariSatiri } from '../core/sonUyari.js';
 export { sirala, beklenti } from '../core/beklenti.js';
 import { sirala, beklenti } from '../core/beklenti.js';
 import { macHavasi, havaTahmin } from '../core/hava.js';
 import * as RR from '../core/rakipRapor.js';
+import { zorlukSecimi } from './zorlukSecim.js';
 import * as OT_ from '../core/oturma.js';
 import * as MP from '../core/macPlani.js';
 import { MEVKI_EN } from './sozluk-en.js';
@@ -178,6 +180,7 @@ export function yeni(S, UI, ch = null) {
         if (UI.yeniMilli && !L.some(x => x.uy === UI.yeniMilli)) UI.yeniMilli = '';
         const en = DILK.en;
         return `<label class="alan"><span>${en ? '🌍 Also manage a national team' : '🌍 Milli takım da yönet'} <small class="dim">(${en ? `optional · your reputation ${it}` : `isteğe bağlı · itibarın ${it}`})</small></span><select id="yeniMilli"><option value="">${en ? 'No, club only' : 'Yok, yalnız kulüp'}</option>${L.map(x => `<option value="${x.uy}" ${UI.yeniMilli === x.uy ? 'selected' : ''}>${MT.ulkeBayrak(x.uy)} ${esc(MT.ulkeAd(x.uy))} (${en ? 'rank' : 'güç sırası'} ${x.sira}.)</option>`).join('')}</select><small class="dim">${en ? 'Stronger nations make offers as your reputation grows. You can also pick one later under Club → 🌍 National team.' : 'Daha güçlü ülkeler itibarın yükseldikçe teklif eder. Sonradan Kulüp → 🌍 Milli takım ekranından da seçebilirsin.'}</small></label>`; })()}
+      ${zorlukSecimi(UI)}
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
   }
   return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
@@ -259,6 +262,7 @@ export function genel(S, UI, sez = null) {
   const oyRow = (o, ek) => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td class="ad">${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td class="r">${ek(o)}</td></tr>`;
   const tb = rows => `<div class="tw"><table class="dar"><colgroup><col style="width:54px"><col><col style="width:34px"><col style="width:96px"></colgroup><tbody>${rows}</tbody></table></div>`;
   return `<div class="ph"><h2>${esc(k.ad)} · <g>Genel bakış</g></h2><span class="r"><span class="click" data-act="menajerAdi" title="Adını değiştir">Menajer: ${esc(S.kariyer.menajer)} ✏️</span> · ${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu</span></div>
+  ${uyariBandi(S)}
   ${sez ? hepsiPaneli(S) : ''}
   <div class="grid g3">
     ${sez ? sezonPaneli(S, UI, sez) : ''}
@@ -651,13 +655,15 @@ export function kulupler(S, UI) {
   return `<div class="ph"><h2>🛡️ Kulüpler · <g>${esc(D.ligler[lig].ad)}</g></h2><span class="r">${esc(D.ligler[lig].ulke)} · 20 kulüp</span></div>
    <div class="grid g3">${sira.map(x => { const k = D.kulupler[x.id]; return `<button class="pnl kkart ${S.kariyer && S.kariyer.kulup === x.id ? 'benim' : ''}" data-act="kulup" data-v="${x.id}"><div class="bd"><div class="row">${rozet(k)}<div class="kk-ad"><b>${esc(k.ad)}</b><div class="dim">${esc(k.sehir)} · ${k.stad.kapasite.toLocaleString('tr-TR')} kişilik</div></div></div><div class="row kk-alt">${yildizHtml(yildiz(x.g, YREF))}<span class="dim">${para(k.butce)}</span></div></div></button>`; }).join('')}</div>`;
 }
+/* ⚠️ son uyarı: Genel bakış ve kendi kulübünün sayfası */
+const uyariBandi = S => { const y = S.kariyer && uyariSatiri(S.kariyer); return y ? `<div class="son-uyari" data-ceviri="yok" role="status"><b>⚠️ ${TT('Son uyarı', 'Final warning')}</b> ${esc(y)}</div>` : ''; };
 export function kulup(S, id) {
   const D = S.D, k = D.kulupler[id], b = beklenti(D, id);
   if (k.hafif) return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div><div class="pnl"><div class="bd dim">Bu kulüp 2. ligde arka planda oynuyor. Üst lige çıkarsa kadrosu oluşur.</div></div>`;
   const O = k.oyuncular.map(x => D.oyuncular[x]);
   const yildizlar = [...O].sort((p, q) => q.ca - p.ca).slice(0, 6);
   return `<div class="okart-ust" style="${kartRenk(k)}">${rozet(k, true)}<div class="ad"><h2>${esc(k.ad)}</h2><div>${esc(D.ligler[k.lig].ad)} · ${esc(k.sehir)}</div></div></div>
-   <div class="grid g3">
+   ${S.kariyer?.kulup === id ? uyariBandi(S) : ''}<div class="grid g3">
     <div class="pnl"><div class="cap">Kulüp</div><div class="bd"><div class="kv"><div><span>Stat</span><b>${esc(k.stad.ad)}</b></div><div><span>Kapasite</span><b>${k.stad.kapasite.toLocaleString('tr-TR')}</b></div><div><span>Beklenti</span><b>${b[0]}</b></div><div><span>Transfer bütçesi</span><b>${para(k.butce)}</b></div><div><span>Güç</span><b>${yildizHtml(yildiz(kulupGucu(D, id), YREF))}</b></div></div>${(h => h ? hocaKv(h) : '')(S.kariyer && HC.hocaAl(D, S.kariyer, id))}
       <div class="row"><button class="btn" data-act="kadroAc" data-v="${id}">👕 Kadroyu aç</button><button class="btn" data-act="duzenle" data-v="${id}" title="Kulübün ve oyuncularının adlarını editörde değiştir">✏️ Adları düzenle</button>${S.kariyer && S.kariyer.kulup !== id ? `<button class="btn" data-act="mac" data-v="izle:${id}">👁 Maç izle</button>` : ''}</div></div></div>
     ${kulupSonMaclar(S, id)}<div class="pnl span2"><div class="cap">⭐ Öne çıkan oyuncular</div><div class="tw"><table><tbody>${yildizlar.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td>${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td>${yildizHtml(yildiz(o.ca, YREF))}</td><td class="r">${para(o.deger)}</td></tr>`).join('')}</tbody></table></div></div>
@@ -874,7 +880,7 @@ function hocaPanel(S, sm, rakip) {
 /* ---------- Rakip raporu (yardımcı antrenör) ---------- */
 const mvEt = m => `<span class="mv g-${MEVKI[m].grup}">${DILK.en ? MEVKI_EN[m] : m}</span>`;   // çeviri dışı panelde mevki kodu burada çevrilir
 function raporPaneli(S, sm, benT, rakT, rakip) {
-  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, kar.gun && kar.sezon?.tur === 'serbest' ? SZ.rakipKond(kar.sezon, rakip.id, sm.zaman) : 100); if (!R) return '';
+  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, SZ.rakipOrt(D, kar, rakip.id, rakT.ilk11, sm.zaman)); if (!R) return '';
   const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
   const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
   const T0 = RR.macTaktigi(kar, benT, null), al = kar.gun && !OT_.oturmaAl(kar, T0).kapali ? [OT_.oturmaPuan(kar, T0).top, OT_.toplamPuan(OT_.rakipOturma(D, rakip.id, rakT, { hocaGun: HC.hocaAl(D, kar, rakip.id)?.gun, gun: kar.gun }), rakT)] : null;
@@ -925,7 +931,7 @@ export function sezonSonuEkran(S, oz) {
       <div><span class="dim">⬆️ Çıkan</span> ${l.cikan.map(kulupAd).join(' ')}</div></div></div>`;
   const teklif = id => { const k = K(id), borc = (D.taksitler || []).filter(t => t.alici === id && t.sezon > D.sezon + 1).reduce((s, t) => s + t.tutar, 0); return `<button class="btn teklif sezon-dugme" data-act="sezonBitir" data-v="${id}">${rozet(k)}<span><b>${esc(k.ad)}</b><small>${esc(D.ligler[k.lig].ad)} · itibar ${k.itibar}</small>${borc ? `<small data-ceviri="yok">💳 ${TT(`Sonraki yazlara kalan taksit: ${para(borc)}`, `Instalments left for later summers: ${para(borc)}`)}</small>` : ''}</span></button>`; };
   return `<div class="ph"><h2>🏁 Sezon sonu · <g>${oz.sezon}</g></h2><span class="r">Menajer itibarı ${oz.itibar}</span></div>
-  <div class="pnl span2 ss-ozet ${oz.kovuldu ? 'kotu' : b.sira === 1 ? 'iyi' : ''}"><div class="bd">
+  <div class="pnl span2 ss-ozet ${oz.kovuldu || oz.uyari ? 'kotu' : b.sira === 1 ? 'iyi' : ''}"><div class="bd">
     ${oz.milliYalniz && S.kariyer.milli ? `<div class="ss-buyuk"><span class="bayrak" style="font-size:calc(54px*var(--yazi-b))">${MT.ulkeBayrak(S.kariyer.milli.uy)}</span><div><div class="ss-sira" style="font-size:calc(26px*var(--yazi-b))">${esc(MT.ulkeAd(S.kariyer.milli.uy))}</div><div class="dim">federasyon güveni ${S.kariyer.milli.guven} · ${S.kariyer.milli.maclar.filter(x => x.s).length} maç${S.kariyer.milli.gecmis.length ? ' · ' + esc(S.kariyer.milli.gecmis.at(-1).ad + ': ' + S.kariyer.milli.gecmis.at(-1).sonuc) : ''}</div></div></div>` : `<div class="ss-buyuk">${rozet(K(b.kulup), true)}<div><div class="ss-sira">${b.sira}.</div><div class="dim">${esc(D.ligler[b.lig].ad)} · ${b.puan} puan · beklenti ${b.beklenti}.</div></div></div>`}
     <p class="ss-karar">${esc(oz.karar)}</p>
     ${oz.teklifler.length ? `<div class="dim" style="margin:6px 0">${oz.kovuldu ? 'Seni isteyen kulüpler:' : 'Gelen iş teklifleri:'}</div><div class="ss-teklif">${oz.teklifler.map(teklif).join('')}</div>` : ''}
