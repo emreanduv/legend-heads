@@ -870,7 +870,7 @@ function hocaPanel(S, sm, rakip) {
 /* ---------- Rakip raporu (yardımcı antrenör) ---------- */
 const mvEt = m => `<span class="mv g-${MEVKI[m].grup}">${DILK.en ? MEVKI_EN[m] : m}</span>`;   // çeviri dışı panelde mevki kodu burada çevrilir
 function raporPaneli(S, sm, benT, rakT, rakip) {
-  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, kar.gun && kar.sezon?.tur === 'serbest' ? SZ.rakipKond(kar.sezon, rakip.id, sm.zaman) : 100); if (!R) return '';
+  const D = S.D, kar = S.kariyer, fark = kulupGucu(D, rakip.id, true) - kulupGucu(D, kar.kulup, true), R = RR.rakipRapor(D, kar, RR.karsilikVar(kar, sm.id) ? { ...benT, ...kar.karsilik.once } : benT, rakT, fark, Math.round(rakT.ilk11.reduce((t, id) => t + (D.oyuncular[id]?.kondisyon ?? 100), 0) / Math.max(1, rakT.ilk11.length))); if (!R) return '';
   const o = id => D.oyuncular[id], v = RR.karsilikVar(kar, sm.id), y = b => TT(RR.YAN[b][0], RR.YAN[b][1]);
   const yer = b => b === 1 ? TT('Orta', 'Centre') : TT(`${RR.YAN[b][0][0].toUpperCase()}${RR.YAN[b][0].slice(1)} kanat`, `${RR.YAN[b][1][0].toUpperCase()}${RR.YAN[b][1].slice(1)} flank`);
   const T0 = RR.macTaktigi(kar, benT, null), al = kar.gun && !OT_.oturmaAl(kar, T0).kapali ? [OT_.oturmaPuan(kar, T0).top, OT_.toplamPuan(OT_.rakipOturma(D, rakip.id, rakT, { hocaGun: HC.hocaAl(D, kar, rakip.id)?.gun, gun: kar.gun }), rakT)] : null;

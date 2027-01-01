@@ -9,8 +9,10 @@
 - Yeni kariyer kurulunca ilk iş kayıt ekranı açılır: ad hazır gelir, ilk boş yuva seçilidir. On yuva ve üç otomatik kayıt düzeni aynı.
 - Açık kariyerinde kaydedilmemiş ilerleme varken yeni kariyer kurarsan önce sorulur.
 - Uzun pencerelerde onay ve Vazgeç düğmeleri altta sabit durur.
+- Rakipler artık senin oyuncularınla aynı kuralla yorulup toparlanıyor. Eskiden milli maçtan dönen rakip oyuncular aylarca yorgun kalıyordu; bu düzeldi.
 
 Bilinenler:
+- Oyun eskisinden zor: rakipler sahaya dinlenmiş çıkıyor, aynı kadroyla daha az puan toplayabilirsin. Kadronu dinlendirerek kullanmak artık daha önemli.
 - Oyuncuların yetenek puanı ve değeri değişmedi; aynı kadroyla sezon sonucun eskisinden farklı olabilir.
 
 ## English
@@ -22,6 +24,8 @@ Bilinenler:
 - When you set up a new career, the save screen opens first: the name is filled in and the first empty slot is selected. The ten slots and three autosaves work as before.
 - If your current career has unsaved progress, the game asks before a new career replaces it.
 - In long windows the confirm and Cancel buttons stay fixed at the bottom.
+- Rivals now tire and recover by the same rule as your players. Opponents used to stay tired for months after international matches; this is fixed.
 
 Known issues:
+- The game is harder than before: opponents arrive rested, so the same squad may collect fewer points. Rotating your players matters more now.
 - Player ability and value have not changed; with the same squad your season may turn out differently than before.
