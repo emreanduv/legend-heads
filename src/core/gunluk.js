@@ -31,7 +31,8 @@ import { gelisimHaftalik, gelisimRaporu, progAl, YOGUN } from './gelisim.js';
 import { takipHaftalik } from './takip.js';
 import { beklenti } from './beklenti.js';
 import { ekipDegerlendir, kondEk, riskCarpani } from './ekip.js';
-import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol } from './is.js';
+import { issizDurum, basvuruIsle, bosIsleriTazele, gorevdenAlinmaKontrol, uyariTazele } from './is.js';
+import { sonUyari, uyariMektubu } from './sonUyari.js';
 import { milliIlerle } from './milli.js';
 import * as MT from './millitakim.js';
 import { pencereIsle } from './pencere.js';
@@ -287,11 +288,12 @@ function haftalik(S, posta) {
   // haftanın haberleri
   const hh = (kar.haberler || []).filter(h => h.gun > gunEkle(g, -8) && h.onem >= 2).slice(0, 5);
   if (hh.length) posta({ kat: 'haber', onem: 0, baslik: T('Haftanın öne çıkan haberleri', 'Top stories of the week'), metin: hh.map(h => `• ${h.baslik}`).join('\n'), eylem: { act: 'nav', v: 'haberler', etiket: T('📰 Haberler', '📰 News') } });
-  // yönetim son uyarısı
+  // yönetimin güveni azalıyor: son uyarı değildir (o sonUyari.js'te), yalnız bilgi mektubu
   const I = kar.iliski;
-  if (I.guven < 22 && kar.hd.uyari !== sz.sezon) {
+  uyariTazele(S, posta);
+  if (I.guven < 22 && !sonUyari(kar) && kar.hd.uyari !== sz.sezon) {
     kar.hd.uyari = sz.sezon;
-    posta({ kat: 'yonetim', onem: 2, baslik: T('Yönetimden uyarı', 'Warning from the board'), metin: T(`Sayın ${kar.menajer},\n\nSon haftalardaki sonuçlar yönetim kurulunu ciddi biçimde rahatsız ediyor. Güvenimiz azalıyor. Önümüzdeki maçlarda gidişatı düzeltmeniz bekleniyor; aksi hâlde sezon sonunda yollarımızı ayırmak zorunda kalabiliriz.`, `Dear ${kar.menajer},\n\nRecent results have seriously troubled the board. Our confidence is falling. We expect you to turn things around in the coming matches; otherwise we may have to part ways at the end of the season.`) });
+    posta({ kat: 'yonetim', onem: 2, baslik: T('Yönetimin güveni azalıyor', 'The board is losing confidence'), metin: T(`Sayın ${kar.menajer},\n\nSon haftalardaki sonuçlar yönetim kurulunu ciddi biçimde rahatsız ediyor. Güvenimiz azalıyor. Önümüzdeki maçlarda gidişatı düzeltmeniz bekleniyor; aksi hâlde size son uyarıyı vermek zorunda kalabiliriz.`, `Dear ${kar.menajer},\n\nRecent results have seriously troubled the board. Our confidence is falling. We expect you to turn things around in the coming matches; otherwise we may have to give you a final warning.`) });
   }
 }
 
@@ -300,7 +302,7 @@ function aylik(S, posta) {
   if (!SZ.siradaki(sz)) return;
   { const gr = gelisimRaporu(D, kar, kar.gun); if (gr) posta(gr); }
   if (sz.tur === 'serbest') {
-    const kov = gorevdenAlinmaKontrol(S);                       // yönetimin sabrı tükendiyse sezon ortasında görevden alma
+    const kov = gorevdenAlinmaKontrol(S, posta);                       // yönetimin sabrı tükendiyse sezon ortasında görevden alma
     if (kov) { posta({ kat: 'yonetim', onem: 2, baslik: T('Görevden alındın', 'You have been sacked'), metin: T(`Başkan ve yönetim kurulu yollarımızı ayırma kararı aldı.\n\n${kov}\n\nİş merkezinden boş kulüplere başvurabilirsin; dünya akmaya devam ediyor.`, `The chairman and the board have decided to part ways with you.\n\n${kov}\n\nYou can apply for vacant jobs from the job centre; the world keeps turning.`), eylem: { act: 'nav', v: 'isler', etiket: T('💼 İş merkezi', '💼 Job centre') } }); return; }
     ekipDegerlendir(S, 'ay', { posta });                        // ağır sorun varsa yönetim sezon içinde de müdahale eder
     bosIsleriTazele(S);
@@ -398,10 +400,7 @@ export function yeniSezonTakvim(S, oz, tr) {
   const I = iliskiHazirla(kar, D);
   I.guven = clamp(Math.round(45 + (oz.benim.beklenti - oz.benim.sira) * 3 + (oz.benimKupa?.length ? 8 : 0) + (oz.kovuldu ? 15 : 0)), 35, 85);
   I.taraftar = clamp(Math.round(I.taraftar * 0.5 + 30), 30, 80);
-  if (oz.uyari && kar.gecmis?.[0]?.kid === kar.kulup && kar.gecmis[0].uyari) { const b = sz.beklenti?.[kar.kulup], n = sz.kulupler?.length || 18, en = Math.min(n, (b || 1) + 4);   // uyarıdan sonraki yeni hedef
-    if (b) postaEkle(kar, { gun: kar.gun, kat: 'yonetim', onem: 2, anahtar: `uyari-${sz.yil}`, baslik: T('⚠️ Yönetimin uyarısı ve yeni hedef', '⚠️ A warning from the board and a new target'),
-      metin: T(`Hocam, geçen sezon beklentinin çok gerisinde kaldık. Kazandığın kupalar sana bir sezon daha kazandırdı.\n\n• Yeni hedef: ${b}. sıra\n• Koltuğun için en az: ${en}. sıra ya da bir kupa\n\nBunun altında kalırsak ya da küme düşersek yollarımızı ayıracağız.`,
-        `Boss, last season we finished far below expectations. The trophies you have won have earned you one more season.\n\n• New target: position ${b}\n• Minimum to keep your job: position ${en}, or a trophy\n\nIf we finish below that or go down, we will part ways.`) }); }
+  if (sonUyari(kar)) postaEkle(kar, uyariMektubu(kar));   // yanıt ister: okunmadan gün ilerlemez
   kar.basinIddia = null; kar.soz = {};
   for (const id of D.kulupler[kar.kulup].oyuncular) { (kar.kond ||= {})[id] = 100; if (D.oyuncular[id]) D.oyuncular[id].kondisyon = 100; }
   const ctx = { D, sz, kar, gun: kar.gun };
