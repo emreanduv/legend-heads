@@ -125,6 +125,7 @@ import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
+import { dosyaVer, dosyaSozu } from './ui/dosyaVer.js';
 import { macHavasi } from './core/hava.js';
 import { progYaz, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './core/gelisim.js';
 
@@ -483,7 +484,9 @@ const SONRA = {
     tost('🔄 Kariyer baştan başladı');
   },
 };
-function dosyaIndir(blob, ad) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+/* dosyayı dışarı ver; oyuncuya yalnız gerçek sonuç söylenir */
+const paketAdi = p => (p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket';
+async function disariVer(yap, ne) { let d; try { const [blob, ad] = await yap(); d = await dosyaVer(blob, ad); } catch (e) { console.error(e); d = 'olmadi'; } if (['olmadi', 'eski'].includes(d)) { UI.modal = { tip: 'bilgi', baslik: TT('Dosya kaydedilemedi', 'File not saved'), metin: dosyaSozu(d, ne) }; render(); } else tost(dosyaSozu(d, ne)); }
 /* kondisyon kalıcı: kayıttaki değerler dünyaya işlenir */
 /* kart cezaları: önce bu maçta cezalı olanlar cezayı çeker, sonra yeni kartlar işlenir (kırmızı 1, direkt kırmızı 2 maç; TFF'de 4, diğer liglerde 5 sarı 1 maç) */
 function kartIsle(D, sonuc, benIdx, fikstur, kul) {
@@ -1065,7 +1068,7 @@ const EYLEM = {
   kytYukle: v => kaydetSorVe(() => { UI.modal = null; yuvaYukle(v); }),
   kytSil: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'onay', baslik: 'Kayıt silinsin mi?', metin: `“${m?.ad || ''}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`, tamam: 'Sil', tehlike: true, is: 'sil', id: v }; render(); },
   kytAdlandir: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'ad', baslik: 'Kaydın adını değiştir', deger: m?.ad || '', tamam: 'Değiştir', is: 'adlandir', id: v }; render(); },
-  kytDisa: async v => { const y = await KY.yuvaOku(v); if (!y) return; dosyaIndir(await KY.dosyaYap(y), KY.dosyaAdi(y.meta)); tost('⤓ Kayıt dosyası indirildi'); },
+  kytDisa: v => disariVer(async () => { const y = await KY.yuvaOku(v); if (!y) throw new Error('kayıt okunamadı'); return [await KY.dosyaYap(y), KY.dosyaAdi(y.meta)]; }, ['Kayıt dosyası', 'Save file']),
   otoSiklik: v => { if (!S.kariyer) return; S.kariyer.ayar = { ...S.kariyer.ayar, oto: v }; kariyerYaz(S.kariyer); render(); },
   yenidenBaslat: () => { if (!S.kariyer) return; UI.modal = { tip: 'onay', baslik: 'Kariyer yeniden başlasın mı?', metin: `${S.D.kulupler[S.kariyer.kulup].ad} ile aynı modda, sezonun başından yeni bir kariyer açılır. Kayıtlı oyunların silinmez.`, tamam: 'Yeniden başlat', is: 'yeniden' }; render(); },
   yeniOyun: () => kaydetSorVe(() => { UI.modal = null; SONRA.yeniOyun(); }),
@@ -1377,10 +1380,10 @@ const EYLEM = {
   pkAcKapa: v => { PK.paketAcKapa(+v); render(); },
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
   pkKmIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; const m = PK.kmPaketi(p, S.D);   // G17: Kaptan Mecit'in okuduğu biçim
-    try { navigator.clipboard?.writeText(m); } catch {}
-    dosyaIndir(new Blob([m], { type: 'text/plain' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.kmpaket.txt`); tost('KM paketi kopyalandı ve indirildi · Kaptan Mecit → Düzenle → Paket al'); },
+    const kopya = Promise.resolve().then(() => navigator.clipboard.writeText(m)).then(() => true, () => false);
+    disariVer(async () => [new Blob([m], { type: 'text/plain' }), paketAdi(p) + '.kmpaket.txt'], ['KM paketi', 'KM pack']).then(async () => { if (await kopya) tost(TT('Paket metni kopyalandı · Kaptan Mecit → Düzenle → Paket al', 'Pack text copied · Kaptan Mecit → Edit → Import pack')); }); },
   edKmAl: () => { const m = document.getElementById('edKmMetin')?.value || ''; if (!m.trim()) { tost('Önce Kaptan Mecit paket metnini yapıştır'); return; } kmPaketiEkle(m); },
-  pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
+  pkIndir: v => { const p = PK.paketleriOku()[+v]; if (p) disariVer(async () => [new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), paketAdi(p) + '.cbmpaket.json'], ['Paket dosyası', 'Pack file']); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
   dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (ilk) setTimeout(kesintiSor, 900); if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
   gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); setTimeout(kesintiSor, 900); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
