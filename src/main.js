@@ -125,7 +125,7 @@ import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
-import { dosyaVer, dosyaSozu } from './ui/dosyaVer.js';
+import { dosyaVer, dosyaSozu, paylasVar } from './ui/dosyaVer.js';
 import { macHavasi } from './core/hava.js';
 import { progYaz, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './core/gelisim.js';
 
@@ -486,7 +486,11 @@ const SONRA = {
 };
 /* dosyayı dışarı ver; oyuncuya yalnız gerçek sonuç söylenir */
 const paketAdi = p => (p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket';
-async function disariVer(yap, ne) { let d; try { const [blob, ad] = await yap(); d = await dosyaVer(blob, ad); } catch (e) { console.error(e); d = 'olmadi'; } if (['olmadi', 'eski'].includes(d)) { UI.modal = { tip: 'bilgi', baslik: TT('Dosya kaydedilemedi', 'File not saved'), metin: dosyaSozu(d, ne) }; render(); } else tost(dosyaSozu(d, ne)); }
+/* iPhone, iPad, Mac: dosya önce hazırlanır, pencere düğmeye dokununca açılır */
+function dosyaHazir(blob, ad, ne) { UI.dosyaHazir = { blob, ad, ne }; const mb = (blob.size / 1048576).toLocaleString(DILK.en ? 'en-GB' : 'tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  UI.modal = { tip: 'onay', is: 'dosyaKaydet', baslik: TT(ne[0] + ' hazır', ne[1] + ' ready'), metin: TT(`${ad} (${mb} MB). Kaydet: yerini seç, dosya oraya yazılsın. Paylaş: AirDrop ile ya da başka uygulamayla gönder.`, `${ad} (${mb} MB). Save: choose where to keep it. Share: send it with AirDrop or another app.`), tamam: TT('⤓ Kaydet', '⤓ Save'), diger: 'dosyaPaylas', digerYazi: TT('Paylaş', 'Share') }; render(); }
+async function disariVer(yap, ne) { let d; try { const [blob, ad] = await yap(); if (paylasVar()) { dosyaHazir(blob, ad, ne); return; } d = await dosyaVer(blob, ad); } catch (e) { console.error(e); d = 'olmadi'; } dosyaSonuc(d, ne); }
+function dosyaSonuc(d, ne) { if (['olmadi', 'eski', 'belirsiz'].includes(d)) { UI.modal = { tip: 'bilgi', baslik: d === 'belirsiz' ? TT('Gönderildiği doğrulanamadı', 'Could not confirm it was sent') : TT('Dosya kaydedilemedi', 'File not saved'), metin: dosyaSozu(d, ne) }; render(); } else tost(dosyaSozu(d, ne)); }
 /* kondisyon kalıcı: kayıttaki değerler dünyaya işlenir */
 /* kart cezaları: önce bu maçta cezalı olanlar cezayı çeker, sonra yeni kartlar işlenir (kırmızı 1, direkt kırmızı 2 maç; TFF'de 4, diğer liglerde 5 sarı 1 maç) */
 function kartIsle(D, sonuc, benIdx, fikstur, kul) {
@@ -1079,7 +1083,7 @@ const EYLEM = {
     const x = m.liste.find(y => y.tur !== 'oto' && y.yuva === m.sec); if (!x) { ilkYaz(m); return; }
     UI.modal = { tip: 'onay', is: 'ilkUstune', geri: m, baslik: TT(`${m.sec}. yuvanın üstüne yazılsın mı?`, `Overwrite slot ${m.sec}?`), metin: TT(`“${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('tr-TR')}) kaydının yerine yeni kariyerin yazılacak. Eski kayıt geri gelmez.`, `Your new career will replace “${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('en-GB')}). The old save cannot be recovered.`), tamam: TT('Üstüne yaz', 'Overwrite'), tehlike: true }; render(); },
   mdKapat: () => { const m = UI.modal; if (m?.tip === 'zorlukSor') return; if (m?.bekle && m.tip === 'ilkKayit') return; if (m?.boyle) kopukKopya = null; UI.sonraKayit = null; UI.modal = m?.geri || null; render(); },
-  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else render(); },
+  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'dosyaPaylas') { const h = UI.dosyaHazir; UI.dosyaHazir = null; render(); if (h) dosyaSonuc(await dosyaVer(h.blob, h.ad, 'paylas'), h.ne); return; } if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else render(); },
   bulutElle: () => bulutKontrol(true).catch(() => {}),
   mdPerde: () => {},
   mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); else if (UI.modal?.tip === 'yuvaSec') UI.sonraKayit = m.sonra; },   // on yuva dolu: yuva seçilip kaydedilince kaldığı yerden sürer
@@ -1094,6 +1098,7 @@ const EYLEM = {
   },
   mdOnay: async () => {
     const m = UI.modal; UI.modal = null;
+    if (m.is === 'dosyaKaydet') { const h = UI.dosyaHazir; UI.dosyaHazir = null; render(); if (h) dosyaSonuc(await dosyaVer(h.blob, h.ad), h.ne); return; }
     if (m.is === 'ilkUstune') { await ilkYaz(m.geri); return; }
     if (m.is === 'ustune') { UI.modal = { tip: 'ad', baslik: TT(`${m.yuva}. yuvaya kaydet`, `Save to slot ${m.yuva}`), deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli', yuva: m.yuva }; render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); return; }
     if (m.is === 'fazlaSil') { const sl = S.kariyer?.slot?.id; for (const x of (UI.kayitlar || []).filter(x => x.tur !== 'oto' && x.fazla)) { await KY.yuvaSil(x.id); if (sl === x.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } } await listeTazele(); tost(TT('🗑 Fazla kayıtlar silindi', '🗑 Extra saves deleted')); render(); return; }

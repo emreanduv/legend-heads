@@ -250,7 +250,7 @@ details.havuz>summary{cursor:pointer;font-weight:800;padding:10px 12px;border-to
 .kyt-is .btn{padding:5px 10px;margin-left:4px}
 .kyt-rozet{display:inline-block;font-size:max(11px,calc(11px*var(--yazi)));font-weight:900;background:var(--green-z);color:#fff;border-radius:8px;padding:0 6px;vertical-align:1px}
 .kyt-rozet.oto{background:var(--navy-z)}
-.kyt-uyari{color:var(--red);font-weight:800}
+.kyt-kirli{color:var(--red);font-weight:800}
 .kyt-ayar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line)}
 .kyt-not{margin:6px 4px 18px}
 .kyt-perde{position:fixed;inset:0;background:#0b1514b8;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
