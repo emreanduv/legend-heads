@@ -39,5 +39,6 @@ export const kalktiMektubu = kar => ({ gun: kar.gun, kat: 'yonetim', onem: 1, ba
 /* kulüp ekranlarındaki satır */
 export function uyariSatiri(kar) {
   const w = sonUyari(kar); if (!w) return ''; const k = kalanMac(kar, w);
-  return `${nedenYazi(w)} ${T(`Koltuğun için en az ${enAzSira(kar, w)}. sıra gerekiyor.`, `You need at least ${SR(enAzSira(kar, w))} to keep your job.`)}${w.tur === 'ara' ? ' ' + (k ? T(`Kalan süre: ${k} lig maçı.`, `Time left: ${k} league ${k === 1 ? 'match' : 'matches'}.`) : T('Süre doldu.', 'Your time is up.')) : ''}`;
+  const neden = w.tur === 'ara' ? T(`Uyarı geldiğinde ${w.sira}. sıradaydık; beklenti ${w.bek}. sıraydı.`, `We were ${SR(w.sira)} when the warning came; the target was ${SR(w.bek)}.`) : nedenYazi(w);   // mektup o günü, bu satır sonrasını anlatır
+  return `${neden} ${T(`Koltuğun için en az ${enAzSira(kar, w)}. sıra gerekiyor.`, `You need at least ${SR(enAzSira(kar, w))} to keep your job.`)}${w.tur === 'ara' ? ' ' + (k ? T(`Kalan süre: ${k} lig maçı.`, `Time left: ${k} league ${k === 1 ? 'match' : 'matches'}.`) : T('Süre doldu.', 'Your time is up.')) : ''}`;
 }

@@ -10,11 +10,11 @@
 - Açık kariyerinde kaydedilmemiş ilerleme varken yeni kariyer kurarsan önce sorulur.
 - Uzun pencerelerde onay ve Vazgeç düğmeleri altta sabit durur.
 - Rakipler artık senin oyuncularınla aynı kuralla yorulup toparlanıyor. Eskiden milli maçtan dönen rakip oyuncular aylarca yorgun kalıyordu; bu düzeldi.
-- Yeni "Zorluk" seçimi: Gerçekçi'de rakipler de senin oyuncuların gibi dinlenir. Rahat, eski hesabı korur: rakipler sık maç oynayınca ve milli maçlardan sonra yorgun kalır. Başka hiçbir şey değişmez.
+- Yeni "Zorluk" seçimi: Gerçekçi'de rakipler de senin oyuncuların gibi dinlenir. Rahat'ta rakiplerin dinlenmesi bugünkü oyundaki gibi sürer: sık maç oynayınca ve milli maçlardan sonra yorgun kalırlar. Başka hiçbir şey değişmez.
 - Süren kariyerinde seçimi oyun bir kez sorar; cevap verene kadar zorluk değişmez. Sonra Ayarlar'dan değiştirebilirsin.
 
 Bilinenler:
-- Gerçekçi'de oyun eskisinden belirgin biçimde zor: rakipler sahaya dinlenmiş çıkıyor, aynı kadroyla daha az puan toplarsın. Kadronu dinlendirerek kullanmak artık daha önemli. Rahat'ı seçersen rakiplerin dinlenmesi bugünkü oyundaki gibi sürer.
+- Rakipler de artık senin takımın gibi dinleniyor; maçlar öncekinden zor gelebilir. Kadronu dinlendirerek kullanmak artık daha önemli. Rahat'ı seçersen rakiplerin dinlenmesi bugünkü oyundaki gibi sürer.
 - Oyuncuların yetenek puanı ve değeri değişmedi; aynı kadroyla sezon sonucun eskisinden farklı olabilir.
 
 ## English
@@ -27,9 +27,9 @@ Bilinenler:
 - If your current career has unsaved progress, the game asks before a new career replaces it.
 - In long windows the confirm and Cancel buttons stay fixed at the bottom.
 - Rivals now tire and recover by the same rule as your players. Opponents used to stay tired for months after international matches; this is fixed.
-- New "Difficulty" choice: on Realistic, opponents rest just like your players. Relaxed keeps the old calculation: opponents stay tired in busy weeks and after international matches. Nothing else changes.
+- New "Difficulty" choice: on Realistic, opponents rest just like your players. On Relaxed, opponents keep resting the way they do in the current game: they stay tired in busy weeks and after international matches. Nothing else changes.
 - In a career already under way the game asks you once; the difficulty does not change until you answer. You can switch later in Settings.
 
 Known issues:
-- On Realistic the game is clearly harder than before: opponents arrive rested, so the same squad will collect fewer points. Rotating your players matters more now. If you choose Relaxed, opponents keep resting the way they do in the current game.
+- Opponents now rest just like your team, so matches may feel harder than before. Rotating your players matters more now. If you choose Relaxed, opponents keep resting the way they do in the current game.
 - Player ability and value have not changed; with the same squad your season may turn out differently than before.

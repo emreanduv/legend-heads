@@ -846,7 +846,7 @@ export function render() {
   const ai = app.querySelector('#kytAd'); if (ai && document.activeElement !== ai) { ai.focus(); ai.select(); }
   if (UI.pstKaydir) { UI.pstKaydir = false; const ok = app.querySelector('.pst-oku'), sat = app.querySelector('.pst.me');   // telefonda açılan mesaja kaydır
     const tw = sat?.closest('.tw'); if (tw && tw.scrollHeight > tw.clientHeight) tw.scrollTop = Math.max(0, sat.offsetTop - tw.clientHeight / 2);
-    if (ok && innerWidth < 900) ok.scrollIntoView({ block: 'start', inline: 'nearest' }); }
+    if (ok && innerWidth < 900) { const git_ = () => ok.isConnected && ok.scrollIntoView({ block: 'start', inline: 'nearest' }); git_(); requestAnimationFrame(git_); } }   // İngilizcede yazılar çizimden sonra çevrilir, boy değişir: bir kare sonra yeniden
 }
 let tlSol = 0;
 function cubukOk(tl = app.querySelector('.cb-sol')) {            // üst çubukta kayacak yer kaldıysa o yanda ‹ › işareti çıkar
@@ -917,7 +917,7 @@ function ilerleGun(hedef) {
     if (dur === 'sezonsonu') { if (sz.tur === 'serbest' && sz.v >= 2) git('sezonsonu'); else { UI.bildirim = 'Sezon tamamlandı. Son puan durumu burada.'; git('lig'); } return; }
     if (dur === 'bekle') { UI.bildirim = `Gerçek dünyada ${SZ.gercekSonHafta(sz) + 1}. hafta henüz oynanmadı. O hafta bitince maçın açılır; bu arada kadronu ve taktiğini hazırlayabilirsin.`; git('genel'); return; }
     if (dur === 'mac') { const sm = SZ.siradaki(sz); UI.bildirim = hepsi && n ? TT(`🧑‍🏫 Yardımcın ${n} günü yönetti${okunmamis(kar) ? ` · ${okunmamis(kar)} okunmamış mesaj gelen kutusunda` : ''}`, `🧑‍🏫 Your assistant ran things for ${n} ${n === 1 ? 'day' : 'days'}${okunmamis(kar) ? ` · ${okunmamis(kar)} unread in your inbox` : ''}`) : null; if (basinBen(sm) && !basinYapildiMi(kar, sm.id, 'once')) basinAc(sm, 'once'); else git('maconu'); return; }
-    if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
+    if (dur === 'posta') { const p = zorunluBekleyen(kar)[0] || (hedef === 'mac' ? yeniler.filter(x => x.onem >= 2).sort((a, b) => b.onem - a.onem)[0] : okunmamisSira(kar)[0]) || yeniler[0]; UI.postaSec = p.id; UI.pstKaydir = true; UI.postaFiltre = ''; okundu(kar, p.id); kariyerYaz(kar); git('posta', null, UI.ekran !== 'posta'); return; }
     render();
   } finally { ilerliyor = false; }
 }
@@ -1411,8 +1411,8 @@ const EYLEM = {
     OTO.son = Date.now(); OTO.hazir = true; OTO.elle = false;
     const z = zorunluBekleyen(S.kariyer)[0];
     if (z) {                                                     // yanıt bekleyen mesaj: seçim yapılmadan ilerlenmez
-      if (UI.ekran === 'posta' && UI.postaSec === z.id) { tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
-      UI.postaSec = z.id; UI.postaFiltre = ''; okundu(S.kariyer, z.id); kariyerYaz(S.kariyer); git('posta', null, UI.ekran !== 'posta'); tost(TT('❗ Bu mesaj yanıt bekliyor', '❗ This message needs a reply')); return;
+      if (UI.ekran === 'posta' && UI.postaSec === z.id) { UI.pstKaydir = true; render(); tost(TT('❗ Önce bu mesaja yanıt ver', '❗ Reply to this message first')); return; }
+      UI.postaSec = z.id; UI.pstKaydir = true; UI.postaFiltre = ''; okundu(S.kariyer, z.id); kariyerYaz(S.kariyer); git('posta', null, UI.ekran !== 'posta'); tost(TT('❗ Bu mesaj yanıt bekliyor', '❗ This message needs a reply')); return;
     }
     if (!S.kariyer?.ayar?.hepsi && siradakiMesaj()) return;   // iş yardımcıdaysa mesajlar gelen kutusunda bekler, yalnız karar isteyen durdurur
     const kar = S.kariyer, d = kar?.sezon && !kar.issiz && !kar.emekli ? gunDurumu(S) : null;

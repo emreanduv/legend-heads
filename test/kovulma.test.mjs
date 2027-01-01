@@ -4,7 +4,7 @@ import { dunyaUret, kulupGucu } from '../src/core/dunya.js';
 import * as SZ from '../src/core/sezon.js';
 import { sezonSonu, yeniSezon, basariKredisi, krediVar, uyarili } from '../src/core/kariyer.js';
 import { gorevdenAlinmaKontrol, uyariTazele, istifaEt } from '../src/core/is.js';
-import { sonUyari, uyariKoy, uyariMektubu, enAzSira, kalanMac, SURE } from '../src/core/sonUyari.js';
+import { sonUyari, uyariKoy, uyariMektubu, enAzSira, kalanMac, uyariSatiri, SURE } from '../src/core/sonUyari.js';
 import { postaEkle, zorunluBekleyen, hepsiOkundu, cevapla } from '../src/core/posta.js';
 import { yeniSezonTakvim } from '../src/core/gunluk.js';
 import { altLigKur } from '../src/core/altlig.js';
@@ -34,7 +34,7 @@ const orta = (x, h) => { const D = structuredClone(D0), sz = structuredClone(sz0
   assert.equal(gorevdenAlinmaKontrol(S, po), null, 'ilkinde kovulmaz'); assert.ok(!kar.issiz); assert.equal(sonUyari(kar).tur, 'ara'); assert.equal(P.length, 1); assert.equal(kalanMac(kar), SURE);
   // mektup okunup onaylanmadan gün ilerlemez; "hepsini okundu say" yetmez
   assert.equal(zorunluBekleyen(kar).length, 1); hepsiOkundu(kar); assert.equal(zorunluBekleyen(kar).length, 1); cevapla(kar, p => p.eylem?.act === 'uyariOkudum'); assert.equal(zorunluBekleyen(kar).length, 0);
-  S.oyna(15 + SURE - 1); assert.equal(kalanMac(kar), 1); assert.equal(gorevdenAlinmaKontrol(S, po), null, '5 maçta kovulmaz'); assert.equal(P.length, 1, 'ikinci mektup yok');
+  S.oyna(15 + SURE - 1); assert.equal(kalanMac(kar), 1); assert.equal(gorevdenAlinmaKontrol(S, po), null, '5 maçta kovulmaz'); assert.equal(P.length, 1, 'ikinci mektup yok'); assert.match(uyariSatiri(kar), /^Uyarı geldiğinde \d+\. sıradaydık/); assert.match(P[0].metin, /Ligde \d+\. sıradayız/);
   S.oyna(15 + SURE); assert.ok(gorevdenAlinmaKontrol(S, po), '6 maç sonra kovulur'); assert.equal(kar.issiz.neden, 'kovuldu'); assert.ok(!kar.sonUyari); }
 { const S = orta([g(1), g(2)], 15), kar = S.kariyer; gorevdenAlinmaKontrol(S, m => postaEkle(kar, m)); assert.ok(!uyariTazele(S)); S.oyna(34, true); assert.ok(uyariTazele(S, m => postaEkle(kar, m)), 'sıra düzelince kalkar'); assert.ok(!kar.sonUyari && !zorunluBekleyen(kar).length); }
 { const S = orta(samps, 15); assert.equal(gorevdenAlinmaKontrol(S), null); assert.ok(!S.kariyer.sonUyari, 'kredili menajer sezon sonuna kalır'); }

@@ -5,7 +5,7 @@
 import { T } from './metin.js';
 export const ZORLUK = {
   gercekci: ['⚖️', 'Gerçekçi', 'Realistic', 'Rakipler de senin oyuncuların gibi dinlenir, sahaya çoğu zaman dinç çıkar. Önerilen.', 'Opponents rest just like your players and are usually fresh at kick-off. Recommended.'],
-  rahat: ['🌤️', 'Rahat', 'Relaxed', 'Rakipler sık maç oynayınca ve milli maçlardan sonra yorgun kalır; daha kolay puan toplarsın. Başka hiçbir şey değişmez.', 'Opponents stay tired in busy weeks and after international matches, so points come more easily. Nothing else changes.'],
+  rahat: ['🌤️', 'Rahat', 'Relaxed', 'Rakiplerin dinlenmesi önceki sürümdeki gibi sürer: sık maç oynayınca ve milli maçlardan sonra yorgun kalırlar. Başka hiçbir şey değişmez.', 'Opponents keep resting the way they did in the previous version: they stay tired in busy weeks and after international matches. Nothing else changes.'],
 };
 export const zorlukAd = v => T(ZORLUK[v][1], ZORLUK[v][2]);
 export const zorlukAciklama = v => T(ZORLUK[v][3], ZORLUK[v][4]);

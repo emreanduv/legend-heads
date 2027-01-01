@@ -26,6 +26,9 @@ def calis(a):
         def yap(x, v=None, ms=150): ev("([a,v]) => __yap(a,v)", [x, v]); pg.wait_for_timeout(ms)
         kapat = lambda: ev("() => { CBM.UI.modal = null; CBM.render() }"); gun = lambda: ev("CBM.S.kariyer.gun")
         bekleyen = lambda: ev("CBM.S.kariyer.posta.filter(p => p.zorunlu && !p.cevaplandi && p.eylem?.act === 'uyariOkudum').length")
+        def gorunur(ad):   # Devam'dan sonra düğme kaydırmadan ekranda
+            pg.wait_for_timeout(700); r = ev("() => { const r = document.querySelector('[data-act=uyariOkudum]')?.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.bottom), innerHeight] : null }"); ust = ev("() => { const r = document.querySelector('.pst-oku')?.getBoundingClientRect(); return r ? [Math.round(r.top), innerHeight] : null }")
+            ok(ust and -2 <= ust[0] < ust[1] * .6, f"{ad}: mektup ekranda başlamıyor {ust}"); ok(r and (r[1] <= r[2] or h < 700 or kad in ("buyuk", "cokbuyuk")), f"{ad}: düğme ekran dışında {r}")
         def bak(ad, sec=None):
             nonlocal say; say += 1; B.extend(f"{ad}: {x}" for x in ev(TASMA))
             if sec and dil == "en": t = " ".join(pg.locator(sec).all_inner_texts()); ok(not TR.search(t.replace(ev("CBM.S.kariyer.menajer"), "")), f"{ad}: Türkçe kaldı: {t[:160]}")
@@ -41,7 +44,7 @@ def calis(a):
             if ev("!!CBM.S.kariyer.sonUyari"): break
             ev("() => { const k = CBM.S.kariyer; k.iliski.guven = 3; for (const p of k.posta) if (p.zorunlu) p.cevaplandi = true }"); yap("macaKadar", None, 500); kapat()
         ok(ev("CBM.S.kariyer.sonUyari?.tur") == "ara" and not ev("!!CBM.S.kariyer.issiz"), "sezon ortası uyarısı gelmedi"); ok(bekleyen() == 1, f"mektup {bekleyen()}")
-        ev("() => { const p = CBM.S.kariyer.posta.find(p => p.eylem?.act === 'uyariOkudum'); for (const q of CBM.S.kariyer.posta) if (q !== p && q.zorunlu) q.cevaplandi = true }"); yap("devam", None, 300); ok(ev("CBM.UI.ekran") == "posta", "mektup açılmadı"); bak("mektup-ara", ".pst-oku")
+        ev("() => { const p = CBM.S.kariyer.posta.find(p => p.eylem?.act === 'uyariOkudum'); for (const q of CBM.S.kariyer.posta) if (q !== p && q.zorunlu) q.cevaplandi = true }"); yap("devam", None, 300); ok(ev("CBM.UI.ekran") == "posta", "mektup açılmadı"); gorunur("ara"); ev("() => scrollTo(0, 0)"); yap("devam", None, 300); gorunur("ara, ikinci Devam"); bak("mektup-ara", ".pst-oku")
         g = gun(); yap("devam", None, 300); yap("macaKadar", None, 300); yap("postaHepsi", None, 200); yap("macaKadar", None, 300); ok(gun() == g and bekleyen() == 1, "okunmadan gün ilerledi")
         yap("nav", "genel", 200); bak("genel", ".son-uyari"); yap("kulup", ev("CBM.S.kariyer.kulup"), 200); bak("kulup", ".son-uyari")
         if kad == "orta": yap("nav", "genel", 200); pg.wait_for_timeout(4500); ok(gun() == g and bekleyen() == 1, "3 saniyede ilerle uyarıyı beklemedi")
@@ -59,7 +62,7 @@ def calis(a):
         ev("() => { const z = CBM.S.kariyer.sezonSonu; z.kovuldu = true; z.uyari = false; delete z.su; delete z.uyariNeden; CBM.render() }"); pg.wait_for_timeout(300); oz = ev("(({kovuldu, uyari, su}) => ({kovuldu, uyari: !!uyari, su}))(CBM.S.kariyer.sezonSonu)")
         ok(oz == {"kovuldu": False, "uyari": True, "su": 1}, f"eski karar {oz}"); ok(pg.locator("[data-act=sezonBitir][data-v='']").count() == 1, "kulüpte kal düğmesi yok"); bak("sezon-sonu", ".ss-karar")
         ev("document.querySelector(\"[data-act=sezonBitir][data-v='']\").click()"); pg.wait_for_function("!CBM.S.kariyer.sezonSonu", timeout=120000); pg.wait_for_timeout(1200); kapat(); ok(bekleyen() == 1 and ev("CBM.S.kariyer.sonUyari?.tur") == "sezon", "yeni sezon mektubu yok")
-        ev("() => { const P = CBM.S.kariyer.posta, p = P.find(p => p.eylem?.act === 'uyariOkudum'); for (const q of P) if (q !== p && q.zorunlu) q.cevaplandi = true }"); yap("devam", None, 300); bak("mektup-sezon", ".pst-oku"); t = pg.locator(".pst-metin").inner_text(); bk = ev("CBM.S.kariyer.sezon.beklenti[CBM.S.kariyer.kulup]")
+        ev("() => { const P = CBM.S.kariyer.posta, p = P.find(p => p.eylem?.act === 'uyariOkudum'); for (const q of P) if (q !== p && q.zorunlu) q.cevaplandi = true }"); yap("devam", None, 300); gorunur("sezon"); bak("mektup-sezon", ".pst-oku"); t = pg.locator(".pst-metin").inner_text(); bk = ev("CBM.S.kariyer.sezon.beklenti[CBM.S.kariyer.kulup]")
         ok((f"beklentisi: {bk}. sıra" if dil == "tr" else f"new season: {bk}") in t, f"mektuptaki sıra {bk} değil"); g = gun(); yap("macaKadar", None, 300); ok(gun() == g, "sezon mektubu okunmadan ilerledi"); pg.click("[data-act=uyariOkudum]"); pg.wait_for_timeout(200); yap("devam", None, 800); ok(gun() > g or ev("CBM.UI.ekran") == "posta", "okununca ilerlemedi")
         yap("nav", "genel", 200); kapat(); bak("genel-sezon", ".son-uyari"); b.close()
     return w, dil, kad, say, B
