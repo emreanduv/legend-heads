@@ -22,7 +22,7 @@ def kos(adres, dil):
         tost = lambda: pg.evaluate("[...document.querySelectorAll('.kyt-tost')].map(e => e.textContent).join(' | ')")
         kim = pg.evaluate("CBM.S.kariyer.slot.id"); kul = pg.evaluate("CBM.S.kariyer.kulup"); yap("nav", "kayitlar", 500); sil_tost()
         with pg.expect_download() as d: pg.click(f"[data-act=kytDisa][data-v='{kim}']")
-        yol = os.path.join(dz, d.value.suggested_filename); d.value.save_as(yol); pg.wait_for_timeout(300); t = tost()
+        yol = os.path.join(dz, d.value.suggested_filename); d.value.save_as(yol); pg.wait_for_function(f"[...document.querySelectorAll('.kyt-tost')].some(e => e.textContent.includes('{'started' if en else 'başlatıldı'}'))"); t = tost()
         ok(yol.endswith(".cbm") and os.path.getsize(yol) > 1000 and open(yol, "rb").read(2) == b"\x1f\x8b", f"{dil}: tarayıcıda dosya iner ({os.path.basename(yol)}, {os.path.getsize(yol) // 1024} KB)")
         ok(("started" if en else "başlatıldı") in t and ("saved" if en else "kaydedildi") not in t, f"{dil}: tarayıcıda bittiği söylenmez: {t}")
         yap("kytSil", kim); pg.click("[data-act=mdOnay]"); pg.wait_for_timeout(700); ok(not pg.evaluate("i => (CBM.UI.kayitlar||[]).some(x => x.id === i)", kim), f"{dil}: kayıt silindi")
@@ -32,9 +32,10 @@ def kos(adres, dil):
         pg.evaluate("""() => { window.__cevap = 'kaydedildi'; window.__istek = []; window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', isPluginAvailable: () => window.__cevap !== 'eski', Plugins: { Dosya: { ver: async x => { __istek.push([x.ad, x.veri.length, x.yol]); if (__cevap === 'olmadi') throw new Error('x'); if (__cevap === 'mesgul') throw Object.assign(new Error('x'), { code: 'MESGUL' }); return { durum: __cevap } } } } }; document.addEventListener('click', e => { if (e.target.download) window.__blob = 1 }, true) }""")
         yap("nav", "kayitlar", 500)
         soz = {"kaydedildi": ("kaydedildi", " saved"), "belirsiz": ("iOS bildirmedi", "did not say"), "paylasildi": ("gönderildi", " sent"), "vazgecildi": ("vazgeçtin", "cancelled"), "mesgul": ("Önce onu kapat", "Close it first"), "olmadi": ("Yeniden dene", "Try again"), "eski": ("Uygulamayı güncelle", "Update the app")}
+        bitti = lambda: (pg.wait_for_function("CBM.UI.modal || [...document.querySelectorAll('.kyt-tost')].some(e => !/hazırlanıyor|Preparing/.test(e.textContent))"), pg.wait_for_timeout(50))   # dosyanın hazırlanması makineye göre değişir: süre değil sonuç beklenir
         for c, (tr, e) in soz.items():
-            sil_tost(); pg.evaluate("c => { __cevap = c; CBM.UI.modal = null; CBM.render() }", c); yap("kytDisa", y, 500)
-            if c != "eski": ok(pg.evaluate("CBM.UI.modal?.is") == "dosyaKaydet" and not pg.evaluate("__istek.length"), f"{dil}: dosya hazır, pencere dokunuşu bekliyor") if c == "kaydedildi" else None; yap("mdDiger" if c in ("paylasildi", "belirsiz") else "mdOnay", None, 500); pg.evaluate("__istek = []")
+            sil_tost(); pg.evaluate("c => { __cevap = c; CBM.UI.modal = null; CBM.render() }", c); yap("kytDisa", y, 0); bitti()
+            if c != "eski": ok(pg.evaluate("CBM.UI.modal?.is") == "dosyaKaydet" and not pg.evaluate("__istek.length"), f"{dil}: dosya hazır, pencere dokunuşu bekliyor") if c == "kaydedildi" else None; yap("mdDiger" if c in ("paylasildi", "belirsiz") else "mdOnay", None, 0) if c != "eski" else None; bitti(); pg.evaluate("__istek = []")
             m = pg.evaluate("CBM.UI.modal?.metin || ''"); t = m or tost()
             ok((e if en else tr) in t and (bool(m) == (c in ("olmadi", "eski", "belirsiz"))) and (c == "kaydedildi" or not t.endswith(" saved" if en else " kaydedildi")), f"{dil}: {c} → {t}")
         ok(not pg.evaluate("window.__blob"), f"{dil}: uygulamada blob bağlantısına hiç düşülmez")
@@ -45,7 +46,7 @@ def kos(adres, dil):
             oid, K_ = pg.evaluate("(() => { const k = Object.keys(CBM.S.D.kulupler)[0]; return [CBM.S.D.kulupler[k].oyuncular[0], k] })()")
             json.dump({"tur": "cbm-paket", "surum": 1, "ad": "Deneme paketi", "kulupler": {K_: {"ad": "Deneme Spor"}}, "oyuncular": {}}, open(pk, "w")); pg.set_input_files("#paketDosya", pk); pg.wait_for_timeout(800)
             print("       paket penceresi:", pg.evaluate("CBM.UI.modal?.metin || ''") or tost())
-            pg.evaluate("() => { CBM.UI.modal = null; __istek = []; CBM.render() }"); yap("pkIndir", "0", 500); yap("mdOnay", None, 500); yap("pkKmIndir", "0", 500); yap("mdOnay", None, 500); I = pg.evaluate("__istek"); ok([a.split(".", 1)[1] for a, *_ in I] == ["cbmpaket.json", "kmpaket.txt"], f"{dil}: paket dosyaları aynı yoldan verilir {I}")
+            pg.evaluate("() => { CBM.UI.modal = null; __istek = []; CBM.render() }"); yap("pkIndir", "0", 0); bitti(); yap("mdOnay", None, 500); yap("pkKmIndir", "0", 0); pg.wait_for_function("CBM.UI.modal"); yap("mdOnay", None, 500); I = pg.evaluate("__istek"); ok([a.split(".", 1)[1] for a, *_ in I] == ["cbmpaket.json", "kmpaket.txt"], f"{dil}: paket dosyaları aynı yoldan verilir {I}")
         b.close()
 
 if __name__ == "__main__":
