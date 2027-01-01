@@ -14,7 +14,7 @@ Sürümler: politikaya bakan ekip **4.38**; pazardan seçim ve otomatik tesis **
 ## Koşu düzeni
 - Tam otomatik, 5 sezon, 3 kulüp (güçlü, orta, zayıf), 24 tohum: 72 eşli kariyer. Saat sabit, tohum aynı.
 - 4.38 kolları: taban / politika. 4.39 kolları: taban / pazar / pazar + tesis (rakipler dahil). Her madde ayrı görülür.
-- Karşılaştırma tabanı, büyüyen avantaj düzeltildikten sonraki sürümdür. Nedenin bir parçası bedava ekip yükselmesi çıkarsa "bugünkünden kötü olmasın" eski, şişkin seviyeye göre aranmaz.
+- **Öneri, CEO kararı bekliyor:** karşılaştırma tabanı, büyüyen avantaj düzeltildikten sonraki sürümdür. Nedenin bir parçası bedava ekip yükselmesi çıkarsa "bugünkünden kötü olmasın" eski, şişkin seviyeye göre aranmaz.
 
 ## Geçme ölçüsü
 1. **Ekip:** 5. sezon sonunda altı görevin ortalaması tabandan en çok 0,5 puan düşük.
