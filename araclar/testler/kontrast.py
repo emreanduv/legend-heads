@@ -81,7 +81,7 @@ HAZIRLIK = r"""(() => {
   try { if (!sessionStorage.k) { sessionStorage.k = 1; localStorage.setItem('mranduv.dil', 'tr'); } } catch (e) { }
 })()"""
 MENU = "menu gercek hakkinda rehber ayarlar kayitlar editor arsiv milliler kulupler tarihce yol".split()
-KARIYER = ("genel posta haberler kadro taktik fikstur lig kupalar kulupler gercek antrenman finans sd analist dinamik transferler istatistik "
+KARIYER = ("genel posta haberler kadro taktik fikstur lig kupalar kulupler gercek antrenman tarz finans sd analist dinamik transferler istatistik "
            "tarihce isler milli duzen scout teknikEkip kadroBildir ara milliler turkFutbolu camia arsiv millitakim kayitlar editor ayarlar rehber hakkinda yol yedek").split()
 
 # Rozet aileleri: beyaz ya da koyu yazılı küçük etiketler. Türleri (ör. .yr.uel) stil dosyasından bulunur; ekranda o an çıkmayanlar da çizilip ölçülür.
@@ -98,7 +98,7 @@ ROZET_CIZ = r"""aile => {
   return n;
 }"""
 # Ekranın kendi alanındaki (.content) en az yazı sayısı: ölçülen en düşüğün yaklaşık yarısı. Boş ya da yarım çizilen ekran kırmızı olur.
-EN_AZ = dict(menu=10, genel=45, posta=16, haberler=40, kadro=33, taktik=165, fikstur=105, lig=110, kupalar=30, kulupler=70, gercek=3, antrenman=70, finans=55, sd=48, analist=14, dinamik=90,
+EN_AZ = dict(menu=10, genel=45, posta=16, haberler=40, kadro=33, taktik=165, fikstur=105, lig=110, kupalar=30, kulupler=70, gercek=3, antrenman=70, tarz=45, finans=55, sd=48, analist=14, dinamik=90,
              transferler=6, istatistik=60, tarihce=20, isler=60, milli=72, duzen=12, scout=9, teknikEkip=45, turkFutbolu=40, yedek=150, kadroBildir=140, ara=12, milliler=260, camia=12, arsiv=4, millitakim=32,
              kayitlar=20, editor=100, ayarlar=33, rehber=40, hakkinda=15, yol=5, sezonsonu=200)
 

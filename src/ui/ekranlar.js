@@ -12,7 +12,9 @@ import { UYRUK, LIG_UYRUK, uyrukBilgi } from '../data/names/havuz.js';
 import { LIG_SIRASI } from '../data/ligler.js';
 import { KITALAR, LIG_BAYRAK, GERCEK_LIGLER, kitaOf } from '../data/kitalar.js';
 import { oyuncuAdi, kulupGucu, yildiz, ekYer } from '../core/dunya.js';
-import { otoDegTercihi, atlaNot } from '../mac/tercih.js';
+import { atlaNot } from '../mac/tercih.js';
+import { tarzPaneli, tarzSatir, yeniTarz, kadroOneri } from './tarzEkran.js';
+import { isAl } from '../core/yonetimTarzi.js';
 import { DILK, T as TT, A as cevAd, C, paraYazi } from '../core/metin.js';
 import { oyuncuTablo, sutunAciklama, istAc } from '../mac/macIstat.js';
 import { GD } from './gercek.js';
@@ -110,7 +112,7 @@ const degPaneli = S => { const d = MP.degAl(S.kariyer), A = (k, on, ad) => `<but
   return `<div class="pnl mp-p dk-p" data-ceviri="yok"><div class="cap">🔁 ${TT('Değişiklik kuralları', 'Substitution rules')} <span>${A('acik', d.acik, d.acik ? TT('Açık', 'On') : TT('Kapalı', 'Off'))}</span></div><div class="bd">${!d.acik ? `<p class="dim">${TT('Kimin ne zaman çıkacağını maçtan önce söyle, dizilişin ve rollerin hiç değişmesin. Kapalıyken değişiklikler eskisi gibi yapılır.', 'Say before the match who comes off and when, without your formation or roles ever changing. While this is off, substitutions work as before.')}</p>`
     : `<div class="mp-k">${DEG_KURAL.map(([k, a, b]) => `<div class="mp-s"><b>${TT(a, b)}</b><span><select class="ka-sec" data-mp="deg:${k}:dk" aria-label="${TT('Dakika', 'Minute')}: ${TT(a, b)}">${MP.DEG_DK.map(x => `<option value="${x}" ${x === d[k].dk ? 'selected' : ''}>${x === 46 ? TT('2. yarı başında', 'at half-time') : TT(`${x}. dk sonrası`, `after minute ${x}`)}</option>`).join('')}</select>${A(k + ':on', d[k].on, d[k].on ? TT('Uygula', 'Active') : TT('Kapalı', 'Off'))}</span></div>`).join('')}
       <div class="mp-s"><b>${TT('Kararı kim versin', 'Who decides')}</b><span>${A('sor', d.sor, TT('Bana sor', 'Ask me'))}${`<button class="sp ${d.sor ? '' : 'on'}" aria-pressed="${!d.sor}" data-act="degAc" data-v="sor">${TT('Kendin yap', 'Just do it')}</button>`}</span></div></div>
-    <p class="dim">${TT('Kural şartı tutunca işler: orta saha yorgun değilse ya da forvetin notu iyiyse kimse çıkmaz. Giren oyuncu çıkanın yerine ve rolüne geçer. Bir değişiklik hakkı her zaman sakatlığa ayrılır; ', 'A rule only acts when it applies: nobody comes off if the midfielder is fresh or the forward is playing well. The substitute takes over the same position and role. One substitution is always kept for an injury; ')}${otoDegTercihi() ? TT('sakatlanan oyuncuyu yardımcın değiştirir.', 'your assistant replaces the injured player.') : TT('izlediğin maçta sakatlanan oyuncuyu sen değiştirirsin.', 'in a match you watch, you replace the injured player yourself.')} ${TT('Maçı izlemeden oynatırsan sorulmadan yapılır.', 'If you play the match without watching, nothing is asked.')}</p>`}</div></div>`; };
+    <p class="dim">${TT('Kural şartı tutunca işler: orta saha yorgun değilse ya da forvetin notu iyiyse kimse çıkmaz. Giren oyuncu çıkanın yerine ve rolüne geçer. Bir değişiklik hakkı her zaman sakatlığa ayrılır; ', 'A rule only acts when it applies: nobody comes off if the midfielder is fresh or the forward is playing well. The substitute takes over the same position and role. One substitution is always kept for an injury; ')}${isAl(S, 'mac') === 'yrd' ? TT('sakatlanan oyuncuyu yardımcın değiştirir.', 'your assistant replaces the injured player.') : TT('izlediğin maçta sakatlanan oyuncuyu sen değiştirirsin.', 'in a match you watch, you replace the injured player yourself.')} ${TT('Maçı izlemeden oynatırsan sorulmadan yapılır.', 'If you play the match without watching, nothing is asked.')}</p>`}</div></div>`; };
 /* hocanın takım talimatları kısa yazıyla */
 const oyunYazi = o => OYUN.filter(([k]) => o?.[k]).map(([k, a, b, s, se]) => `${TT(a, b).replace(/^\S+ /, '')}: ${TT(s[o[k] + 1], se[o[k] + 1])}`).join(' · ');
 /* maç önü: rakibin ilk 11'ine özel talimat */
@@ -178,6 +180,7 @@ export function yeni(S, UI, ch = null) {
         if (UI.yeniMilli && !L.some(x => x.uy === UI.yeniMilli)) UI.yeniMilli = '';
         const en = DILK.en;
         return `<label class="alan"><span>${en ? '🌍 Also manage a national team' : '🌍 Milli takım da yönet'} <small class="dim">(${en ? `optional · your reputation ${it}` : `isteğe bağlı · itibarın ${it}`})</small></span><select id="yeniMilli"><option value="">${en ? 'No, club only' : 'Yok, yalnız kulüp'}</option>${L.map(x => `<option value="${x.uy}" ${UI.yeniMilli === x.uy ? 'selected' : ''}>${MT.ulkeBayrak(x.uy)} ${esc(MT.ulkeAd(x.uy))} (${en ? 'rank' : 'güç sırası'} ${x.sira}.)</option>`).join('')}</select><small class="dim">${en ? 'Stronger nations make offers as your reputation grows. You can also pick one later under Club → 🌍 National team.' : 'Daha güçlü ülkeler itibarın yükseldikçe teklif eder. Sonradan Kulüp → 🌍 Milli takım ekranından da seçebilirsin.'}</small></label>`; })()}
+      ${yeniTarz(UI)}
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
   }
   return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
@@ -238,13 +241,6 @@ export function issizGenel(S) {
   <p>${kar.issiz.neden === 'milli' ? 'Devam ile günler ilerler; milli maç günlerinde takımın başına geçersin. Kulüp işi istersen iş merkezinden başvur; teklif gelirse kabul edip milli takımla birlikte yürütebilirsin.' : 'Devam ile günler ilerler; diğer maçlar oynanır, haberler gelir. Boş kulüplere başvur; teklif gelirse gelen kutundan ya da iş merkezinden imzala.'}</p>
   <div class="row"><button class="btn pri" data-act="nav" data-v="isler">💼 İş merkezi</button><button class="btn" data-act="nav" data-v="posta">📨 Gelen kutusu</button><button class="btn" data-act="nav" data-v="lig">🏆 Puan durumu</button><button class="btn" data-act="nav" data-v="millitakim">🌍 Milli takım</button><button class="btn" data-act="emekli">🏖️ Emekli ol</button></div></div></div>`;
 }
-/* 🧑‍🏫 günlük işlerin hepsi yardımcıda: Devam bir sonraki resmî maça kadar gider, yalnız karar isteyen mesajda durur */
-function hepsiPaneli(S) {
-  const a = !!S.kariyer.ayar?.hepsi;
-  return `<div class="pnl hp-p" data-ceviri="yok"><div class="bd"><div><b>🧑‍🏫 ${a ? TT('Günlük işler yardımcında', 'Your assistant runs the day-to-day') : TT('Hepsini yardımcıya bırak', 'Leave it all to your assistant')}</b>
-    <small class="dim">${a ? TT('Devam seni sıradaki resmî maça götürür; yalnız senden karar isteyen mesajda durur.', 'Continue takes you to the next competitive match and stops only when a decision is yours.') : TT('Basın, antrenman, sözleşmeler, hazırlık maçları ve ilk 11 onda. Dizilişin ve oyuncu rollerin sende kalır.', 'Press, training, contracts, friendlies and the line-up are handled for you. Your formation and player roles stay as you set them.')}</small></div>
-    <div class="row">${a ? `<button class="btn" data-act="hepsiAc">${TT('İşleri geri al', 'Take it back')}</button>` : `<button class="btn" data-act="hepsiAc">${TT('Yalnız bırak', 'Just hand over')}</button><button class="btn pri" data-act="hepsiAc" data-v="git">⏩ ${TT('Bırak ve maça ilerle', 'Hand over and go to the match')}</button>`}</div></div></div>`;
-}
 export function genel(S, UI, sez = null) {
   if (S.kariyer?.issiz || S.kariyer?.emekli) return issizGenel(S);
   const D = S.D, k = D.kulupler[S.kariyer.kulup], b = beklenti(D, k.id);
@@ -259,7 +255,7 @@ export function genel(S, UI, sez = null) {
   const oyRow = (o, ek) => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td>${mevkiEt(o.mevki)}</td><td class="ad">${bayrak(o.uyruk)} <b>${esc(oyuncuAdi(o))}</b></td><td class="c">${o.yas}</td><td class="r">${ek(o)}</td></tr>`;
   const tb = rows => `<div class="tw"><table class="dar"><colgroup><col style="width:54px"><col><col style="width:34px"><col style="width:96px"></colgroup><tbody>${rows}</tbody></table></div>`;
   return `<div class="ph"><h2>${esc(k.ad)} · <g>Genel bakış</g></h2><span class="r"><span class="click" data-act="menajerAdi" title="Adını değiştir">Menajer: ${esc(S.kariyer.menajer)} ✏️</span> · ${D.sezon}-${String(D.sezon + 1).slice(2)} sezonu</span></div>
-  ${sez ? hepsiPaneli(S) : ''}
+  ${sez ? tarzPaneli(S) : ''}
   <div class="grid g3">
     ${sez ? sezonPaneli(S, UI, sez) : ''}
     ${S.kariyer.gun ? PE.postaPaneli(S) + camiaKart(S) : ''}
@@ -807,7 +803,7 @@ export function taktik(S, UI, T) {
       <div class="tk-sec-s"><span class="dim">Sırala</span>${siraBtn}</div>
       <div class="tk-sec-l">${adaylar.map(satir).join('')}</div></div>`;
   })();
-  return `<div class="ph"><h2>📋 Taktik · <g>${T.dizilis}</g></h2><span class="r"><button class="btn pri" data-act="asistan" title="Form, kondisyon ve morale göre">🧑‍💼 Asistan kursun</button><button class="btn ${S.kariyer?.otoKadro ? 'on' : ''}" data-act="otoKadro" title="Açıkken yardımcı antrenör her maçtan önce ilk 11'i kurar">${S.kariyer?.otoKadro ? '✅' : '⬜'} Her maç asistan kursun</button></span></div>
+  return `<div class="ph"><h2>📋 Taktik · <g>${T.dizilis}</g></h2><span class="r"><button class="btn pri" data-act="asistan" title="Form, kondisyon ve morale göre">🧑‍💼 Asistan kursun</button><button class="btn ${S.kariyer?.otoKadro ? 'on' : ''}" data-act="otoKadro" aria-pressed="${!!S.kariyer?.otoKadro}" title="Açıkken yardımcı antrenör her maçtan önce ilk 11'i kurar">${S.kariyer?.otoKadro ? '✅' : '⬜'} Her maç asistan kursun</button></span></div>
   <div class="tk-ust">${mm ? dizilisListe(T) : ''}<div class="row tk-z"><span class="dim">Zihniyet</span>${ZIHNIYET.map(([v, a]) => `<button class="sp ${T.zihniyet === v ? 'on' : ''}" data-act="zihniyet" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="row tk-z"><span class="dim">Pres</span>${PRES.map(([v, a]) => `<button class="sp ${T.pres === v ? 'on' : ''}" data-act="pres" data-v="${v}">${a}</button>`).join('')}</div>
     <div class="tk-guc">İlk 11 gücü ${yildizHtml(yildiz(guc, YREF))}</div></div>
@@ -906,6 +902,7 @@ export function macOnu(S, UI, sm, benT, rakT, macGunu = true) {
     <p class="merkez mo-son">Son kontrol: ilk 11'ini, yedeklerini ve görevleri aşağıdan gözden geçir. İstersen asistanın kadrosuyla çık.</p>
     ${macGunu ? '' : `<div class="bildirim">Maç günü ${esc(tarihSaat(sm.zaman))}. Kadronu ve taktiğini şimdiden hazırlayabilirsin; maç günü <b>Devam</b> seni buraya getirir.</div>`}
     <div class="row merkez" ${macGunu ? '' : 'hidden'}><button class="btn pri" data-act="mac" data-v="izle:@${sm.id}">👁 Maça çık · izle</button><button class="btn" data-act="mac" data-v="hizli:@${sm.id}">⏩ Hızlı sonuç</button></div>${macGunu ? hizliNot(S.kariyer) : ''}</div></div>
+  ${kadroOneri(S, UI, sm)}
   ${raporPaneli(S, sm, benT, rakT, rakip)}
   ${hocaPanel(S, sm, rakip)}
   <div class="mo-taktik">${taktik(S, UI, benT)}</div>
@@ -977,7 +974,7 @@ export function sdEkran(S, UI) {
     <div class="pnl"><div class="cap">Yönergelerin <span>kararı o verir</span></div><div class="bd">
       <div class="sd-y"><span class="dim">Öncelik</span><div class="row">${ONCELIK.map(([v, a]) => `<button class="sp ${yon.oncelik === v ? 'on' : ''}" data-act="sdYon" data-v="oncelik:${v}">${a}</button>`).join('')}</div></div>
       <div class="sd-y"><span class="dim">Politika</span><div class="row">${POLITIKA.map(([v, a]) => `<button class="sp ${yon.politika === v ? 'on' : ''}" data-act="sdYon" data-v="politika:${v}">${a}</button>`).join('')}</div></div>
-      <div class="sd-y"><span class="dim">Sözleşmeler</span><div class="row">${[['sd', 'Sportif direktör yeniler'], ['menajer', 'Ben yönetirim']].map(([v, a]) => `<button class="sp ${(yon.sozlesme || 'sd') === v ? 'on' : ''}" data-act="sdYon" data-v="sozlesme:${v}">${a}</button>`).join('')}</div></div>
+      ${['alim', 'satis', 'kiralik', 'sozlesme'].map(k => tarzSatir(S, k)).join('')}
       <p class="dim kucuk-yazi">Sen teknik direktörsün: saha, kadro ve taktik senin. Transferleri, sözleşmeleri ve bütçeyi kulüp adına sportif direktör ve yönetim yönetir. Yönergelerin ve oyuncu tavsiyelerin onun için birer öneridir. Gerçek dünyada kulübün bir oyuncu aldıysa, sattıysa, kiraya verdiyse ya da biriyle yollarını ayırdıysa bu SD'nin gündemine girer (🌍): mantıklıysa oyunda da aynısını ilk iş olarak dener; oyundaki koşullar farklıysa olmayabilir, olmazsa sonraki dönem yine dener.</p>
     </div></div>
     <div class="pnl"><div class="cap">Bütçe ve ekip</div><div class="bd"><div class="kv">

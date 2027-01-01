@@ -1,4 +1,5 @@
 /* Gelen kutusu, Haber Merkezi, basın toplantısı, antrenman; Genel Bakış ve oyuncu sayfası panelleri (FM2010 menajer çizgisi) */
+import { tarzSatir } from './tarzEkran.js';
 import { T, baskaDilde } from '../core/metin.js';
 import { esc, tchip } from './parca.js';
 import { adBagla } from './adlar.js';
@@ -34,7 +35,7 @@ export function posta(S, UI) {
     <h3 class="pst-bas">${esc(sec.baslik)}</h3><div class="pst-metin">${adBagla(S.D, sec.metin).replace(/\n/g, '<br>')}</div>${baskaDilde(sec.metin) ? `<p class="dim kucuk-yazi" data-ceviri="yok">${T('Bu mesaj, oyunun dili İngilizceyken yazıldı. Yeni mesajlar Türkçe gelir.', 'This message was written while the game was in Turkish. New messages will arrive in English.')}</p>` : ''}
     ${sec.zorunlu ? (sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : '<div class="pst-cvp">❗ Bu mesaj yanıt bekliyor: devam etmeden önce bir seçim yap.</div>') : ''}
     ${sec.oyuncular?.length ? `<div class="row posta-oy">${sec.oyuncular.map(([id, ad]) => `<button class="btn ${id === sec.oyuncular[0][0] ? 'pri' : ''}" data-act="oyuncu" data-v="${esc(id)}">👤 ${esc(ad)}</button>`).join('')}</div>` : ''}
-    ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.ref?.opsiyon || sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}${gezinti(L, sec, n)}</div></div>`; })() : '';
+    ${sec.eylem || sec.ref?.oyuncu ? `<div class="row">${sec.eylem && !((sec.ref?.opsiyon || sec.ref?.onay || sec.ref?.imza || sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi) ? `<button class="btn pri" data-act="${esc(sec.eylem.act)}" data-v="${esc(sec.eylem.v)}">${esc(sec.eylem.etiket)}</button>` : ''}${sec.eylem2 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem2.act)}" data-v="${esc(sec.eylem2.v)}">${esc(sec.eylem2.etiket)}</button>` : ''}${sec.eylem3 && !sec.cevaplandi ? `<button class="btn" data-act="${esc(sec.eylem3.act)}" data-v="${esc(sec.eylem3.v)}">${esc(sec.eylem3.etiket)}</button>` : ''}${(sec.teklif || sec.gundem || sec.dava || sec.varTart) && sec.cevaplandi ? '<div class="pst-cvp ok">✔ Yanıtlandı</div>' : ''}${sec.ref?.oyuncu && sec.eylem?.act !== 'oyuncu' ? `<button class="btn" data-act="oyuncu" data-v="${esc(sec.ref.oyuncu)}">👕 Oyuncuyu aç</button>` : ''}</div>` : ''}${gezinti(L, sec, n)}</div></div>`; })() : '';
   return `<div class="ph"><h2>📨 Gelen Kutusu${P.length ? `: <g>${P.length}</g> mesaj · <b class="pst-sayi">${n}</b> okunmamış` : ''}</h2><span class="r">${n ? '<button class="btn kucuk" data-act="postaHepsi">Hepsini okundu say</button>' : ''}</span></div>
   ${P.length ? `<div class="pst-iki"><div class="pnl"><div class="tw pst-tw"><table class="lt pst-t"><thead><tr><th></th><th>Başlık</th><th class="gizle-tel pst-g">Gönderen</th><th class="r">Tarih</th></tr></thead><tbody>${L.map(satir).join('') || '<tr><td colspan="4" class="dim">Bu filtrede mesaj yok.</td></tr>'}</tbody></table></div></div>${oku}</div>`
     : '<div class="pnl"><div class="bd dim">Gelen kutun boş. Devam ettikçe yönetimden, sportif direktörden, sağlık ekibinden ve oyunculardan mesajlar gelecek.</div></div>'}`;
@@ -88,13 +89,12 @@ export function antrenman(S, UI) {
   const O = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((a, b) => moralAl(kar, a.id) - moralAl(kar, b.id));
   const kart = ([k, A]) => `<button class="ant-k ${sec === k ? 'on' : ''}" data-act="antrenman" data-v="${k}"><b>${A.ikon} ${A.ad}</b><span>${esc(A.aciklama)}</span><small>Kondisyon toparlanması: günde +${A.kond} · sakatlık riski: ${A.risk < 1 ? 'düşük' : A.risk > 1 ? 'biraz yüksek' : 'normal'}</small></button>`;
   const kondO = Math.round(O.filter(o => !o.sakat).reduce((s, o) => s + (o.kondisyon ?? 100), 0) / Math.max(1, O.filter(o => !o.sakat).length));
-  const basinAyar = kar.ayar?.basin || 'yardimci';
   return `<div class="ph"><h2>🏋️ Antrenman</h2><span class="r">Haftalık odak · takım morali <b>${moralYazi(takimMorali(kar, D))}</b> · kondisyon ortalaması <b>%${kondO}</b></span></div>
   <div class="ant-izgara">${Object.entries(ANTRENMAN).map(kart).join('')}</div>
   ${kisiselAntrenman(S)}
   <div class="grid2">
     <div class="pnl"><div class="cap">😊 Oyuncu morali <span>düşükten yükseğe</span></div><div class="tw"><table class="lt dar-lt"><tbody>${O.map(o => `<tr class="click" data-act="oyuncu" data-v="${o.id}"><td><b>${esc(o.soyad)}</b> <span class="dim">${o.mevki}</span></td><td class="r"><span class="mrl ${moralRenk(moralAl(kar, o.id))}">${moralYazi(moralAl(kar, o.id))}</span></td><td class="r dim">%${o.sakat ? '—' : Math.round(o.kondisyon ?? 100)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="pnl"><div class="cap">🎙️ Basın toplantıları</div><div class="bd"><p class="dim">Maç önü ve sonu toplantılarına kim katılsın?</p><div class="row">${[['ben', 'Ben katılırım'], ['asistan', 'Yardımcım katılsın']].map(([v, a]) => `<button class="sp ${basinAyar === v ? 'on' : ''}" data-act="basinAyar" data-v="${v}">${a}</button>`).join('')}</div></div></div>
+    <div class="pnl"><div class="cap">🎙️ Basın toplantıları</div><div class="bd">${tarzSatir(S, 'basin')}</div></div></div>
   </div>`;
 }
 

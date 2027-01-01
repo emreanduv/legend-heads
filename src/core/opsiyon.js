@@ -48,6 +48,15 @@ export function opsiyonBirak(S, pid) {
   const o = opsiyonlular(S.D, S.kariyer).find(x => x.id === pid); yanitla(S.kariyer, pid);
   if (!o) return false; delete o.kiralik.opsiyon; return true;
 }
+/* SD'nin kararı: kadroda ilk 16'ya giren, bedeli değerini aşmayan ve kasayı boşaltmayan oyuncu alınır */
+function sdKarari(S, o, gun) {
+  const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup], b = o.kiralik.opsiyon, n = ilkTaksit(b, 1) <= K.butce * 0.6 ? 1 : 3;
+  const sira = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((x, y) => y.ca - x.ca).indexOf(o) + 1;
+  const neden = sira > 16 ? T(`kadroda ${sira}. sırada, ilk 16'ya giremiyor`, `he ranks ${sira} in the squad, outside our top 16`) : b > o.deger * 1.15 ? T('bedeli bugünkü değerinin üstünde', 'the fee is above his value today') : ilkTaksit(b, n) > K.butce * 0.6 ? T('bütçemizin çoğunu götürecekti', 'it would take most of our budget') : '';
+  const R = neden ? null : opsiyonKullan(S, o.id, n); if (!R?.ok) opsiyonBirak(S, o.id);
+  postaEkle(kar, { gun, kat: 'sd', onem: 1, ref: { oyuncu: o.id }, anahtar: `opsiyon-${o.id}-${D.sezon}`, baslik: R?.ok ? T(`🔁 ${adi(o)} artık bizim`, `🔁 ${adi(o)} is now ours`) : T(`🔁 ${adi(o)}: opsiyonu kullanmadım`, `🔁 ${adi(o)}: option not used`),
+    metin: R?.ok ? R.metin : T(`Hocam, ${adi(o)} için ${para(b)} tutarındaki opsiyonu kullanmadım: ${neden || 'bütçemiz yetmedi'}. Sezon sonunda kulübüne dönecek.`, `Boss, I did not use the ${para(b)} option on ${adi(o)}: ${neden || 'our budget was too small'}. He returns to his club at the end of the season.`) });
+}
 /* günlük: kulüpte üç resmî maç kala karar sorusu; oyuncu ya da kulüp değişmişse eski soru kapanır */
 export function opsiyonIsle(S, gun) {
   const D = S.D, kar = S.kariyer; if (!kar?.sezon || kar.issiz || kar.sezon.tur !== 'serbest') return;
@@ -56,6 +65,7 @@ export function opsiyonIsle(S, gun) {
   if (!L.length || benimMaclar(kar.sezon).filter(m => !m.s).length > KALAN_MAC) return;
   const K = D.kulupler[kar.kulup];
   for (const o of L) {
+    if (kar.sd?.opsiyon === 'yrd') { sdKarari(S, o, gun); continue; }   // Yönetim tarzı → opsiyon: Yardımcım
     const b = o.kiralik.opsiyon, tk = taksitOzet(D, K, b), m = kar.sezon.mac?.[o.id] || 0, g = kar.sezon.gol?.[o.id] || 0;
     postaEkle(kar, { gun, kat: 'sd', onem: 2, zorunlu: true, anahtar: `opsiyon-${o.id}-${D.sezon}`, ref: { opsiyon: o.id },
       baslik: T(`🔁 ${adi(o)}: satın alma opsiyonu`, `🔁 ${adi(o)}: option to buy`),

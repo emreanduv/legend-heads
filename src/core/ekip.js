@@ -91,6 +91,7 @@ export const riskCarpani = K => (1.12 - (K?.ekip?.kondisyoner ?? 10) * 0.012) * 
 export function ekipDegerlendir(S, donem, { gm = GM_, posta = null } = {}) {
   const D = S.D, kar = S.kariyer, K = D.kulupler[kar.kulup]; if (!K) return [];
   personelHazirla(D, K);
+  if (kar.ayar?.ekip === 'ben') return [];                      // Yönetim tarzı → teknik ekip: Ben
   const G = ekipGostergeleri(S), gd = gercekDurum(D, K, gm), bek = beklenenPuan(K);
   const maasKullanim = (K.oyuncular.reduce((s, id) => s + (D.oyuncular[id]?.sozlesme?.maas || 0), 0)) / Math.max(1, K.maasButcesi);
   const iyiGidiyor = (G.hedef && G.sira && G.sira <= G.hedef) || (gd && gd.sira <= gd.beklenen);

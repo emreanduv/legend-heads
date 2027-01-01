@@ -7,10 +7,10 @@
    Durum kar.teklifler'de (son 30 kayıt). */
 import { rng, hash, clamp } from './rng.js';
 import { T, A, paraYazi } from './metin.js';
-import { transferEt, istenenUcret, gelmeIhtimali } from './sd.js';
+import { transferEt, istenenUcret, gelmeIhtimali, ilk11 } from './sd.js';
 import { maasHesapla, kulupGucu, ligItibar } from './dunya.js';
 import { moralEkle } from './iliski.js';
-import { postaEkle } from './posta.js';
+import { postaEkle, cevapla } from './posta.js';
 
 const OT = o => `${o.ad} ${o.soyad}`.trim();
 const K = (D, id) => A(D.kulupler[id]?.ad) || '—';
@@ -24,17 +24,41 @@ export const bulTeklif = (kar, id) => (kar.teklifler || []).find(t => t.id === i
 const ustKulup = (D, kid) => kulupGucu(D, kid) * (0.85 + ligItibar(D.kulupler[kid].lig) * 0.25);
 
 /* yeni teklif → posta */
-export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', donemDisi = false }, posta = m => postaEkle(S.kariyer, m)) {
+export function teklifEkle(S, { pid, kulup, ucret, maas = null, kaynak = 'sd', donemDisi = false, tur = 0 }, posta = m => postaEkle(S.kariyer, m)) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], Kl = D.kulupler[kulup];
   if (!o || !Kl || o.kulup !== kar.kulup || kulup === kar.kulup) return null;
   if (acikTeklifler(kar).some(t => t.pid === pid && t.kulup === kulup)) return null;
   const deger = istenenUcret(D, o);
   const t = { id: `t${hash(pid + kulup + kar.gun + '#' + (kar.teklifler?.length || 0)) >>> 0}`.slice(0, 12),   // pazarlıktaki yeni teklif aynı gün gelir: kimlik ayrı olmalı (yoksa mail yazılmaz, teklif sessizce düşerdi)
-    pid, kulup, ucret: Math.round(ucret / 5e4) * 5e4, maas: maas || Math.max(maasHesapla(o, Kl), Math.round(o.sozlesme.maas * 1.1)), deger, gun: kar.gun, son: gunEkle(kar.gun, SURE), durum: 'bekliyor', kaynak, donemDisi, tur: 0 };
+    pid, kulup, ucret: Math.round(ucret / 5e4) * 5e4, maas: maas || Math.max(maasHesapla(o, Kl), Math.round(o.sozlesme.maas * 1.1)), deger, gun: kar.gun, son: gunEkle(kar.gun, SURE), durum: 'bekliyor', kaynak, donemDisi, tur };
   liste(kar).unshift(t); if (kar.teklifler.length > 30) kar.teklifler.length = 30;
   t.kaynak = kaynak;
-  teklifPostasi(S, t, posta);
+  if (kar.sd?.satis === 'yrd') sdTeklifCevabi(S, t, posta); else teklifPostasi(S, t, posta);
   return t;
+}
+/* Yönetim tarzı → gelen teklifler: Yardımcım. SD'nin kuralı: ilk 11'deki, ilk 14'teki ya da yerine adam olmayan oyuncu ancak değerinin çok üstünde
+   satılır; öbürleri değerine yakın teklifle gider, düşük teklifte bir kez pazarlık edilir. Yalnız ekranda görünen bilgiyi kullanır. */
+export function sdTeklifKarari(S, t) {
+  const D = S.D, kar = S.kariyer, B = D.kulupler[kar.kulup], o = D.oyuncular[t.pid], oran = t.ucret / Math.max(1, t.deger);
+  const O = B.oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((a, b) => b.ca - a.ca), sira = O.indexOf(o);
+  const ayni = O.filter(x => x !== o && x.mevki === o.mevki && !x.sakat).length, satista = (kar.cikis || []).some(x => x.pid === o.id && !x.sonuc);
+  if (O.length <= 20) return { k: 'red', neden: T('kadromuz dar, kimseyi bırakamayız', 'our squad is thin and we cannot let anyone go') };
+  if (satista && oran >= 0.8) return { k: 'kabul', neden: T('onu sen satışa çıkarmıştın', 'you had put him up for sale') };
+  const kilit = sira < 14 || ilk11(D, B).has(o.id) || ayni < 1;
+  if (kilit) return oran >= 1.5 ? { k: 'kabul', neden: T('önemli bir oyuncu ama teklif değerinin çok üstünde', 'he is important, but the bid is far above his value') }
+    : { k: 'red', neden: ayni < 1 ? T('mevkisinde yerine oynayacak kimse yok', 'nobody else in the squad plays his position') : T('takımın önemli oyuncularından', 'he is one of our key players') };
+  if (oran >= 0.95) return { k: 'kabul', neden: T('ilk planda değil ve teklif değerini karşılıyor', 'he is not a first choice and the bid matches his value') };
+  return t.tur < 1 ? { k: 'pazarlik' } : { k: 'red', neden: T('teklif değerinin altında kaldı', 'the bid stayed below his value') };
+}
+function sdTeklifCevabi(S, t, posta) {
+  const D = S.D, kar = S.kariyer, o = D.oyuncular[t.pid], x = sdTeklifKarari(S, t), sessiz = [];
+  const sonuc = teklifCevap(S, t.id, x.k, m => (x.k === 'pazarlik' ? posta : m => sessiz.push(m))(m));
+  const cekildi = x.k === 'pazarlik' && t.durum === 'cekildi';
+  if (x.k === 'pazarlik' && !cekildi) return;                            // yükselen teklif kendi cevabını yazdı
+  const oldu = x.k === 'kabul' && ['tamam', 'anlasti'].includes(t.durum);
+  posta({ kat: 'sd', onem: 1, ref: { oyuncu: o.id }, baslik: oldu ? T(`🧑‍💼 ${OT(o)} için ${K(D, t.kulup)} teklifini kabul ettim`, `🧑‍💼 I accepted ${K(D, t.kulup)}'s bid for ${OT(o)}`) : T(`🧑‍💼 ${OT(o)} için ${K(D, t.kulup)} teklifi kapandı`, `🧑‍💼 ${K(D, t.kulup)}'s bid for ${OT(o)} is closed`),
+    metin: `${T(`Hocam, teklif ${paraYazi(t.ucret)}, oyuncunun değeri ${paraYazi(t.deger)}.`, `Boss, the bid was ${paraYazi(t.ucret)} and his value is ${paraYazi(t.deger)}.`)}${x.neden ? ` ${T('Nedenim', 'My reason')}: ${x.neden}.` : ''}\n\n${[sonuc, ...sessiz.map(m => m.metin)].filter((a, i, L) => a && L.indexOf(a) === i).join('\n\n')}`,
+    eylem: { act: 'nav', v: 'tarz', etiket: T('🎛️ Bu işi kim yapsın?', '🎛️ Who handles this?') } });
 }
 /* teklif maili: karar verilmeden oyun ilerlemez (zorunlu) */
 function teklifPostasi(S, t, posta) {
@@ -103,7 +127,7 @@ export function teklifCevap(S, id, cevap, posta = m => postaEkle(S.kariyer, m)) 
   if (!ok) { t.durum = 'cekildi'; return T(`${K(D, t.kulup)} ${paraYazi(iste)} isteğini fazla buldu ve masadan kalktı.`, `${K(D, t.kulup)} found your ${paraYazi(iste)} demand too high and walked away.`); }
   const yeni = Math.round(Math.min(iste, t.ucret + (iste - t.ucret) * (0.6 + r() * 0.4)) / 5e4) * 5e4;
   t.durum = 'yenilendi';
-  teklifEkle(S, { pid: t.pid, kulup: t.kulup, ucret: yeni, maas: t.maas, kaynak: t.kaynak, donemDisi: t.donemDisi }, posta);
+  teklifEkle(S, { pid: t.pid, kulup: t.kulup, ucret: yeni, maas: t.maas, kaynak: t.kaynak, donemDisi: t.donemDisi, tur: t.tur }, posta);
   const yt = acikTeklifler(kar).find(x => x.pid === t.pid && x.kulup === t.kulup); if (yt) yt.tur = t.tur;
   return T(`${K(D, t.kulup)} teklifini ${paraYazi(yeni)}'ya çıkardı. Yeni teklif gelen kutunda.`, `${K(D, t.kulup)} raised their bid to ${paraYazi(yeni)}. The new offer is in your inbox.`);
 }
@@ -160,8 +184,16 @@ export function sdSozlesmeAylik(S, bugun, posta) {
     const k = o.kisilik || {}, fazla = o.ca > hedef * 1.1, deneme = (o.uzatma?.sezon === D.sezon ? o.uzatma.deneme || 1 : 0) + 1;
     const p = clamp(0.78 + ((k.sad ?? 11) - 11) / 30 - ((k.hir ?? 11) - 11) / 40 - (fazla ? 0.3 : 0) + (deneme > 1 ? 0.15 : 0), 0.12, 0.95);
     if (r() < p) {
-      const yil = o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1;
+      const yil = Math.max(o.yas <= 24 ? 4 : o.yas <= 29 ? 3 : o.yas <= 31 ? 2 : 1, o.sozlesme.bitis + 1 - D.sezon);   // en az bir yaz uzar: 32 yaş üstünde "uzadı" denip aynı yaz bitiyordu
       const maas = Math.round(Math.max(o.sozlesme.maas * (deneme > 1 ? 1.25 : 1.1), maasHesapla(o, K)) / 500) * 500;
+      if (kar.sd?.sozlesme === 'sor') {                          // Yönetim tarzı → sözleşme: Bana sor
+        o.uzatma = { sezon: D.sezon, karar: 'sor', gun: bugun, yil, maas };
+        posta({ kat: 'sd', onem: 2, zorunlu: true, anahtar: `imza-${o.id}-${bugun}`, ref: { oyuncu: o.id, imza: o.id }, baslik: T(`✍️ İmza bekliyor: ${OT(o)}`, `✍️ Ready to sign: ${OT(o)}`),
+          metin: T(`Hocam, ${OT(o)} (${o.yas}) ile anlaştım; imza için onayını bekliyorum.\n\n• Yeni sözleşme: ${D.sezon + yil} yazına kadar\n• Haftalık maaş: ${paraYazi(maas)} (şimdi ${paraYazi(o.sozlesme.maas)})\n• Kadrodaki sırası: ${i + 1}\n\nOnaylamazsan sözleşmesi bu yaz biter ve bedelsiz ayrılır; istersen masaya kendin oturabilirsin.`,
+            `Boss, I have agreed terms with ${OT(o)} (${o.yas}) and need your approval to sign.\n\n• New contract: until summer ${D.sezon + yil}\n• Weekly wage: ${paraYazi(maas)} (now ${paraYazi(o.sozlesme.maas)})\n• Squad ranking: ${i + 1}\n\nIf you turn it down his contract runs out this summer and he leaves on a free; you can still negotiate with him yourself.`),
+          eylem: { act: 'imza', v: `${o.id}:evet`, etiket: T('✅ Onayla', '✅ Approve') }, eylem2: { act: 'imza', v: `${o.id}:hayir`, etiket: T('❌ Reddet', '❌ Turn down') } });
+        continue;
+      }
       o.sozlesme = { ...o.sozlesme, bitis: D.sezon + yil, maas };
       o.uzatma = { sezon: D.sezon, karar: 'tamam', gun: bugun };
       posta({ kat: 'sd', onem: 1, ref: { oyuncu: o.id }, baslik: T(`✍️ Sözleşme uzadı: ${OT(o)}`, `✍️ New contract: ${OT(o)}`),
@@ -174,4 +206,13 @@ export function sdSozlesmeAylik(S, bugun, posta) {
           `Boss, I sat down with ${OT(o)} but he rejected ${deneme > 1 ? 'even our improved offer' : 'our offer'}${fazla ? '; he sees himself at a bigger club' : ''}. ${deneme > 1 ? 'At this rate he will leave on a free; it may be wise to consider January bids.' : 'I will try again in a few months with a better offer.'}`) });
     }
   }
+}
+/* SD'nin hazırladığı sözleşmeye menajerin cevabı */
+export function imzaCevap(S, pid, evet) {
+  const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], u = o?.uzatma;
+  cevapla(kar, p => p.ref?.imza === pid);
+  if (!o || o.kulup !== kar.kulup || u?.karar !== 'sor') return T('Bu sözleşme artık geçerli değil.', 'This contract is no longer on the table.');
+  if (!evet) { o.uzatma = { sezon: u.sezon, karar: 'birak', gun: kar.gun }; return T(`${OT(o)} ile sözleşme uzatılmadı.`, `${OT(o)}'s contract was not renewed.`); }
+  o.sozlesme = { ...o.sozlesme, bitis: u.sezon + u.yil, maas: u.maas }; o.uzatma = { sezon: u.sezon, karar: 'tamam', gun: kar.gun };
+  return T(`${OT(o)} imzaladı: ${o.sozlesme.bitis} yazına kadar, haftalık ${paraYazi(u.maas)}.`, `${OT(o)} signed until summer ${o.sozlesme.bitis} at ${paraYazi(u.maas)} a week.`);
 }

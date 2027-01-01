@@ -7,7 +7,7 @@ import { listeGuncelle, gercekGundem } from './kariyer.js';
 import { transferHaberleri, haberEkle } from './haberUret.js';
 import { trKayitlari } from './arsiv.js';
 import { gecmisOzet } from './gecmis.js';
-import { T, A, paraYazi } from './metin.js';
+import { T, A, C, paraYazi } from './metin.js';
 import { uyrukBilgi } from '../data/names/havuz.js';
 import { ulkeAd } from './millitakim.js';
 import { yildiz } from './dunya.js';
@@ -57,6 +57,14 @@ export function pencereIsle(S, bugun, yarin, posta) {
       eylem: { act: 'nav', v: 'sd', etiket: T('🧑‍💼 Sportif direktör', '🧑‍💼 Director of football') } });
     for (const b of R.bekleyen.filter(x => x.tur === 'teklif')) teklifEkle(S, { pid: b.pid, kulup: b.alici, ucret: b.ucret, maas: b.maas }, posta);
     R.bekleyen = R.bekleyen.filter(x => x.tur !== 'teklif');
+    if (kar.sd?.alim === 'sor') for (const b of R.bekleyen.filter(x => x.tur === 'alis')) {   // her alım ayrı ayrı, tek dokunuşla sorulur
+      (kar.bekleyen ||= []).push(b); const o = D.oyuncular[b.pid], K = D.kulupler[ben]; if (!o) continue;
+      posta({ kat: 'sd', onem: 2, zorunlu: true, anahtar: `alim-${b.pid}-${bugun}`, ref: { oyuncu: b.pid, onay: b.pid }, baslik: T(`🛒 Alım onayı: ${OT(o)} (${b.ucret ? paraYazi(b.ucret) : 'bedelsiz'})`, `🛒 Signing to approve: ${OT(o)} (${b.ucret ? paraYazi(b.ucret) : 'free'})`),
+        metin: T(`Hocam, ${OT(o)} (${o.yas}, ${o.mevki}) ile anlaştım; onayını bekliyorum.\n\n• Kulübü: ${b.satan ? A(D.kulupler[b.satan]?.ad) : 'yok'}\n• Bonservis: ${b.ucret ? paraYazi(b.ucret) : 'yok'}\n• Haftalık maaş: ${paraYazi(b.maas)}\n• Transfer bütçemiz: ${paraYazi(K.butce)}${b.neden ? `\n• Neden: ${b.neden}` : ''}\n\nReddedersen bu dönem ona bir daha gitmem.`,
+          `Boss, I have agreed a deal for ${OT(o)} (${o.yas}, ${C(o.mevki)}) and need your approval.\n\n• Club: ${b.satan ? A(D.kulupler[b.satan]?.ad) : 'none'}\n• Fee: ${b.ucret ? paraYazi(b.ucret) : 'none'}\n• Weekly wage: ${paraYazi(b.maas)}\n• Our transfer budget: ${paraYazi(K.butce)}\n\nIf you turn it down I will not go back for him this window.`),
+        eylem: { act: 'alimOnay', v: `${b.pid}:evet`, etiket: T('✅ Onayla', '✅ Approve') }, eylem2: { act: 'alimOnay', v: `${b.pid}:hayir`, etiket: T('❌ Reddet', '❌ Turn down') } });
+    }
+    if (kar.sd?.alim === 'sor') R.bekleyen = R.bekleyen.filter(x => x.tur !== 'alis');
     if (R.bekleyen.length) {
       (kar.bekleyen ||= []).push(...R.bekleyen);
       posta({ kat: 'sd', onem: 2, baslik: T(`⏳ ${R.bekleyen.length} transfer onayınızı bekliyor`, `⏳ ${R.bekleyen.length} transfer(s) await your approval`),

@@ -119,7 +119,7 @@ export function isKabul(S, kid) {
   if (!b) return 'Bu kulübün geçerli bir teklifi yok.';
   if (!kar.issiz) { gecmiseYaz(D, kar, 'ayrildi'); maclariBirak(sz, kar.kulup); taksitBenim(D, kar.kulup); }
   b.sonuc = 'imza'; if (kid !== kar.issiz?.eski || kar.issiz.borc) taksitMiras(D, kid);   // borc: ayrılırken kendi taksitleri işaretlendi (4.36); daha eski kayıtta aynı kulübe dönüşte işaret konmaz
-  kar.kulup = kid; kar.issiz = null; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; kar.ekipBaz = null; kar.ekipKarar = {};
+  kar.kulup = kid; kar.issiz = null; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.bekleyen = []; kar.iliski = null; kar.ekipBaz = null; kar.ekipKarar = {};
   const lig = D.kulupler[kid].lig;
   sz.kulup = kid; if (sz.ligler?.[lig]) { sz.lig = lig; sz.kulupler = sz.ligler[lig]; }
   maclariAl(sz, kid);

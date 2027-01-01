@@ -67,6 +67,12 @@ function gundemAc(S, u, bugun, posta) {
   const uygun = GUNDEM.filter(g => !(g.kod === 'yab+' && Z.kanun.yabanciEk >= 4) && !(g.kod === 'yab-' && Z.kanun.yabanciEk <= -4) && !(g.kod === 'var' && Z.kanun.varK < 0.5) && !(g.kod === 'seyirci' && Z.kanun.seyirciK >= 0.08));
   const g = uygun[r.int(0, uygun.length - 1)];
   Z.gundem = { kod: g.kod, sezon: D.sezon, oy: null };
+  if (S.kariyer.ayar?.oy === 'yrd') {                            // Yönetim tarzı → oylama: Yardımcım
+    const evet = g.buyukSever === buyukler(D, u).includes(S.kariyer.kulup); Z.gundem.oy = evet ? 'evet' : 'hayir';
+    posta({ kat: 'yonetim', onem: 1, anahtar: `gundem-${u}-${D.sezon}`, baslik: T(`🗳️ ${KURUM.kurul} gündemi: ${g.ad}`, `🗳️ ${KURUM.kurul} agenda: ${g.ad}`),
+      metin: T(`${g.ac}\n\nBaşkan kulübümüzün çıkarına göre ${evet ? 'evet' : 'hayır'} oyu verecek. Karar yaz başında belli olur.`, `${g.ac}\n\nThe chairman will vote ${evet ? 'yes' : 'no'}, in our club's interest. The result is known at the start of summer.`) });
+    return;
+  }
   posta({ kat: 'yonetim', onem: 2, anahtar: `gundem-${u}-${D.sezon}`, baslik: T(`🗳️ ${KURUM.kurul} gündemi: ${g.ad}`, `🗳️ ${KURUM.kurul} agenda: ${g.ad}`),
     metin: T(`Hocam, federasyon genel kurulu yaz başında toplanıyor. Gündemdeki madde: ${g.ad}.\n\n${g.ac}\n\nBaşkan kulübümüzün oyunu senin görüşüne göre kullanacak. Nasıl oy verelim?`,
       `Boss, the FA general assembly meets at the start of summer. On the agenda: ${g.ad}.\n\n${g.ac}\n\nThe chairman will cast our vote based on your view. How should we vote?`),

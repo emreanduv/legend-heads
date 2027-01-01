@@ -9,7 +9,7 @@ export function masaustuMu() {
 }
 
 const GRUP_KARIYER = [
-  ['Kulüp', [['genel', '🏠', 'Genel bakış'], ['posta', '📨', 'Gelen kutusu'], ['kadro', '👕', 'Kadro'], ['taktik', '📋', 'Taktik'], ['antrenman', '🏋️', 'Antrenman'], ['sd', '🧑‍💼', 'Sportif direktör']]],
+  ['Kulüp', [['genel', '🏠', 'Genel bakış'], ['posta', '📨', 'Gelen kutusu'], ['kadro', '👕', 'Kadro'], ['taktik', '📋', 'Taktik'], ['antrenman', '🏋️', 'Antrenman'], ['tarz', '🎛️', 'Yönetim tarzı'], ['sd', '🧑‍💼', 'Sportif direktör']]],
   ['Müsabaka', [['fikstur', '📅', 'Fikstür'], ['lig', '🏆', 'Puan durumu'], ['kupalar', '🏅', 'Kupalar'], ['transferler', '🔁', 'Transferler'], ['kulupler', '🛡️', 'Kulüpler']]],
   ['Ekip', [['scout', '🔭', 'Gözlemci'], ['dinamik', '🤝', 'Soyunma odası'], ['yedek', '🌱', 'Yedek takım'], ['teknikEkip', '🧢', 'Teknik ekip']]],
   ['Dünya', [['haberler', '📰', 'Haberler'], ['milli', '🌍', 'Milli aralar'], ['turkFutbolu', '🇹🇷', 'Türk futbolu'], ['gercek', '🌐', 'Gerçek Dünya'], ['tarihce', '📜', 'Tarihçe']]],

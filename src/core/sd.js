@@ -24,7 +24,7 @@ const MAX_KADRO = 30, MIN_KADRO = 22;
 const kadro = (D, K) => K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
 /* ilk 11 (en yüksek CA'lı 11): transfer döneminde binlerce kez sorulur; kadro dizisi ve boyu değişmedikçe önbellekten */
 const ILK11 = new WeakMap();
-const ilk11 = (D, K) => {
+export const ilk11 = (D, K) => {
   const c = ILK11.get(K.oyuncular);
   if (c && c.n === K.oyuncular.length) return c.s;
   const s = new Set(kadro(D, K).sort((a, b) => b.ca - a.ca).slice(0, 11).map(o => o.id));
@@ -247,6 +247,9 @@ function dene(D, K, o, r, ctx, secenek = {}) {
   if (satanKullanici && !secenek.gercek) {                              // bizim oyuncumuz: SD doğrudan satmaz, menajere resmî teklif gelir (teklif.js)
     ctx.bekleyen.push({ tur: 'teklif', pid: o.id, alici: K.id, ucret, maas }); ctx.rezerve.add(o.id); return true;
   }
+  if (kul?.yon?.alim === 'sor' && K.id === kul.kulup) {                 // Yönetim tarzı → alım: Bana sor
+    ctx.bekleyen.push({ tur: 'alis', pid: o.id, alici: K.id, satan: o.kulup || null, ucret, maas, gercek: !!secenek.gercek, neden: secenek.ihtiyac || '', sezon: D.sezon, pencere: ctx.pencere }); ctx.rezerve.add(o.id); return true;
+  }
   if (kul && kul.yon?.onay && (K.id === kul.kulup || satanKullanici)) {
     const buyuk = satanKullanici ? ilk11(D, D.kulupler[o.kulup]).has(o.id) : ucret > Math.max(kul.butceBas * 0.2, 2e6);
     if (buyuk) { ctx.bekleyen.push({ tur: satanKullanici ? 'satis' : 'alis', pid: o.id, alici: K.id, satan: o.kulup, ucret, maas, gercek: !!secenek.gercek, sezon: D.sezon, pencere: ctx.pencere }); ctx.rezerve.add(o.id); return true; }
@@ -267,7 +270,7 @@ export function sozlesmeler(D, r, ctx) {
     O.forEach((o, i) => {
       if (o.sozlesme.bitis > D.sezon || o.kiralik) return;
       if (ctx.kullanici?.kulup === K.id && ctx.kullanici.yon?.sozlesme === 'menajer') return serbestBirak(D, K, o, ctx, T('sözleşmesi yenilenmedi, bedelsiz ayrıldı', 'contract not renewed, left on a free'));
-      if (ctx.kullanici?.kulup === K.id && o.uzatma?.sezon === D.sezon - 1 && o.uzatma.karar !== 'tamam') return serbestBirak(D, K, o, ctx, o.uzatma.karar === 'red' ? T('sözleşmesini uzatmadı, bedelsiz ayrıldı', 'refused a new deal and left on a free') : T('sözleşmesi yenilenmedi', 'contract not renewed'));
+      if (ctx.kullanici?.kulup === K.id && o.uzatma?.sezon === D.sezon - 1 && !['tamam', 'sor'].includes(o.uzatma.karar)) return serbestBirak(D, K, o, ctx, o.uzatma.karar === 'red' ? T('sözleşmesini uzatmadı, bedelsiz ayrıldı', 'refused a new deal and left on a free') : T('sözleşmesi yenilenmedi', 'contract not renewed'));
       // iyi ve yetenekli oyuncu (takım seviyesinde ya da üstü, ya da büyük potansiyelli genç) her durumda tutulmak istenir;
       // kontenjana takılırsa kural uyumu (kuralaUy) daha az değerli oyuncuyu gönderir
       const iyi = o.ca >= hedef * 0.97 || (o.yas <= 23 && o.pa >= hedef * 0.95);
@@ -545,15 +548,15 @@ function kiraliklarDoner(D, ctx) {
 const havuzAl = D => Object.values(D.oyuncular).filter(o => o.kulup ? !D.kulupler[o.kulup].hafif : true);
 function kulupTuru(D, K, p, ctx, oncelikli, H, r) {
   const kullanici = ctx.kullanici;
-  const yon = kullanici?.kulup === K.id ? kullanici.yon : YONERGE_VARSAYILAN;
-  if (p === 0 && oncelikli[K.id]) for (const pid of oncelikli[K.id]) dene(D, K, D.oyuncular[pid], r, ctx, { oncelik: true, gercek: true, ihtiyac: T('gerçek dünyadaki transfer', 'real-world transfer') });
+  const yon = kullanici?.kulup === K.id ? kullanici.yon : YONERGE_VARSAYILAN, elle = kullanici?.kulup === K.id && yon?.alim === 'ben';   // elle: SD kendiliğinden almaz, yalnız menajerin önerdiği oyuncuya bakar
+  if (p === 0 && oncelikli[K.id] && !elle) for (const pid of oncelikli[K.id]) dene(D, K, D.oyuncular[pid], r, ctx, { oncelik: true, gercek: true, ihtiyac: T('gerçek dünyadaki transfer', 'real-world transfer') });
   if (p === 0 && kullanici?.kulup === K.id) for (const pid of kullanici.tavsiye || []) {               // teknik direktörün (senin) tavsiye listesi
     const o = D.oyuncular[pid];
     if (!o) { ctx.rapor.push({ tur: 'olmadi', pid, ad: '', neden: T('oyuncu artık futbol oynamıyor', 'player no longer plays football'), tavsiye: true }); continue; }
     if (o.kulup === K.id) continue;
     dene(D, K, o, r, ctx, { tavsiye: true, ihtiyac: T('teknik direktörün tavsiyesi', "manager's recommendation") });
   }
-  if (altMi(K.lig) && p > 0) return;
+  if (elle || altMi(K.lig) && p > 0) return;
   const ih = ihtiyaclar(D, K, yon, kulupDizilisi(D, K, kullanici));
   if (!ih.length || K.butce < 0) return;
   for (const a of adaylar(D, K, ih[0], H, r, yon, ctx.rezerve)) if (dene(D, K, a.o, r, ctx, { ihtiyac: `${ih[0].m}: ${ih[0].neden.join(', ')}` })) break;
@@ -626,7 +629,7 @@ export function pencereGunu(D, gun) {
   let H0 = null;
   for (const K of Object.values(D.kulupler)) if (!K.hafif && K.oyuncular?.length) {
     kuralaUy(D, K, ctx, r); maliUy(D, K, ctx, r);
-    if (gun < P.son && K.id === ctx.kullanici?.kulup && kontenjanBos(D, K)) kontenjanDoldur(D, K, ctx, r, H0 ||= havuzAl(D));
+    if (gun < P.son && K.id === ctx.kullanici?.kulup && ctx.kullanici.yon?.alim !== 'ben' && kontenjanBos(D, K)) kontenjanDoldur(D, K, ctx, r, H0 ||= havuzAl(D));
   }
   let kapandi = false, gercekCikis = [];
   if (gun >= P.son || !P.slot.length && gun >= P.son) {
@@ -660,7 +663,7 @@ export function onayla(D, b) {
   }
   const K = D.kulupler[b.alici];
   if ((o.kulup || null) !== (b.satan || null)) return T('Oyuncu bu arada başka bir kulübe gitti.', 'The player has moved to another club in the meantime.');
-  if (K.butce < b.ucret) return T('Bütçe artık yetmiyor.', 'The budget is no longer enough.');
+  if (K.butce < ilkTaksit(b.ucret, taksitSecAI(D, K, b.ucret))) return T('Bütçe artık yetmiyor.', 'The budget is no longer enough.');
   transferEt(D, o, K, b.ucret, b.maas, { pencere: b.pencere, gercek: b.gercek });
   return null;
 }

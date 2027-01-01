@@ -39,8 +39,8 @@ export function hazirlikAl(S) {
   if (!D || !sz || sz.tur !== 'serbest' || kar.issiz || kar.emekli || !kar.gun) return null;
   const H = kar.hazirlik; if (H?.sezon === sz.sezon && H.kulup === kar.kulup) return H;
   const B = SZ.benimMaclar(sz), sm = SZ.siradaki(sz); if (!sm?.zaman || B.some(m => m.s) || gunFark(kar.gun, gunAl(sm.zaman)) < 9) return null;
-  const y = kar.hazirlik = { sezon: sz.sezon, kulup: kar.kulup, ilk: gunAl(sm.zaman), oto: true, L: [], n: {} };
-  otoKur(D, kar, y); return y;
+  const y = kar.hazirlik = { sezon: sz.sezon, kulup: kar.kulup, ilk: gunAl(sm.zaman), oto: kar.ayar?.haz !== 'ben', L: [], n: {} };
+  if (y.oto) otoKur(D, kar, y); return y;
 }
 export const hazAcik = (kar, H) => !!H && kar.gun < H.ilk;
 export const hazBugun = (kar, H) => H?.L.find(m => m.gun === kar.gun && !m.s) || null;
