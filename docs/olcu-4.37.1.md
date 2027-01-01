@@ -94,7 +94,7 @@ Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
 | Gol beklentisi, kafa dışı şut başına | | 0,094 (gerçek 0,096) | en çok %10 sapma | içinde |
 
 - 19 asist, orta özelliği 20 olan ve korner kullanan tek bir bekten.
-- Yıldız santrforlu (özellikleri 18) güçlü kulüp, 4-4-2, 11 sezon: santrforun golü ortalama 28,7, en çok 39. c1d2621'de aynı deneme 35,3 ve 48.
+- Yıldız santrforlu (özellikleri 18) güçlü kulüp, 4-4-2, 11 sezon: santrforun golü ortalama 28,7, en çok 39 (gol sayısı ayarından hemen önceki kodla). c1d2621'de aynı deneme 35,3 ve 48.
 - Skor etkisi (güçlü takım, 1.210 maç): 90 dakikaya gol berabereyken 1,84, 2 farkla öndeyken 1,59, 3 farkla öndeyken 1,50.
 
 ## Ne değişti
@@ -107,4 +107,4 @@ Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
 - İzlenen maç x1'de yaklaşık 351 saniyeden 551'e uzamıştı; ekrandaki akış 1,25 kat hızlandırılınca yaklaşık 441 saniye. 1,5 katta anların yüzde birinde koşular 12 m/sn'yi geçiyordu (hesap; gözle deneme yapılmadı). Sonuç aynı tohumla değişmez (`test/izleme-hizi.test.mjs`).
 
 ## Testlerde değişen kurgu
-Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı: `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
+Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı: `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12; ileri uç kanadın yeri topa göre ölçülür, 60 maçta rolün etkisi 3,7 m, 4.37.0'da 3,0 m) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
