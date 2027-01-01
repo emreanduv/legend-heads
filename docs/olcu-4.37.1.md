@@ -1,6 +1,9 @@
 # 4.37.1 ölçüsü, koddan önce
 
-Durum: **taslak**. Motor kodu değişmedi. Kod, kafa şutlarının kaynağı sayıldıktan sonra yazılır.
+Durum: motor kodu yazıldı, çıplak motorda ölçüldü. **Kariyer koşusu (108 sezon, aynı tohumlar) henüz yapılmadı; sürüm kararı ona göre verilir.**
+
+## 4.37.0 neden kaçırdı
+4.37.0'ın kabul koşuları yalnız puanı, sırayı, toplam golü ve beraberliği kaydediyordu; golün kafayla mı, kornerden mi, hangi mevkiden geldiğine hiçbir ölçü bakmıyordu. Maç motoruyla oynanan menajer maçları da ayrı sayılmadığı için, öteki kulüplerin hızlı hesaplanan olağan dağılımı kusuru örttü. Bu ölçü artık kalıcı testte: `test/gol-dagilimi.test.mjs` (4.37.0'ın motoru bu testten kalır).
 
 ## Kusur
 Çıplak motorda (9c002ed, 60 maç, iki taraf 4-3-3) gollerin %61'i, şutların %55'i kafayla. 4.36.1'de de benzer (20 maçta 29/46).
@@ -44,3 +47,45 @@ Yön denetimi:
 - Düzeltme iki takıma da aynı işler.
 
 Ekrandaki gol beklentisi yalnız rapordur, golü topun uçuşu belirler. Bu yüzden önce kafa şutunun sayısı ve isabeti düzelir, gol beklentisi sonra yeniden ölçülür.
+
+## Kabul sınırları (kariyer yolu, tam sezonlar)
+Sınırları Dell oturumu, düzeltmenin sonucunu görmeden yazdı; bu belgeye kod yazılırken eklendi. Dayanak: Premier League ve La Liga 2022-25, Süper Lig 2023-24 (7 lig sezonu, en.wikipedia.org sezon tabloları, %10-90 aralığı). Ortalamalar sezonlar üzerindendir.
+
+| Takım | Puan/maç | Yenilgi | Beraberlik |
+|---|---|---|---|
+| Güçlü | 1,95-2,50 | %5-24 | %11-26 |
+| Orta | 1,13-1,47 | %29-45 | %21-37 |
+| Zayıf | 0,66-1,08 | %42-63 | %18-37 |
+
+- 2. ve 3. sezonda aynı bantlar; güçlü kulübün puanı sezondan sezona maç başına en çok 0,15 artar (tahmin).
+- Yenilmezlik: güçlü kulüpte ortanca en çok 17 maç, hiçbir sezonda 32'yi geçmez (gerçekte en uzunlar 13-32).
+- Korner başına gol %2,8-5,0; iki takım toplam korner golü maç başına 0,25-0,40, gollerin %9-14'ü (Li ve Zhao 2021, Frontiers'tan hesap).
+- Kafa: gollerin %12-21'i, şutların %13-23'ü, gole dönme %8-14.
+- Stoperlerin gol payı %6-14 (tahmin); en golcü stoper ortalama en çok 6, en fazla 11. Savunmacı asisti ortalama en çok 9, en fazla 13.
+- 3+ fark %11-20, 5+ en çok %2,5 (tahmin); gol 2,65-3,05; beraberlik en az %21.
+- Eksilen gol açık oyundan gelir: ayakla dönme oranı %8,4 ±1 puan; artış pozisyon sayısından. Topa sahip olma ve şut dağılımı bozulmaz.
+- Gollerin mevkilere gerçek dağılımı için kaynak bulunamadı; sınır yok.
+
+## Çıplak motorda sonuç
+`araclar/olcum/motor-gol.mjs`, 11 tam lig sezonu, 3.366 maç. Kariyer ekleri (moral, antrenman, plan) yoktur; sayılar kariyer koşusunun yerine geçmez.
+
+| Ölçü | 4.37.0 | 4.37.1 | Sınır | |
+|---|---|---|---|---|
+| Gol/maç | 2,74 | 2,63 | 2,65-3,05 | **altında** |
+| Şut/maç | 16,2 | 22,3 | | |
+| Korner/maç | 8,2 | 9,7 | 8,4 korunacaktı | **üstünde** |
+| Beraberlik | %23,5 | %21,9 | ≥%21 | içinde |
+| 3+ / 5+ fark | %16,5 / – | %19,2 / %2,6 | %11-20 / ≤%2,5 | 3+ içinde, **5+ kıl payı üstünde** |
+| Kafa golü payı | %64,6 | %18,5 | %12-21 | içinde |
+| Kafa şutu payı | | %15,7 | %13-23 | içinde |
+| Kafanın gole dönmesi | | %12,1 | %8-14 | içinde |
+| Ayakla dönme | %11,5 | %10,0 | %7,4-9,4 | **biraz üstünde** |
+| Korner başına gol | %17,7 | %4,1 | %2,8-5,0 | içinde |
+| Korner golü/maç | | 0,39 | 0,25-0,40 | içinde |
+| Stoper gol payı | %19 | %5 | %6-14 | **altında** |
+| En golcü stoper, ortalama / en çok | 7,4 / 32 | 1,7 / 9 | ≤6 / ≤11 | içinde |
+| Savunmacı asisti, ortalama / en çok | 17 / 59 | 6,2 / 31 | ≤9 / ≤13 | ortalama içinde, **en çok üstünde** |
+
+- 31 asist tek oyuncudan: lig kurulumunda orta özelliği 20 olan ve korner kullanan bir sağ bek. Öteki 17 kulüpte en yüksek sezon 15 asist.
+- Yön denetimi (400'er maç, kadronun kafa özelliği -4 / aynı / +4): kafa şutu evde 1,50 / 1,67 / 1,99, deplasmanda 1,59 / 1,81 / 2,06. Kafa golü evde 0,172 / 0,188 / 0,223, deplasmanda 0,158 / 0,223 / 0,228; gol farkı bu maç sayısında kesin değil. Duran top odağının etkisi ölçülmedi.
+- **İzlenen maç uzadı:** x1 hızda yaklaşık 351 saniyeden 545 saniyeye (altı maçlık örnekler). Şut sayısı, topun oyunda kaldığı süre artırılarak yükseldi.

@@ -33,7 +33,7 @@ export function izleMac(olay = () => {}, lig = null, evId = null, depId = null) 
   const kalan = L.filter(x => x !== a);
   const b = depId && kalan.includes(depId) ? depId : kalan[Math.floor(Math.random() * kalan.length)];
   const T = [paket(a), paket(b)];
-  const M = motorKur({ takimlar: T, olay, hiz: 18 });
+  const M = motorKur({ takimlar: T, olay });
   const ev = D.kulupler[a], dep = D.kulupler[b];
   M.adlar(ev.kisa, dep.kisa); M.baslat(0);
   const [fa, fb] = formalar(ev, dep);

@@ -39,7 +39,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
 { assert.equal(yorgunluk({ kond: 0.9 }, 80), 0); assert.ok(yorgunluk({ kond: 0.6 }, 80) > yorgunluk({ kond: 0.75 }, 80)); assert.ok(yorgunluk({ kond: 0.9, girdi: 60 }, 70) < 0); assert.equal(yorgunluk({ kond: 0.9, girdi: 60 }, 95), 0);
   const M = kur(null); adim(M, 60); const p = M.players.find(p => p.team === 0 && p.hat === 'O'); p.kond = 0.9; adim(M, 62); const once = p.a.hiz, y0 = p.yorA || 0; p.kond = 0.55; adim(M, 64); assert.ok(Math.abs(p.a.hiz - (once - (p.yorA - y0))) < 1e-9 && p.a.hiz < once - 0.3, `yorgun oyuncu yavaşlamalı: ${once} → ${p.a.hiz}`); }
 // dikkat listesi ve yedek önerisi
-{ const M = kur(null); adim(M, 62); const S = M.players.filter(p => p.team === 0 && !p.gk); S.forEach(p => { p.kond = 0.95; p.sari = 0; }); assert.equal(dikkat(M, 0).yorgun, null, 'dinç takımda yorgun yok'); assert.equal(dikkat(M, 0).kart, null);
+{ const M = kur(null); adim(M, 62); const S = M.players.filter(p => p.team === 0 && !p.gk); S.forEach(p => { p.kond = 0.95; p.sari = 0; p.sakat = false; }); assert.equal(dikkat(M, 0).yorgun, null, 'dinç takımda yorgun yok'); assert.equal(dikkat(M, 0).kart, null);
   S[4].kond = YORGUN - 0.1; S[1].sari = 1; assert.equal(dikkat(M, 0).yorgun, S[4]); assert.equal(dikkat(M, 0).kart, S[1]); const y = uygunYedek(M, 0, S[4]); assert.ok(y && y.mevki !== 'KL' && M.yedek[0].includes(y));
   const f = kuralAdayi(M, 0, 'etkisiz'); assert.ok(!f || M.not(f.aday) < ETKISIZ); }
 // roller: üç iki yönlü orta saha hücumda önde, topsuzken geride; ileri uç kanat hep daha önde
@@ -53,7 +53,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
   console.log(`rakip hücumda orta saha ${n[2].toFixed(1)} → ${r[2].toFixed(1)} m`);
   console.log(`orta saha hücumda ${n[0].toFixed(1)} → ${r[0].toFixed(1)} m · kanat topsuzken ${n[1].toFixed(1)} → ${r[1].toFixed(1)} m`); }
 // top rakipteyken yerinin önünde kalan iki yönlü orta saha hep deparla döner (4.35'te on üç anın dördünde koşarak dönüyordu: 4,6-4,8 m/sn)
-{ const E = []; for (let s = 3; s < 9; s++) { const M = kur(null, s); let i = 0, son = 0; while (i++ < 80000 && M.clock < 2600) { M.adim(1 / 30); if (M.duran || M.poss?.team !== 1 || i < son) continue;
+{ const E = []; for (let s = 3; s < 9; s++) { const M = kur(null, s); let i = 0, son = 0; while (i++ < 80000 && M.clock < 2600) { M.adim(1 / 30); if (M.duran || M.poss?.team !== 1 || M.poss.gk || i < son) continue;   // top rakip kalecideyken geri dönülecek atak yoktur
       const yon = M.players.find(p => p.team === 0 && p.gk).x < 52 ? 1 : -1, uzak = q => Math.hypot(q.x - M.poss.x, q.y - M.poss.y), p = M.players.filter(p => p.team === 0 && !p.gk).sort((a, b) => uzak(a) - uzak(b)).slice(3).find(p => p.hat === 'O'); if (!p) continue;
       M.T[0].rol = { [p.o.id]: 'b2b' }; p.x += yon * 9; p.vx = p.vy = 0; let en = 0, ok = true; for (let k = 0; k < 30; k++) { M.adim(1 / 30); if (M.poss?.team !== 1) ok = false; en = Math.max(en, -yon * p.vx); } if (ok) E.push(en); son = i + 45; } }
   console.log(`geri dönüş hızı en az ${Math.min(...E).toFixed(1)} m/sn (${E.length} an)`); assert.ok(E.length >= 8 && E.every(v => v > 5.4), `deparla dönmeli: ${E.map(v => v.toFixed(1))}`); }

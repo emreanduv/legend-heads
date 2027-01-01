@@ -193,7 +193,7 @@ export function gorevSec(ilk11Oyuncular) {
   return {
     kaptan: en(o => o.oz.lid * 2 + o.yas * 0.3 + o.ca * 0.02),
     penalti: en(o => o.mevki === 'KL' ? -99 : o.oz.bit + o.oz.sgk + o.oz.dur * 0.5),
-    korner: en(o => o.mevki === 'KL' ? -99 : o.oz.ort + o.oz.dur),
+    korner: en(o => o.mevki === 'KL' ? -99 : o.oz.ort + o.oz.dur - (['STP', 'SĞB', 'SLB'].includes(o.mevki) ? 6 : 0)),   // korneri önce orta saha ya da kanat kullanır; savunmacı ancak belirgin iyiyse
     serbest: en(o => o.mevki === 'KL' ? -99 : o.oz.dur * 1.5 + o.oz.uzs + o.oz.tek * 0.5),
   };
 }

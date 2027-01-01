@@ -239,7 +239,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; (miOnce?.isConnected && miOnce !== document.body && miOnce.offsetParent ? miOnce : [...kok.querySelectorAll('[data-m=mi]')].find(b => b.offsetParent))?.focus(); miOnce = null; }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
-  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
+  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) { M.asistan[yonetici] = otoDegTercihi(); M.menajer = yonetici; M.asistanTaktik[yonetici] = otoTaktikTercihi(); }
   AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // anlatım satırı
   /* kulübe: bilgisayarda, kendi maçında; dar ekranda eski düzen */
