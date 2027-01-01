@@ -14,6 +14,14 @@ Bulgular 2026-27 Türkiye ligindeki 517 oyuncunun elle taranmasından; bu depoda
 
 Farklı skorlu maçlarla ilgisi olabilir: rakip kadro gücü bu gözle de okunur. Kulüplerin kadro adları değişmez. Eski kayıtlardaki oyuncuların puanı değişmez, düzeltme yeni kariyerde gelir.
 
+## 4.38: arama harfleri
+
+Arama Türkçe harfleri iki yönde eşler: "isik", "ISIK", "Işık" ve "ışık" aynı sonucu verir; ğ/g, ş/s, ç/c, ö/o, ü/u de böyledir. Yabancı aksanlar da aynıdır: "andre" ile "André" birbirini bulur.
+
+- Büyük-küçük İ/I/ı/i için ayrı test yazılır. Testte uydurma adlar kullanılır.
+- Aynı eşleme oyundaki bütün arama kutularında geçerlidir.
+- Kaptan Mecit'te arama varsa aynısı orada da yapılır.
+
 ## 4.39 ve sonrası: fikirler, bizdeki durumuyla
 
 | Fikir | Bizde |
