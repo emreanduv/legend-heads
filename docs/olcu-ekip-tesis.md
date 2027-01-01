@@ -2,6 +2,8 @@
 
 Durum: **taslak**. Kod yazılmadı, hiçbir koşu yapılmadı. Aşağıdaki "bugün" bilgileri kaynaktan okundu (8fd0fcd). Koda, sezonlar geçtikçe büyüyen avantajın ölçümü bitmeden başlanmaz.
 
+Sürümler: politikaya bakan ekip **4.38**; pazardan seçim ve otomatik tesis **4.39**. Otomatik tesis, rakiplere aynı kuralla yatırım gelmeden çıkmaz. Ölçüm ekip dengesizliğini doğrularsa düzeltmesi 4.38'e girer ve iki tarafa aynı kural uygulanır. Tercih edilen yol, yalnız bizimkini kırpmak değil rakiplere de sorun görünce değiştirme hakkı vermektir; lig ölçüleri bozulmamalı.
+
 ## Bugün
 - Otomatik ekip değişikliği **bedava**: `ekipDegerlendir` bütçeden hiçbir şey düşmez. Menajer aynı işi personel aramasından yapınca tazminat ve bir yıllık maaş farkı öder (`basMaliyet`).
 - Otomatik değişiklik tek seferde 2-5 puan, beklenenin 5 üstüne kadar. Rakip ekipler sezonda bir kez, çoğunlukla 1 puan oynar.
@@ -11,7 +13,7 @@ Durum: **taslak**. Kod yazılmadı, hiçbir koşu yapılmadı. Aşağıdaki "bug
 
 ## Koşu düzeni
 - Tam otomatik, 5 sezon, 3 kulüp (güçlü, orta, zayıf), 24 tohum: 72 eşli kariyer. Saat sabit, tohum aynı.
-- Kollar: bugünkü / yalnız 1 (politika) / 1+2 (pazar) / 1+2+3 (tesis). Her madde ayrı görülür.
+- 4.38 kolları: taban / politika. 4.39 kolları: taban / pazar / pazar + tesis (rakipler dahil). Her madde ayrı görülür.
 - Karşılaştırma tabanı, büyüyen avantaj düzeltildikten sonraki sürümdür. Nedenin bir parçası bedava ekip yükselmesi çıkarsa "bugünkünden kötü olmasın" eski, şişkin seviyeye göre aranmaz.
 
 ## Geçme ölçüsü
