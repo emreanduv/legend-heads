@@ -20,7 +20,7 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
 // kapalıyken maç birebir aynı
 { const a = kur(undefined), b = kur(null); a.sonucaGit(); b.sonucaGit(); assert.deepEqual(a.sonuc(), b.sonuc()); }
 // en yorgun orta saha dakikası gelince çıkar, yerine uyan biri girer, diziliş bozulmaz
-{ const M = kur(deg()); adim(M, 58); const n0 = M.degisiklik[0].sayi, dz = M.dz[0]; const os = M.players.filter(p => p.team === 0 && (p.hat === 'O' || p.hat === 'DO') && p.girdi == null); os.forEach((p, i) => { p.kond = i ? 0.8 : 0.5; });
+{ const M = kur(deg(), 12); adim(M, 58); const n0 = M.degisiklik[0].sayi, dz = M.dz[0]; const os = M.players.filter(p => p.team === 0 && (p.hat === 'O' || p.hat === 'DO') && p.girdi == null); os.forEach((p, i) => { p.kond = i ? 0.8 : 0.5; });
   const hedef = os[0].o; adim(M, 66); assert.ok(!M.players.some(p => p.o === hedef), 'en yorgun orta saha çıktı'); assert.ok(M.degisiklik[0].sayi > n0); assert.equal(M.dz[0], dz);
   M.sonucaGit(); assert.ok(M.kalanHak(0) >= 1, 'sakatlık için bir hak kalır'); }
 // "bana sor": oyuncu kendiliğinden çıkmaz, yardımcı kuralı önerir

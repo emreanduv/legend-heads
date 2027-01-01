@@ -76,7 +76,7 @@ import { yedekEkran } from './ui/yedek.js';
 import { geriCagir } from './core/kiralik.js';
 import { macSay, sure } from './core/sure.js';
 import { alisOgret } from './core/aliskanlik.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, gorevKoru, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, eksikKulupler, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoTaktikTercihi } from './mac/tercih.js';
@@ -1178,8 +1178,8 @@ const EYLEM = {
   },
   dzGrup: v => { UI.dzGrup = v; render(); },
   dizilis: v => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, v, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, dizilis: v, ilk11: yeni.ilk11, yedek: yeni.yedek }; }); },
-  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
-  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
+  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevKoru(T, yeni.ilk11, gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i]))) }; }); },
+  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevKoru(T, yeni.ilk11, gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i]))) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
   otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
   teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); dunyaKaydet(); render(); },   // satış kadroyu ve kasayı da değiştirir
@@ -1751,7 +1751,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); else UI.modal = yuklenemedi(TT('Kayıt eklenemedi', 'Save not added')); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value, gorevElle: { ...T.gorevElle, [g]: true } })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'ilkAd' && e.key === 'Enter') { e.preventDefault(); EYLEM.ilkKaydet(); } if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());

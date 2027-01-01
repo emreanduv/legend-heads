@@ -198,6 +198,15 @@ export function gorevSec(ilk11Oyuncular) {
   };
 }
 
+/* menajerin elle verdiği görev (kaptan, penaltı, korner, serbest) sahada oldukça onundur; yardımcı yalnız kendi seçtiklerini yeniler */
+export const gorevKoru = (T, ilk11, g) => { const y = { ...g }; for (const k of Object.keys(T.gorevElle || {})) if (k in y && ilk11.includes(T[k])) y[k] = T[k]; return y; };
+/* eski kayıtta kornerciyi kimin seçtiği yazmıyor: hiçbir şey değişmez, yardımcı bir kez öneri yazar. Dönen: önerilen oyuncu ya da null */
+export function kornerciOneri(D, T) {
+  if (!T?.ilk11 || T.gorevElle?.korner) return null;
+  const O = T.ilk11.map(id => D.oyuncular[id]).filter(Boolean), s = O.find(o => o.id === T.korner), y = D.oyuncular[gorevSec(O).korner];
+  return s && y && s !== y && ['STP', 'SĞB', 'SLB'].includes(s.mevki) ? y : null;
+}
+
 /* menajerin verdiği rol yerle birlikte de hatırlanır (yerRol): aynı dizilişte kadro değişince yeni gelen, kendi rolü yoksa ve o rolü
    oynayabiliyorsa yerin rolünü alır. Araya o rolü oynayamayan biri girse de yerin rolü kaybolmaz; eskiler kendi rolünü saklar */
 /* k: yazıldığında o rolü kendi kaydında taşıyan oyuncu. Kaydı sonradan silinmişse rolü eski bir sürüm kaldırmıştır, yer de unutur */

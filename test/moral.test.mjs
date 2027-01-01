@@ -21,4 +21,8 @@ kar.moral[pid] = 19; IL.moralEkle(kar, pid, 0); assert.equal(kar.moral[pid], 19)
   [...sonuc].forEach((s, h) => { k.gun = gunE('2026-08-10', h * 7); for (const id of K) D.oyuncular[id].form = [7, 7, 7]; K.forEach(id => IL.gorus(k, D, id, 'ovgu', k.gun, 1)); const M = K.map(id => IL.moralAl(k, id)); top += M.reduce((a, b) => a + b) / 11; if (M.filter(v => v > 17).length >= 9) muk++;
     IL.macSonuIliski(k, D, { id: 'h' + h, ev: ben, dep: L[1 + h % 17], goller: [] }, s === 'G' ? [2, 0] : s === 'B' ? [1, 1] : [0, 1], K); IL.haftalikIliski(k, D); });
   console.log('34 maçta herkes Mükemmel', muk, 'ortalama moral', (top / 34).toFixed(1)); assert.ok(muk <= 3, `herkes Mükemmel ${muk}/34`); }
+// kornerci: eski kayıtta seçim değişmez, yalnız öneri çıkar; elle seçilen yardımcı kadroyu kursa da kalır
+{ const TK = await import('../src/core/taktik.js'), bekBul = t => t.ilk11.find(i => D.oyuncular[i].mevki === 'SĞB'), kl = L.find(k => { const t = TK.rakipTaktik(D, k); return bekBul(t) && t.korner !== bekBul(t); }), T = TK.rakipTaktik(D, kl), bek = bekBul(T), E = { ...T, korner: bek };
+  assert.equal(TK.taktikHazirla(D, kl, E).korner, bek); assert.ok(TK.kornerciOneri(D, E)); assert.equal(TK.kornerciOneri(D, { ...E, gorevElle: { korner: true } }), null);
+  const g = TK.gorevSec(T.ilk11.map(i => D.oyuncular[i])); assert.equal(TK.gorevKoru({ ...E, gorevElle: { korner: true } }, T.ilk11, g).korner, bek); assert.equal(TK.gorevKoru(E, T.ilk11, g).korner, g.korner); }
 console.log('moral testi tamam');

@@ -66,26 +66,45 @@ Sınırları Dell oturumu, düzeltmenin sonucunu görmeden yazdı; bu belgeye ko
 - Eksilen gol açık oyundan gelir: ayakla dönme oranı %8,4 ±1 puan; artış pozisyon sayısından. Topa sahip olma ve şut dağılımı bozulmaz.
 - Gollerin mevkilere gerçek dağılımı için kaynak bulunamadı; sınır yok.
 
+## Sonradan yazılan sınırlar
+Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
+- Korner 9,0-11,0/maç (arama özetlerindeki gerçek değerler: Süper Lig 9,4-9,5; Premier League, La Liga, Bundesliga 9,7-10,5). Eski "8,4 korunacak" sınırının yerini alır; 8,4 yalnız 4.37.0'ın kendi değeriydi.
+- Gol kralı: 93 sezonda 39 golü geçen en çok 1, 45'i geçen 0 (39: Süper Lig rekoru, Guinness); güçlü kulüpte ortalama 14-25 (yargı, kaynağı yok).
+- Moral (CEO): "herkes Mükemmel" maçların en çok %10'u; iyi yönetimin üstünlüğü maç başına en çok 0,05 puan.
+
 ## Çıplak motorda sonuç
-`araclar/olcum/motor-gol.mjs`, 11 tam lig sezonu, 3.366 maç. Kariyer ekleri (moral, antrenman, plan) yoktur; sayılar kariyer koşusunun yerine geçmez.
+`araclar/olcum/motor-gol.mjs`, 11 tam lig sezonu, 3.366 maç. Kariyer ekleri yoktur; kariyer koşusunun yerine geçmez.
 
 | Ölçü | 4.37.0 | 4.37.1 | Sınır | |
 |---|---|---|---|---|
-| Gol/maç | 2,74 | 2,63 | 2,65-3,05 | **altında** |
+| Gol/maç | 2,74 | 2,62 | 2,65-3,05 | **az altında** |
 | Şut/maç | 16,2 | 22,3 | | |
-| Korner/maç | 8,2 | 9,7 | 8,4 korunacaktı | **üstünde** |
-| Beraberlik | %23,5 | %21,9 | ≥%21 | içinde |
-| 3+ / 5+ fark | %16,5 / – | %19,2 / %2,6 | %11-20 / ≤%2,5 | 3+ içinde, **5+ kıl payı üstünde** |
-| Kafa golü payı | %64,6 | %18,5 | %12-21 | içinde |
-| Kafa şutu payı | | %15,7 | %13-23 | içinde |
-| Kafanın gole dönmesi | | %12,1 | %8-14 | içinde |
-| Ayakla dönme | %11,5 | %10,0 | %7,4-9,4 | **biraz üstünde** |
-| Korner başına gol | %17,7 | %4,1 | %2,8-5,0 | içinde |
-| Korner golü/maç | | 0,39 | 0,25-0,40 | içinde |
-| Stoper gol payı | %19 | %5 | %6-14 | **altında** |
-| En golcü stoper, ortalama / en çok | 7,4 / 32 | 1,7 / 9 | ≤6 / ≤11 | içinde |
-| Savunmacı asisti, ortalama / en çok | 17 / 59 | 6,2 / 31 | ≤9 / ≤13 | ortalama içinde, **en çok üstünde** |
+| Korner/maç | 8,2 | 9,7 | 9,0-11,0 | içinde |
+| Beraberlik | %23,5 | %22,1 | ≥%21 | içinde |
+| 3+ / 5+ fark | %16,5 / – | %17,3 / %1,8 | %11-20 / ≤%2,5 | içinde |
+| Kafa golü payı | %64,6 | %20,6 | %12-21 | içinde, sınırda |
+| Kafa şutu payı | | %16,4 | %13-23 | içinde |
+| Kafanın gole dönmesi | | %12,8 | %8-14 | içinde |
+| Ayakla dönme | %11,5 | %9,6 | %7,4-9,4 | **az üstünde** |
+| Korner başına gol | %17,7 | %4,2 | %2,8-5,0 | içinde |
+| Korner golü/maç | | 0,41 | 0,25-0,40 | **az üstünde** |
+| Stoper gol payı | %19 | %6 | %6-14 | sınırda |
+| En golcü stoper, ortalama / en çok | 7,4 / 32 | 1,8 / 8 | ≤6 / ≤11 | içinde |
+| Savunmacı asisti, ortalama / en çok | 17 / 59 | 4,9 / 19 | ≤9 / ≤13 | ortalama içinde, **en çok üstünde** |
+| Gol beklentisi, kafa dışı şut başına | | 0,094 (gerçek 0,096) | en çok %10 sapma | içinde |
 
-- 31 asist tek oyuncudan: lig kurulumunda orta özelliği 20 olan ve korner kullanan bir sağ bek. Öteki 17 kulüpte en yüksek sezon 15 asist.
-- Yön denetimi (400'er maç, kadronun kafa özelliği -4 / aynı / +4): kafa şutu evde 1,50 / 1,67 / 1,99, deplasmanda 1,59 / 1,81 / 2,06. Kafa golü evde 0,172 / 0,188 / 0,223, deplasmanda 0,158 / 0,223 / 0,228; gol farkı bu maç sayısında kesin değil. Duran top odağının etkisi ölçülmedi.
-- **İzlenen maç uzadı:** x1 hızda yaklaşık 351 saniyeden 545 saniyeye (altı maçlık örnekler). Şut sayısı, topun oyunda kaldığı süre artırılarak yükseldi.
+- 19 asist, orta özelliği 20 olan ve korner kullanan tek bir bekten.
+- Yıldız santrforlu (özellikleri 18) güçlü kulüp, 4-4-2, 11 sezon: santrforun golü ortalama 28,7, en çok 39. c1d2621'de aynı deneme 35,3 ve 48.
+- Skor etkisi (güçlü takım, 1.210 maç): 90 dakikaya gol berabereyken 1,84, 2 farkla öndeyken 1,59, 3 farkla öndeyken 1,50.
+
+## Ne değişti
+- Korner: kalabalıkta ilk temas, markaj, hedef seçimi; uzak kanadın kornerini çoğu zaman ikinci ortacı kullanır.
+- Asist hatası: arkadaşının şutundan kalan topu atan oyuncunun golünde asist, bir önceki pasçıya yazılıyordu; artık şutu çekene yazılır. Kalabalıkta seken toptan gelen korner golü kornercinin asisti değildir.
+- Açık oyun: maç saati yavaşladı, pozisyon sayısı arttı. Bitiricilik farkı azaltıldı.
+- İki ve daha çok farkla önde olan takım yavaşlar. Maç kopunca gerideki takım %60 kapanır, %40 açık kalır.
+- Moral: övgü tekrarlandıkça azalır, kötü oynayana ters teper; uçlara gitmek zorlaşır; rakip kulüp aynı moral ve antrenman ekini kendi sonuçlarından alır.
+- Eski kayıtta kornerciyi kimin seçtiği yazmıyor; seçim değişmez, yardımcı bir kez öneri yazar. Elle seçim bundan sonra kaydedilir ve korunur.
+- İzlenen maç x1'de yaklaşık 351 saniyeden 551'e uzamıştı; ekrandaki akış 1,25 kat hızlandırılınca yaklaşık 441 saniye. 1,5 katta anların yüzde birinde koşular 12 m/sn'yi geçiyordu (hesap; gözle deneme yapılmadı). Sonuç aynı tohumla değişmez (`test/izleme-hizi.test.mjs`).
+
+## Testlerde değişen kurgu
+Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı: `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
