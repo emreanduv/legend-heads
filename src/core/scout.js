@@ -28,10 +28,13 @@ const R = x => ({ gun: x[0], sezon: x[1], pid: x[2], ad: x[3], yas: x[4], mevki:
 export const raporlar = kar => (kar.scoutArsiv || []).map(R);
 
 /* scoutun gördüğü yıldızlar (bizim kadrodaki o mevkinin en iyisine göre; scout ağı zayıfsa yanılır, rapor hep aynı) */
+export function scoutAlgisi(S, o) {
+  const K = S.D.kulupler[S.kariyer.kulup], sapma = (21 - (K.ekip?.scout ?? 8)) * 0.7;
+  return [o.ca + (h01(o.id + K.id + 'a') * 2 - 1) * sapma, o.pa + (h01(o.id + K.id + 'p') * 2 - 1) * sapma * 1.6];
+}
 function yildiz(S, o) {
-  const D = S.D, K = D.kulupler[S.kariyer.kulup], sc = K.ekip?.scout ?? 8, sapma = (21 - sc) * 0.7;
+  const D = S.D, K = D.kulupler[S.kariyer.kulup], [algi, palgi] = scoutAlgisi(S, o);
   const bizim = K.oyuncular.map(id => D.oyuncular[id]).filter(x => x && x.mevki === o.mevki).sort((a, b) => b.ca - a.ca)[0]?.ca ?? kulupGucu(D, K.id);
-  const algi = o.ca + (h01(o.id + K.id + 'a') * 2 - 1) * sapma, palgi = o.pa + (h01(o.id + K.id + 'p') * 2 - 1) * sapma * 1.6;
   const y = v => clamp(Math.round((2.5 + (v - bizim) / 8) * 2) / 2, 0.5, 5);
   return [y(algi), Math.max(y(algi), y(Math.max(algi, palgi)))];
 }
