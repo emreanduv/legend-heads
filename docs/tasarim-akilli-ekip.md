@@ -1,14 +1,14 @@
 # Akıllı Ekip: tasarım (4.38, 4.39, 4.40)
 
-Durum: taslak, kod yazılmadı. Satır numaraları 4.37 dalının 6544952 commit'indendir.
+Durum: CEO onayladı (1 Ocak 2027), kod yazılmadı; 4.37 kapanınca başlar. Satır numaraları 4.37 dalının 6544952 commit'indendir.
 
 Amaç: sportif direktör (SD), yardımcı antrenör ve kondisyoner menajerin iyiliğine çalışsın, gerekçesini söylesin, önden düşünsün. Kararı Yönetim tarzı ayarı sınırlar.
 
-## Karar bekleyen üç nokta
+## Kararlar (CEO üçünü de onayladı)
 
-1. **Adayla ve adaysız maç denemesi tam motorla yapılmasın.** Ölçtüm: TR liginde bir kulübün bir orta saha ya da forvetini yaklaşık 15 CA daha iyisiyle değiştirmek 600 eşli maçta maç başına +0,065 ± 0,072 puan verdi. Fark bu kadar maçta bile gürültüden ayrılmıyor. Ayırmak için (hata ±0,05) yaklaşık 1200 çift maç gerekir; maç başına 0,7 saniyeyle bu Mac'te bile yarım saate yakın sürer. Kısa deneme oyuncuya rastgele sayı gösterirdi. Önerim: yeni ilk 11'in gücünü `golBeklenti` formülüne verip kalan fikstürde beklenen puanı hesaplamak. Anında biter, her seferinde aynı sonucu verir. Eksiği: sisteme uyumu görmez; onu yardımcının mevki ve rol uyumu puanı söyler.
-2. **Eşli 5 sezon tek başına hüküm vermez.** Eşli maç farkının sapması 1,75 puan; 34 maçlık sezonda yaklaşık 10 puan, 5 sezonun ortalamasında ±4,6 puan hata kalır. Önerim: 5 sezon × 3 lig × 3 güç × 4 tohum = 180 sezon, hata yaklaşık ±0,8 puan. Sınır ölçümden önce yazılsın: puan farkının alt ucu sezon başına −2'nin altına inmesin.
-3. **Kendi oyuncunun potansiyeli.** Kadro ekranı bunu zaten yıldızla gösteriyor. Önerim: ekip, menajerin ekranda gördüğünden fazlasını bilmesin; kendi kadroda ekrandaki yıldız, başkasında scout tahmini.
+1. **Adayla ve adaysız maç denemesi tam motorla yapılmasın.** Ölçtüm: TR liginde bir kulübün bir orta saha ya da forvetini yaklaşık 15 CA daha iyisiyle değiştirmek 600 eşli maçta maç başına +0,065 ± 0,072 puan verdi. Fark bu kadar maçta bile gürültüden ayrılmıyor. Ayırmak için (hata ±0,05) yaklaşık 1200 çift maç gerekir; maç başına 0,7 saniyeyle bu Mac'te bile yarım saate yakın sürer. Kısa deneme oyuncuya rastgele sayı gösterirdi. Karar: 4.37 böleniyle, yeni ilk 11'in gücünü `golBeklenti` formülüne verip kalan fikstürde beklenen puanı hesaplamak; gürültü oyuncuya sayı diye gösterilmez. Anında biter, her seferinde aynı sonucu verir. Eksiği: sisteme uyumu görmez; onu yardımcının mevki ve rol uyumu puanı söyler.
+2. **Eşli 5 sezon tek başına hüküm vermez.** Eşli maç farkının sapması 1,75 puan; 34 maçlık sezonda yaklaşık 10 puan, 5 sezonun ortalamasında ±4,6 puan hata kalır. Karar: 5 sezon × 3 lig × 3 güç × 4 tohum = 180 sezon, hata yaklaşık ±0,8 puan. Sınır, ölçümden önce: puan farkının alt ucu sezon başına −2'nin altına inmez.
+3. **Kendi oyuncunun potansiyeli.** Kadro ekranı bunu zaten yıldızla gösteriyor. Karar: ekip, menajerin ekranda gördüğünden fazlasını bilmez; kendi kadroda ekrandaki yıldız, başkasında scout tahmini.
 
 ## Bugün ne var
 
@@ -82,7 +82,7 @@ Yönetim tarzı ve Diri Kadro ile aynı sürüm.
 Eşikler başlangıç değeridir, ölçümle ayarlanır.
 
 - **Haftada en çok bir özet,** en önemli üç madde. Acil olan (uzun sakatlık, son günü yaklaşan karar) hemen gelir. Aynı konu bir şey değişmeden yeniden yazılmaz. Özet, bugünkü ayrı haftalık postaların üstüne eklenmez; ekip postaları onun içine girer.
-- **Yetki:** Yardımcım'da yapar ve özete yazar; Bana sor'da tek dokunuşla onay; Ben'de yalnız uyarır. Menajerin dizilişi, kulüp değişimi, milli takım, sezon sonu ve alımlar her tarzda menajere sorulur.
+- **Yetki:** Yardımcım'da yapar ve özete yazar; Bana sor'da tek dokunuşla onay; Ben'de yalnız uyarır. Oyuncu transferi de buna uyar: Tam otomatikte SD kendisi alır ve özete yazar, Yarı yarıya'da sorar. Diziliş değişmez; kulüp değişimi, milli takım teklifi, sezon sonu kararı ve gerçek parayla satın alma her tarzda menajere sorulur.
 - Kusurların hepsi (1-5) burada düzelir. 1 bütün kulüplerin alımını değiştirir, bu yüzden ayrı commit ve ayrı ölçüm olur.
 - Gerideyken çift forvet konusu da bu sürümde.
 
