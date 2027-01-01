@@ -26,6 +26,16 @@ Bozulmayacak:
 - Maç başı gol 2,65-3,05; beraberlik 4.37.0'ın bandında; şampiyon puanı ±4; puan yayılımı ±2.
 - Aynı kadroyla 4-3-3, öbür dizilişlere göre sezonda en çok 1 puan geriler.
 
+## Menajerin kendi takımı
+Kusur, maç motoruyla oynanan menajer maçlarında görünüyor: bir kariyerde 9. haftanın sonunda gol kralı 13 golle kendi stoperi (ikinci 9), asist kralı 23 asistle sağ beki (ikinci 6). Öteki kulüplerde dağılım olağan.
+
+Koşu: menajer takımı, bütün lig maçları motorla, en az 3 tam sezon. Çalışılmış korner planı açık ve kapalı ayrı ayrı.
+- Tek oyuncunun sezonluk golü ve asisti gerçek lig tavanını aşmaz (sayısı ve kaynağı bekliyor, koşudan önce yazılır).
+- Stoperlerin gol payı ile korner kullananın asist payı ayrı ayrı yazılır.
+- Gol ve asistin mevkilere dağılımı, hızlı hesapla oynanan takımların dağılımına benzer (izin verilen fark bekliyor, koşudan önce yazılır).
+- Hep aynı hedefe atılan kornere rakip zamanla önlem alır: hedefin payı düşer ama sıfıra inmez.
+- Eski kayıttaki gol ve asist sayıları silinmez, düzeltilmez.
+
 Yön denetimi:
 - İyi kafacı, kötü kafacıdan daha çok kafa golü atar.
 - İyi kafacı kadro ve duran top odağı, kafa ve korner golünü ölçülür biçimde artırır.
