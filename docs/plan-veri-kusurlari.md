@@ -1,0 +1,26 @@
+# Plan: kadro verisindeki kusurlar ve fikirler
+
+Gerçekçilik (4.37.1) bitmeden hiçbiri kodlanmaz. Her madde önce ölçülür, sayısı buraya yazılır, sonra değişir. Veri, puan, metin ve ekran yalnız kendi kaynaklarımızdan gelir.
+
+## 4.38 adayı: kendi verimizdeki kusurlar
+
+Bulgular 2026-27 Türkiye ligindeki 517 oyuncunun elle taranmasından; bu depoda henüz yeniden ölçülmedi.
+
+| # | Kusur | Yapılacak | Önce ölçülecek |
+|---|---|---|---|
+| 1 | Yetenek neredeyse yalnız piyasa değeri ve yaştan geliyor; çok milli maçı olan, değeri düşük oyuncular haksız düşük, bazı yaşı ilerlemiş oyuncular haksız yüksek | Milli maç sayısı, oynadığı ligler ve ün daha çok tartılır; işaretler birbirini tutmuyorsa puan uca gitmez, ortaya çekilir | Yetenek ile milli maç, lig düzeyi ve ün arasındaki uyum; en çok ayrışan 30 oyuncu |
+| 2 | Ayak bilgisi eksik ya da yanlış; bazı sol bekler sağ ayaklı görünüyor (bu ligde en az 10 oyuncu) | Kaynakta yoksa "bilinmiyor" sayılır, mevkiye göre seçilir; kaynakta olan değişmez | Lig başına sol bek ve sol kanatta sağ ayak oranı |
+| 3 | Değer verisi zayıf kulüpler topluca düşük | Geçen sezonun lig sırası düzeltici olur | İlk 16 ortalaması ile lig sırası arasındaki fark |
+
+Farklı skorlu maçlarla ilgisi olabilir: rakip kadro gücü bu gözle de okunur. Kulüplerin kadro adları değişmez. Eski kayıtlardaki oyuncuların puanı değişmez, düzeltme yeni kariyerde gelir.
+
+## 4.39 ve sonrası: fikirler, bizdeki durumuyla
+
+| Fikir | Bizde |
+|---|---|
+| Kişiliğin görünür etkisi | Var: gelişime, morale ve soyunma odasına işliyor, oyuncu ekranında yorumu yazıyor. Atlandı |
+| Yetiştiği ülke ya da kulüp kuralı | Var: `src/core/kural.js`. Atlandı |
+| Ayrıntılı sözleşme maddeleri | Kısmen: imza parası, serbest kalma bedeli, prim ve kiralıkta satın alma opsiyonu var. Eksik olanlar 4.39'da konuşulur |
+| Editörde kulüp kadrosunu tek tabloda görme | Kısmen: mevki, ad ve yaş aynı tabloda; puan sütunu yok. 4.39'da eklenir |
+
+Kaptan Mecit'te aynı üç kusur aranır; işler TestFlight'tan 7 gün sonra başlar.
