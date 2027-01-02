@@ -22,6 +22,14 @@ Arama Türkçe harfleri iki yönde eşler: "isik", "ISIK", "Işık" ve "ışık"
 - Aynı eşleme oyundaki bütün arama kutularında geçerlidir.
 - Kaptan Mecit'te arama varsa aynısı orada da yapılır.
 
+## 4.38: teklifler tek kartta
+- Aynı oyuncuya gelen transfer teklifleri tek kartta toplanır, en iyi teklif üsttedir.
+- "Hepsini reddet" ve "Fiyat söyle" tek dokunuştur.
+- "Otomatik" açıksa yardımcı, menajerin koyduğu alt fiyata göre yanıtlar ve tek satır özet verir.
+- Önce bugün sezon başında kaç ayrı ileti çıktığı ölçülür, sonuç o sayıyla karşılaştırılır. Ölçüm henüz yapılmadı.
+- Kaptan Mecit'te teklif kutusu varsa aynısı orada da yapılır.
+- 4.37.1 çıkmadan kodlanmaz.
+
 ## 4.39 ve sonrası: fikirler, bizdeki durumuyla
 
 | Fikir | Bizde |
