@@ -12,7 +12,7 @@ const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const L = (tr, en) => DILK.en ? en : tr;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export const SURUM = '4.37.0';
+export const SURUM = '4.38.0';
 export const platform = () => { try { const p = window.Capacitor?.getPlatform?.(); if (p && p !== 'web') return p; } catch { /* */ } return /Electron/i.test(navigator.userAgent) ? 'steam' : 'web'; };
 export const mobil = () => ['ios', 'android'].includes(platform());
 export const MAGAZA = () => platform() === 'ios' ? 'https://apps.apple.com/app/id6757344306' : 'https://play.google.com/store/apps/details?id=com.championchess.app2';
@@ -83,6 +83,8 @@ const IPUCU = {
     ['🧑 Player card', 'Talk to your own player here (praise, demand more, promise playing time) and pick his 🧩 role (wing-back, deep-lying playmaker, poacher, false nine…) or give individual instructions: shooting, dribbling, passing, attacking runs. A player who stays unhappy for long, or plays too little for his ability, may hand in a transfer request; try to persuade him or accept it. Contracts can include a signing-on fee, a release clause and an appearance bonus: a low release clause helps persuade a player but makes it easier for other clubs to pay it and take him.']],
   kupalar: [['🏆 Kupalar', 'Kupa kuraları, eşleşmeler ve tur atlayanlar. Eleme maçlarında eşitlikte uzatma ve penaltı oynanır.'],
     ['🏆 Cups', 'Draws, ties and who went through. Knockout ties level after 90 minutes go to extra time and penalties.']],
+  akademi: [['🌱 Akademi Kariyeri', 'Serbest Sezon gibi sezonlar boyu süren bir kariyer, tek kuralla: kulübün yalnız kendi ülkenin oyuncularını ve kendi altyapısından yetişenleri alır. Yabancı oyuncu satın alınmaz, kiralanmaz, serbest olanı da imzalanmaz; kadrodaki yabancılar sözleşmeleri bitene kadar oynar, sözleşmeleri uzatılabilir. Her yaz altyapıdan bir genç fazla gelir; gençler kulübün ülkesinden çıkar ve profesyonellikleri eğitimle güçlenir. Kulüp değiştirirsen kural yeni kulübünde sürer.'],
+    ['🌱 Academy Career', 'A career that runs for seasons like Free Season, with one rule: your club signs only players from its own country and players it raised in its own academy. No foreign player is bought, loaned in or signed as a free agent; foreign players already in the squad play until their contracts end and can renew. Every summer the academy sends one extra youngster; youngsters come from the club\'s country and their professionalism grows with training. If you change clubs, the rule follows you.']],
   yol: [['🛣️ 1923 Yolu', 'Kariyerden ayrı bir yol: kulübünü seç, 1923 maçta dört kıtanın kulüplerini sırayla yen. Rakipler zayıftan güçlüye tırmanır; 38. maçtan sonra Orta (bir ev, bir deplasman), 760. maçtan sonra Zor (hep deplasman). Berabere biterse uzatma ve penaltılar; yenilirsen aynı maçı yeniden oynarsın. 1923. maç final, en güçlü kulübe karşı. Maçı izleyebilir ya da simüle edebilirsin. İlk 38 maç ücretsiz.'],
     ['🛣️ 1923 Road', 'A road separate from your career: pick your club and beat the clubs of four continents one by one over 1923 matches. Opponents climb from weak to strong; after match 38 it gets Medium (home and away in turn), after match 760 Hard (always away). A draw goes to extra time and penalties; lose and you replay the same match. Match 1923 is the final, against the strongest club. Watch the match or simulate it. The first 38 matches are free.']],
 };

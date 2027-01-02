@@ -137,7 +137,8 @@ export function menu(S, UI) {
       <button class="btn ${k ? '' : 'pri'} buyuk mod-btn" data-act="yeniMod" data-v="serbest">👔 Serbest Sezon<small>Bugünün kadroları ve gerçek fikstürle sezonu baştan başlat; ligler, kupalar ve Avrupa senin elinde. Sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="challenge">🏆 Challenge Modu<small>Gerçek sezonun bugünkü noktasından devral: o ana kadarki bütün sonuçlar gerçek. Sonrası Serbest Sezon gibi sezonlar boyu sürer.</small></button>
       <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="milli">🏳️ Milli Takım Kariyeri<small>Kulüpsüz başla, bir ülkenin teknik direktörü ol: elemeler, hazırlık maçları ve Dünya ve Avrupa Milletler Kupası gibi turnuvalar gerçek tarihlerinde.</small></button>
-      <button class="btn buyuk mod-btn" data-act="nav" data-v="yol">🛣️ 1923 Yolu<small>Kulübünü seç, 1923 maçlık yolda dört kıtanın kulüplerini sırayla yen; rakipler yavaş yavaş güçlenir, 1923. maç final. İlk 38 maç ücretsiz.</small></button>
+      <button class="btn buyuk mod-btn" data-act="yeniMod" data-v="akademi">🌱 Akademi Kariyeri<small>Kulübünü kendi ülkenin oyuncuları ve kendi altyapınla büyüt: yabancı transferi yok. Her yaz altyapıdan bir genç fazla gelir, gençlerin karakteri eğitimle güçlenir. Sezonlar boyu sürer.</small></button>
+      ${UI?.yolKaydi ? '<button class="btn kucuk" data-act="nav" data-v="yol">🛣️ 1923 Yolu kaydına devam</button>' : ''}
       <button class="btn buyuk" data-act="nav" data-v="kayitlar">📂 Oyun yükle${UI?.kayitlar?.length ? ` <small>${UI.kayitlar.length} kayıt</small>` : ''}</button>
       <div class="menu-alt"><button class="btn kucuk" data-act="nav" data-v="rehber">❓ Nasıl Oynanır</button>
       <button class="btn kucuk" data-act="nav" data-v="hakkinda">ℹ️ Hakkında</button>
@@ -183,7 +184,7 @@ export function yeni(S, UI, ch = null) {
       ${zorlukSecimi(UI)}
       <button class="btn pri buyuk" data-act="baslat">✔ ${esc(k.kisa)} ile göreve başla</button></div>`;
   }
-  return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
+  return `<div class="ph"><h2>${ch ? '🏆 Challenge Modu' : UI.yeniMod === 'akademi' ? '🌱 Akademi Kariyeri' : '👔 Serbest Sezon'} · <g>kulübünü seç</g></h2><span class="r">${ch ? 'Göreve talibim: bu takımı gerçekten daha iyi yönetirim' : 'Dünya no: ' + D.tohum}</span></div>
     <div class="split"><div class="pnl"><div class="cap">${esc(D.ligler[lig].ad)} <span>${esc(D.ligler[lig].ulke)} · ${ch ? 'gerçek puan durumu' : 'güce göre sıralı'}</span></div><div class="tw"><table class="lt"><thead><tr><th class="r">#</th><th>Kulüp</th>${ch ? '<th class="c">' + (DILK.en ? 'P' : 'O') + '</th><th class="c">P</th>' : '<th class="gizle-tel">Şehir</th>'}<th>Güç</th>${ch ? '' : '<th class="r gizle-tel">Bütçe</th>'}<th class="gizle-tel">Beklenti</th></tr></thead><tbody>${satir}</tbody></table></div></div>
     <div class="pnl"><div class="cap">Kulüp <span>${sec ? '' : 'seçilmedi'}</span></div>${sag}</div></div>`;
 }
@@ -346,7 +347,7 @@ function sezonPaneli(S, UI, { sm, oynanabilir, bildirim, macGunu = true }) {
       ${r ? `<div><small class="dim">${r.pencere === 'kis' ? `Ocak ${r.yil + 1} kış` : `${r.yil} yaz`} dönemi</small></div><div>🟢 ${gel.map(ad).join(', ') || '<span class="dim">gelen yok</span>'}</div><div>🔴 ${git.map(ad).join(', ') || '<span class="dim">giden yok</span>'}</div>` : `<div class="dim">İlk transfer dönemi: ${sz.yil + 1} Ocak başı (kış).</div>`}
       <div class="dim kucuk-yazi">Yönergeler: ${esc({ oto: 'öncelik otomatik', K: 'öncelik kaleci', D: 'öncelik savunma', O: 'öncelik orta saha', F: 'öncelik hücum' }[S.kariyer.sd?.oncelik || 'oto'])} · ${esc({ dengeli: 'dengeli', genc: 'gençlere yatırım', hemen: 'hemen sonuç' }[S.kariyer.sd?.politika || 'dengeli'])}</div></div></div>`;
   }
-  return `<div class="pnl span2 macpnl"><div class="cap">⚽ ${sm ? 'Sıradaki maç' : 'Sezon'} <span>${sz.tur === 'challenge' ? '🏆 Challenge Modu' : '👔 Serbest Sezon'}</span></div>${bildirim ? `<div class="bildirim">${esc(bildirim)}</div>` : ''}${sonHtml ? `<div class="bd">${sonHtml}</div>` : ''}${mac}</div>
+  return `<div class="pnl span2 macpnl"><div class="cap">⚽ ${sm ? 'Sıradaki maç' : 'Sezon'} <span>${sz.tur === 'challenge' ? '🏆 Challenge Modu' : S.kariyer?.mod === 'akademi' ? '🌱 Akademi Kariyeri' : '👔 Serbest Sezon'}</span></div>${bildirim ? `<div class="bildirim">${esc(bildirim)}</div>` : ''}${sonHtml ? `<div class="bd">${sonHtml}</div>` : ''}${mac}</div>
     ${karne}${kupaPnl}
     <div class="pnl"><div class="cap">🏆 Puan durumu <span><button class="btn kucuk" data-act="nav" data-v="lig">Tümü</button></span></div><div class="tw"><table class="lt dar-lt"><tbody>${mini.map(r => `<tr class="${z(r.sira)} ${r.id === ben ? 'me' : ''}"><td class="r pos">${r.sira}.</td><td>${tchip(D.kulupler[r.id], true)}</td><td class="c">${r.o}</td><td class="c">${r.av > 0 ? '+' : ''}${r.av}</td><td class="c"><b class="pts">${r.p}</b></td></tr>`).join('')}</tbody></table></div></div>`;
 }

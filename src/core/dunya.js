@@ -144,10 +144,10 @@ function yasSec(r, mevki) {
 }
 
 /* ---------- Oyuncu ---------- */
-export function oyuncuUret(r, { id, kulup, lig, mevki, hedefCA, kullanilan, numara, sabit = null, yasZorla = null, sezon = SEZON }) {
+export function oyuncuUret(r, { id, kulup, lig, mevki, hedefCA, kullanilan, numara, sabit = null, yasZorla = null, sezon = SEZON, uyrukZorla = null }) {
   const yas = sabit?.yas ?? yasZorla ?? yasSec(r, mevki);
   const ly = LIG_UYRUK[lig] || LIG_UYRUK[lig.slice(0, 2)] || { yerli: 'NL', oran: 0.5, yabanci: { BR: 4, PT: 2, NL: 2, BE: 2, HR: 2, RS: 2, SN: 2, NG: 2, AR: 2, DK: 1, SE: 1, CI: 1, GH: 1 } };   // yabancı kulüpler
-  const uyruk = sabit?.uyruk || (r() < ly.oran ? ly.yerli : r.weighted(ly.yabanci));
+  const uyruk = sabit?.uyruk || uyrukZorla || (r() < ly.oran ? ly.yerli : r.weighted(ly.yabanci));   // uyrukZorla: Akademi modunda altyapı kulübün ülkesinden
   // yaşa göre yetenek ve potansiyel
   let ca = hedefCA;
   if (yas <= 19) ca *= 0.62 + r() * 0.18; else if (yas <= 21) ca *= 0.78 + r() * 0.16; else if (yas >= 34) ca *= 0.85 + r() * 0.1;

@@ -10,6 +10,7 @@ import { istenenUcret, gelmeIhtimali, transferEt, ilkTaksit, kiraMaasi } from '.
 import { maasHesapla, yuvarla, ligItibar } from './dunya.js';
 import { OZELLIK } from '../data/ozellikler.js';
 import { kurallariUygula, adayKurali } from './kural.js';
+import { akademiEngeli } from './akademi.js';
 import { numaraVer, haber } from './evrim.js';
 import { hash, clamp } from './rng.js';
 import { raporYaz } from './scout.js';
@@ -49,6 +50,7 @@ export function teklifYap(S, pid, ucret, { kiralik = false, taksit = 1 } = {}) {
   if (!o || o.kulup === K.id) return { tur: 'hata', metin: T('Bu oyuncu zaten senin.', 'This player is already yours.') };
   const k = kayit(kar, pid), kapali = gorusmeDurumu(kar, pid, kar.gun);
   if (kapali) return { tur: 'ret', metin: T(`Kulübü artık bu oyuncu için görüşmek istemiyor. ${kapali.slice(8)}.${kapali.slice(5, 7)} sonrasında yeniden dene.`, `His club no longer wants to discuss this player. Try again after ${kapali}.`) };
+  const ak = akademiEngeli(S.D, o, K, T); if (ak) return { tur: 'ret', metin: ak };   // Akademi modu: serbest ve yurt dışındaki oyuncu da
   if (o.kiralik) return { tur: 'ret', metin: T('Oyuncu başka bir kulüpten kiralık oynuyor; şu an transferi mümkün değil.', 'The player is on loan from another club and cannot be signed now.') };
   if (!o.kulup) {                                                      // serbest ya da yurt dışında: bonservis yok / yurt dışı kulübüyle anlaşma
     if (o.durum === 'serbest') return { tur: 'kabul', ucret: 0, kiralik: false, metin: T('Oyuncu serbest: bonservis bedeli yok. Sözleşme görüşmesine geçebilirsin.', 'The player is a free agent: no transfer fee. You can open contract talks.') };
@@ -96,6 +98,7 @@ export function maddeEtkisi(o, { imza = 0, sk = 0, prim = 0 }, maas) {
 const maddeler = (o, sk, prim) => ({ ...(sk ? { sk: yuvarla(o.deger * sk) } : {}), ...(prim ? { prim } : {}) });
 export function sozlesmeTeklif(S, pid, { maas, yil, rol, ucret = 0, kiralik = false, imza = 0, sk = 0, prim = 0, taksit = 1, opsiyon = false }) {
   const D = S.D, kar = S.kariyer, o = D.oyuncular[pid], K = D.kulupler[kar.kulup];
+  const ak = akademiEngeli(S.D, o, K, T); if (ak) return { tur: 'hata', metin: ak };
   const ops = kiralik && opsiyon ? opsiyonSart(D, o) : null;
   if (ops && ops.bedel == null) return { tur: 'hata', metin: ops.neden };
   if (ops && K.butce < ops.kira) return { tur: 'hata', metin: T('Transfer bütçen kiralama bedeline yetmiyor.', 'Your transfer budget does not cover the loan fee.') };

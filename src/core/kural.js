@@ -1,6 +1,8 @@
 /* Yabancı / yerli kuralları: kim listeye girer (oynayabilir), kim kadro dışı kalır. Sonuç oyuncuda o.kadroDisi olarak durur. */
 import { KURAL, AB } from '../data/kurallar.js';
 import { yetisme } from './gecmis.js';
+import { akademiEngeli } from './akademi.js';
+import { T } from './metin.js';
 
 /* federasyon genel kurulunun değiştirdiği sınırlar (duzen.js): ülke → yabancı sınırı farkı */
 let KANUN = {};
@@ -70,6 +72,7 @@ export function kapsamOf(D, K) {
 export function kontenjanBos(D, K) { const d = kuralDurumu(D, K); return d && !d.alt ? Math.max(0, d.sinir - d.sayi) : 0; }
 /* SD için: aday kurala takılır mı? (kontenjan dolu ve aday mevcut listedekilerin en zayıfından iyi değilse) */
 export function adayKurali(D, K, o) {
+  const ak = akademiEngeli(D, o, K, T); if (ak) return { ok: false, neden: ak };   // Akademi modu: kulübün kendi kuralı (core/akademi.js)
   const k = kuralOf(K); if (!k) return { ok: true };
   const O = K.oyuncular.map(id => D.oyuncular[id]).filter(Boolean);
   const kapsamda = k.tip === 'yabanci' ? (x => yabanciMi(x, k)) : k.tip === 'abDisi' ? abDisi : k.tip === 'yerliYetismis' ? (x => !yerliMi(x, k, K) && x.yas >= k.muafYas) : null;
