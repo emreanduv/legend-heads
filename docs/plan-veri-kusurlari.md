@@ -2,6 +2,28 @@
 
 Gerçekçilik (4.37.1) bitmeden hiçbiri kodlanmaz. Her madde önce ölçülür, sayısı buraya yazılır, sonra değişir. Veri, puan, metin ve ekran yalnız kendi kaynaklarımızdan gelir.
 
+## 4.38'in ilk işi: oyun dünyasının gerçekçiliği
+
+4.37.1 TestFlight'a çıktıktan sonra başlar. Sıra: ölç, hedef bantla farkını tablo yap, CEO'ya gönder, cevaptan sonra değiştir.
+
+| Ölçü | Bugünkü dünya | Hedef bant | Kaynak |
+|---|---|---|---|
+| Yaş dağılımı | ölçülmedi | | |
+| Kadro genişliği | ölçülmedi | | |
+| Yabancı oranı | ölçülmedi | | |
+| Maaş seviyesi | ölçülmedi | | |
+| Bonservis seviyesi | ölçülmedi | | |
+| Sözleşme süresi | ölçülmedi | | |
+| Altyapıdan çıkan oyuncu oranı | ölçülmedi | | |
+| Kariyer geçmişi | ölçülmedi | | |
+| Gurbetçi payı | ölçülmedi | | |
+
+- Kaynak yalnız herkese açık genel futbol istatistikleri; her ölçünün kaynağı tabloya yazılır. Kaynağı bulunamayan ölçü "kaynak yok" diye işaretlenir. Başka bir oyunun verisi, puanı ya da kadrosu kullanılmaz, toplu ortalaması da alınmaz.
+- Gerçek kişi adı ya da tanınacak biçimde bozulmuş ad eklenmez. Var olan adlar kalır, eski kayıtlar bozulmaz, 10 kayıt yuvası aynı kalır.
+- Hedef bantlar değişiklikten önce yazılır, sonuç görüldükten sonra gevşetilmez.
+- Yılda iki kez tazelenir: ocak ve ağustos transfer dönemlerinden sonra aynı ölçüm yeniden koşar.
+- Kaptan Mecit'teki karşılığını Dell oturumu yapar.
+
 ## 4.38 adayı: kendi verimizdeki kusurlar
 
 Bulgular 2026-27 Türkiye ligindeki 517 oyuncunun elle taranmasından; bu depoda henüz yeniden ölçülmedi.
