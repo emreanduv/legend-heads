@@ -18,6 +18,7 @@ import { sayacSifirla } from './finans.js';
 import { ffpSezonSonu, ffpTahsil } from './ffp.js';
 import { pencereTarih, pencereUlke } from '../data/pencereler.js';
 import { taksitOde, taksitMiras, taksitBenim } from './sd.js';
+import { akademiTasi } from './akademi.js';
 const ulke = (D, kar) => pencereUlke(String(D.kulupler[kar?.kulup]?.lig || '').replace(/\d+$/, '').slice(0, 2) || null);
 
 /* kurmaca 2. lig sezonu: kadrosuz kulüpler güç düzeyiyle oynar */
@@ -185,7 +186,7 @@ export function yeniSezon(S, ozet, { yeniKulup = null, tetikler = [], canli = fa
   // kulüp değişikliği
   const oncekiKulup = kar.kulup, eskiKulup = ozet.issiz ? null : kar.kulup, donus = !!kar.issiz;   // donus: kulüpsüzdü; eski kulübüne dönse de arada yapılan alımlar onun değil
   if (yeniKulup && yeniKulup !== kar.kulup) { kar.kulup = yeniKulup; kar.taktik = null; kar.kond = {}; kar.liste = []; kar.cikis = []; kar.iliski = null; }
-  kar.issiz = null; kar.basvurular = []; kar.isPazari = null;
+  kar.issiz = null; kar.basvurular = []; kar.isPazari = null; akademiTasi(D, kar);
   if (!D.ligler[D.kulupler[kar.kulup].lig]) throw new Error('Kulüp oynanabilir bir ligde değil');
   if (altMi(D.kulupler[kar.kulup].lig)) altKadroHazirla(D, D.kulupler[kar.kulup].lig, r, kullanilan);   // menajer 2. ligde: rakiplere kadro
   if (ozet.uyari && kar.kulup === oncekiKulup && !donus) uyariKoy(kar, { tur: 'sezon', ...(ozet.uyariNeden || { neden: 'sira', sira: ozet.benim.sira, bek: ozet.benim.beklenti }) }); else uyariSil(kar);   // yeni sezona son uyarıyla ya da temiz girilir; kulüp değişince uyarı kalmaz

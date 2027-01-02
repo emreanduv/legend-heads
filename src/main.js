@@ -59,6 +59,7 @@ import { macAc } from './mac/egik.js';
 import { ilk11 } from './core/kadro.js';
 import { yatirimIste } from './core/tesis.js';
 import * as YOL from './core/yol1923.js';
+import { akademiTasi } from './core/akademi.js';
 import { yolEkran } from './ui/yol1923.js';
 import { soylentiCevap } from './core/soylenti.js';
 import { hocaTaktik, hocaCevap, siradakiFark, hocaAl } from './core/hocalar.js';
@@ -132,7 +133,8 @@ const app = document.getElementById('app');
 const S = { D: null, kariyer: null };
 const UI = {
   ekran: 'menu', p: null, gecmis: [], ileri: [], menu: null,
-  yeniLig: 'tr', yeniKulup: null, menajerAd: (() => { try { return localStorage.getItem('cbm.menajerAd') || ''; } catch { return ''; } })(), grup: 'tum', sira: { a: 'mevki', y: 1 }, kLig: 'tr', yeniMod: 'serbest', tabloGercek: false,
+  yeniLig: 'tr', yeniKulup: null, menajerAd: (() => { try { return localStorage.getItem('cbm.menajerAd') || ''; } catch { return ''; } })(), grup: 'tum', sira: { a: 'mevki', y: 1 }, kLig: 'tr', yeniMod: 'serbest', tabloGercek: false, yolKaydi: (() => { try { return !!localStorage.getItem('cbm.yol1923'); } catch { return false; } })(),   // 1923 Yolu menüden kalktı (Akademi Kariyeri); eski kaydı olan devam edebilir
+
 };
 
 /* ---------- Başlangıç ---------- */
@@ -469,7 +471,7 @@ const SONRA = {
   menu: () => git('menu'),
   yeniden: () => {
     const k = S.kariyer; if (!k) return;
-    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : 'serbest'; UI.menajerAd = k.menajer;
+    UI.yeniMod = k.sezon?.tur === 'challenge' ? 'challenge' : k.mod === 'akademi' ? 'akademi' : 'serbest'; UI.menajerAd = k.menajer;
     const ayar = k.ayar, D = S.D; UI.yeniD = null; yeniDunya();
     let kid = kulupEsle(D, k.kulup, UI.yeniD);
     if (!kid) {                                               // kulüp güncel kadrolarda yok: kariyerin kendi kadrolarıyla, ilk günkü dünyası kurulur
@@ -603,7 +605,7 @@ function yeniDunyaTazele() {
   const D = UI.yeniD, kaynak = UI.yeniKaynak; UI.yeniD = null; if (UI.ekran !== 'yeni' || !D) return true;
   yeniDunya(D.tohum);
   const kid = UI.yeniKulup && kulupEsle(D, UI.yeniKulup, UI.yeniD), k = kid && UI.yeniD.kulupler[kid], uy = UI.yeniMilli;   // numara değil kulüp aranır
-  if (!UI.yeniD.ligler[UI.yeniLig] || (UI.yeniKulup && !k) || (uy && UI.yeniMod === 'serbest' && k && !E.milliAcik(UI.yeniD, k).some(x => x.uy === uy))) { UI.yeniD = D; UI.yeniKaynak = kaynak; return false; }
+  if (!UI.yeniD.ligler[UI.yeniLig] || (UI.yeniKulup && !k) || (uy && (UI.yeniMod === 'serbest' || UI.yeniMod === 'akademi') && k && !E.milliAcik(UI.yeniD, k).some(x => x.uy === uy))) { UI.yeniD = D; UI.yeniKaynak = kaynak; return false; }
   if (k) { if (D.kulupler[UI.yeniKulup].lig === UI.yeniLig) UI.yeniLig = k.lig; UI.yeniKulup = kid; }
   if (UI.modal) return true;                                  // açık pencere bozulmasın: kapanınca zaten yeniden çizilir
   const a = document.activeElement, id = app.contains(a) ? a.id : '', im = id === 'menajerAd' ? [a.selectionStart, a.selectionEnd] : null;
@@ -668,7 +670,7 @@ function serit() {
   const sm = sz ? yeniMacGunu() : null, hafta = sm?.hafta ?? (sz ? Math.max(0, ...SZ.benimMaclar(sz).map(m => m.hafta || 0)) : 0);
   const gd = k && sz ? gunDurumu(S) : null;
   const durum = !k ? ['go', 'Yeni kariyer'] : S.kariyer.emekli ? ['ok', 'Emekli'] : S.kariyer.issiz ? (S.kariyer.issiz.neden === 'milli' && S.kariyer.milli ? ['ok', `🌍 ${MT.ulkeAd(S.kariyer.milli.uy)}`] : ['ok', 'İşsiz · iş arıyorsun']) : !sz ? ['ok', 'Hazırlık'] : !sm ? ['go', 'Sezon sonu'] : gd?.tip === 'mac' ? (SZ.oynanabilir(sz, sm) ? ['go', 'Maç günü'] : ['ok', 'Gerçek hafta bekleniyor']) : S.kariyer.bekleyen?.length ? ['go', 'Onay bekleyen transfer'] : gd ? [gd.tip === 'macOnu' ? 'go' : 'ok', gd.yazi] : ['ok', 'Hazırlık'];
-  const bilgi = k ? `<div class="cell info"><small>Kulüp</small><div class="ln">${tchip(k)}</div></div><div class="cell info"><small>${sz ? (sz.tur === 'challenge' || S.kariyer.mod === 'challenge' ? '🏆 Challenge' : '👔 Serbest Sezon') : 'Lig'}</small><div class="ln"><b>${esc(S.D.ligler[k.lig].ad)}${sz ? (sm?.kupa ? ` · ${kupaBilgi(sm.kupa).kisa} ${asamaAdi(sm)}` : ` · ${hafta}. hafta`) : ''}</b></div></div>${sz ? `<div class="cell info"><small>Sıra</small><div class="ln"><b class="p">${SZ.tablo(sz).find(r => r.id === k.id)?.sira}.</b> <small>${SZ.tablo(sz).find(r => r.id === k.id)?.p} puan</small></div></div>` : `<div class="cell info"><small>Sezon</small><div class="ln"><b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)} · hazırlık</b></div></div>`}`
+  const bilgi = k ? `<div class="cell info"><small>Kulüp</small><div class="ln">${tchip(k)}</div></div><div class="cell info"><small>${sz ? (sz.tur === 'challenge' || S.kariyer.mod === 'challenge' ? '🏆 Challenge' : S.kariyer.mod === 'akademi' ? '🌱 Akademi' : '👔 Serbest Sezon') : 'Lig'}</small><div class="ln"><b>${esc(S.D.ligler[k.lig].ad)}${sz ? (sm?.kupa ? ` · ${kupaBilgi(sm.kupa).kisa} ${asamaAdi(sm)}` : ` · ${hafta}. hafta`) : ''}</b></div></div>${sz ? `<div class="cell info"><small>Sıra</small><div class="ln"><b class="p">${SZ.tablo(sz).find(r => r.id === k.id)?.sira}.</b> <small>${SZ.tablo(sz).find(r => r.id === k.id)?.p} puan</small></div></div>` : `<div class="cell info"><small>Sezon</small><div class="ln"><b>${S.D.sezon}-${String(S.D.sezon + 1).slice(2)} · hazırlık</b></div></div>`}`
     : `<div class="cell info"><small>Dünya</small><div class="ln"><b>${LIG_SIRASI.length} lig · ${Object.keys(S.D.kulupler).length} kulüp</b></div></div><div class="cell info"><small>Oyuncular</small><div class="ln"><b>${Object.keys(S.D.oyuncular).length.toLocaleString('tr-TR')} oyuncu</b></div></div>`;
   const ilerleme = sz ? SZ.benimMaclar(sz).filter(m => m.s).length / Math.max(1, SZ.benimMaclar(sz).length) * 96 : 0;
   const tarih = S.kariyer?.gun ? gunYazi(S.kariyer.gun) : bugun();
@@ -1036,6 +1038,7 @@ const EYLEM = {
     }
     S.kariyer = { surum: 1, kaynak: KY_.guncel || KY_.sezon, zorluk: ZR.ZORLUK[UI.yeniZorluk] ? UI.yeniZorluk : 'gercekci', tohum: S.D.tohum, veriSeti: S.D.veriSeti || 'turetilmis', otoKadro: true, ayar: { basin: 'oto', oto: 'oto' }, kulup: UI.yeniKulup, menajer: ad, baslangic: new Date().toISOString(), sezon, kond: {},
       oturma: { taze: 1 }, sd: { ...YONERGE_VARSAYILAN }, sonTetik: (KY_.guncel || new Date().toISOString()).slice(0, 10), mod: UI.yeniMod, ...(challenge ? { challenge } : {}) };
+    if (UI.yeniMod === 'akademi') akademiTasi(S.D, S.kariyer);   // Akademi modu: yalnız kulübün ülkesi ve kendi altyapısı (core/akademi.js)
     UI.yeniZorluk = null; menajerItibari(S.kariyer, S.D);
     takvimHazirla(S, { yeniKariyer: true });
     if (UI.yeniMod !== 'milli' && UI.yeniMod !== 'challenge' && KR.yazKampi(S)) try { CA.tanisma(S, m => postaEkle(S.kariyer, { ...m, gun: S.kariyer.gun })); } catch (e) { console.warn('camia', e); }   // yaz kampı: 1 Temmuz
