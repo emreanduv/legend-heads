@@ -25,7 +25,7 @@ import { macRiski } from '../core/saglik.js';
 import { kuralBul, planiVar, PLAN_KURAL, PLAN_IS } from '../core/macPlani.js';
 import { ISLAK, HAVA_IKON } from '../core/hava.js';
 
-export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 13, uzatmaFark = null, hava = null }) {
+export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 11, uzatmaFark = null, hava = null }) {
   /* uzatmaFark: eleme maçı — 90 dakika sonunda (ev − deplasman) bu farksa uzatma (2×15) oynanır, yine eşitse penaltılar.
      tek maçta 0; rövanşta ilk maçın farkı. null: uzatma yok */
   /* takimlar: [{ xi:[11], dizilis, yedek:[oyuncu], gorev:{kaptan,penalti,korner,serbest}, zihniyet, pres }] — yoksa 4-4-2 */
@@ -266,7 +266,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const yetenek = kafa ? (kynk === 'korner' ? p.a.kaf * 0.4 : p.a.kaf) : (d > 22 ? p.a.uzs * 0.75 + p.a.bit * 0.25 : p.a.bit) * 0.4;   // bitiricilik farkı gerçekte pozisyon sayısından küçüktür: iyi golcü daha çok pozisyona girerek atar
     const [mk, mkd] = enYakin(rakipler(p.team).filter(q => !q.gk), p.x, p.y), sikis = mk && mkd < 2.5 ? clamp((mkd < 1.5 ? 0.35 : 0) + mk.a.mrk * 0.3 - p.a.den * 0.15 - p.a.sgk * 0.15, -0.2, 0.9) : 0;   // yapışan savunmacı şutu bozar; dengeli ve soğukkanlı oyuncu daha az etkilenir
     const kalabalik = M.sonKorner && M.sonKorner.t === p.team && M.clock - M.sonKorner.an < 60 && d < 22;   // kornerden hemen sonra kutu doludur, temiz vuruş zordur
-    const sapma = (kynk === 'korner' ? 1.25 : kalabalik ? 1.8 : kafa ? 1.2 : 1) * (1.04 - yetenek * 0.75 - p.a.sgk * 0.12) * (0.45 + d / 26) * (1 + sikis) * (kafa && sonPasci && sonPasci.team === p.team ? 1 - sonPasci.a.ort * (kynk === 'korner' ? 0.06 : 0.3) : 1) * 2.85 * (T[p.team].talimat?.[p.o?.id]?.sut > 0 ? 1.25 : 1);   // "daha çok şut" emri aceleye getirir; ıska payı: isabet oranı gerçeğe yakın (yaklaşık %35)
+    const sapma = (kynk === 'korner' ? 1.25 : kalabalik ? 1.8 : kafa ? KAFA_ISKA : 1) * (1.04 - yetenek * 0.75 - p.a.sgk * 0.12) * (0.45 + d / 26) * (kafa ? 1 : 1 + UZAK_ISKA * clamp((d - 18) / 7, 0, 1)) * (1 + sikis) * (kafa && sonPasci && sonPasci.team === p.team ? 1 - sonPasci.a.ort * (kynk === 'korner' ? 0.06 : 0.3) : 1) * 2.85 * (T[p.team].talimat?.[p.o?.id]?.sut > 0 ? 1.25 : 1);   // "daha çok şut" emri aceleye getirir; ıska payı: isabet oranı gerçeğe yakın (yaklaşık %35)
     hedefRy += R(-sapma, sapma) * 1.9;
     const [wx, wy] = wld(p.team, L + 1.2, hedefRy);
     const v = kafa ? 13 + p.a.kaf * 3 : 22 + p.a.bit * 3 + (d > 22 ? 3 + p.a.uzs * 3 : 0);
@@ -292,6 +292,13 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
 
   /* ---------- takım şekli ---------- */
   const B = [{}, {}];                                         // takım başına anlık bağlam
+  const KAFA_ISKA = 1.6, UZAK_ISKA = 0.25;                   // kafa vuruşu ve uzaktan şut ayakla yakından vurmaktan isabetsizdir
+  /* kutuya giren orta saha: en ilerideki görevli (10 numara, dalan), yoksa top sahibi olmayan en önde koşan */
+  function girenOrta(t) {
+    let en = null, eb = -1e9;
+    for (const q of takim(t)) { if (q === M.poss || !(q.rol === 'MOS' || q.rol === 'OOS')) continue; const b = (q.rol === 'OOS' ? 2 : 0) + (q.dalan ? 1.5 : 0) + tal(q, 'ileri') + q.a.tsz * 0.5; if (b > eb) { eb = b; en = q; } }
+    return en && tal(en, 'ileri') >= 0 ? en : null;
+  }
   function baglam() {
     const sahipT = M.poss ? M.poss.team : M.ucus && M.ucus.tip !== 'sut' ? M.ucus.from.team : M.son ? M.son.team : -1;
     for (let t = 0; t < 2; t++) {
@@ -299,7 +306,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const z = att ? Math.max(0, zih(t)) : zih(t), pr = prs(t), h = oy(t, 'hat') * (oy(t, 'hat') > 0 && pr > 0 ? 1.2 : 3.5); /* yüksek pres hattı zaten öne çeker, ikisi üst üste binmez */     // savunma hattı 3,5 m önde / derinde; derin hatta orta saha yerinde kalır, iki hat arası dolar
       const dl = att ? clamp(bx - 30 + z * 4 + h, 18, 52 + h) : clamp(bx - 24 + pr * (pr < 0 ? 1 : 4) + Math.max(0, z) * 2 + h, 8, 40 + h);
       /* zihniyetin getirisi ve bedeli: savunmada hatlar iç içe, forvet kontra için önde kalır (az yer, az topla çıkar); hücumda orta saha önde kalır, arkası boşalır */
-      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + Math.max(0, pr) * 3 + (z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t) };
+      B[t] = { att, z, bx, by, dl, ml: dl + (att ? 20 + z * 2 : z < 0 ? 10 : z > 0 ? 14.4 : 13) - (h < 0 ? h * 0.7 : 0), fl: Math.min(dl + 25 + Math.max(0, pr) * 3 + (z > 0 ? 3 : 0), 62), ol: ofsaytCizgisi(t), giren: att ? girenOrta(t) : null };
     }
   }
   const KAYMA = 3;                                           // okunan kanada kayan savunma (m)
@@ -332,6 +339,13 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         if (c.bx > 74 && (kanatSag || kanatSol)) { rx = Math.min(c.ol - 0.5, p.kosucu ? 99 : tal(p, 'uc') > 0 ? 97 : 93); ry = p.kosucu ? 34 + (kanatSag ? -3.5 : 3.5) : 36; }
         else if (p.kosucu || tek || tal(p, 'uc') > 0) { rx = c.ol - 1.2; ry = 34 + (p.by - 34) * 0.6 + (c.by - 34) * 0.25; }
         else { rx = Math.min(c.ol - 7, c.ml + 18); ry = 34 + (p.by - 34) + (c.by - 34) * 0.25; }
+      }
+      /* top son bölgedeyken ceza sahası dolar: ikinci forvet, topun karşı yanındaki kanat ve bir orta saha girer. Bedeli: top kaybında hepsi önde kalır, arkası boşalır */
+      if (c.bx > ESIK) {
+        const karsi = sag ? c.by > 36 : c.by < 32;
+        if (r === 'SF' && !p.kosucu && !p.tekSF) { rx = Math.min(c.ol - 1, 93); ry = 34 + (c.by < 34 ? 4 : -4); p.gir = true; }
+        else if ((p.hat === 'K2' || r === 'SĞO' || r === 'SLO' || r === 'SĞK' || r === 'SLK') && karsi) { rx = Math.min(c.ol - 0.8, 95); ry = sag ? 28 : 40; p.gir = true; }
+        else if (p === c.giren) { rx = Math.min(c.ol - 1, 91); ry = 34 + (p.by - 34) * 0.5; p.gir = true; }
       }
       ry += (c.by - 34) * (r === 'SF' || r === 'DOS' || r === 'MOS' || r === 'OOS' ? 0.3 : 0.12) - (r === 'SF' ? (c.by - 34) * 0.25 : 0);
       rx += tal(p, 'ileri') * (p.hat === 'D' ? 7 : 5);           // bireysel talimat: geride kal / ileri çık
@@ -374,7 +388,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   /* menajerin "daha çok şut" emri: ceza sahası dışında şutun değeri pas ve çalımın çok altındadır, yalnız çarpan kararı değiştirmez (test/talimat). Rol ve alışkanlık bunu almaz */
   const cokSut = (p, d) => T[p.team].talimat?.[p.o?.id]?.sut > 0 && d < 30 ? 0.1 * clamp((d - 8) / 8, 0, 1) : 0;
   /* fırsat görünce vurma: gerçek maçta şutların üçte birinden çoğu ceza sahası dışındandır; değeri düşüktür ama oyuncu dener. Uzaktan şutu iyi olan ve "daha çok şut" denen daha sık dener */
-  const firsatSut = (p, d) => { const e = tal(p, 'sut'), u = d < 36 + Math.max(0, e) * 3 ? (d > 17 ? 0.16 + p.a.uzs * 0.04 : 0.4) * (e > 0 ? 1 + e * 1.8 : 1 + e * 0.8) : 0; return u && rnd() < u ? 0.6 * clamp((d - 6) / 10, 0.3, 1) * clamp((37 + Math.max(0, e) * 3 - d) / 6, 0, 1) : 0; };
+  const MENZIL = 33, ESIK = 62;                              // şutun denendiği en uzak mesafe; kutuya koşuların başladığı yer (m)
+  const firsatSut = (p, d) => { const e = tal(p, 'sut'), u = d < MENZIL - 1 + Math.max(0, e) * 6 ? (d > 17 ? (d < 26 ? 0.2 : 0.16) + p.a.uzs * 0.04 : 0.6) * (e > 0 ? 1 + e * 1.8 : 1 + e * 0.8) : 0; return u && rnd() < u ? 0.6 * clamp((d - 6) / 10, 0.3, 1) * clamp((MENZIL + Math.max(0, e) * 6 - d) / 6, 0, 1) : 0; };
   function secenekler(p) {
     const t = p.team, c = B[t], [prx, pry] = rel(t, p.x, p.y), ol = c.ol, bsk = baski(p), rh = rahat(t);
     const S = [], kayip = (x, y) => 0.45 * deger(1 - t, x, y);
@@ -455,8 +470,16 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   }
   /* Liderlik: sahadaki kaptanın sakinliği bütün takımın kararını biraz durultur */
   const lider = t => { const k = gorevli(t, 'kaptan'); return k ? k.a.lid : 0; };
+  /* Çift dokunuş kuralı: duran topu ya da santrayı kullanan, başka oyuncu dokunmadan topa ikinci kez dokunamaz. M.kullanan o oyuncudur; başkası dokununca (M.son değişince) kalkar.
+     Topu sürmez ve saklamaz, yalnız pas, ara pası ya da orta seçer (doğrudan şut duranUygula'da); vurduktan sonra topu geri alamaz. */
+  function kullan(p) {
+    const S = secenekler(p).filter(s => s.tip === 'pas' || s.tip === 'ara' || s.tip === 'orta');
+    if (S.length) return S;
+    const [k, d] = enYakin(takim(p.team).filter(q => !q.gk && rel(p.team, q.x, q.y)[0] <= Math.max(ofsaytCizgisi(p.team), L / 2)), p.x, p.y, p), q = k || enYakin(takim(p.team), p.x, p.y, p)[0];
+    return [{ tip: 'pas', q, hx: q.x, hy: q.y, ps: 0.5, d: k ? d : hyp(q.x - p.x, q.y - p.y), u: 0 }];
+  }
   function karar(p) {
-    const S = secenekler(p), gurultu = 0.035 * Math.max(0.15, 1.15 - p.a.krr * 1.1 - lider(p.team) * 0.25);
+    const S = M.kullanan === p ? kullan(p) : secenekler(p), gurultu = 0.035 * Math.max(0.15, 1.15 - p.a.krr * 1.1 - lider(p.team) * 0.25);
     let en = null, eu = -1e9;
     for (const s of S) { const u = s.u + R(-gurultu, gurultu) * (s.tip === 'sut' ? 0.5 : 1); if (u > eu) { eu = u; en = s; } }
     uygula(p, en);
@@ -478,11 +501,11 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const k = players.find(p => p.team === t0 && p.rol === 'SF') || players.find(p => p.team === t0 && !p.gk && p.hat !== 'D');
     k.x = L / 2 - dirOf(t0) * 0.6; k.y = 34;
     Object.assign(ball, { x: L / 2, y: 34, z: 0, vx: 0, vy: 0, vz: 0 });
-    M.poss = k; M.son = k; M.ucus = null; kararPlan = null; decT = 0.5;
+    M.poss = k; M.son = k; M.kullanan = k; M.ucus = null; kararPlan = null; decT = 0.5;
   }
   function duranKur(tip, takimNo, x, y, uygulayan, sure) {
     M.duran = { tip, takim: takimNo, x, y, uygulayan, sure };
-    M.poss = null; M.ucus = null; kararPlan = null;
+    M.kullanan = null; M.poss = null; M.ucus = null; kararPlan = null;
     Object.assign(ball, { x, y, z: 0, vx: 0, vy: 0, vz: 0 });
   }
   /* duran top tahtası (G130): menajerin çizdiği korner / serbest vuruş planı. T[t].duran = { korner: {bolge, hedef, kosu}, serbest: {tercih, bolge, hedef, kosu} }.
@@ -575,7 +598,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       const [ox, oy_] = rel(o.team, o.x, o.y), [wx, wy] = wld(o.team, ox + R(16, 30), clamp(oy_ + R(-18, 18), 4, 64));
       vur(o, wx, wy, R(12, 17), R(4, 7), 'uzak'); if (rnd() < 0.3) yaz(TR_EN(`${o.ad} kafayla uzaklaştırdı`, `${o.ad} heads clear`)); return false;
     }
-    M.ucus = null; const a = R(0, 6.283); ball.vx = Math.cos(a) * R(2, 6); ball.vy = Math.sin(a) * R(2, 6); ball.vz = R(-1, 1);   // top kalabalıkta ortada kaldı
+    M.ucus = null; M.kullanan = null; const a = R(0, 6.283); ball.vx = Math.cos(a) * R(2, 6); ball.vy = Math.sin(a) * R(2, 6); ball.vz = R(-1, 1);   // top kalabalıkta ortada kaldı
     return false;
   }
   function duranUygula() {
@@ -593,7 +616,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     if (M.istat.dbg) { const j = hyp(p.x - (D.x - dirOf(p.team) * 0.5), p.y - D.y); M.istat.dbg.sicraMax = Math.max(M.istat.dbg.sicraMax || 0, j); if (j > 3) M.istat.dbg.sicra3 = (M.istat.dbg.sicra3 || 0) + 1; M.istat.dbg.duranN = (M.istat.dbg.duranN || 0) + 1; }
     p.x = D.x - dirOf(p.team) * 0.5; p.y = D.y;
-    M.poss = p; M.son = p; ball.x = D.x; ball.y = D.y;
+    M.poss = p; M.son = p; M.kullanan = p; ball.x = D.x; ball.y = D.y;
     const pl = D.plan || null;
     if (pl && (D.tip === 'korner' || D.tip === 'serbest') && duranPlanUygula(D, p, pl)) { if (D.tip === 'korner' && M.ucus?.tip === 'orta') { M.ucus.kor = true; if (M.ucus.to) arandi(M.ucus.to); } return; }
     if (D.tip === 'korner') {
@@ -615,7 +638,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     if (D.tip === 'serbest') {
       const [rx, ry] = rel(p.team, D.x, D.y), d = hyp(L - rx, 34 - ry);
-      if (d < 29 && Math.abs(ry - 34) < 17 && rnd() < 0.55 + p.a.dur * 0.2) { sutCek(p); M.ucus.xg *= 0.7; return; }
+      if (d < 33 && Math.abs(ry - 34) < 17 && rnd() < (d < 29 ? 0.55 : 0.2) + p.a.dur * 0.2) { sutCek(p); M.ucus.xg *= 0.7; M.istat.dbg.dsv = (M.istat.dbg.dsv || 0) + 1; return; }
     }
     if (D.tip === 'tac') {                                     // taç: top elle sahanın içine, yakındaki boş arkadaşa atılır (çizgide oyalanıp yeniden auta çıkmasın)
       const cz = ofsaytCizgisi(p.team);
@@ -676,7 +699,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const sp = hyp(ball.vx, ball.vy);
     let enP = null, enD = 1e9;
     for (const p of players) {
-      if (p.kc > 0) continue;
+      if (p.kc > 0 || p === M.kullanan) continue;
       const d = hyp(p.x - ball.x, p.y - ball.y);
       const kendiKutusu = p.gk && ceza(1 - p.team, ball.x, ball.y);
       const erisim = kendiKutusu ? 1.5 + p.a.ref * 0.25 + (p.dalis ? 0.6 : 0) : (M.ucus && M.ucus.to === p ? 1.25 : 0.95);
@@ -723,7 +746,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
 
   /* ---------- ikili mücadele ---------- */
   function mucadele(dt) {
-    const p = M.poss; if (!p || p.gk) return;
+    const p = M.poss; if (!p || p.gk || p === M.kullanan) return;
     for (const o of rakipler(p.team)) {
       if (o.gk || o.kc > 0) continue;
       const d = hyp(o.x - p.x, o.y - p.y); if (d > 1.45) { o.yapis = 0; continue; }
@@ -760,7 +783,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const t = p.team, BOLGE_AD = { on: ['ön direğe', 'to the near post'], nokta: ['penaltı noktasına', 'to the penalty spot'], arka: ['arka direğe', 'to the far post'], yay: ['ceza yayına', 'to the edge of the box'] };
     if (D.tip === 'serbest' && pl.P.tercih === 'sut') {
       const [rx, ry] = rel(t, D.x, D.y); if (hyp(L - rx, 34 - ry) > 35) return false;
-      yaz(TR_EN(`Çalışılmış serbest vuruş: ${p.ad} doğrudan kaleye`, `Rehearsed free kick: ${p.ad} goes for goal`)); sutCek(p); M.ucus.xg *= 0.7; return true;
+      yaz(TR_EN(`Çalışılmış serbest vuruş: ${p.ad} doğrudan kaleye`, `Rehearsed free kick: ${p.ad} goes for goal`)); sutCek(p); M.ucus.xg *= 0.7; M.istat.dbg.dsv = (M.istat.dbg.dsv || 0) + 1; return true;
     }
     if (pl.bolge === 'kisa') {
       const [bx, by] = pl.nokta('kisa'), [wx, wy] = wld(t, bx, by);
@@ -1004,7 +1027,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const adimlar = [];
     for (let k = 1; k <= 26; k++) { topIlerle(b, 0.1); adimlar.push([k * 0.1, b.x, b.y, b.z]); }
     for (const p of takim(t)) {
-      if (p.gk && !ceza(1 - t, ball.x, ball.y)) continue;
+      if (p === M.kullanan || p.gk && !ceza(1 - t, ball.x, ball.y)) continue;
       const v = hizMax(p, 2), tepki = Math.max(0.05, 0.15 - p.a.ons * 0.08) + (p.kc > 0 ? p.kc : 0);
       for (const [tt, x, y, z] of adimlar) {
         if (z > 2.6) continue;
@@ -1012,7 +1035,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
         if (need <= tt) { if (tt < et) { et = tt; en = p; nokta = [x, y]; } break; }
       }
     }
-    if (!en) { [en] = enYakin(takim(t).filter(q => !q.gk), ball.x, ball.y); nokta = [adimlar[25][1], adimlar[25][2]]; }
+    if (!en) { [en] = enYakin(takim(t).filter(q => !q.gk), ball.x, ball.y, M.kullanan); nokta = [adimlar[25][1], adimlar[25][2]]; }
     return [en, nokta];
   }
 
@@ -1046,7 +1069,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     }
     // destek açıları: top sahibine en yakın iki takım arkadaşı
     let destek = [];
-    if (P && !P.gk) destek = takim(P.team).filter(q => q !== P && !q.gk && q.kosu <= 0).map(q => [q, hyp(q.x - P.x, q.y - P.y)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
+    if (P && !P.gk) destek = takim(P.team).filter(q => q !== P && !q.gk && q.kosu <= 0 && !(q.gir && B[P.team].bx > 70)).map(q => [q, hyp(q.x - P.x, q.y - P.y)]).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
 
     // yakın markaj: işaretli rakip kendi yarımıza gelince en yakın boştaki oyuncumuz ona yapışır (yerini boşaltır)
     const markaj = new Map();
@@ -1079,7 +1102,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       }
       if (markaj.has(p)) { const q = markaj.get(p), g = goalX(1 - t), d = hyp(g - q.x, 34 - q.y) || 1; git(p, q.x + (g - q.x) / d * 1.2, q.y + (34 - q.y) / d * 1.2, hizMax(p, 2), dt); continue; }
       if (p.kosu > 0 && p.kh) { git(p, p.kh[0], p.kh[1], hizMax(p, 2), dt); continue; }
-      let [rx, ry] = sekil(p);
+      p.gir = false; let [rx, ry] = sekil(p);
       let [hx, hy] = wld(t, rx, ry);
       let v = hizMax(p, 1) * (1 + p.a.cls * (ikiYonlu(p) ? 0.2 : 0.12) * (0.6 + dk() / 90) + (B[t].att ? p.a.tsz * 0.08 : 0)) * (B[t].att ? 1.2 - rahat(t) * 0.12 : 1);   // çalışkan oyuncu yerine çabuk gider; fark iki yönlü orta sahada ve maçın sonuna doğru büyür
       const c = B[t];
@@ -1102,12 +1125,13 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       /* top kaybedilince önde kalan iki yönlü orta saha yerine deparla döner (4.36). Eşli 960 maç, üç iki yönlü + üç ileri uç, rolsüz 4-3-3'e göre:
          puan −0,03 → +0,05 (±0,06), attığı +0,26, yediği +0,27 gol; depardan hızlı dönüş (%8, %18) ek fark getirmedi */
       const geri = !c.att && ikiYonlu(p) && rel(t, p.x, p.y)[0] > rel(t, hx, hy)[0] + 4;
-      if (uz > 12 || geri) v = hizMax(p, 2); else if (uz < 2.5) v = 3;
+      if (uz > 12 || geri || c.att && p.gir && uz > 3) v = hizMax(p, 2); else if (uz < 2.5) v = 3;
       git(p, hx, hy, v, dt);
     }
     // top sahibi
     if (P) {
-      if (P === M.ctl) {
+      if (P === M.kullanan) P.vx = P.vy = 0;              // vuruşa kadar top yerinde
+      else if (P === M.ctl) {
         const g = M.giris;
         if (g) git(P, P.x + g[0] * 6, P.y + g[1] * 6, (5.2 + P.a.srm * 0.5 + P.a.hiz * 0.6) * g[2], dt); else git(P, P.x, P.y, 0, dt);
       } else if (P.gk) git(P, P.x, P.y, 0, dt);
@@ -1176,7 +1200,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       if (M.bekle.sure <= 0) { const f = M.bekle.sonra; M.bekle = null; f(); }
       return;
     }
-    const gecen = dt * hiz * (M.duran ? 0.4 : 1);                    // top dururken maç saati yavaşlar: oyuna daha çok süre kalır. Yorgunluk ve sakatlık da maç saatine göre işler
+    const gecen = dt * hiz * (M.duran ? 0.15 : 1);                    // top dururken maç saati yavaşlar: oyuna daha çok süre kalır. Yorgunluk ve sakatlık da maç saatine göre işler
     M.clock += gecen;
     akisOrnek(dt);
     havaAdim(dt);
@@ -1232,6 +1256,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       }
       return;
     }
+    if (M.kullanan && M.son !== M.kullanan) M.kullanan = null;
     hareket(dt);
     topFizik(dt);
     if (!M.poss) topKontrol();
