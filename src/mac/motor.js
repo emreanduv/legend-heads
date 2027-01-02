@@ -45,11 +45,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const evg = T.map(tk => tk.ev?.g ?? 0);                        // ev sahibi avantajı (core/evsahibi.js); yoksa 0
   const otr = T.map(tk => tk.otur?.[tk.dizilis] ?? 0);          // taktik alışkanlığı: diziliş → özellik düzeltmesi (core/oturma.js); yoksa 0
   const onlemS = [0, 1].map(() => ({ duzen: false, yan: 0, d: 0, y: 0, top: 0 }));
-  /* güç farkının payı: maçta oynanan süre uzayınca (4.37.1) aynı kadro farkı daha çok pozisyona yansıyor, fark ve farklı skor gereğinden çok büyüyordu. İki ilk 11'in ortalaması birbirine bu oranda yaklaşır;
-     oyuncuların kendi aralarındaki fark, moral, antrenman ve alışkanlık aynen kalır */
-  const FARK_PAY = 0.15, ort = T.map(tk => { let n = 0, g = 0; for (const o of tk.xi || []) if (o && o.mevki !== 'KL') for (const k of OZ) { g += st(o, k); n++; } return n ? g / n : null; });
-  const denk = [0, 1].map(t => ort[0] == null || ort[1] == null ? 0 : (ort[1 - t] - ort[t]) / 2 * FARK_PAY);
-  const ozellik = (o, t) => { const a = {}, B = T[t]?.bonus || {}, ob = (o && T[t]?.oBonus?.[o.id]) || 0; for (const k of OZ) a[k] = st(o, k) + (B[k] ?? B._ ?? 0) + ob + otr[t] + evg[t] + denk[t]; return a; };
+  const ozellik = (o, t) => { const a = {}, B = T[t]?.bonus || {}, ob = (o && T[t]?.oBonus?.[o.id]) || 0; for (const k of OZ) a[k] = st(o, k) + (B[k] ?? B._ ?? 0) + ob + otr[t] + evg[t]; return a; };
   T.forEach((tk, t) => (DIZILIS[tk.dizilis] || DIZILIS['4-4-2']).forEach(([rol, bx, by], i) => {
     const o = tk.xi[i];
     const w = wld(t, Math.min(bx, 48), by);
@@ -393,7 +389,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const cokSut = (p, d) => T[p.team].talimat?.[p.o?.id]?.sut > 0 && d < 30 ? 0.1 * clamp((d - 8) / 8, 0, 1) : 0;
   /* fırsat görünce vurma: gerçek maçta şutların üçte birinden çoğu ceza sahası dışındandır; değeri düşüktür ama oyuncu dener. Uzaktan şutu iyi olan ve "daha çok şut" denen daha sık dener */
   const MENZIL = 33, ESIK = 62;                              // şutun denendiği en uzak mesafe; kutuya koşuların başladığı yer (m)
-  const firsatSut = (p, d) => { const e = tal(p, 'sut'), u = d < MENZIL - 1 + Math.max(0, e) * 6 ? (d > 17 ? (d < 26 ? 0.2 : 0.16) + p.a.uzs * 0.04 : 0.6) * (e > 0 ? 1 + e * 1.8 : 1 + e * 0.8) : 0; return u && rnd() < u ? 0.6 * clamp((d - 6) / 10, 0.3, 1) * clamp((MENZIL + Math.max(0, e) * 6 - d) / 6, 0, 1) : 0; };
+  const firsatSut = (p, d) => { const e = tal(p, 'sut'), u = d < MENZIL - 1 + Math.max(0, e) * 3 ? (d > 17 ? (d < 26 ? 0.14 : 0.08) + p.a.uzs * 0.04 : 0.6) * (1 + e * 0.8) : 0; return u && rnd() < u ? 0.6 * clamp((d - 6) / 10, 0.3, 1) * clamp((MENZIL + Math.max(0, e) * 3 - d) / 6, 0, 1) : 0; };
   function secenekler(p) {
     const t = p.team, c = B[t], [prx, pry] = rel(t, p.x, p.y), ol = c.ol, bsk = baski(p), rh = rahat(t);
     const S = [], kayip = (x, y) => 0.45 * deger(1 - t, x, y);

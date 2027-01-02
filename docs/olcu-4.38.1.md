@@ -1,4 +1,6 @@
-# 4.37.1 ölçüsü, koddan önce
+# 4.38.1 ölçüsü, koddan önce
+
+Motor düzeltmesi 4.37.1 olarak başladı, 4.38.1 olarak çıkıyor. Aşağıda "4.37.1" yazan yerler bu çalışmadır.
 
 Durum: motor kodu yazıldı, çıplak motorda ölçüldü. **Kariyer koşusu (108 sezon, aynı tohumlar) henüz yapılmadı; sürüm kararı ona göre verilir.**
 
@@ -112,7 +114,7 @@ Kariyer ölçümü henüz yapılmadı; sınırlar aşağıda sonuçtan önce yaz
 - Duran topu kullanan oyuncu, başka bir oyuncu dokunmadan topa ikinci kez dokunamaz (serbest vuruş, korner, taç, aut atışı, santra, penaltı; direkten dönen penaltı dahil). Kalıcı test: `test/cift-dokunus.test.mjs`. Eski motorda aynı test 171 serbest vuruş ve 50 santra ihlali buluyor.
 - Ceza sahasına daha çok oyuncu koşar; top kaybedilince geride boşluk kalır. Uzaktan şut mesafesi kısaldı; "uzaktan dene" ayarı, rol ve alışkanlık etkisi durur.
 - Maç saati biraz daha yavaşladı. Motor içi maç süresi 518 saniyeden 634'e çıktı; ekranda 1,25 hızda hesapla yaklaşık 7 dakikadan 8,5 dakikaya.
-- Pozisyon artınca aynı kadro farkı skora daha çok yansıdı (5+ fark %3,2, beraberlik %17,9). İki ilk 11'in ortalama özellik farkı bu yüzden %15 kapatılır (`FARK_PAY`). Oyuncuların kendi aralarındaki farkı, moral, antrenman, alışkanlık ve ev sahibi desteği değişmez. Gol çarpanı yoktur.
+- Ara sürümde iki ilk 11'in ortalama özellik farkını %15 kapatan bir ayar vardı (`FARK_PAY`). "Gizli bonus yok" kuralına aykırı olduğu için CEO kararıyla kaldırıldı; farklı skor görünür oyun davranışıyla düzeltiliyor.
 
 Mac'te çıplak motor denemeleri. Son koddan ÖNCEKİ ara sürümlere aittir, kabul sonucu sayılmaz:
 
@@ -136,3 +138,18 @@ Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şar
 Fren ve moral düzeltmesinden sonra iki test daha kaldı:
 - `degisim`, geri dönüş hızı: ŞART DEĞİŞTİ. Eskiden 6 maçtaki her anda depar isteniyordu; şimdi 24 maçta anların en az %90'ında isteniyor (ölçülen %96, 57 an). 30 maçlık karşılaştırmada yavaş kalan an: 3d74a66 67 anda 5, yeni kod 81 anda 3. Yeni kod bunu bozmadı, eski test az ana bakıyordu.
 - `oyun-talimat`, kısa pas: şart aynı, maç sayısı 8'den 40'a çıktı. 40 maçta kısa 98,3, doğrudan 92,5 pas (3d74a66: 98,3 ve 90,7).
+
+## Değişen sınır (sonuç görüldükten sonra)
+Sonuç görüldükten sonra, sınırlar çeliştiği için değişti: toplam ayakla dönme sınırı (%7,4-9,4) kalktı. Şutların %30-42'si dışarıdan, içeriden %13-16,5 ve dışarıdan %3,5-5 dönünce toplam zaten %9,0-13,1 çıkar.
+Yerine, penaltısız: içeriden %13-16,5; dışarıdan %3,5-5; bütün şutlar %9,5-12,0. Yazılırken 23dee52'nin %8,8, sonraki denemenin yaklaşık %10,0 olduğu biliniyordu.
+Kaynak: Premier League 2022-23 %11,3 ve 2023-24 %11,9 (theanalyst.com/2024/03/numbers-behind-premier-league-goal-explosion; penaltının çıkarılıp çıkarılmadığı yazmıyor); 2024-25 hesapla %11,4 (theanalyst.com/articles/premier-league-2024-25-shot-data); 2012-13 Premier League %9,6, Bundesliga %11,2 (blogarchive.statsbomb.com, defending-in-the-epl). Arama özetinden okundu, ham tablodan değil.
+
+## 4.38.1 KABUL ÖLÇÜMÜ PLANI (2 Ocak, CEO kararı; son motor yokken yazıldı)
+Örnek, SONUÇ GÖRÜLDÜKTEN SONRA değişti: sınırlar lig geneli içindi, eski örnek yalnız en güçlü, orta ve zayıf kulübün maçlarıydı ve hızlı hesap bile orada kalıyordu. Eski örnekteki sonuçlar denetçiye birlikte verilir. Bundan sonra ölçüm yolu DEĞİŞMEZ; geçmezse motor düzelir.
+A) LİG GENELİ: tr 18 kulüp (güç yayılımı sd 15,2), en 20 (14,6), nl 18 (14,3; tepede en kopuk), be 18 (12,1), sc 12 (8,7; en dengeli). Her lig için 8 kariyer (kol yrd, orta sıra kulüp), TOHUM 101-108. Kulüplerin maç paketleri (rol, alışkanlık, moral, kondisyon, görev) kariyerde motora gerçekten verilen paketlerdir; her kariyerden bir tam çift devreli lig: 306+380+306+306+132 = 1.430 maç, toplam 11.440.
+   Sınır: 5+ <= %2,5; 3+ %11-20; beraberlik >= %21,5. Beklenen örnekleme hatası: 5+ ±0,15, 3+ ±0,35, beraberlik ±0,4 puan.
+B) MENAJER: 27 kol x 4 kariyer, TOHUM 111-114, her maç 4 tekrar = yaklaşık 15.800 maç. Hızlı hesaptan sapma: 5+ <= 0,5, 3+ <= 2, beraberlik <= 2 puan; güçlü ve zayıf takımın gol ortalaması <= 0,25 (hem bütün maçlarda hem hızlı hesabın gol farkı 0-0,8 / 0,8-1,6 / 1,6-2,4 / 2,4+ dilimlerinde). Hata: 5+ ±0,17, 3+ ±0,33, beraberlik ±0,33 puan, dilimde gol ±0,06.
+C) Öteki bütün sınırlar eski yolla (108 menajer sezonu, yukarıdaki tablo) ve değişmeden.
+AYAR TOHUMLARI: 1-4 (an3, an4). Son ölçümde kullanılmaz.
+Okuma: tahmin sınırın içindeyse geçer; sınıra 1 hatadan yakınsa maç sayısı iki katına çıkar (yeni tohumlar: 109+/115+), karar ikinci koşuya göre verilir.
+Hızlı hesap tek hakem değildir: lig geneli değerleri herkese açık istatistikle yan yana yazılır.
