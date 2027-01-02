@@ -106,6 +106,30 @@ Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
 - Eski kayıtta kornerciyi kimin seçtiği yazmıyor; seçim değişmez, yardımcı bir kez öneri yazar. Elle seçim bundan sonra kaydedilir ve korunur.
 - İzlenen maç x1'de yaklaşık 351 saniyeden 551'e uzamıştı; ekrandaki akış 1,25 kat hızlandırılınca yaklaşık 441 saniye. 1,5 katta anların yüzde birinde koşular 12 m/sn'yi geçiyordu (hesap; gözle deneme yapılmadı). Sonuç aynı tohumla değişmez (`test/izleme-hizi.test.mjs`).
 
+## Son motor: çift dokunuş, kutuya koşu, şut mesafesi, güç farkı
+Kariyer ölçümü henüz yapılmadı; sınırlar aşağıda sonuçtan önce yazıldığı gibi durur.
+
+- Duran topu kullanan oyuncu, başka bir oyuncu dokunmadan topa ikinci kez dokunamaz (serbest vuruş, korner, taç, aut atışı, santra, penaltı; direkten dönen penaltı dahil). Kalıcı test: `test/cift-dokunus.test.mjs`. Eski motorda aynı test 171 serbest vuruş ve 50 santra ihlali buluyor.
+- Ceza sahasına daha çok oyuncu koşar; top kaybedilince geride boşluk kalır. Uzaktan şut mesafesi kısaldı; "uzaktan dene" ayarı, rol ve alışkanlık etkisi durur.
+- Maç saati biraz daha yavaşladı. Motor içi maç süresi 518 saniyeden 634'e çıktı; ekranda 1,25 hızda hesapla yaklaşık 7 dakikadan 8,5 dakikaya.
+- Pozisyon artınca aynı kadro farkı skora daha çok yansıdı (5+ fark %3,2, beraberlik %17,9). İki ilk 11'in ortalama özellik farkı bu yüzden %15 kapatılır (`FARK_PAY`). Oyuncuların kendi aralarındaki farkı, moral, antrenman, alışkanlık ve ev sahibi desteği değişmez. Gol çarpanı yoktur.
+
+Mac'te çıplak motor denemeleri. Son koddan ÖNCEKİ ara sürümlere aittir, kabul sonucu sayılmaz:
+
+| Ölçü | Güç payı yokken, 990 maç | Güç payı %15, 810 maç | Sınır |
+|---|---|---|---|
+| Gol/maç | 2,81 | 2,65 | 2,65-3,05 |
+| Beraberlik | %17,9 | %21,9 | ≥%21,5 |
+| 3+ / 5+ fark | %22,4 / %3,2 | %18,4 / %1,2 | %11-20 / ≤%2,5 |
+| Şut/maç | 22,8 | | 22-28 |
+| Ceza sahası dışından şut | %40,6 | | %30-42 |
+| İçeriden / dışarıdan dönme | %15,0 / %4,7 | | %13-16,5 / %3,5-5 |
+| Kafa golü / kafa şutu payı | %20,9 / %20,0 | | %12-21 / %13-23 |
+| Doğrudan serbest vuruş şutu | 0,85 | | 0,7-1,3 |
+| Korner/maç | 10,0 | | 9,0-11,0 |
+
+%15 sütununda ev sahibi desteği de %15 kısılıydı; `evsahibi` testi bunu yakaladı, destek tam hâline döndü. O hâl toplu ölçülmedi. Gol tam alt sınırda olduğu için kariyer koşusunda altına düşebilir.
+
 ## Testlerde değişen kurgu
 Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı (tek istisna aşağıda): `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12; ileri uç kanadın yeri topa göre ölçülür, 60 maçta rolün etkisi 3,7 m, 4.37.0'da 3,0 m) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
 
