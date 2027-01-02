@@ -153,3 +153,18 @@ C) Öteki bütün sınırlar eski yolla (108 menajer sezonu, yukarıdaki tablo) 
 AYAR TOHUMLARI: 1-4 (an3, an4). Son ölçümde kullanılmaz.
 Okuma: tahmin sınırın içindeyse geçer; sınıra 1 hatadan yakınsa maç sayısı iki katına çıkar (yeni tohumlar: 109+/115+), karar ikinci koşuya göre verilir.
 Hızlı hesap tek hakem değildir: lig geneli değerleri herkese açık istatistikle yan yana yazılır.
+
+## Farklı skoru azaltan davranış (ayar denemeleri, kabul ölçümü değil)
+Aynı 4.320 maç, parantezde hızlı hesabın beklentisi: 5+ (%3,5), 3+ (%20,7), beraberlik (%21,4).
+
+| Deneme | 5+ | 3+ | Beraberlik | Gol |
+|---|---|---|---|---|
+| Davranış yok | 4,3 | 25,9 | 20,3 | 2,78 |
+| 2 farktan fren | 3,8 | 24,4 | 20,2 | 2,73 |
+| 1 farktan fren | 4,4 | 23,9 | 19,4 | 2,71 |
+| 2 farktan fren + gerideki yüklenir | 4,3 | 24,5 | 20,0 | 2,75 |
+| 1 farktan fren + gerideki yüklenir | 4,1 | 22,7 | 19,0 | 2,72 |
+| 2 farktan fren + 20 puan zayıf takım savunmada | 3,2 | 22,3 | 20,8 | 2,66 |
+| **2 farktan fren + 12 puan zayıf takım savunmada, 25 puanda baskı da düşük (seçilen)** | 3,1 | 21,6 | 21,4 | 2,62 |
+
+Gerideki takımın yüklenmesi belirgin bir iyileşme vermedi, oyuna alınmadı. Seçilen ayarda gol alt sınırın (2,65) altında; ayrıca çözülecek.

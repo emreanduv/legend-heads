@@ -74,8 +74,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const tal = (p, k) => p.o ? clamp(talim(p, k) + (alis(p.o)[k] || 0), -1.4, 1.4) : 0;
   const gorevli = (t, k) => { const id = T[t].gorev?.[k]; return id ? players.find(p => p.team === t && p.o?.id === id) : null; };
   const takim = t => players.filter(p => p.team === t);
-  /* maç 3 farkla koparsa öndeki takım frene basar (0…1): topu çevirir, acele etmez, hücuma daha az adamla çıkar. 2 farka kadar oyun açıktır. Menajer hücum istediyse yarım fren */
-  const rahat = t => { const f = M.skor[t] - M.skor[1 - t]; return f < 3 || M.penaltilar ? 0 : (f === 3 ? 0.8 : 1) * (zih(t) > 0 ? 0.5 : 1); };
+  /* 2 farkla öne geçen takım tempoyu düşürür, fark büyüdükçe daha çok (0…1): topu çevirir, acele etmez, hücuma daha az adamla çıkar. 1 farkta oyun açıktır. Menajer hücum istediyse yarım fren */
+  const rahat = t => { const f = M.skor[t] - M.skor[1 - t]; return f < 2 || M.penaltilar ? 0 : (f === 2 ? 0.5 : f === 3 ? 0.8 : 1) * (zih(t) > 0 ? 0.5 : 1); };
   const ref = { team: 2, x: 50, y: 28, vx: 0, vy: 0, ph: 0, skin: '#d9a882', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1 };
 
   /* ---------- hava (G131): akış dakikaya göre değişir; zemin ıslaklığı w (0–1) yağış başlayınca ~8 dk'da artar, dinince ~30 dk'da kurur ---------- */

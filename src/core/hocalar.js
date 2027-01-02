@@ -44,9 +44,15 @@ export const huyYazi = h => T(...HUY[h.huy]);
 export const araYazi = h => h.ara >= 2 ? T('Dostça', 'Friendly') : h.ara === 1 ? T('Saygılı', 'Respectful') : h.ara === 0 ? T('Mesafeli', 'Distant') : h.ara === -1 ? T('Soğuk', 'Cold') : T('Gergin', 'Tense');
 
 /* hocanın anlayışı rakibin taktiğine işlenir; kendinden çok güçlü takıma karşı hücumcu hoca da dengeli çıkar */
+/* kendinden belirgin güçlü kulübe karşı temkin: 12 puan ve daha zayıf takım savunmada başlar, 25 ve ötesinde baskıyı da bırakıp kendi sahasında bekler.
+   Her kulüpte aynı işler; menajerin takımında yalnız her şey yardımcıya bırakılmışsa ve taktiğe elle dokunulmamışsa (4.38.1) */
+export const TEMKIN = [12, 25];
+export const temkin = fark => fark <= -TEMKIN[1] ? { zihniyet: 'savunma', pres: 'dusuk' } : fark <= -TEMKIN[0] ? { zihniyet: 'savunma' } : null;
+export function temkinliTaktik(t, fark) { const k = temkin(fark); return !k || t.zihniyet !== 'dengeli' ? t : { ...t, zihniyet: k.zihniyet, pres: k.pres && t.pres === 'orta' ? k.pres : t.pres }; }
 export function hocaTaktik(D, kar, kid, t, fark = 0) {
-  const h = hocaAl(D, kar, kid); if (!h) return t; const a = ANLAYIS[h.anlayis];
-  return { ...t, zihniyet: a.zihniyet === 'hucum' && fark <= -8 ? 'dengeli' : a.zihniyet, pres: a.pres, oyun: { ...a.oyun } };
+  const h = hocaAl(D, kar, kid); if (!h) return t; const a = ANLAYIS[h.anlayis], k = temkin(fark);
+  const zihniyet = k ? k.zihniyet : a.zihniyet === 'hucum' && fark <= -8 ? 'dengeli' : a.zihniyet, pres = k && a.zihniyet !== 'savunma' ? k.pres || 'orta' : k?.pres || a.pres;
+  return { ...t, zihniyet, pres, oyun: { ...a.oyun } };
 }
 
 /* sıradaki rakibin bize göre gücü (Otomatik takım talimatı bununla seçilir); rakip belli değilse ya da kadrosu henüz yoksa 0 */
