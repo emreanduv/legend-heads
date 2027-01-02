@@ -239,7 +239,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
   }
   function miKapat() { const d = $('.mip'); if (!d) return; d.remove(); if (miDurdurdu && paused) durdur(false); miDurdurdu = false; (miOnce?.isConnected && miOnce !== document.body && miOnce.offsetParent ? miOnce : [...kok.querySelectorAll('[data-m=mi]')].find(b => b.offsetParent))?.focus(); miOnce = null; }
   let sakatPanelIste = false, AN = null, izleme = oyna ? 'tam' : izlemeOku(), atla = false, kritikT = 0;
-  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), hiz: 18, uzatmaFark, hava });
+  const M = motorKur({ xi: [evXI, depXI], takimlar, olay: (m, tur, t) => evt(m, tur, t), uzatmaFark, hava });
   if (yonetici >= 0 && takimlar) { M.asistan[yonetici] = otoDegTercihi(); M.menajer = yonetici; M.asistanTaktik[yonetici] = otoTaktikTercihi(); }
   AN = anlatimKur({ M, adlar: [ev.kisa || ev.ad, dep.kisa || dep.ad], dil });   // anlatım satırı
   /* kulübe: bilgisayarda, kendi maçında; dar ekranda eski düzen */
@@ -625,7 +625,8 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
 
   /* ---------- önemli anlar : pozisyon yokken maç ekranda hızla akar,
      top son üçte bire girince, şut, korner, penaltı, tehlikeli serbest vuruş ve gol sevincinde seçilen hıza döner ---------- */
-  const ATLA_K = 14, atlaEl = $('.atla-r');
+  /* izleme hızı: yalnız ekrandaki akış, maçın sonucu değişmez (motor hep aynı adımla ilerler). 1,5'te koşular 12 m/sn'ye çıkıp hızlandırılmış film gibi duruyordu; tekrar ağır çekimde kalır */
+  const IZLE = 1.25, ATLA_K = 14, atlaEl = $('.atla-r');
   const ileri = (t, x) => (M.sagaMi(t) ? x : L - x);
   function kritikMi() {
     if (M.kutlama > 0 || M.ucus?.tip === 'sut' || M.penaltilar || M.clock < 20) return true;
@@ -723,7 +724,7 @@ export function macAc({ kok, ev, dep, evXI, depXI, takimlar = null, yonetici = 0
       if (sakatPanelIste && !tekrar) { sakatPanelIste = false; if (!hizli && running && !$('.dgp')) { if (M.devreArasi) { $('.devre').hidden = true; degPanel(true); } else degPanel(); const i = M.players.filter(p => p.team === yonetici).indexOf(M.sonSakat); if (i >= 0) { dgSecim.cik = i; degCiz(); } } }
       if (running && !paused && !tekrar && !M.devreArasi) {
         onemliGuncelle(dt);
-        acc += dt * speed * (atla ? ATLA_K : 1);
+        acc += dt * speed * (oyna ? 1 : IZLE) * (atla ? ATLA_K : 1);
         while (acc > 1 / 60 && running && !tekrarIste && !sakatPanelIste && !M.devreArasi) { adim(1 / 60); acc -= 1 / 60; if (atla && kritikMi()) { atla = false; kritikT = 2.8; acc = Math.min(acc, 1 / 60); if (atlaEl) atlaEl.hidden = true; } }
         updHud(); if (!hizli && !atla) yorumYaz(AN?.tik(dt * Math.min(speed, 2)), AN?.takim());
       }

@@ -11,6 +11,7 @@ import { rng, hash, clamp } from './rng.js';
 import { iyilestir, sakatla, sakatlikUret, macRiski, donusYazi } from './saglik.js';
 import { gunAl, gunEkle, gunFark, haftaGunu, ayBasi, gunYazi } from './takvim.js';
 import { postaEkle } from './posta.js';
+import { kornerciOneri } from './taktik.js';
 import { gecmisOzet } from './gecmis.js';
 /* transfer raporunda gelen her oyuncunun geçmişi: son kulübü, maç/gol, önceki kulüpler, A milli */
 const gelGecmis = (D, gel, en = false) => { const L = gel.map(x => D.oyuncular[x.pid]).filter(Boolean).map(o => { const z = gecmisOzet(D, o, en); return z ? `\n• ${OT(o)}: ${z}` : ''; }).join(''); return L ? (en ? '\n\nTheir background:' : '\n\nGelenlerin geçmişi:') + L : ''; };
@@ -180,6 +181,10 @@ export function gunGec(S, hook = {}) {
   const KD = kar.kond ||= {};
   const ke = kondEk(D.kulupler[ben]);
   for (const o of kadro()) { if (o.sakat) continue; const v = Math.min(100, Math.round((KD[o.id] ?? o.kondisyon ?? 100) + A.kond + ke + yog(o).kond)); KD[o.id] = v; o.kondisyon = v; }
+  if (kar.taktik && !kar.otoKadro && !kar.kornerciOneri) {       // 4.37.1: bir kez; seçim menajerindir
+    const y = kornerciOneri(D, kar.taktik), s = D.oyuncular[kar.taktik.korner];
+    if (y) { kar.kornerciOneri = yarin; posta({ kat: 'antrenman', onem: 0, anahtar: 'kornerci-oneri', baslik: T('Korner için bir öneri', 'A suggestion for corners'), metin: T(`Hocam, kornerleri ${OT(s)} kullanıyor. Savunmada kalması için bu işi ${OT(y)} alabilir. Seçim sizin; değiştirmek isterseniz Taktik ekranındaki Görevler bölümünden yapabilirsiniz.`, `Boss, ${OT(s)} is taking our corners. ${OT(y)} could take over so that he can stay back in defence. It is your call; you can change it under the duties section of the Tactics screen.`), ref: { oyuncu: y.id } }); }
+  }
   // 4) doğum günleri
   const ilk18 = new Set(kadro().sort((a, b) => b.ca - a.ca).slice(0, 18).map(o => o.id));
   for (const o of kadro()) if (ilk18.has(o.id) && o.dogum && o.dogum.slice(5) === yarin.slice(5)) { const yas = +yarin.slice(0, 4) - +o.dogum.slice(0, 4); posta({ kat: 'oyuncu', onem: 0, baslik: T(`${OT(o)} bugün ${yas} yaşında`, `${OT(o)} turns ${yas} today`), metin: T(`${OT(o)} bugün ${yas}. yaşını kutluyor. Takım arkadaşları soyunma odasında küçük bir kutlama hazırladı. 🎂`, `${OT(o)} celebrates his ${siraEn(yas)} birthday today. His team-mates threw a small party in the dressing room. 🎂`), ref: { oyuncu: o.id } }); moralEkle(kar, o.id, 0.5); }

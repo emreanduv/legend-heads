@@ -29,7 +29,13 @@ export function iliskiHazirla(kar, D) {
   return kar.iliski;
 }
 export const moralAl = (kar, pid) => kar?.moral?.[pid] ?? 13;
-export function moralEkle(kar, pid, d) { kar.moral[pid] = clamp(Math.round((moralAl(kar, pid) + d) * 10) / 10, 1, 20); }
+/* moral uçlara yaklaştıkça zor ilerler: çok iyi durumdaki oyuncu bir güzel sözle daha da yükselmez, dipteki biraz daha düşmez. Ters yönde tam işler */
+export const moralPay = (v, d) => d > 0 && v > 14 ? clamp((19.5 - v) / 5.5, 0.1, 1) : d < 0 && v < 9 ? clamp((v - 1) / 8, 0.1, 1) : 1;
+const moralIlerle = (v, d) => clamp(Math.round((v + d * moralPay(v, d)) * 10) / 10, 1, 20);
+export function moralEkle(kar, pid, d) { kar.moral[pid] = moralIlerle(moralAl(kar, pid), d); }
+/* İki kulüp için tek kural. Maç: sonuç, beklentiyi aşma, oynama, gol, derbi. Hafta: ortaya dönüş */
+const macMoral = ({ puan, fark, oynadi, bekliyor, gol, derbi }) => ((puan === 3 ? 1.1 : puan === 1 ? -0.1 : -1.2) + clamp(fark * 0.35, -0.7, 0.7) + (oynadi ? (puan === 3 ? 0.3 : 0) : bekliyor ? -0.7 : 0) + (gol || 0)) * (derbi ? 1.4 : 1);
+const haftaMoral = v => v === 13 ? v : moralIlerle(v, clamp((13 - v) * 0.3, -1.8, 1.8));
 export const moralYazi = v => v <= 5 ? 'Çok kötü' : v <= 8 ? 'Kötü' : v <= 11 ? 'Vasat' : v <= 14 ? 'İyi' : v <= 17 ? 'Çok iyi' : 'Mükemmel';
 export const moralRenk = v => v <= 8 ? 'kotu' : v <= 11 ? 'orta' : 'iyi';
 export function takimMorali(kar, D) {
@@ -50,20 +56,47 @@ export function motorBonus(kar, D) {
   return { bonus: A.bonus, oBonus: oyuncu, risk: A.risk * ekipRisk, yardimci: E.yardimci ?? 10 };
 }
 
+/* rakip kulübün moral ve antrenman eki: bizimkiyle aynı kurallar (macMoral, haftaMoral), oyuncu oyuncu, bu sezon oynadıkları maçlardan. Kazanan yükselir, kaybeden düşer.
+   Takım konuşması, biz yaptıysak onlara da sayılır: rakip hoca da konuşur ama her zaman doğru sözü bulmaz */
+const pazartesi = (a, b) => { const n = g => Math.floor((Date.parse(g + 'T00:00:00Z') / 864e5 + 3) / 7); return Math.max(0, n(b) - n(a)); };   // iki gün arasında kaç hafta başı geçti
+const oynayanlar = (m, t) => { const R = m.rap; return R?.s ? new Set((t ? R.b : R.a).map(x => typeof x === 'number' ? 'o' + x : x)) : R?.n ? new Set(R.n.filter(x => x[0] === t).map(x => x[1])) : null; };
+export function rakipEk(D, kar, rid, ids, sm = null) {
+  const M = (kar.sezon?.maclar || []).filter(m => m.s && (m.ev === rid || m.dep === rid) && m.zaman).sort((a, b) => a.zaman < b.zaman ? -1 : 1);
+  const V = Object.fromEntries(ids.map(id => [id, 13])), ilk = new Set(ids.slice(0, 11));
+  const ust = new Set([...(D.kulupler[rid]?.oyuncular || [])].map(id => D.oyuncular[id]).filter(Boolean).sort((p, q) => q.ca - p.ca).slice(0, 14).map(o => o.id));
+  const sakatti = (id, gun) => !!D.oyuncular[id]?.sakat || (kar.sezon.sakatlar || []).some(([x, z]) => x === id && gunFark(z.slice(0, 10), gun) >= 0 && gunFark(z.slice(0, 10), gun) < 28);   // sakatken oynamayan küsmez
+  const hafta = n => { for (; n > 0; n--) for (const id of ids) V[id] = haftaMoral(V[id]); };
+  let son = null;
+  for (const m of M) {
+    const gun = m.zaman.slice(0, 10), t = m.ev === rid ? 0 : 1, a = m.s[t], y = m.s[1 - t];
+    if (son) hafta(pazartesi(son, gun)); son = gun;
+    const b = beklenen(D, m.ev, m.dep), puan = a > y ? 3 : a === y ? 1 : 0, fark = puan - (t ? b.depPuan : b.evPuan), derbi = ayniSehir(D, m.ev, m.dep), oyn = oynayanlar(m, t) || ilk, gol = {};
+    for (const g of m.goller || []) if (g.id && g.t === t) gol[g.id] = (gol[g.id] || 0) + 1;
+    for (const id of ids) { const oynadi = oyn.has(id); V[id] = moralIlerle(V[id], macMoral({ puan, fark, oynadi, bekliyor: !oynadi && ust.has(id) && !sakatti(id, gun), gol: gol[id], derbi })); }
+  }
+  if (son && kar.gun) hafta(pazartesi(son, kar.gun));
+  const v = ids.length ? ids.reduce((s, id) => s + V[id], 0) / ids.length : 13;
+  let kon = 0;
+  if (sm && kar.konusma) { const b = beklenen(D, sm.ev, sm.dep), p = sm.ev === rid ? b.ev : b.dep; kon = Math.max(...['motive', 'sakin', 'beklenti'].map(t => konusmaPuan(t, p, v))) * 0.6; }
+  return { moral: v, bonus: ANTRENMAN.denge.bonus, oBonus: Object.fromEntries(ids.map(id => [id, (V[id] - 13) * 0.005 + kon])) };
+}
+
 /* maç önü takım konuşması: etkisi maçtaki durumla (favori mi, sürpriz mi arıyoruz) ve takımın moraliyle değişir.
    Oyuncuların tepkisi gösterilir; sayılar gösterilmez. */
 export const KONUSMA = [['motive', '🔥 Motive et'], ['sakin', '😌 Baskıyı al, rahat oynayın'], ['beklenti', '🏆 Bugün kazanmalıyız'], ['yok', '🤐 Konuşma yapma']];
+export const konusmaPuan = (tur, p, m) => tur === 'motive' ? (p < 0.4 ? 0.025 : p < 0.6 ? 0.012 : -0.004) + (m < 11 ? 0.008 : 0)
+  : tur === 'sakin' ? (p > 0.6 ? 0.02 : p > 0.4 ? 0.008 : -0.008) + (m > 15 ? 0.004 : 0)
+  : (p > 0.6 ? 0.012 : p > 0.4 ? 0.016 : -0.012) - (m < 10 ? 0.008 : 0);
 export function konusmaEtkisi(kar, D, sm, tur) {
   if (tur === 'yok') return { etki: 0, tepki: T('Oyuncular sessizce hazırlandı.', 'The players prepared quietly.') };
   const ben = kar.kulup, b = beklenen(D, sm.ev, sm.dep), p = sm.ev === ben ? b.ev : b.dep, m = takimMorali(kar, D);
-  let e = tur === 'motive' ? (p < 0.4 ? 0.025 : p < 0.6 ? 0.012 : -0.004) + (m < 11 ? 0.008 : 0)
-    : tur === 'sakin' ? (p > 0.6 ? 0.02 : p > 0.4 ? 0.008 : -0.008) + (m > 15 ? 0.004 : 0)
-    : (p > 0.6 ? 0.012 : p > 0.4 ? 0.016 : -0.012) - (m < 10 ? 0.008 : 0);
+  let e = konusmaPuan(tur, p, m);
+  const S = kar.konusmaSon, n = S && S.tur === tur && S.sm !== sm.id ? S.n : 0; if (e > 0) e *= [1, 0.75, 0.55][n] ?? 0.4;   // her maç aynı söz etkisini yitirir
   const tepki = e >= 0.015 ? T('Oyuncular ayağa kalktı; gözleri parlıyor, sahaya çıkmak için sabırsızlar.', 'The players are on their feet, eyes shining, eager to get out there.')
     : e > 0.004 ? T('Takım dikkatle dinledi ve başını salladı.', 'The team listened carefully and nodded.')
     : e >= 0 ? T('Oyuncular dinledi ama pek etkilenmiş görünmüyor.', 'The players listened but did not seem moved.')
     : T('Soyunma odasında gerginlik var; bazı oyuncular konuşmayı yanlış anladı.', 'There is tension in the dressing room; some players took the talk the wrong way.');
-  return { etki: e, tepki };
+  return { etki: e, tepki, n: n + 1 };
 }
 
 /* beklenen puan: güç farkından (hızlı simülasyonla aynı formül) */
@@ -105,16 +138,12 @@ export function macSonuIliski(kar, D, m, skorBen, oynayan, SZ) {
   I.taraftar = clamp(I.taraftar + (H.taraftar - I.taraftar) * 0.2 + clamp(fark * 2 * (derbi ? 1.8 : 1) * kupa + (a - y >= 3 ? 1.5 : y - a >= 3 ? -2 : 0), -8, 8), 0, 100);
   if (kar.basinIddia === m.id) { if (puan < 3) I.taraftar = clamp(I.taraftar - 3, 0, 100); kar.basinIddia = null; }
   // moral: sonuç, beklentiyi aşma, oynama süresi, gol
-  const sonuc = puan === 3 ? 1.1 : puan === 1 ? -0.1 : -1.2;
   const oyn = new Set(oynayan || []), golcu = {};
   for (const g of m.goller || []) if (g.id && ((g.t === 0) === evMi)) golcu[g.id] = (golcu[g.id] || 0) + 1;
   const kadro = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((p, q) => q.ca - p.ca);
   kadro.forEach((o, i) => {
-    let d = sonuc + clamp(fark * 0.35, -0.7, 0.7);
-    if (oyn.has(o.id)) d += puan === 3 ? 0.3 : 0; else if (i < 14 && !o.sakat) d -= 0.7;   // ilk 14'te olup oynamayan sıkılır
-    if (golcu[o.id]) d += 1 * golcu[o.id];
-    if (derbi) d *= 1.4;
-    moralEkle(kar, o.id, d);
+    const oynadi = oyn.has(o.id);
+    moralEkle(kar, o.id, macMoral({ puan, fark, oynadi, bekliyor: !oynadi && i < 14 && !o.sakat, gol: golcu[o.id], derbi }));   // ilk 14'te olup oynamayan sıkılır
   });
   return { puan, bek, fark, derbi, dg: I.guven - g0, dt: I.taraftar - t0 };
 }
@@ -122,7 +151,7 @@ export function macSonuIliski(kar, D, m, skorBen, oynayan, SZ) {
 /* haftalık: moral yavaşça dengeye döner, uzun süre oynamayanlar huysuzlanır */
 export function haftalikIliski(kar, D) {
   iliskiHazirla(kar, D);
-  for (const id of D.kulupler[kar.kulup].oyuncular) { const v = moralAl(kar, id); if (v !== 13) moralEkle(kar, id, clamp((13 - v) * 0.3, -1.8, 1.8)); }
+  for (const id of D.kulupler[kar.kulup].oyuncular) { const v = moralAl(kar, id); if (v !== 13) kar.moral[id] = haftaMoral(v); }
   kar.iliski.taraftar = clamp(kar.iliski.taraftar + (60 - kar.iliski.taraftar) * 0.03, 0, 100);
 }
 
@@ -142,7 +171,12 @@ export function gorus(kar, D, pid, tur, gun, oynamaOrani) {
   const k = o.kisilik || {}, ad = o.soyad, v = moralAl(kar, pid);
   let d = 0, cevap = '';
   if (tur === 'ovgu') {
-    if (oynamaOrani >= 0.6) { d = 2.5; cevap = T(`${ad} teşekkür etti: "Hocam, bu güven bana iyi geliyor. Sahada karşılığını vermeye devam edeceğim."`, `${ad} thanked you: "Boss, that trust means a lot. I'll keep repaying it on the pitch."`); }
+    /* övgü tekrarlandıkça azalır (dört haftada bir adım unutulur); kötü oynarken övülmek ters teper */
+    const O = (kar.ovgu ||= {})[pid], f = (o.form || []).slice(-3), fo = f.length ? f.reduce((a, b) => a + b, 0) / f.length : null, n = O ? Math.max(0, O.n - Math.floor(gunFark(O.gun, gun) / 28)) : 0;
+    kar.ovgu[pid] = { n: Math.min(6, n + 1), gun };
+    if (fo != null && fo < 6.2) { d = -0.6; cevap = T(`${ad} başını eğdi: "Hocam, son maçlarda iyi değildim, bunu ben de biliyorum."`, `${ad} looked down: "Boss, I haven't been good lately, and I know it."`); }
+    else if (oynamaOrani >= 0.6 && n >= 2) { d = 2.5 * Math.pow(0.5, n); cevap = T(`${ad} gülümsedi: "Sağ olun hocam, bunu sık duyuyorum."`, `${ad} smiled: "Thanks, boss, I hear that a lot."`); }
+    else if (oynamaOrani >= 0.6) { d = 2.5 * Math.pow(0.5, n) * (fo == null || fo < 6.8 ? 0.6 : 1); cevap = T(`${ad} teşekkür etti: "Hocam, bu güven bana iyi geliyor. Sahada karşılığını vermeye devam edeceğim."`, `${ad} thanked you: "Boss, that trust means a lot. I'll keep repaying it on the pitch."`); }
     else { d = 0.8; cevap = T(`${ad} nazikçe dinledi ama pek ikna olmadı: "Oynamadan övülmek garip hissettiriyor hocam."`, `${ad} listened politely but wasn't convinced: "It feels strange to be praised when I'm not playing, boss."`); }
   } else if (tur === 'elestiri') {
     if ((k.pro ?? 11) >= 14 || (k.hir ?? 11) >= 14) { d = 2; cevap = T(`${ad} eleştiriyi olgunlukla karşıladı: "Haklısınız hocam, antrenmanda daha fazla yükleneceğim."`, `${ad} took the criticism maturely: "You're right, boss. I'll work harder in training."`); }

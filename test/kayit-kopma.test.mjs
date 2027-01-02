@@ -75,7 +75,7 @@ secili = (is, k) => is === 'oku' && k === 'yuva:saglam'; await KY.artikTopla(awa
 // dosya ile liste tek işlemde: liste yazılamazsa dosya da inmez
 { const once = MEM.size; secili = (is, k) => is === 'yaz' && k === 'kayitlar'; assert.equal(await KY.yuvaYaz({ ad: 'L', tur: 'el', tasabilir: true }, P, {}), null); secili = null; assert.equal(MEM.size, once); }
 // iCloud cevap vermezse yazma bırakılır, sonraki yazma denenir
-{ let cagri = 0; globalThis.window = { Capacitor: { getPlatform: () => 'ios', Plugins: { Bulut: { yaz: () => { cagri++; return cagri === 1 ? new Promise(() => {}) : Promise.resolve(); } } } } };
+{ let cagri = 0; const BL0 = await import('../src/core/bulut.js'); BL0.bulutAyarla(true); const bilgi = btoa(JSON.stringify({ t: 1, z: 0, cihaz: BL0.cihazKimligi(), meta: {} })); globalThis.window = { Capacitor: { getPlatform: () => 'ios', Plugins: { Bulut: { durum: async () => ({ var: true }), oku: async () => ({ veri: bilgi }), yaz: () => { cagri++; return cagri === 1 ? new Promise(() => {}) : Promise.resolve(); } } } } };
   const st = globalThis.setTimeout; const BL = await import('../src/core/bulut.js'); globalThis.setTimeout = (f, ms) => st(f, ms === 30000 ? 20 : ms);
   assert.equal(await BL.bulutYaz({ kariyer: kar }, {}, true), false); assert.equal(await BL.bulutYaz({ kariyer: kar }, {}, true), true); globalThis.setTimeout = st; delete globalThis.window; }
 console.log('kayıt kopması testi tamam');

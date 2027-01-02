@@ -1,4 +1,5 @@
 /* Oyun kayıtları ekranı ve onay pencereleri (FM2010 menajer çizgisi) */
+import { bulutAcik } from '../core/bulut.js';
 import { esc, tchip } from './parca.js';
 import { T, DILK } from '../core/metin.js';
 import { ZORLUK, zorlukAd, zorlukAciklama } from '../core/zorluk.js';
@@ -29,10 +30,10 @@ export function kayitlar(S, UI) {
   const aktif = k?.slot?.id;
   const sik = k?.ayar?.oto || 'oto';
   const tablo = (rows, bos) => rows.length ? `<div class="tw"><table class="lt kyt"><thead><tr><th>Kayıt</th><th>Kulüp</th><th class="gizle-tel">Sezon</th><th class="gizle-tel">Oyun tarihi</th><th class="r">Kaydedildi</th><th></th></tr></thead><tbody>${rows.map(m => satir(m, aktif)).join('')}</tbody></table></div>` : `<div class="bd dim">${bos}</div>`;
-  return `<div class="ph"><h2>💾 Oyun kayıtları</h2><span class="dim">${k ? `Etkin oyun: <b>${esc(k.slot?.ad || 'kaydedilmemiş kariyer')}</b>${k.degisti ? ' · <span class="kyt-uyari">kaydedilmemiş ilerleme var</span>' : ''}` : 'Etkin oyun yok'}</span></div>
+  return `<div class="ph"><h2>💾 Oyun kayıtları</h2><span class="dim">${k ? `Etkin oyun: <b>${esc(k.slot?.ad || 'kaydedilmemiş kariyer')}</b>${k.degisti ? ' · <span class="kyt-kirli">kaydedilmemiş ilerleme var</span>' : ''}` : 'Etkin oyun yok'}</span></div>
   <div class="pnl"><div class="bd kyt-ust">
     ${k ? `<button class="btn pri buyuk" data-act="kaydet">💾 Kaydet <small>Ctrl/⌘ + S</small></button><button class="btn buyuk" data-act="farkli">📝 Farklı kaydet…</button>` : ''}
-    ${UI.bulutVar ? '<button class="btn buyuk" data-act="bulutElle">☁️ iCloud\'daki kaydı aç</button>' : ''}
+    ${UI.bulutVar && bulutAcik() ? '<button class="btn buyuk" data-act="bulutElle">☁️ iCloud\'daki kaydı aç</button>' : ''}
     <label class="btn buyuk kyt-dosya">📂 Kayıt dosyası aç…<input type="file" id="kytDosya" accept=".cbm,.json,application/json,application/octet-stream" hidden></label>
     ${k ? `<button class="btn buyuk" data-act="yenidenBaslat">🔄 Yeniden başlat</button>` : ''}
     <button class="btn buyuk" data-act="yeniOyun">🆕 Yeni oyun</button>
@@ -42,7 +43,7 @@ export function kayitlar(S, UI) {
   ${fazla.length ? `<div class="pnl"><div class="cap">Yuvaya sığmayan eski kayıtlar <span>${fazla.length} kayıt</span></div><div class="bd dim kyt-k">Eski sürümlerde sınırsız kaydedilebiliyordu. En yeni ${YUVA_SAYI} kayıt yuvalara yerleşti; bunlar burada duruyor. Yükleyip kaydedersen boş bir yuvaya geçer.</div>${tablo(fazla, '')}<div class="bd"><button class="btn kirmizi" data-act="fazlaSil">🗑 Hepsini sil (${fazla.length})</button></div></div>` : ''}
   <div class="pnl"><div class="cap">Otomatik kayıtlar <span>sırayla dönen ${OTO_SAYI} dosya · en eskisinin üstüne yazılır</span></div>${tablo(oto, 'Henüz otomatik kayıt yok.')}
     ${k ? `<div class="bd kyt-ayar"><b>Otomatik kayıt sıklığı</b> ${OTO_SIKLIK.map(([v, a]) => `<button class="sp ${sik === v ? 'on' : ''}" data-act="otoSiklik" data-v="${v}">${a}</button>`).join('')}</div>` : ''}</div>
-  ${UI.bulutVar ? '<p class="dim kyt-k kyt-not">iCloud eşitleme açıkken son durumun kendi iCloud hesabına da yazılır; aynı Apple kimliğiyle başka iPhone ya da iPad\'de açınca kaldığın yerden devam edersin.</p>' : ''}<p class="dim kyt-k kyt-not">Kayıtlar bu cihazda saklanır. Başka bir cihaza taşımak ya da yedeklemek için ⤓ ile kayıt dosyasını indir, öbür cihazda “Kayıt dosyası aç” ile yükle.</p>`;
+  ${UI.bulutVar ? bulutAcik() ? '<p class="dim kyt-k kyt-not">iCloud eşitleme açıkken son durumun kendi iCloud hesabına da yazılır; aynı Apple kimliğiyle başka iPhone ya da iPad\'de açınca kaldığın yerden devam edersin.</p>' : '<p class="dim kyt-k kyt-not">iCloud eşitleme kapalı; kayıtların iCloud\'a yazılmaz. Başka iPhone ya da iPad\'de kaldığın yerden devam etmek istersen Ayarlar\'dan aç.</p>' : ''}<p class="dim kyt-k kyt-not">Kayıtlar bu cihazda saklanır. Başka bir cihaza taşımak ya da yedeklemek için ⤓ ile kayıt dosyasını indir, öbür cihazda “Kayıt dosyası aç” ile yükle.</p>`;
 }
 
 /* onay / ad pencereleri */

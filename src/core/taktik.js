@@ -193,9 +193,18 @@ export function gorevSec(ilk11Oyuncular) {
   return {
     kaptan: en(o => o.oz.lid * 2 + o.yas * 0.3 + o.ca * 0.02),
     penalti: en(o => o.mevki === 'KL' ? -99 : o.oz.bit + o.oz.sgk + o.oz.dur * 0.5),
-    korner: en(o => o.mevki === 'KL' ? -99 : o.oz.ort + o.oz.dur),
+    korner: en(o => o.mevki === 'KL' ? -99 : o.oz.ort + o.oz.dur - (['STP', 'SĞB', 'SLB'].includes(o.mevki) ? 6 : 0)),   // korneri önce orta saha ya da kanat kullanır; savunmacı ancak belirgin iyiyse
     serbest: en(o => o.mevki === 'KL' ? -99 : o.oz.dur * 1.5 + o.oz.uzs + o.oz.tek * 0.5),
   };
+}
+
+/* menajerin elle verdiği görev (kaptan, penaltı, korner, serbest) sahada oldukça onundur; yardımcı yalnız kendi seçtiklerini yeniler */
+export const gorevKoru = (T, ilk11, g) => { const y = { ...g }; for (const k of Object.keys(T.gorevElle || {})) if (k in y && ilk11.includes(T[k])) y[k] = T[k]; return y; };
+/* eski kayıtta kornerciyi kimin seçtiği yazmıyor: hiçbir şey değişmez, yardımcı bir kez öneri yazar. Dönen: önerilen oyuncu ya da null */
+export function kornerciOneri(D, T) {
+  if (!T?.ilk11 || T.gorevElle?.korner) return null;
+  const O = T.ilk11.map(id => D.oyuncular[id]).filter(Boolean), s = O.find(o => o.id === T.korner), y = D.oyuncular[gorevSec(O).korner];
+  return s && y && s !== y && ['STP', 'SĞB', 'SLB'].includes(s.mevki) ? y : null;
 }
 
 /* menajerin verdiği rol yerle birlikte de hatırlanır (yerRol): aynı dizilişte kadro değişince yeni gelen, kendi rolü yoksa ve o rolü

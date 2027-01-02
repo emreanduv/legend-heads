@@ -77,7 +77,7 @@ import { yedekEkran } from './ui/yedek.js';
 import { geriCagir } from './core/kiralik.js';
 import { macSay, sure } from './core/sure.js';
 import { alisOgret } from './core/aliskanlik.js';
-import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
+import { taktikHazirla, rakipTaktik, asistanKur, gorevSec, gorevKoru, rolDevret, yerRolYenile, talimatAyarla, rolAyarla, oyunAyarla, ozelAyarla, oyunOner, oyunAl } from './core/taktik.js';
 import { GM, AV } from './core/gercekMaclar.js';
 import { kupalariKur, eksikKulupler, kadroHazirla, kupaBilgi, asamaAdi, eslesmeSonuc, uzatmaFarki, uzatmaPenalti } from './core/kupa.js';
 import { otoTaktikTercihi } from './mac/tercih.js';
@@ -120,12 +120,13 @@ import * as TE from './core/teknikEkip.js';
 import { turkFutboluEkran } from './ui/turkFutbolu.js';
 import * as PP from './core/personelPazari.js';
 import * as SC from './core/scout.js';
-import { motorBonus, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
+import { motorBonus, rakipEk, gorus, ANTRENMAN, iliskiHazirla, moralEkle , KONUSMA, konusmaEtkisi, moralAl } from './core/iliski.js';
 import { basinKur, basinUygula, basinYapildiMi, asistanCevap } from './core/basin.js';
 import { seri } from './core/haberUret.js';
 import { gunAl, gunYazi, gunEkle } from './core/takvim.js';
 import * as PE from './ui/postaEkran.js';
 import * as KE from './ui/kayitlarEkran.js';
+import { dosyaVer, dosyaSozu, paylasVar } from './ui/dosyaVer.js';
 import { macHavasi } from './core/hava.js';
 import { progYaz, yardimciAyarla, programlariSakla, programlariGeri, gelisimAcik } from './core/gelisim.js';
 
@@ -211,13 +212,13 @@ function challengeTransfer() {
   return ol.length;
 }
 let kayitSirasi = Promise.resolve();
-/* iCloud eşitleme (iOS): son durumu oyuncunun kendi iCloud'una yaz; başka iPhone/iPad'de açılınca kaldığı yerden sorulur */
+/* iCloud eşitleme (iOS, varsayılan kapalı): son durumu oyuncunun kendi iCloud'una yaz; başka iPhone/iPad'de açılınca kaldığı yerden sorulur */
 /* maç sürerken bütün dünyayı sıkıştırıp iCloud'a yazmak bellek sıçratıyordu: maç bitince yazılır */
 let bulutBekle = 0;
-function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !S.kariyer?.kulup || document.getElementById('macKok')?.childElementCount) return;
+function bulutaYaz(zorla = false) { if (!BL.bulutVar() || !BL.bulutAcik() || !S.kariyer?.kulup || document.getElementById('macKok')?.childElementCount) return;
   if (!zorla && Date.now() - (UI.macBitti || 0) < 20000) { if (!bulutBekle) bulutBekle = setTimeout(() => { bulutBekle = 0; bulutaYaz(); }, 20000); return; }
   /* maçtan hemen sonra 3B görünümün belleği boşalırken iCloud paketi kurulmaz */
-  try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla); } catch (e) { /* */ } }
+  try { BL.bulutYaz(kayitPaketi(), kayitMeta(), zorla).then(d => { if (d === 'karsilasma' && !UI.bulutTamam) { UI.bulutSoruldu = false; bulutKontrol().catch(() => {}); } else if (d === 'bekle' && !bulutBekle) bulutBekle = setTimeout(() => { bulutBekle = 0; bulutaYaz(true); }, BL.ILK_BEKLEME + 2000); }); } catch (e) { /* */ } }
 /* arka plana geçerken ya da kapanırken son hâl bir kez sıraya girer (sıradaysa yenisi eklenmez) */
 let sonGizli = 0;
 function gizlenirken() {
@@ -226,28 +227,47 @@ function gizlenirken() {
   kayitSirasi = kayitSirasi.catch(() => {}).then(() => bulutaYaz(true));
 }
 if (typeof document !== 'undefined') { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gizlenirken(); }); window.addEventListener('pagehide', gizlenirken); try { window.Capacitor?.Plugins?.App?.addListener?.('appStateChange', x => { if (!x?.isActive) gizlenirken(); }); } catch (e) { /* eklenti yok: visibilitychange yeter */ } }
+/* iCloud'da bu cihazda henüz sorulmamış bir kayıt varsa üstüne yazılmaz: iki kayıt yan yana gösterilir, seçilmeyen ayrı bir kayıt olarak durur */
+const bulutNe = (m, t) => [m.kulupAd, m.sezon, m.hafta ? TT(`${m.hafta}. hafta`, `week ${m.hafta}`) : '', m.menajer, t ? new Date(t).toLocaleString(DILK.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''].filter(Boolean).join(' · ');
 async function bulutKontrol(elle = false) {
-  if (!BL.bulutVar() || (UI.bulutSoruldu && !elle)) return; UI.bulutSoruldu = true;
+  if (!BL.bulutVar() || !BL.bulutAcik() || (UI.bulutSoruldu && !elle)) return; UI.bulutSoruldu = true;
   const b = await BL.bulutBilgi();
-  if (elle && !b) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'da kayıt bulunamadı. iPhone Ayarlar → Apple kimliği → iCloud\'da iCloud Drive açık mı, bak; oyun açıkken kariyerin kendiliğinden iCloud\'a da yazılır.', 'No save found in iCloud. Check that iCloud Drive is on in iPhone Settings → Apple ID → iCloud; while you play, your career is also written to iCloud automatically.') }; render(); return; }
+  if (elle && !b) { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'da kayıt bulunamadı. iPhone Ayarlar → Apple kimliği → iCloud\'da iCloud Drive açık mı, bak; eşitleme açıkken kariyerin kendiliğinden iCloud\'a da yazılır.', 'No save found in iCloud. Check that iCloud Drive is on in iPhone Settings → Apple ID → iCloud; while sync is on, your career is also written to iCloud automatically.') }; render(); return; }
   if (b) UI.bulutTamam = true;
-  if (!b || (!elle && b.cihaz === BL.cihazKimligi())) return;
-  const yerel = S.kariyer?._t || 0; if (!elle && b.t <= yerel + 60e3) return;
-  const m = b.meta || {}, ne = [m.kulupAd, m.sezon, m.hafta ? `${m.hafta}. ${TT('hafta', 'week')}` : '', m.menajer].filter(Boolean).join(' · ');
-  const tarih = new Date(b.t).toLocaleString(DILK.en ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  UI.modal = { tip: 'onay', is: 'bulutYukle', baslik: TT('☁️ iCloud\'da daha yeni bir kariyer var', '☁️ A newer career is in iCloud'),
-    metin: TT(`Başka bir cihazda ${tarih} tarihinde kaydedilmiş: ${ne}. ${S.kariyer ? 'Bu cihazdaki kariyerden daha yeni. ' : ''}Kaldığın yerden devam etmek için yükle.`, `Saved on another device on ${tarih}: ${ne}. ${S.kariyer ? 'It is newer than the career on this device. ' : ''}Load it to carry on where you left off.`),
-    tamam: TT('☁️ Yükle ve devam et', '☁️ Load and continue') };
+  const yabanci = BL.bulutYabanci(b); if (!b || (!elle && !yabanci)) return;
+  if (!elle && (UI.modal || document.getElementById('macKok')?.childElementCount)) { UI.bulutSoruldu = UI.bulutTamam = false; return; }   // açık pencerenin üstüne binmez; sonraki yazmada yeniden sorulur
+  const orada = bulutNe(b.meta || {}, b.t), burada = S.kariyer?.kulup && S.D ? bulutNe(kayitMeta(), S.kariyer._t) : '';
+  UI.modal = burada && yabanci ? { tip: 'onay', is: 'bulutYukle', baslik: TT('☁️ Hangi kariyerle devam edelim?', '☁️ Which career should we continue?'),
+    metin: TT(`iCloud'da başka bir cihazdan gelen bir kayıt var: ${orada}. Bu cihazdaki kariyerin: ${burada}. Seçmediğin silinmez, Kayıtlar'da ayrı bir kayıt olarak durur. Sen seçene kadar iCloud'a bir şey yazılmaz.`, `iCloud holds a save from another device: ${orada}. The career on this device: ${burada}. The one you do not choose is not deleted; it stays as a separate save on the Saves screen. Nothing is written to iCloud until you choose.`),
+    tamam: TT('☁️ iCloud\'dakini yükle', '☁️ Load the iCloud one'), diger: 'bulutBurasi', digerYazi: TT('📱 Bu cihazdakiyle devam et', '📱 Keep the one on this device'), vazgec: TT('Şimdi değil', 'Not now') }
+    : { tip: 'onay', is: 'bulutYukle', baslik: TT('☁️ iCloud\'daki kayıt', '☁️ The iCloud save'),
+    metin: TT(`Kayıt: ${orada}. `, `Save: ${orada}. `) + (burada ? TT(`Yüklersen bu cihazdaki kariyerin (${burada}) Kayıtlar'da durur.`, `If you load it, the career on this device (${burada}) stays on the Saves screen.`) : TT('Kaldığın yerden devam etmek için yükle.', 'Load it to carry on where you left off.')),
+    tamam: TT('☁️ Yükle ve devam et', '☁️ Load and continue'), vazgec: TT('Şimdi değil', 'Not now') };
   render();
+}
+/* bu cihazdakiyle devam: iCloud'daki önce ayrı kayıt olur, ancak ondan sonra üstüne yazılabilir */
+async function bulutBurasi() {
+  app.innerHTML = '<div class="yukleniyor">' + TT('iCloud\'daki kayıt saklanıyor…', 'Keeping the iCloud save…') + '</div>';
+  const y = await BL.bulutOku();
+  if (!y) { UI.bulutTamam = false; UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'daki kayıt şu an okunamadı; kopyası alınamadığı için üstüne de yazılmadı. Biraz sonra yeniden sorulur.', 'The iCloud save could not be read just now; as no copy could be made, it was not overwritten either. You will be asked again later.') }; render(); return; }
+  await kayitSirasi;
+  const m = await KY.yuvaYaz({ ad: TT('iCloud\'daki kariyer', 'Career from iCloud'), tur: 'el', tasabilir: true }, { kariyer: y.kariyer, dunya: y.dunya, kaynak: y.kaynak ?? null }, y.bilgi.meta || {}).catch(() => null);
+  if (!m) { UI.modal = kopyaOlmadi(); render(); return; }
+  BL.bulutGorulduYaz(y.bilgi); await listeTazele().catch(() => {}); render(); tost(TT('☁️ Bu cihazdakiyle devam ediliyor; öbürü Kayıtlar\'da', '☁️ Continuing on this device; the other one is on the Saves screen')); bulutaYaz(true);
 }
 async function bulutYukle() {
   app.innerHTML = '<div class="yukleniyor">' + TT('iCloud\'dan yükleniyor…', 'Loading from iCloud…') + '</div>';
   const y = await BL.bulutOku();
   if (!y || kopukMu(y.kariyer, y.dunya) === 'sezon') { UI.modal = { tip: 'bilgi', baslik: 'iCloud', metin: TT('iCloud\'daki kayıt okunamadı. Biraz sonra yeniden dene.', 'The iCloud save could not be read. Try again in a moment.') }; render(); return; }
   await kayitSirasi;
-  if (S.kariyer?.kulup && !kopukKopya) { try { await KY.otoKaydet(kayitPaketi(), kayitMeta()); } catch (e) { /* bu cihazdaki kariyer otomatik kayda yedeklenir */ } }
+  /* bu cihazdaki kariyer önce saklanır: iCloud'a hiç yazılmamış hâli ayrı kayıt olur, yazılmışsa otomatik kayıt yeter. Saklanamazsa yükleme durur */
+  if (S.kariyer?.kulup && S.D && !kopukKopya) {
+    const yeniHal = (S.kariyer._t || 0) > BL.bulutYazilan(), m = await (yeniHal ? KY.yuvaYaz({ ad: TT('Bu cihazdaki kariyer', 'Career on this device'), tur: 'el', tasabilir: true }, kayitPaketi(), kayitMeta()) : KY.otoKaydet(kayitPaketi(), kayitMeta())).catch(() => null);
+    if (!m) { UI.modal = kopyaOlmadi(); render(); return; }
+  }
   const k = y.kariyer; k.slot = null; k.degisti = false;
   if (!await etkinYap(y, k)) { UI.modal = yuklenemedi('iCloud'); render(); return; }
+  BL.bulutGorulduYaz(y.bilgi);
   S.kariyer = null; S.D = null; UI.gecmis = []; UI.ileri = []; UI.rakip = null; UI.sonMac = null; UI.bildirim = null; UI.basin = null; UI.basinSonuc = null; UI.postaSec = null; UI.gorusme = null;
   await kariyerAc().catch(e => { console.error(e); S.kariyer = null; });
   if (!S.D) S.D = dunyaUret(20261023, GV.enGuncel());
@@ -378,7 +398,7 @@ function kayitPaketi() {
   return { kariyer: k, dunya: serbest ? S.D : null, kaynak: serbest ? null : kaynakOku() };
 }
 async function listeTazele() { try { UI.kayitlar = await KY.kayitListesi(); } catch (e) { UI.kayitlar ||= []; } }
-function tost(t) { const e = document.createElement('div'); e.className = 'kyt-tost'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2700); }
+function tost(t, ms = 2700) { const e = document.createElement('div'); e.className = 'kyt-tost'; e.textContent = t; document.body.appendChild(e); if (ms) setTimeout(() => e.remove(), ms); return e; }
 function sonMacTarihi() {
   const sz = S.kariyer?.sezon; if (!sz) return '';
   return SZ.benimMaclar(sz).filter(m => m.s).reduce((a, m) => (m.zaman || '') > a ? m.zaman : a, '');
@@ -485,7 +505,13 @@ const SONRA = {
     tost('🔄 Kariyer baştan başladı');
   },
 };
-function dosyaIndir(blob, ad) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+/* dosyayı dışarı ver; oyuncuya yalnız gerçek sonuç söylenir */
+const paketAdi = p => (p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket';
+/* iPhone, iPad, Mac: dosya önce hazırlanır, pencere düğmeye dokununca açılır */
+function dosyaHazir(blob, ad, ne) { UI.dosyaHazir = { blob, ad, ne }; const mb = (blob.size / 1048576).toLocaleString(DILK.en ? 'en-GB' : 'tr-TR', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  UI.modal = { tip: 'onay', is: 'dosyaKaydet', baslik: TT(ne[0] + ' hazır', ne[1] + ' ready'), metin: TT(`${ad} (${mb} MB). Kaydet: yerini seç, dosya oraya yazılsın. Paylaş: AirDrop ile ya da başka uygulamayla gönder.`, `${ad} (${mb} MB). Save: choose where to keep it. Share: send it with AirDrop or another app.`), tamam: TT('⤓ Kaydet', '⤓ Save'), diger: 'dosyaPaylas', digerYazi: TT('Paylaş', 'Share') }; render(); }
+async function disariVer(yap, ne) { let d; const bekler = tost(TT('⤓ Dosya hazırlanıyor…', '⤓ Preparing the file…'), 0); try { const [blob, ad] = await yap(); if (paylasVar()) { dosyaHazir(blob, ad, ne); return; } d = await dosyaVer(blob, ad); } catch (e) { console.error(e); d = 'olmadi'; } finally { bekler.remove(); } dosyaSonuc(d, ne); }
+function dosyaSonuc(d, ne) { if (['olmadi', 'eski', 'belirsiz'].includes(d)) { UI.modal = { tip: 'bilgi', baslik: d === 'belirsiz' ? TT('Gönderildiği doğrulanamadı', 'Could not confirm it was sent') : TT('Dosya kaydedilemedi', 'File not saved'), metin: dosyaSozu(d, ne) }; render(); } else tost(dosyaSozu(d, ne)); }
 /* kondisyon kalıcı: kayıttaki değerler dünyaya işlenir */
 /* kart cezaları: önce bu maçta cezalı olanlar cezayı çeker, sonra yeni kartlar işlenir (kırmızı 1, direkt kırmızı 2 maç; TFF'de 4, diğer liglerde 5 sarı 1 maç) */
 function kartIsle(D, sonuc, benIdx, fikstur, kul) {
@@ -628,7 +654,7 @@ function ayarKaydet(ciz = true) {
     if (deg('tema')) temaYaz(['koyu', 'acik', 'sistem'].includes(T.tema) ? T.tema : 'sistem');
     if (deg('oto')) { otoDevamYaz(+T.oto); OTO.son = Date.now(); OTO.dur = false; }
     if (deg('gorunum')) gorunumYaz(T.gorunum);
-    if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); if (T.bulut === '1') bulutaYaz(true); }
+    if (deg('bulut')) { BL.bulutAyarla(T.bulut === '1'); UI.bulutSoruldu = UI.bulutTamam = false; if (T.bulut === '1') bulutKontrol().then(() => bulutaYaz(true)).catch(() => {}); }
     if (deg('yazi')) window.YaziBoyutu?.ayarla(T.yazi);
     if (deg('olcek')) olcekYaz(T.olcek);
     if (deg('sesm')) window.SesAyar?.ayarla('muzik', T.sesm === '1');
@@ -1068,7 +1094,7 @@ const EYLEM = {
   kytYukle: v => kaydetSorVe(() => { UI.modal = null; yuvaYukle(v); }),
   kytSil: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'onay', baslik: 'Kayıt silinsin mi?', metin: `“${m?.ad || ''}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`, tamam: 'Sil', tehlike: true, is: 'sil', id: v }; render(); },
   kytAdlandir: v => { const m = (UI.kayitlar || []).find(x => x.id === v); UI.modal = { tip: 'ad', baslik: 'Kaydın adını değiştir', deger: m?.ad || '', tamam: 'Değiştir', is: 'adlandir', id: v }; render(); },
-  kytDisa: async v => { const y = await KY.yuvaOku(v); if (!y) return; dosyaIndir(await KY.dosyaYap(y), KY.dosyaAdi(y.meta)); tost('⤓ Kayıt dosyası indirildi'); },
+  kytDisa: v => disariVer(async () => { const y = await KY.yuvaOku(v); if (!y) throw new Error('kayıt okunamadı'); return [await KY.dosyaYap(y), KY.dosyaAdi(y.meta)]; }, ['Kayıt dosyası', 'Save file']),
   otoSiklik: v => { if (!S.kariyer) return; S.kariyer.ayar = { ...S.kariyer.ayar, oto: v }; kariyerYaz(S.kariyer); render(); },
   yenidenBaslat: () => { if (!S.kariyer) return; UI.modal = { tip: 'onay', baslik: 'Kariyer yeniden başlasın mı?', metin: `${S.D.kulupler[S.kariyer.kulup].ad} ile aynı modda, sezonun başından yeni bir kariyer açılır. Kayıtlı oyunların silinmez.`, tamam: 'Yeniden başlat', is: 'yeniden' }; render(); },
   yeniOyun: () => kaydetSorVe(() => { UI.modal = null; SONRA.yeniOyun(); }),
@@ -1079,7 +1105,7 @@ const EYLEM = {
     const x = m.liste.find(y => y.tur !== 'oto' && y.yuva === m.sec); if (!x) { ilkYaz(m); return; }
     UI.modal = { tip: 'onay', is: 'ilkUstune', geri: m, baslik: TT(`${m.sec}. yuvanın üstüne yazılsın mı?`, `Overwrite slot ${m.sec}?`), metin: TT(`“${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('tr-TR')}) kaydının yerine yeni kariyerin yazılacak. Eski kayıt geri gelmez.`, `Your new career will replace “${x.ad}” (${x.kulupAd || ''}, ${new Date(x.zaman).toLocaleDateString('en-GB')}). The old save cannot be recovered.`), tamam: TT('Üstüne yaz', 'Overwrite'), tehlike: true }; render(); },
   mdKapat: () => { const m = UI.modal; if (m?.tip === 'zorlukSor') return; if (m?.bekle && m.tip === 'ilkKayit') return; if (m?.boyle) kopukKopya = null; UI.sonraKayit = null; UI.modal = m?.geri || null; render(); },
-  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else render(); },
+  mdDiger: async () => { const m = UI.modal; UI.modal = null; if (m?.diger === 'dosyaPaylas') { const h = UI.dosyaHazir; UI.dosyaHazir = null; render(); if (h) dosyaSonuc(await dosyaVer(h.blob, h.ad, 'paylas'), h.ne); return; } if (m?.diger === 'kopukAc') await kopukAc(); else if (m?.diger === 'kayitDon') await yuvaYukle(m.id); else if (m?.diger === 'bulutYukle') await bulutYukle(); else if (m?.diger === 'bulutBurasi') await bulutBurasi(); else render(); },
   bulutElle: () => bulutKontrol(true).catch(() => {}),
   mdPerde: () => {},
   mdKaydetDevam: async () => { const m = UI.modal; UI.modal = null; const k = S.kariyer; const r = k.slot?.id ? await yuvayaKaydet(k.slot.id, k.slot.ad) : await yuvayaKaydet(null, varsayilanAd()); if (r) m.sonra(); else if (UI.modal?.tip === 'yuvaSec') UI.sonraKayit = m.sonra; },   // on yuva dolu: yuva seçilip kaydedilince kaldığı yerden sürer
@@ -1094,6 +1120,7 @@ const EYLEM = {
   },
   mdOnay: async () => {
     const m = UI.modal; UI.modal = null;
+    if (m.is === 'dosyaKaydet') { const h = UI.dosyaHazir; UI.dosyaHazir = null; render(); if (h) dosyaSonuc(await dosyaVer(h.blob, h.ad), h.ne); return; }
     if (m.is === 'ilkUstune') { await ilkYaz(m.geri); return; }
     if (m.is === 'ustune') { UI.modal = { tip: 'ad', baslik: TT(`${m.yuva}. yuvaya kaydet`, `Save to slot ${m.yuva}`), deger: varsayilanAd(), tamam: 'Kaydet', is: 'farkli', yuva: m.yuva }; render(); setTimeout(() => app.querySelector('#kytAd')?.focus(), 0); return; }
     if (m.is === 'fazlaSil') { const sl = S.kariyer?.slot?.id; for (const x of (UI.kayitlar || []).filter(x => x.tur !== 'oto' && x.fazla)) { await KY.yuvaSil(x.id); if (sl === x.id) { S.kariyer.slot = null; S.kariyer.degisti = true; kariyerYaz(S.kariyer); } } await listeTazele(); tost(TT('🗑 Fazla kayıtlar silindi', '🗑 Extra saves deleted')); render(); return; }
@@ -1154,8 +1181,8 @@ const EYLEM = {
   },
   dzGrup: v => { UI.dzGrup = v; render(); },
   dizilis: v => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, v, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, dizilis: v, ilk11: yeni.ilk11, yedek: yeni.yedek }; }); },
-  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }; }); },
-  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i])) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
+  asistan: () => { taktikDegis(T => { const O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); return { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevKoru(T, yeni.ilk11, gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i]))) }; }); },
+  asistanSessiz: () => { const T = structuredClone(taktikAl()), O = S.D.kulupler[S.kariyer.kulup].oyuncular.map(i => S.D.oyuncular[i]); const yeni = asistanKur(O, T.dizilis, undefined, { gunluk: true, yardimci: S.D.kulupler[S.kariyer.kulup].ekip?.yardimci }); S.kariyer.taktik = taktikHazirla(S.D, S.kariyer.kulup, { ...T, ...yeni, ...rolDevret(S.D, T, yeni.ilk11), ...gorevKoru(T, yeni.ilk11, gorevSec(yeni.ilk11.map(i => S.D.oyuncular[i]))) }); kariyerYaz(S.kariyer); },   // oyuncu rolleri menajerindir: yeni gelen, yerine geçtiğinin rolünü alır
   otoKadro: () => { S.kariyer.otoKadro = !S.kariyer.otoKadro; kariyerYaz(S.kariyer); UI.bildirim = S.kariyer.otoKadro ? '🧑‍💼 Yardımcı antrenör her maçtan önce ilk 11\'i form, kondisyon ve morale göre kuracak.' : 'Kadroyu artık sen kuruyorsun.'; render(); },
   yeniUlke: v => { UI.yeniMilli = v; render(); },
   teklif: v => { const [id, c] = v.split(':'); UI.bildirim = teklifCevap(S, id, c); dunyaKaydet(); render(); },   // satış kadroyu ve kasayı da değiştirir
@@ -1380,10 +1407,10 @@ const EYLEM = {
   pkAcKapa: v => { PK.paketAcKapa(+v); render(); },
   pkSil: v => { UI.modal = { tip: 'onay', is: 'pkSil', i: +v, baslik: 'Paketi kaldır', metin: 'Bu paket listeden kaldırılsın mı? Açık oyundaki adlar oyun yeniden yüklenene kadar kalır.', tamam: 'Kaldır', tehlike: true }; render(); },
   pkKmIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; const m = PK.kmPaketi(p, S.D);   // G17: Kaptan Mecit'in okuduğu biçim
-    try { navigator.clipboard?.writeText(m); } catch {}
-    dosyaIndir(new Blob([m], { type: 'text/plain' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.kmpaket.txt`); tost('KM paketi kopyalandı ve indirildi · Kaptan Mecit → Düzenle → Paket al'); },
+    const kopya = Promise.resolve().then(() => navigator.clipboard.writeText(m)).then(() => true, () => false);
+    disariVer(async () => [new Blob([m], { type: 'text/plain' }), paketAdi(p) + '.kmpaket.txt'], ['KM paketi', 'KM pack']).then(async () => { if (await kopya) tost(TT('Paket metni kopyalandı · Kaptan Mecit → Düzenle → Paket al', 'Pack text copied · Kaptan Mecit → Edit → Import pack')); }); },
   edKmAl: () => { const m = document.getElementById('edKmMetin')?.value || ''; if (!m.trim()) { tost('Önce Kaptan Mecit paket metnini yapıştır'); return; } kmPaketiEkle(m); },
-  pkIndir: v => { const p = PK.paketleriOku()[+v]; if (!p) return; dosyaIndir(new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), `${(p.ad || 'paket').replace(/[^\wçğıöşüÇĞİÖŞÜ -]/g, '').trim() || 'paket'}.cbmpaket.json`); tost('⤓ Paket dosyası indirildi'); },
+  pkIndir: v => { const p = PK.paketleriOku()[+v]; if (p) disariVer(async () => [new Blob([PK.paketDosyasi(p)], { type: 'application/json' }), paketAdi(p) + '.cbmpaket.json'], ['Paket dosyası', 'Pack file']); },
   dil: () => { dilAyarla(DIL.kod === 'tr' ? 'en' : 'tr'); render(); },
   dilSec: v => { if (v !== 'tr' && v !== 'en') return; const ilk = !UI.dilSoruldu; if (ilk) for (const ms of [400, 20000, 60000]) setTimeout(() => { if (ms > 400 && (UI.modal || macKok.childElementCount)) return; UI.bulutSoruldu = UI.bulutTamam; bulutKontrol().catch(() => {}); }, ms);   /* yeni cihazda iCloud dosyaları birkaç saniyede iner */ UI.dilSoruldu = true; if (ilk) setTimeout(kesintiSor, 900); if (dilSecildi() && v === DIL.kod) { if (ilk) render(); return; } dilAyarla(v); render(); },
   gorunumSec: v => { gorunumYaz(v); UI.gorunumSoruldu = true; render(); hosgeldin(); setTimeout(kesintiSor, 900); },   // dil ve görünüm seçildi, ana ekran açıldı: tanıtım penceresi seçilen dilde
@@ -1429,7 +1456,7 @@ const EYLEM = {
   konusma: v => {                                             // maç önü takım konuşması (bir kez)
     const m = UI.modal, kar = S.kariyer; if (!m || m.tip !== 'macsec' || m.secili) return;
     const sm = kar.sezon.maclar.find(x => x.id === m.sm); if (!sm) return;
-    const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki };
+    const k = konusmaEtkisi(kar, S.D, sm, v); kar.konusma = { sm: sm.id, tur: v, etki: k.etki, tepki: k.tepki }; if (k.n) kar.konusmaSon = { tur: v, n: k.n, sm: sm.id }; else delete kar.konusmaSon;
     m.secili = v; m.tepki = k.tepki; render();
   },
   macaKadar: () => otoAkis(() => { OTO.elle = false; ilerleGun('mac'); }),
@@ -1576,7 +1603,7 @@ const EYLEM = {
     const paket = t => { const xi = t.ilk11.map(id => D.oyuncular[id]); return { xi, dizilis: t.dizilis, yedek: t.yedek.map(id => D.oyuncular[id]), gorev: { kaptan: t.kaptan, penalti: t.penalti, korner: t.korner, serbest: t.serbest }, zihniyet: t.zihniyet, pres: t.pres, talimat: t.talimat || {}, rol: t.rol || {}, duran: t.duran || null, oyun: oyunAl(t, kulupGucu(D, rakip.id, true) - kulupGucu(D, S.kariyer.kulup, true)), ozel: t.ozel || {} }; };
     if (fikstur && S.kariyer.gun) { iliskiHazirla(S.kariyer, D); basinAsistanaBirak(fikstur, 'once'); }   // maç önü toplantısı yapılmadıysa yardımcı katılır
     const benP = { ...paket(benT), ...(S.kariyer.gun ? motorBonus(S.kariyer, D) : {}) };
-    const rakP = { ...paket(rakT), yardimci: rakip.ekip?.yardimci ?? 10 };
+    const rakP = { ...paket(rakT), ...(S.kariyer.gun ? rakipEk(D, S.kariyer, rakip.id, [...rakT.ilk11, ...rakT.yedek], fikstur || null) : {}), yardimci: rakip.ekip?.yardimci ?? 10 };
     { const k = SZ.rakipIlk11(S.kariyer, rakip.id, rakT.ilk11, fikstur?.zaman); if (k) rakP.kond = k; }   // Zorluk Rahat: eski hesap
     if (S.kariyer.gun) {                                       // taktik alışkanlığı (iki takım için) ve menajerin maç planı
       const T0 = macTaktigi(S.kariyer, taktikAl(), null), o = fikstur ? sahayaCik(S.kariyer, T0) : oturmaAl(S.kariyer, T0);
@@ -1727,7 +1754,7 @@ app.addEventListener('change', async e => {
     await listeTazele(); if (m) tost('📂 Kayıt dosyası eklendi · ' + m.ad); else UI.modal = yuklenemedi(TT('Kayıt eklenemedi', 'Save not added')); render();
   } catch (err) { UI.modal = { tip: 'bilgi', baslik: 'Dosya açılamadı', metin: hataYazi(err) || 'Bu dosya okunamadı. Kayıtlar ekranındaki ⤓ ile yeniden indirip aç.' }; render(); }
 });
-app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
+app.addEventListener('change', e => { if (e.target.id === 'yeniMilli') UI.yeniMilli = e.target.value; if (e.target.id === 'rakip') UI.rakip = e.target.value; if (e.target.dataset.tkdz) { EYLEM.dizilis(e.target.value); app.querySelector('[data-tkdz]')?.focus({ preventScroll: true }); } const g = e.target.dataset.tk; if (g) taktikDegis(T => ({ ...T, [g]: e.target.value, gorevElle: { ...T.gorevElle, [g]: true } })); if (e.target.dataset.dt === 'hedef') dtAyarla(P => ({ ...P, hedef: e.target.value || null })); });
 app.addEventListener('keydown', e => { if (e.target.id === 'kytAd' && e.key === 'Enter') EYLEM.mdAdTamam(); if (e.target.id === 'ilkAd' && e.key === 'Enter') { e.preventDefault(); EYLEM.ilkKaydet(); } if (e.target.id === 'menajerAd' && e.key === 'Enter') EYLEM.baslat(); if (e.target.id === 'oyuncuAra' && e.key === 'Enter') EYLEM.ara(); });
 app.addEventListener('contextmenu', e => MS.sagTik(e, app));
 addEventListener('blur', () => MS.kapat());
