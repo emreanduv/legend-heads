@@ -167,4 +167,13 @@ Aynı 4.320 maç, parantezde hızlı hesabın beklentisi: 5+ (%3,5), 3+ (%20,7),
 | 2 farktan fren + 20 puan zayıf takım savunmada | 3,2 | 22,3 | 20,8 | 2,66 |
 | **2 farktan fren + 12 puan zayıf takım savunmada, 25 puanda baskı da düşük (seçilen)** | 3,1 | 21,6 | 21,4 | 2,62 |
 
-Gerideki takımın yüklenmesi belirgin bir iyileşme vermedi, oyuna alınmadı. Seçilen ayarda gol alt sınırın (2,65) altında; ayrıca çözülecek.
+Gerideki takımın yüklenmesi belirgin bir iyileşme vermedi, oyuna alınmadı. Seçilen ayarda gol alt sınırın (2,65) altında kaldığı için maç saati de denendi (bir saniyede geçen maç süresi; iki takım da biraz daha çok pozisyon bulur, gole ek verilmez):
+
+| Saat | Savunma eşiği | 5+ | 3+ | Beraberlik | Gol |
+|---|---|---|---|---|---|
+| 11 (eski) | 12 / 25 | 3,1 | 21,6 | 21,4 | 2,62 |
+| **10,7 (seçilen)** | 12 / 25 | 3,9 | 21,4 | 19,6 | 2,69 |
+| 10,5 | 12 / 25 | 3,5 | 23,6 | 20,0 | 2,75 |
+| 10,5 | 8 / 20 | 3,3 | 22,8 | 20,1 | 2,73 |
+
+Seçim kuralı sonuçtan önce yazıldı: gol en az 2,65; 3+ ve beraberlik sapması en çok 2, 5+ sapması en çok 0,5 puan. Her sayının hata payı ±0,3 ile ±0,6 arası; son sözü kabul ölçümü söyler.

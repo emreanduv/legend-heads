@@ -37,7 +37,9 @@ const deg = (sor = false) => ({ sor, kart: { on: true, dk: 46 }, yorgun: { on: t
 { const M = kur(null, 12); adim(M, 50); const p = M.players.find(p => p.team === 0 && p.hat === 'O'), g = uygunYedek(M, 0, p); M.T[0].rol = { [p.o.id]: 'b2b', [g.id]: '' }; assert.ok(M.degistir(0, p, g)); assert.equal(M.T[0].rol[g.id], '', 'bilerek varsayılan seçilen korunur'); }
 // yorgunluk: eşiğin üstünde bedel yok, altında artar; taze giren yarım saat artıda; maçta özelliğe yansır
 { assert.equal(yorgunluk({ kond: 0.9 }, 80), 0); assert.ok(yorgunluk({ kond: 0.6 }, 80) > yorgunluk({ kond: 0.75 }, 80)); assert.ok(yorgunluk({ kond: 0.9, girdi: 60 }, 70) < 0); assert.equal(yorgunluk({ kond: 0.9, girdi: 60 }, 95), 0);
-  const M = kur(null); adim(M, 60); const p = M.players.find(p => p.team === 0 && p.hat === 'O'); p.kond = 0.9; adim(M, 62); const once = p.a.hiz, y0 = p.yorA || 0; p.kond = 0.55; adim(M, 64); assert.ok(Math.abs(p.a.hiz - (once - (p.yorA - y0))) < 1e-9 && p.a.hiz < once - 0.3, `yorgun oyuncu yavaşlamalı: ${once} → ${p.a.hiz}`); }
+  // izlenen oyuncu tam o dakikada sakatlanırsa (hızı ayrıca yarıya iner) ölçü bozulur: sakatlanmadığı ilk maç kullanılır
+  let p, once, y0; for (let s = 11; s < 16; s++) { const M = kur(null, s); adim(M, 60); p = M.players.find(p => p.team === 0 && p.hat === 'O'); p.kond = 0.9; adim(M, 62); once = p.a.hiz; y0 = p.yorA || 0; p.kond = 0.55; adim(M, 64); if (!p.sakat) break; }
+  assert.ok(!p.sakat); assert.ok(Math.abs(p.a.hiz - (once - (p.yorA - y0))) < 1e-9 && p.a.hiz < once - 0.3, `yorgun oyuncu yavaşlamalı: ${once} → ${p.a.hiz}`); }
 // dikkat listesi ve yedek önerisi
 { const M = kur(null); adim(M, 62); const S = M.players.filter(p => p.team === 0 && !p.gk); S.forEach(p => { p.kond = 0.95; p.sari = 0; p.sakat = false; }); assert.equal(dikkat(M, 0).yorgun, null, 'dinç takımda yorgun yok'); assert.equal(dikkat(M, 0).kart, null);
   S[4].kond = YORGUN - 0.1; S[1].sari = 1; assert.equal(dikkat(M, 0).yorgun, S[4]); assert.equal(dikkat(M, 0).kart, S[1]); const y = uygunYedek(M, 0, S[4]); assert.ok(y && y.mevki !== 'KL' && M.yedek[0].includes(y));

@@ -25,7 +25,7 @@ import { macRiski } from '../core/saglik.js';
 import { kuralBul, planiVar, PLAN_KURAL, PLAN_IS } from '../core/macPlani.js';
 import { ISLAK, HAVA_IKON } from '../core/hava.js';
 
-export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 11, uzatmaFark = null, hava = null }) {
+export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.random, hiz = 10.7, uzatmaFark = null, hava = null }) {
   /* uzatmaFark: eleme maçı — 90 dakika sonunda (ev − deplasman) bu farksa uzatma (2×15) oynanır, yine eşitse penaltılar.
      tek maçta 0; rövanşta ilk maçın farkı. null: uzatma yok */
   /* takimlar: [{ xi:[11], dizilis, yedek:[oyuncu], gorev:{kaptan,penalti,korner,serbest}, zihniyet, pres }] — yoksa 4-4-2 */
