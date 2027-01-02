@@ -73,7 +73,7 @@ Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
 - Moral (CEO): "herkes Mükemmel" maçların en çok %10'u; iyi yönetimin üstünlüğü maç başına en çok 0,05 puan.
 
 ## Çıplak motorda sonuç
-`araclar/olcum/motor-gol.mjs`, 11 tam lig sezonu, 3.366 maç. Kariyer ekleri yoktur; kariyer koşusunun yerine geçmez.
+`araclar/olcum/motor-gol.mjs`, 11 tam lig sezonu, 3.366 maç. Kariyer ekleri yoktur; kariyer koşusunun yerine geçmez. 4.37.1 sütunu 3d74a66 koduna aittir: fren ve moral düzeltmesinden ÖNCE. Sonraki kod henüz ölçülmedi.
 
 | Ölçü | 4.37.0 | 4.37.1 | Sınır | |
 |---|---|---|---|---|
@@ -101,10 +101,14 @@ Dell oturumu c1d2621 sonucunu gördükten sonra, son motor koşmadan yazdı.
 - Korner: kalabalıkta ilk temas, markaj, hedef seçimi; uzak kanadın kornerini çoğu zaman ikinci ortacı kullanır.
 - Asist hatası: arkadaşının şutundan kalan topu atan oyuncunun golünde asist, bir önceki pasçıya yazılıyordu; artık şutu çekene yazılır. Kalabalıkta seken toptan gelen korner golü kornercinin asisti değildir.
 - Açık oyun: maç saati yavaşladı, pozisyon sayısı arttı. Bitiricilik farkı azaltıldı.
-- İki ve daha çok farkla önde olan takım yavaşlar. Maç kopunca gerideki takım %60 kapanır, %40 açık kalır.
-- Moral: övgü tekrarlandıkça azalır, kötü oynayana ters teper; uçlara gitmek zorlaşır; rakip kulüp aynı moral ve antrenman ekini kendi sonuçlarından alır.
+- Üç ve daha çok farkla önde olan takım frene basar: acele etmez, orta saha, kanat ve bekler hücuma daha az çıkar, arkaya koşu azalır. Bir ve iki farkta yavaşlama yoktur. İsabet payı 1,06'dan 1,04'e indi (gol az çıkıyordu). Maç kopunca gerideki takım %60 kapanır, %40 açık kalır.
+- Moral: övgü tekrarlandıkça azalır, kötü oynayana ters teper; uçlara gitmek zorlaşır; rakip kulübün morali menajerin kulübüyle aynı kuraldan, oyuncu oyuncu hesaplanır (sonuç, beklenti, oynama, gol, derbi, haftalık dönüş; yenilince de aynı düşer).
 - Eski kayıtta kornerciyi kimin seçtiği yazmıyor; seçim değişmez, yardımcı bir kez öneri yazar. Elle seçim bundan sonra kaydedilir ve korunur.
 - İzlenen maç x1'de yaklaşık 351 saniyeden 551'e uzamıştı; ekrandaki akış 1,25 kat hızlandırılınca yaklaşık 441 saniye. 1,5 katta anların yüzde birinde koşular 12 m/sn'yi geçiyordu (hesap; gözle deneme yapılmadı). Sonuç aynı tohumla değişmez (`test/izleme-hizi.test.mjs`).
 
 ## Testlerde değişen kurgu
-Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı: `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12; ileri uç kanadın yeri topa göre ölçülür, 60 maçta rolün etkisi 3,7 m, 4.37.0'da 3,0 m) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
+Motorun rastgele akışı değişince üç test kurgusu düzeltildi, geçme şartları aynı kaldı (tek istisna aşağıda): `degisim` (sakat oyuncu dinç takımdan sayılmaz; top rakip kalecideyken ya da oyuncu kendi ceza sahası önündeyken geri dönüş ölçülmez; yorgunluk denemesinin tohumu 12; ileri uç kanadın yeri topa göre ölçülür, 60 maçta rolün etkisi 3,7 m, 4.37.0'da 3,0 m) ve `mac-plani` (asistan 0-4 yerine 0-2 gerideyken denenir).
+
+Fren ve moral düzeltmesinden sonra iki test daha kaldı:
+- `degisim`, geri dönüş hızı: ŞART DEĞİŞTİ. Eskiden 6 maçtaki her anda depar isteniyordu; şimdi 24 maçta anların en az %90'ında isteniyor (ölçülen %96, 57 an). 30 maçlık karşılaştırmada yavaş kalan an: 3d74a66 67 anda 5, yeni kod 81 anda 3. Yeni kod bunu bozmadı, eski test az ana bakıyordu.
+- `oyun-talimat`, kısa pas: şart aynı, maç sayısı 8'den 40'a çıktı. 40 maçta kısa 98,3, doğrudan 92,5 pas (3d74a66: 98,3 ve 90,7).

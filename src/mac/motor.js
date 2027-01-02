@@ -74,8 +74,8 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
   const tal = (p, k) => p.o ? clamp(talim(p, k) + (alis(p.o)[k] || 0), -1.4, 1.4) : 0;
   const gorevli = (t, k) => { const id = T[t].gorev?.[k]; return id ? players.find(p => p.team === t && p.o?.id === id) : null; };
   const takim = t => players.filter(p => p.team === t);
-  /* rahat önde olan takım oyunu yavaşlatır: topu çevirir, acele etmez, riske girmez (0…1). Menajer hücum istediyse daha az yavaşlar */
-  const rahat = t => { const f = M.skor[t] - M.skor[1 - t]; return f < 2 || M.penaltilar ? 0 : Math.min(1, (f - 1) * 0.4) * (zih(t) > 0 ? 0.5 : 1); };
+  /* maç 3 farkla koparsa öndeki takım frene basar (0…1): topu çevirir, acele etmez, hücuma daha az adamla çıkar. 2 farka kadar oyun açıktır. Menajer hücum istediyse yarım fren */
+  const rahat = t => { const f = M.skor[t] - M.skor[1 - t]; return f < 3 || M.penaltilar ? 0 : (f === 3 ? 0.8 : 1) * (zih(t) > 0 ? 0.5 : 1); };
   const ref = { team: 2, x: 50, y: 28, vx: 0, vy: 0, ph: 0, skin: '#d9a882', a: { hzl: 0, hiz: 0, day: 0 }, kond: 1 };
 
   /* ---------- hava (G131): akış dakikaya göre değişir; zemin ıslaklığı w (0–1) yağış başlayınca ~8 dk'da artar, dinince ~30 dk'da kurur ---------- */
@@ -266,7 +266,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
     const yetenek = kafa ? (kynk === 'korner' ? p.a.kaf * 0.4 : p.a.kaf) : (d > 22 ? p.a.uzs * 0.75 + p.a.bit * 0.25 : p.a.bit) * 0.4;   // bitiricilik farkı gerçekte pozisyon sayısından küçüktür: iyi golcü daha çok pozisyona girerek atar
     const [mk, mkd] = enYakin(rakipler(p.team).filter(q => !q.gk), p.x, p.y), sikis = mk && mkd < 2.5 ? clamp((mkd < 1.5 ? 0.35 : 0) + mk.a.mrk * 0.3 - p.a.den * 0.15 - p.a.sgk * 0.15, -0.2, 0.9) : 0;   // yapışan savunmacı şutu bozar; dengeli ve soğukkanlı oyuncu daha az etkilenir
     const kalabalik = M.sonKorner && M.sonKorner.t === p.team && M.clock - M.sonKorner.an < 60 && d < 22;   // kornerden hemen sonra kutu doludur, temiz vuruş zordur
-    const sapma = (kynk === 'korner' ? 1.25 : kalabalik ? 1.8 : kafa ? 1.2 : 1) * (1.06 - yetenek * 0.75 - p.a.sgk * 0.12) * (0.45 + d / 26) * (1 + sikis) * (kafa && sonPasci && sonPasci.team === p.team ? 1 - sonPasci.a.ort * (kynk === 'korner' ? 0.06 : 0.3) : 1) * 2.85 * (T[p.team].talimat?.[p.o?.id]?.sut > 0 ? 1.25 : 1);   // "daha çok şut" emri aceleye getirir; ıska payı: isabet oranı gerçeğe yakın (yaklaşık %35)
+    const sapma = (kynk === 'korner' ? 1.25 : kalabalik ? 1.8 : kafa ? 1.2 : 1) * (1.04 - yetenek * 0.75 - p.a.sgk * 0.12) * (0.45 + d / 26) * (1 + sikis) * (kafa && sonPasci && sonPasci.team === p.team ? 1 - sonPasci.a.ort * (kynk === 'korner' ? 0.06 : 0.3) : 1) * 2.85 * (T[p.team].talimat?.[p.o?.id]?.sut > 0 ? 1.25 : 1);   // "daha çok şut" emri aceleye getirir; ıska payı: isabet oranı gerçeğe yakın (yaklaşık %35)
     hedefRy += R(-sapma, sapma) * 1.9;
     const [wx, wy] = wld(p.team, L + 1.2, hedefRy);
     const v = kafa ? 13 + p.a.kaf * 3 : 22 + p.a.bit * 3 + (d > 22 ? 3 + p.a.uzs * 3 : 0);
@@ -337,6 +337,9 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
       rx += tal(p, 'ileri') * (p.hat === 'D' ? 7 : 5);           // bireysel talimat: geride kal / ileri çık
       if (oy(p.team, 'genis')) ry = 34 + (ry - 34) * (1 + oy(p.team, 'genis') * 0.16);   // hücumda saha genişliği
       rx = Math.min(rx, c.ol - 0.8);
+      const fren = rahat(p.team);                                // maç kopunca orta saha ve kanatlar topun gerisinde kalır, bekler bindirmez
+      if (fren && p.hat !== 'D' && c.bx > 50) rx = Math.min(rx, Math.max(c.ml, rx - fren * (r === 'SF' ? 5 : 13)));
+      else if (fren && p.hat === 'D' && r !== 'STP') rx = Math.min(rx, Math.max(c.dl, rx - fren * 14));
     } else {
       if (p.hat === 'D') rx = c.dl + (r === 'STP' ? 0 : 1);
       else if (r === 'DOS') rx = c.ml - 4;
@@ -1036,7 +1039,7 @@ export function motorKur({ xi, takimlar = null, olay = () => {}, rnd = Math.rand
           if (q === P || q.kosu > 0 || !(q.rol === 'SF' || q.rol === 'OOS' || q.hat === 'K2' || q.rol === 'SĞO' || q.rol === 'SLO' || q.dalan || ikiYonlu(q))) continue;
           const [qrx, qry] = rel(t, q.x, q.y);
           if (qrx < c.ol - 7 || qrx > c.ol) continue;
-          if (rnd() < 0.09 * Math.max(0.2, 1 + q.a.tsz * 1.3 + q.a.ons * 0.3) * (1 + oy(1 - t, 'hat') * (prs(1 - t) > 0 ? 2.2 : 1.1)) * (1 + zih(t) * (zih(t) > 0 ? 1.8 : 0.3)) * (zih(1 - t) < 0 ? 0.55 : 1))   // öndeki hattın arkası koşu yoludur; hücumda koşu artar, savunmada kapanan takım yol vermez
+          if (rnd() < (1 - rahat(t) * 0.7) * 0.09 * Math.max(0.2, 1 + q.a.tsz * 1.3 + q.a.ons * 0.3) * (1 + oy(1 - t, 'hat') * (prs(1 - t) > 0 ? 2.2 : 1.1)) * (1 + zih(t) * (zih(t) > 0 ? 1.8 : 0.3)) * (zih(1 - t) < 0 ? 0.55 : 1))   // öndeki hattın arkası koşu yoludur; hücumda koşu artar, savunmada kapanan takım yol vermez
             { q.kosu = 1.7; q.kh = wld(t, Math.min(c.ol + 13, L - 4), qry + (34 - qry) * 0.4); }
         }
       }

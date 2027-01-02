@@ -31,7 +31,11 @@ export function iliskiHazirla(kar, D) {
 export const moralAl = (kar, pid) => kar?.moral?.[pid] ?? 13;
 /* moral uçlara yaklaştıkça zor ilerler: çok iyi durumdaki oyuncu bir güzel sözle daha da yükselmez, dipteki biraz daha düşmez. Ters yönde tam işler */
 export const moralPay = (v, d) => d > 0 && v > 14 ? clamp((19.5 - v) / 5.5, 0.1, 1) : d < 0 && v < 9 ? clamp((v - 1) / 8, 0.1, 1) : 1;
-export function moralEkle(kar, pid, d) { const v = moralAl(kar, pid); kar.moral[pid] = clamp(Math.round((v + d * moralPay(v, d)) * 10) / 10, 1, 20); }
+const moralIlerle = (v, d) => clamp(Math.round((v + d * moralPay(v, d)) * 10) / 10, 1, 20);
+export function moralEkle(kar, pid, d) { kar.moral[pid] = moralIlerle(moralAl(kar, pid), d); }
+/* İki kulüp için tek kural. Maç: sonuç, beklentiyi aşma, oynama, gol, derbi. Hafta: ortaya dönüş */
+const macMoral = ({ puan, fark, oynadi, bekliyor, gol, derbi }) => ((puan === 3 ? 1.1 : puan === 1 ? -0.1 : -1.2) + clamp(fark * 0.35, -0.7, 0.7) + (oynadi ? (puan === 3 ? 0.3 : 0) : bekliyor ? -0.7 : 0) + (gol || 0)) * (derbi ? 1.4 : 1);
+const haftaMoral = v => v === 13 ? v : moralIlerle(v, clamp((13 - v) * 0.3, -1.8, 1.8));
 export const moralYazi = v => v <= 5 ? 'Çok kötü' : v <= 8 ? 'Kötü' : v <= 11 ? 'Vasat' : v <= 14 ? 'İyi' : v <= 17 ? 'Çok iyi' : 'Mükemmel';
 export const moralRenk = v => v <= 8 ? 'kotu' : v <= 11 ? 'orta' : 'iyi';
 export function takimMorali(kar, D) {
@@ -52,21 +56,29 @@ export function motorBonus(kar, D) {
   return { bonus: A.bonus, oBonus: oyuncu, risk: A.risk * ekipRisk, yardimci: E.yardimci ?? 10 };
 }
 
-/* rakip kulübün moral ve antrenman eki: bizimkiyle aynı kurallar, kendi oynanmış maçlarından. Kazanan yükselir, kaybeden düşer; her hafta ortaya döner.
+/* rakip kulübün moral ve antrenman eki: bizimkiyle aynı kurallar (macMoral, haftaMoral), oyuncu oyuncu, bu sezon oynadıkları maçlardan. Kazanan yükselir, kaybeden düşer.
    Takım konuşması, biz yaptıysak onlara da sayılır: rakip hoca da konuşur ama her zaman doğru sözü bulmaz */
+const pazartesi = (a, b) => { const n = g => Math.floor((Date.parse(g + 'T00:00:00Z') / 864e5 + 3) / 7); return Math.max(0, n(b) - n(a)); };   // iki gün arasında kaç hafta başı geçti
+const oynayanlar = (m, t) => { const R = m.rap; return R?.s ? new Set((t ? R.b : R.a).map(x => typeof x === 'number' ? 'o' + x : x)) : R?.n ? new Set(R.n.filter(x => x[0] === t).map(x => x[1])) : null; };
 export function rakipEk(D, kar, rid, ids, sm = null) {
-  const M = (kar.sezon?.maclar || []).filter(m => m.s && (m.ev === rid || m.dep === rid) && m.zaman).sort((a, b) => a.zaman < b.zaman ? -1 : 1).slice(-8);
-  let v = 13, son = null;
+  const M = (kar.sezon?.maclar || []).filter(m => m.s && (m.ev === rid || m.dep === rid) && m.zaman).sort((a, b) => a.zaman < b.zaman ? -1 : 1);
+  const V = Object.fromEntries(ids.map(id => [id, 13])), ilk = new Set(ids.slice(0, 11));
+  const ust = new Set([...(D.kulupler[rid]?.oyuncular || [])].map(id => D.oyuncular[id]).filter(Boolean).sort((p, q) => q.ca - p.ca).slice(0, 14).map(o => o.id));
+  const sakatti = (id, gun) => !!D.oyuncular[id]?.sakat || (kar.sezon.sakatlar || []).some(([x, z]) => x === id && gunFark(z.slice(0, 10), gun) >= 0 && gunFark(z.slice(0, 10), gun) < 28);   // sakatken oynamayan küsmez
+  const hafta = n => { for (; n > 0; n--) for (const id of ids) V[id] = haftaMoral(V[id]); };
+  let son = null;
   for (const m of M) {
-    const gun = m.zaman.slice(0, 10), ev = m.ev === rid, a = ev ? m.s[0] : m.s[1], y = ev ? m.s[1] : m.s[0];
-    if (son) v += (13 - v) * (1 - Math.pow(0.7, Math.max(0, gunFark(son, gun)) / 7)); son = gun;
-    const b = beklenen(D, m.ev, m.dep), puan = a > y ? 3 : a === y ? 1 : 0;
-    const d = (puan === 3 ? 1.4 : puan === 1 ? -0.1 : -1.2) + clamp((puan - (ev ? b.evPuan : b.depPuan)) * 0.35, -0.7, 0.7); v = clamp(v + d * moralPay(v, d), 1, 20);
+    const gun = m.zaman.slice(0, 10), t = m.ev === rid ? 0 : 1, a = m.s[t], y = m.s[1 - t];
+    if (son) hafta(pazartesi(son, gun)); son = gun;
+    const b = beklenen(D, m.ev, m.dep), puan = a > y ? 3 : a === y ? 1 : 0, fark = puan - (t ? b.depPuan : b.evPuan), derbi = ayniSehir(D, m.ev, m.dep), oyn = oynayanlar(m, t) || ilk, gol = {};
+    for (const g of m.goller || []) if (g.id && g.t === t) gol[g.id] = (gol[g.id] || 0) + 1;
+    for (const id of ids) { const oynadi = oyn.has(id); V[id] = moralIlerle(V[id], macMoral({ puan, fark, oynadi, bekliyor: !oynadi && ust.has(id) && !sakatti(id, gun), gol: gol[id], derbi })); }
   }
-  if (son && kar.gun) v += (13 - v) * (1 - Math.pow(0.7, Math.max(0, gunFark(son, kar.gun)) / 7));
+  if (son && kar.gun) hafta(pazartesi(son, kar.gun));
+  const v = ids.length ? ids.reduce((s, id) => s + V[id], 0) / ids.length : 13;
   let kon = 0;
   if (sm && kar.konusma) { const b = beklenen(D, sm.ev, sm.dep), p = sm.ev === rid ? b.ev : b.dep; kon = Math.max(...['motive', 'sakin', 'beklenti'].map(t => konusmaPuan(t, p, v))) * 0.6; }
-  return { moral: v, bonus: ANTRENMAN.denge.bonus, oBonus: Object.fromEntries(ids.map(id => [id, (v - 13) * 0.005 + kon])) };
+  return { moral: v, bonus: ANTRENMAN.denge.bonus, oBonus: Object.fromEntries(ids.map(id => [id, (V[id] - 13) * 0.005 + kon])) };
 }
 
 /* maç önü takım konuşması: etkisi maçtaki durumla (favori mi, sürpriz mi arıyoruz) ve takımın moraliyle değişir.
@@ -126,16 +138,12 @@ export function macSonuIliski(kar, D, m, skorBen, oynayan, SZ) {
   I.taraftar = clamp(I.taraftar + (H.taraftar - I.taraftar) * 0.2 + clamp(fark * 2 * (derbi ? 1.8 : 1) * kupa + (a - y >= 3 ? 1.5 : y - a >= 3 ? -2 : 0), -8, 8), 0, 100);
   if (kar.basinIddia === m.id) { if (puan < 3) I.taraftar = clamp(I.taraftar - 3, 0, 100); kar.basinIddia = null; }
   // moral: sonuç, beklentiyi aşma, oynama süresi, gol
-  const sonuc = puan === 3 ? 1.1 : puan === 1 ? -0.1 : -1.2;
   const oyn = new Set(oynayan || []), golcu = {};
   for (const g of m.goller || []) if (g.id && ((g.t === 0) === evMi)) golcu[g.id] = (golcu[g.id] || 0) + 1;
   const kadro = D.kulupler[ben].oyuncular.map(id => D.oyuncular[id]).filter(Boolean).sort((p, q) => q.ca - p.ca);
   kadro.forEach((o, i) => {
-    let d = sonuc + clamp(fark * 0.35, -0.7, 0.7);
-    if (oyn.has(o.id)) d += puan === 3 ? 0.3 : 0; else if (i < 14 && !o.sakat) d -= 0.7;   // ilk 14'te olup oynamayan sıkılır
-    if (golcu[o.id]) d += 1 * golcu[o.id];
-    if (derbi) d *= 1.4;
-    moralEkle(kar, o.id, d);
+    const oynadi = oyn.has(o.id);
+    moralEkle(kar, o.id, macMoral({ puan, fark, oynadi, bekliyor: !oynadi && i < 14 && !o.sakat, gol: golcu[o.id], derbi }));   // ilk 14'te olup oynamayan sıkılır
   });
   return { puan, bek, fark, derbi, dg: I.guven - g0, dt: I.taraftar - t0 };
 }
@@ -143,7 +151,7 @@ export function macSonuIliski(kar, D, m, skorBen, oynayan, SZ) {
 /* haftalık: moral yavaşça dengeye döner, uzun süre oynamayanlar huysuzlanır */
 export function haftalikIliski(kar, D) {
   iliskiHazirla(kar, D);
-  for (const id of D.kulupler[kar.kulup].oyuncular) { const v = moralAl(kar, id); if (v !== 13) moralEkle(kar, id, clamp((13 - v) * 0.3, -1.8, 1.8)); }
+  for (const id of D.kulupler[kar.kulup].oyuncular) { const v = moralAl(kar, id); if (v !== 13) kar.moral[id] = haftaMoral(v); }
   kar.iliski.taraftar = clamp(kar.iliski.taraftar + (60 - kar.iliski.taraftar) * 0.03, 0, 100);
 }
 

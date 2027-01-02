@@ -16,6 +16,13 @@ kar.moral[pid] = 19; IL.moralEkle(kar, pid, 0); assert.equal(kar.moral[pid], 19)
 { const mac = k => ({ kulup: ben, gun: '2026-10-12', sezon: { maclar: [0, 1, 2, 3, 4, 5].map(i => ({ id: 'x' + i, ev: rak, dep: L[5 + i], zaman: gunE('2026-09-05', i * 7) + 'T19:00', s: k })) } }), ids = D.kulupler[rak].oyuncular.slice(0, 11);
   const g = IL.rakipEk(D, mac([2, 0]), rak, ids), m = IL.rakipEk(D, mac([0, 2]), rak, ids), b = IL.rakipEk(D, { kulup: ben, gun: '2026-08-10', sezon: { maclar: [] } }, rak, ids);
   assert.ok(g.moral > 14 && g.moral < 18 && m.moral < 11, `${g.moral} ${m.moral}`); assert.equal(b.moral, 13); assert.ok(g.oBonus[ids[0]] > 0 && m.oBonus[ids[0]] < 0 && Object.keys(g.oBonus).length === 11); console.log('rakip morali: kazanan', g.moral.toFixed(1), 'kaybeden', m.moral.toFixed(1)); }
+// aynı sonuçlar, aynı oyuncular: rakibin morali bizim kulübün kuralıyla birebir aynı çıkar (kazanırken, kaybederken, oynamayan, gol atan)
+for (const S of [[[2, 0], [3, 1], [1, 0], [2, 1], [4, 0], [1, 1]], [[0, 2], [1, 3], [0, 1], [1, 1], [0, 3], [1, 2]], [[2, 0], [0, 1], [1, 1], [3, 0], [0, 2], [2, 1]]]) {
+  const K = D.kulupler[rak].oyuncular.slice(0, 18), no = id => +id.slice(1), k = { kulup: rak, gun: '2026-09-05' }; IL.iliskiHazirla(k, D);
+  const maclar = S.map((s, i) => ({ id: 'e' + i, ev: rak, dep: L[5 + i], zaman: gunE('2026-09-05', i * 7) + 'T19:00', s, goller: Array.from({ length: s[0] }, (_, j) => ({ t: 0, id: K[9 - j % 2], dk: 10 + j })), rap: { s: 1, a: K.slice(0, 11 + i % 3).map(no), b: [], k: [] } }));
+  maclar.forEach((m, i) => { if (i) IL.haftalikIliski(k, D); IL.macSonuIliski(k, D, m, m.s, K.slice(0, 11 + i % 3)); });
+  const r = IL.rakipEk(D, { kulup: ben, gun: gunE('2026-09-05', 35), sezon: { maclar } }, rak, K);
+  for (const id of K) assert.ok(Math.abs(r.oBonus[id] - (IL.moralAl(k, id) - 13) * 0.005) < 1e-9, `${id}: rakip ${r.oBonus[id]} biz ${(IL.moralAl(k, id) - 13) * 0.005}`); }
 // her hafta ilk 11'i öven, maçlarını kazanan takım: "herkes Mükemmel" nadir
 { const k = { kulup: ben, gun: '2026-08-10' }; IL.iliskiHazirla(k, D); const K = D.kulupler[ben].oyuncular.slice(0, 11), sonuc = 'GGBGGMGGGBGGGMGGBGGGGBGMGGGBGGGGBG'; let muk = 0, top = 0;
   [...sonuc].forEach((s, h) => { k.gun = gunE('2026-08-10', h * 7); for (const id of K) D.oyuncular[id].form = [7, 7, 7]; K.forEach(id => IL.gorus(k, D, id, 'ovgu', k.gun, 1)); const M = K.map(id => IL.moralAl(k, id)); top += M.reduce((a, b) => a + b) / 11; if (M.filter(v => v > 17).length >= 9) muk++;
